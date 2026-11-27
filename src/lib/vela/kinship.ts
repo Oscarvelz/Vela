@@ -12,7 +12,7 @@
  * hija", the most natural way to write about one's own children —
  * were missing in both readers. */
 export const DETERMINERS_SRC =
-  "her|his|my|their|our|mi|mis|su|sus|nuestro|nuestra|nuestros|nuestras|la|el|una|un|the";
+  "her|his|my|their|our|mi|mis|su|sus|nuestro|nuestra|nuestros|nuestras|la|el|una|un|the|a|an";
 
 /* The relation vocabulary. "Wife" and "husband" are deliberately
  * absent: in the owner's own journal the wife is the subject
@@ -23,8 +23,10 @@ export const RELATIONS_SRC = [
   "sister", "brother", "mother", "father", "aunt", "uncle", "cousin", "daughter", "son", "niece", "nephew",
   "grandmother", "grandfather", "grandma", "grandpa", "friend", "roommate", "coworker", "colleague", "neighbor", "neighbour", "boss",
   "stepsister", "stepbrother", "stepmother", "stepfather", "stepdaughter", "stepson",
+  "stepmom", "stepdad",
   "half sister", "half brother", "half-sister", "half-brother",
   "godmother", "godfather", "goddaughter", "godson",
+  "auntie", "granny", "comadre", "compadre",
   "hermana", "hermano", "madre", "padre", "tia", "tio", "prima", "primo", "hija", "hijo", "sobrina", "sobrino",
   "cunada", "cunado", "suegra", "suegro", "nuera", "yerno", "nieta", "nieto", "abuela", "abuelo",
   "amiga", "amigo", "vecina", "vecino", "companera", "companero",

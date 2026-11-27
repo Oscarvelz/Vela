@@ -76,7 +76,7 @@ const NEGATED = /\b(no|not|never|none|nobody|nunca|jamas|sin|ninguna?|ninguno|na
  * is where that shape lives. */
 /* Round 4 (P4-6): reported speech joins the uncertainty family —
  * "dicen que esta embarazada" is a rumor, and it filed as fact. */
-const UNCERTAIN = /\b(trying|try|hope|hopes|hoping|wish|wishes|afraid|scared|fear|fears|guess|guesses|maybe|might|perhaps|suspect|suspects|suspected|thinks|believes|doubts?|assumes?|assumed|wonders?|wondered|reckons?|feels?|supposedly|dicen|se dice|se rumora|they say|rumored|tratando|intentando|buscando|espero|espera|esperan|esperanza|ojala|miedo|temo|teme|temen|pregunto|preguntaba|se pregunta|quizas|tal vez|puede que|sospech\w*|piensa|cree|dudas?|dudan|asume|asumen|supuestamente|al parecer|parece|parecen)\b/;
+const UNCERTAIN = /\b(trying|try|hope|hopes|hoping|wish|wishes|afraid|scared|fear|fears|guess|guesses|maybe|might|perhaps|suspect|suspects|suspected|thinks|believes|doubts?|assumes?|assumed|wonders?|wondered|reckons?|feels?|supposedly|seems|appears|apparently|looks like|dicen|se dice|se rumora|they say|rumored|tratando|intentando|buscando|espero|espera|esperan|esperanza|ojala|miedo|temo|teme|temen|pregunto|preguntaba|se pregunta|quizas|tal vez|puede que|sospech\w*|piensa|cree|dudas?|dudan|asume|asumen|supuestamente|al parecer|parece|parecen)\b/;
 /* A test about somebody else is not the journal owner's test (P4).
  * Round 3 rebuilt the list as determiner × relation (P3-1/P3-2): the
  * enumerative phrases were the disease — "mi hermana", "my mother",
@@ -85,18 +85,31 @@ const UNCERTAIN = /\b(trying|try|hope|hopes|hoping|wish|wishes|afraid|scared|fea
  * vocabulary itself moved to kinship.ts, where the batch reader
  * reads the same words — two lists claiming to be one was the next
  * disease (P4-1/B4-1). */
-const OTHER_SUBJECT = new RegExp(`\\b(?:${DETERMINERS_SRC})\\s+(?:${RELATIONS_SRC})\\b`);
+/* Titles are subjects and recipients too (Round 5, P5-3): the
+ * other-subject doors consulted relations only, so "for my mom"
+ * and "a mi mama" walked through both — the words people actually
+ * use for their mothers were nobody's vocabulary at these doors,
+ * though the declaration door has known them since Round 4. */
+const SUBJECT_NOUNS_SRC = `${RELATIONS_SRC}|${TITLES.join("|")}`;
+const OTHER_SUBJECT = new RegExp(`\\b(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})\\b`);
 /* The recipient named AFTER the noun (Round 4, P4-5): a test bought
  * FOR the sister is the sister's, though the segment before the noun
  * names nobody. */
-const RECIPIENT_AFTER = new RegExp(`\\b(?:for|para|a)\\s+(?:${DETERMINERS_SRC})\\s+(?:${RELATIONS_SRC})\\b`);
+const RECIPIENT_AFTER = new RegExp(`\\b(?:for|para|a)\\s+(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})\\b`);
 
 const DECLARATIONS: RegExp[] = [
   /\bi(?:'m| am) pregnant\b/,
   /\bshe(?:'s| is| got| became| fell) pregnant\b/,
   /\bi fell pregnant\b/,
-  /\bmy (?:wife|partner|girlfriend) (?:is|got|became) pregnant\b/,
-  /\bmy (?:wife|partner|girlfriend) (?:is|'s) expecting\b/,
+  /\bmy (?:wife|partner|girlfriend|fiancee) (?:is|got|became) pregnant\b/,
+  /\bmy (?:wife|partner|girlfriend|fiancee) (?:is|'s) expecting\b/,
+  /* Third-person expecting (Round 5, P5-13): the expecting forms
+   * were first-person only — "ella esta esperando un bebe" and
+   * "she is expecting a baby" stated the fact to silence. The
+   * named form ("Ana esta esperando…") is judged below with the
+   * capital witness, like NAMED_DECLARATION. */
+  /\bella esta esperando un bebe\b/,
+  /\bshe(?:'s| is) expecting a baby\b/,
   /\bwe(?:'re| are) pregnant\b/,
   /\bwe(?:'re| are) expecting\b/,
   /\bi(?:'m| am) expecting\b/,
@@ -135,7 +148,7 @@ const TEST_SHAPED = /^\s*(it|that|this|they|the tests?|the results?|the second|r
  * pregnancy test"). "She stayed positive" has none of these (M6). */
 /* Round 3 (P3-9): the display verbs joined the frame — "it showed
  * positive", "it read positive", "marcó positivo" were silence. */
-const RESULT_FRAME = /(?:was|were|is|are|came|turned|result|showed|read|fue|fueron|era|eran|salio|salieron|resulto|resultaron|dio|dieron|quedo|quedaron|marco)\s+(?:back\s+|out\s+)?$|(?:one|two|three|four|five|both|all|una?|dos|tres|cuatro|cinco|ambas|ambos|todas|todos|las|los)\s+$|[:—-]\s*$/;
+const RESULT_FRAME = /(?:was|were|is|are|came|turned|result|showed|read|says|fue|fueron|era|eran|salio|salieron|resulto|resultaron|dio|dieron|quedo|quedaron|marco|dice|dicen|mostro|arrojo)\s+(?:back\s+|out\s+)?$|(?:one|two|three|four|five|both|all|una?|dos|tres|cuatro|cinco|ambas|ambos|todas|todos|las|los)\s+$|[:—-]\s*$/;
 const TOTALITY_FOR_RESULT = /\b(both|all|todas|todos|ambas|ambos|las dos|los dos)\s+(?:were\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|was\s+|came\s+back\s+)?(positiv|negativ)|\b(positiv|negativ)[a-z]*\s+(?:both|all|todas|todos|ambas|ambos)\b/;
 
 /** The match's own segment: the text since the last comma or
@@ -153,8 +166,10 @@ function vetoed(folded: string, index: number) {
   const scope = scopeBefore(folded, index);
   /* "Not only" is an emphasis, not a negation (Round 4, P4-10):
    * batch's NOT_NEGATION has carried the exception for rounds; the
-   * veto judges the scope with the phrase lifted out. */
-  const negScope = scope.replace(/\bnot only\b/g, " ");
+   * veto judges the scope with the phrase lifted out. The Spanish
+   * twin joins (Round 5, P5-12): "no solo salio positiva" is the
+   * same emphasis, and the parity cure had left it behind. */
+  const negScope = scope.replace(/\bnot only\b/g, " ").replace(/\bno solo\b|\bno solamente\b/g, " ");
   if (NEGATED.test(negScope) || UNCERTAIN.test(scope)) return true;
   if (/\bif\b/.test(scope)) return true; // a conditional governs its segment
   if (/\bwhether\b/.test(scope)) return true; // "wonders whether she is…" — a question, not a statement (P3-5)
@@ -163,6 +178,19 @@ function vetoed(folded: string, index: number) {
 }
 
 const SEGMENT_BREAK = /\b(but|pero|and|y|e|though|although|aunque|while|mientras|because|porque|then|entonces)\b/g;
+
+/* An appositive is not a new subject (Round 5, P5-5): "mi hermana,
+ * la mayor, se hizo una prueba" — the comma pair hid the sister
+ * from every subject door, because the segment machinery treats
+ * each comma as a new world. A comma-bounded bare noun phrase
+ * (determiner + a word or two, no verb, no result, no test noun)
+ * between a subject and its verb is lifted out before judgment;
+ * the pinned shape stays safe because there the words after the
+ * comma carry their own verb ("her sister called, she took…"). */
+const APPOSITIVE = /,\s*(?:la|el|los|las|the|a|an|una?|my|her|his|their|our|su|sus|mi|mis)\s+(?!(?:was|were|fue|fueron|salio|salieron|dio|dieron|took|made|did|called|es|son|esta|estan|results?|prueba|tests?)\b)[a-z]+(?:\s+(?:de\s+)?[a-z]+)?\s*,/g;
+function stripAppositives(folded: string): string {
+  return folded.replace(APPOSITIVE, " ");
+}
 
 /** The whole segment a match lives in — scopeBefore's start, and the
  * next comma or scope-break word after the match as its end. A
@@ -228,7 +256,10 @@ function countValue(token: string): number {
 
 function countBefore(clause: string, index: number): number {
   const before = clause.slice(0, index);
-  const m = before.match(/(\d+|one|two|three|four|five|six|seven|eight|nine|ten|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(?:were\s+|was\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|es\s+|all\s+were\s+|both\s+were\s+)?$/);
+  /* The count must be a whole word (Round 5, P5-8): unanchored, the
+   * regex read the last syllable of "resultados" as the number
+   * "dos" and minted a phantom second test from a single one. */
+  const m = before.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(?:were\s+|was\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|es\s+|all\s+were\s+|both\s+were\s+)?$/);
   if (!m) return 1;
   // A day number inside a stated date is not a count: "the pregnancy
   // test on Dec 25 was positive" files ONE test (Wave 3 re-hunt RH6).
@@ -301,6 +332,10 @@ function statedDate(text: string, entryDate: string): string {
    * "a week ago" were unheard, so real tests were dated to the
    * entry day. Judged before the week/day spans. */
   if (/\blast month\b|\bel mes pasado\b/.test(text)) return shiftMonths(entryDate, -1);
+  /* The bare article (Round 5, P5-14): the week arm has heard "a
+   * week ago" since Round 4; the month arm's number list never
+   * learned "a", so "a month ago" fell to the entry date. */
+  if (/\ba month ago\b|\bhace un mes\b/.test(text)) return shiftMonths(entryDate, -1);
   const months = text.match(/\b(\d+|one|two|three|four|five|six|una?|dos|tres|cuatro|cinco|seis)\s+months?\s+ago\b|\bhace\s+(\d+|one|two|three|four|five|six|una?|dos|tres|cuatro|cinco|seis)\s+mes(?:es)?\b/);
   if (months) return shiftMonths(entryDate, -dayCount(months[1] || months[2]));
   if (/\ba week ago\b|\bhace una semana\b/.test(text)) return shiftDate(entryDate, -7);
@@ -386,11 +421,24 @@ function clauseResults(folded: string): ClauseResult[] {
    * two results, the second speaks in the first's frame. */
   const out: ClauseResult[] = [];
   for (const r of kept) {
+    /* A "they" of people is not a "they" of tests (Round 5, P5-11):
+     * "they were positive and supportive, whatever it said" — the
+     * coordinated attitude adjective names people, and "whatever"
+     * states outright that the result went unstated. */
+    if (/^\s*they\b/.test(folded) && (/\bwhatever\b/.test(folded) ||
+      /(positiv|negativ)[a-z]*\s+and\s+(supportive|happy|excited|nervous|scared|proud|relieved|glad)\b/.test(folded))) continue;
     if (r.framed) { out.push({ result: r.result, count: r.count }); continue; }
     const prev = found.filter((p) => p.index < r.index && p.framed).pop();
     if (prev) {
       const between = folded.slice(prev.index, r.index).replace(/(positiv|negativ)[a-z]*/g, " ");
-      if (/^[\s,]*(no wait|i mean|wait|actually|mejor dicho|digo|correction|perdon)?[\s,]*$/.test(between)) {
+      /* The inheritance judges the gap with the SHARED correction
+       * inventory (Round 5, P5-4): this test kept a private marker
+       * list from before Round 4, so a verdict corrected with
+       * "sorry", "en realidad" or "lo siento" — markers the kill
+       * above already honors — inherited no frame and was deleted
+       * whole. Only markers, commas and at most a fresh copula may
+       * stand in the gap. */
+      if (new RegExp(`^[\\s,]*((?:${CORRECTION_SRC})[\\s,]*)+(?:was\\s+|fue\\s+|es\\s+|salio\\s+|resulto\\s+)?$`).test(between)) {
         out.push({ result: r.result, count: r.count });
         continue;
       }
@@ -425,6 +473,10 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
      * pregnancy test. it was positive. she took a pregnancy test."
      * filed the sister's positive as the owner's). */
     let dead = false;
+    /* An exam this entry already named as another kind (blood,
+     * medical…) stays that exam when a later clause refers back
+     * to it by the bare noun (Round 5, P5-9's second clause). */
+    let deadExam = false;
     /* Events close into a per-entry buffer and flush at the entry's
      * end (Round 3, P3-8): a correction stated in its own clause —
      * "no wait, it was negative" — reaches back and replaces the
@@ -435,9 +487,22 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
       if (!open) return;
       const ev = open;
       open = null;
-      if (ev.results.length) entryEvents.push(ev);
+      /* Result-less events stay in the buffer (Round 5, P5-7):
+       * they emit nothing at the flush, but their count is part
+       * of the entry's total when a plural verdict stated once
+       * distributes over every event it covers. */
+      entryEvents.push(ev);
     };
     const flushEntry = () => {
+      /* A plural verdict stated once for several events belongs to
+       * them all (Round 5, P5-7): "she took a pregnancy test. she
+       * took another one. the results were negative." — the second
+       * event used to keep the pair's verdict for itself alone, and
+       * the first test vanished. When exactly one event carries
+       * results and its frame is plural, the entry's own total is
+       * the count. */
+      const entryTotal = entryEvents.reduce((n, ev) => n + eventCount(fold(ev.text)), 0);
+      const soleVerdict = entryEvents.filter((ev) => ev.results.length).length === 1;
       for (const ev of entryEvents) {
         const date = statedDate(fold(ev.text), entry.date);
         // A count the words give the whole event distributes over a
@@ -448,7 +513,7 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
         const text = fold(ev.text);
         const totalityMatch = text.match(TOTALITY_FOR_RESULT);
         const totalityCount = totalityMatch && /\b(both|ambas|ambos|las dos|los dos)\b/.test(totalityMatch[0]) ? 2 : 1;
-        const total = Math.max(eventCount(text), totalityCount);
+        const total = Math.max(eventCount(text), totalityCount, soleVerdict && entryEvents.length > 1 ? entryTotal : 1);
         const kinds = new Set(ev.results.map((r) => r.result));
         /* Round 3 (P3-10): a plural RESULT frame distributes too —
          * "two tests, they were positive", "salieron positivas" state
@@ -468,7 +533,7 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
       entryEvents.length = 0;
     };
     for (const clause of clauses) {
-      const folded = fold(clause);
+      const folded = stripAppositives(fold(clause));
       const evidence = clause.slice(0, 160);
       // Declarations: her statement of the fact itself. A declaration
       // is judged in its segment like everything else (Round 2): a
@@ -493,11 +558,22 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
         const m = folded.match(NAMED_DECLARATION);
         if (m && declaredAt(m) && nameShaped(clause, m[1])) declared = true;
       }
+      if (!declared) {
+        /* The named expecting form, judged with the same capital
+         * witness (Round 5, P5-13): "Ana esta esperando un bebe". */
+        const m = folded.match(/\b([a-z]+) esta esperando un bebe\b/);
+        if (m && declaredAt(m) && !COMMON_SUBJECT.has(m[1])) {
+          const rawM = clause.match(/\b([A-Za-zÀ-ÿ]+)\s+est[aá]\s+esperando\b/i);
+          if (rawM && rawM[1].toLocaleLowerCase() === m[1] && /^[A-ZÀ-Þ]/.test(rawM[1])) declared = true;
+        }
+      }
       if (declared) noteReason(entry.date, evidence, true);
       // Tests.
       const nounMatch = folded.match(TEST_NOUN);
       const hasNoun = nounMatch !== null;
       const results = clauseResults(folded);
+      const anotherRaw = folded.match(/\b(another (?:one|test)|otra prueba|se hizo otra)\b/);
+      const anotherM = !hasNoun && anotherRaw && !vetoed(folded, anotherRaw.index ?? 0) && !OTHER_SUBJECT.test(scopeBefore(folded, anotherRaw.index ?? 0)) ? anotherRaw : null;
       /* A correction in its own clause (Round 3, P3-8): the marker —
        * or a clause-initial "no," — before the clause's first result
        * makes these results a REPLACEMENT for the event they follow,
@@ -545,7 +621,21 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
          * pregnancy test" — there a comma stands between the sister
          * and the test, and the test is hers. */
         const headBefore = folded.slice(0, nounIndex);
-        const clauseSubject = !headBefore.includes(",") && new RegExp(`^\\s*(?:${DETERMINERS_SRC})\\s+(?:${RELATIONS_SRC})\\b`).test(headBefore);
+        const clauseSubject = !headBefore.includes(",") && new RegExp(`^\\s*(?:(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})|(?:${TITLES.join("|")}))\\b`).test(headBefore);
+        /* A bare "examen" naming another exam opens no event
+         * (Round 5, P5-9): Round 4 admitted the bare noun so "salio
+         * positivo el examen" could be heard, and "un examen de
+         * sangre" walked through the same door. When the noun
+         * phrase names its kind — blood, medical, physical — the
+         * exam is that exam, and its results are dead to this
+         * reader like another person's. */
+        const bareExamen = /^examen/.test(nounMatch[1] ?? "");
+        if (bareExamen && /\bexamen(?:es)?\s+(?:de\s+)?(?:sangre|medico|medica|fisico|fisica|general|anual|rutina|visual|orina|prostata|clinico)\b/.test(folded.slice(nounIndex, Math.min(segEnd, nounIndex + 40)))) {
+          orphans = []; orphanText = ""; dead = true; deadExam = true; continue;
+        }
+        if (bareExamen && deadExam && !/\b(took|se hizo|hizo|made|got|bought|compro|realizo)\b/.test(folded)) {
+          orphans = []; orphanText = ""; dead = true; continue;
+        }
         if (OTHER_SUBJECT.test(beforeNoun) || clauseSubject || RECIPIENT_AFTER.test(afterNoun) || vetoed(folded, nounIndex)) { orphans = []; orphanText = ""; dead = true; continue; }
         dead = false;
         open = { text: clause, results: results.map((r) => ({ ...r, clean: true })), evidence };
@@ -555,6 +645,14 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
           orphans = [];
           orphanText = "";
         }
+      } else if (!hasNoun && anotherM !== null) {
+        /* "Another one" is an event too (Round 5, P5-7): the words
+         * state a second test without repeating the noun, and the
+         * reader used to leave it unopened, so a plural verdict
+         * stated for both filed for one. */
+        closeEvent();
+        dead = false;
+        open = { text: clause, results: results.map((r) => ({ ...r, clean: true })), evidence };
       } else if (results.length && TEST_SHAPED.test(folded)) {
         if (open && !open.results.length) {
           for (const r of results) open.results.push({ ...r, clean: false });
