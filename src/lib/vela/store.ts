@@ -2558,10 +2558,29 @@ export const useJournal = create<Store>((set, get) => {
        * a dismissal either twin carries covers both from this moment —
        * grouping reads the name as well as the new id. */
       const cycles = shareReasonsAcrossTwins(bound);
+      /* Whoever the new pair displaces leaves WITH the armor
+       * (Round 5, RT5-H4 B1): re-pairing with a different name used
+       * to drop the previous partner's record in silence — no
+       * tombstone — so the first sync in either order unioned her
+       * back, seated her over the partner just chosen, and
+       * tombstoned the chosen one. A displaced person is displaced
+       * by a person-seating act: her id tombstone carries the
+       * person-deletion witness, exactly as a merge displacement
+       * does, plus her roster stamp when she was a partner. */
+      const displaced = existing.filter((p) => p.id !== owner.id && p.id !== partner.id);
       commit({
         ...journal,
         people: [owner, partner],
         settings: { ...journal.settings, cycles, coupleMode: { sharedFrom, enabledAt: now } },
+        ...(displaced.length
+          ? {
+              deleted: tombstone(journal, [
+                ...displaced.map((p) => p.id),
+                ...displaced.map((p) => PERSON_OFF + p.id),
+                ...displaced.filter((p) => p.role === "partner").map((p) => PARTNER_OFF + partnerKey(p.name)),
+              ]),
+            }
+          : {}),
       });
     },
     disableCoupleMode: () => {
@@ -2877,9 +2896,18 @@ export const useJournal = create<Store>((set, get) => {
        * someone else is untouched. */
       const draft = settings.batchDraft;
       const wordRe = new RegExp(`(?<![\\p{L}])${key.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}(?![\\p{L}])`, "u");
+      /* The draft's EDITS name her too (Round 5, RT5-H4 B2): a
+       * card-level partner assignment lives in edits, not in
+       * text/picked/typed — the 2.2.40 scrub read the other three
+       * fields and left this one, and one ordinary Save of the
+       * restored draft re-seated her with her PARTNER_ON stamp
+       * outranking the deletion. */
       const draftNamesHer =
         draft !== undefined &&
-        (match(draft.typed ?? "") || match(draft.picked ?? "") || wordRe.test((draft.text ?? "").toLowerCase()));
+        (match(draft.typed ?? "") ||
+          match(draft.picked ?? "") ||
+          wordRe.test((draft.text ?? "").toLowerCase()) ||
+          Object.values(draft.edits ?? {}).some((e) => typeof e?.partnerName === "string" && match(e.partnerName)));
       commit({
         ...journal,
         sessions: renumber(keptSessions),

@@ -243,6 +243,27 @@ console.log(`(g) copy keys EN=${enKeys.length} ES=${esKeys.length}, mn keys=${en
     }
   }
   ok(`(j) ${prosePaths} body-prose arrow paths checked against the copy inventory`);
+  // (k) The census opens the two containers (j) left shut
+  // (RT5-H5 L2): chapter intros and the HINT_ONLY bubbles. Both
+  // speak prose in the reader's face; an arrow path in either is
+  // judged by the same opens-with-a-name rule. (The bubbles'
+  // `what` never renders in the manual — lint's standing rule —
+  // but it renders on its surface, which is the point.)
+  let extraPaths = 0;
+  const walkPair = (pair: unknown, label: string) => {
+    if (!Array.isArray(pair) || typeof pair[0] !== "string" || typeof pair[1] !== "string") return;
+    for (const lang of LANGS) {
+      for (const m of (pair as [string, string])[lang].matchAll(/→\s*([^→\n]+)/g)) {
+        extraPaths += 1;
+        if (!opensWithName(m[1].trim(), lang)) {
+          fail(`${label}[${lang}] arrow path opens with "${m[1].trim().slice(0, 40)}", which no copy string speaks`);
+        }
+      }
+    }
+  };
+  for (const chapter of MANUAL_CHAPTERS) walkPair(chapter.intro, `chapter ${chapter.id} intro`);
+  for (const h of HINT_ONLY) walkPair(h.what, `hint-only ${h.id} what`);
+  ok(`(k) ${extraPaths} chapter-intro and hint-bubble arrow paths checked against the copy inventory`);
 }
 
 console.log(failures === 0 ? "MANUAL LINT: ALL PASS" : `MANUAL LINT: ${failures} FAILURES`);

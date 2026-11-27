@@ -47,6 +47,13 @@ export function SpotFocus() {
       window.clearInterval(settleRef.current);
       window.clearTimeout(timer.current);
       alive.current = false;
+      /* The superseded run's RING retires with it (Round 5,
+       * RT5-H5 L1): the prologue used to retire the old run's
+       * timers but never its painting, so when the new request
+       * never drew (a targetless door), the previous ring stayed
+       * painted on a control the user was no longer being shown —
+       * for the rest of its 2.9 s life, or until a pointerdown. */
+      setRing(null);
       const gen = (genRef.current += 1);
       const started = Date.now();
       /* ONE resolver for every chain (Round 4, H5-L1): the poll and

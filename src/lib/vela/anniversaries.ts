@@ -184,10 +184,17 @@ export type UpcomingDate = {
 export function upcomingDates(
   settings: Pick<Settings, "anniversaries" | "children" | "archivedPeople">,
   today: string,
+  /* The surface asking (Round 5, RT5-H4 B5): this reader used to
+   * judge every caller by the Resurface switch, but the Archive
+   * law assigns each surface its own switch — History's card is
+   * governed by showInHistory, exactly as visibleSessions rules
+   * the same surface's sessions. The manual's own switch table
+   * (archivar) says so; the 2.2.45 adjudication that called this
+   * by-design was wrong. Callers on the resurface surface (the
+   * Advisor, Stories) keep the default. */
+  surface: ArchiveSurface = "resurface",
 ): UpcomingDate[] {
-  const archived = cleanArchived(settings.archivedPeople);
-  const hidden = (name?: string) =>
-    Boolean(name) && archived.some((p) => p.name.toLowerCase() === (name as string).toLowerCase() && !p.resurface);
+  const hidden = (name?: string) => Boolean(name) && hiddenIn(settings.archivedPeople, name as string, surface);
   const out: UpcomingDate[] = [];
   for (const a of cleanAnniversaries(settings.anniversaries)) {
     if (hidden(a.personName)) continue;

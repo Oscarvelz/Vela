@@ -102,7 +102,7 @@ export function AnniversariesCard() {
   const anniversaries = cleanAnniversaries(settings.anniversaries);
   const children = cleanChildren(settings.children);
   const today = todayStr();
-  const upcoming = upcomingDates(settings, today);
+  const upcoming = upcomingDates(settings, today, "history");
 
   const [formFor, setFormFor] = useState<Anniversary | "new" | null>(null);
   const [childFormFor, setChildFormFor] = useState<ChildEntry | "new" | null>(null);
