@@ -571,14 +571,14 @@ function numberValue(word: string) {
 }
 
 const DUR_NUM = "\\d+(?:[.,]\\d+)?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty[- ]five|forty|sixty|ninety|un|una|uno|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta y cinco|cuarenta|sesenta|noventa|a couple of|a couple|couple of|un par de|an|a";
-const NOT_DURATION_AFTER = /^\s*(?:later|after|afterwards|before|ago|earlier|despues|antes|mas tarde|from now|de distancia|away|a day|per day|each day|al dia|por dia|drive|flight|trip|meeting|commute|walk|hike|ride|movie|film|pelicula|class|clase|lesson|lecture|concert|concierto|show|nap|siesta|shift|turno|call|llamada|exam|examen|interview|entrevista)\b/;
+const NOT_DURATION_AFTER = /^\s*(?:later|after|afterwards|before|ago|earlier|late|early|of fame|despues|antes|mas tarde|tarde|from now|de distancia|away|a day|per day|each day|al dia|por dia|drive|flight|trip|meeting|commute|walk|hike|ride|movie|film|pelicula|class|clase|lesson|lecture|concert|concierto|show|nap|siesta|shift|turno|call|llamada|exam|examen|interview|entrevista)\b/;
 const SLEPT_BEFORE = /\b(?:slept|sleeping|sleep|napped|napping|durmio|dormi|durmiendo)\s*$/;
 /* A thing that "lasted N hours" lends its length only when the thing
  * is the encounter (Round 4, B4-5): "the meeting lasted 3 hours" and
  * "the movie lasted two hours" state the meeting's and the movie's
  * length — the subject-before-number frame the movie pin never
  * guarded, because its specimen put the number first. */
-const LASTED_SUBJECT_BEFORE = /\b(?:meeting|movie|film|pelicula|show|concert|concierto|class|clase|exam|examen|interview|entrevista|shift|turno|call|llamada|party|fiesta|game|partido|flight|vuelo)\s+(?:lasted|duro|duraron|dura)\s*$/;
+const LASTED_SUBJECT_BEFORE = /\b(?:meeting|movie|film|pelicula|show|concert|concierto|class|clase|exam|examen|interview|entrevista|shift|turno|call|llamada|party|fiesta|game|partido|flight|vuelo|drive|trip|ceremony|ceremonia|viaje|journey)\s+(?:lasted|duro|duraron|dura)\s*$/;
 const NOT_DURATION_BEFORE = /\b(?:hace|after|following|within|every|cada|despues de|tras|during|durante)\s+(?:(?:a|an|the|un|una|el|la)\s+)?$/;
 const WORK_BEFORE = /\b(?:works?|worked|working|trabaj\w+|shift|turno)\s*$/;
 
@@ -623,7 +623,7 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
  * day. The guard is word-agnostic (it judges what FOLLOWS the
  * verdict word), so "epic" and "regular", which carried no guard of
  * their own, are covered by the same door. */
-const VERDICT_OBJECT_AFTER = /^\s+(?:traffic|pizza|weather|dinner|food|movie|film|room|car|dress|condom|quality|service|hotel|flight|trip|game|show|book|song|view|views|conversation|scenery|sunset|back pain|headache|toothache|news|score|exam|concert|class|grade|grades|luck|points?|ideas?|jobs?|questions?|fails?|failures?|hair|days?)\b/;
+const VERDICT_OBJECT_AFTER = /^\s+(?:traffic|pizza|weather|dinner|food|movie|film|room|car|dress|condom|quality|service|hotel|flight|trip|game|show|book|song|view|views|conversation|scenery|sunset|back pain|headache|toothache|news|score|exam|concert|class|grade|grades|luck|points?|ideas?|jobs?|questions?|fails?|failures?|hair|days?|calls?)\b/;
 function verdictAboutOtherThing(folded: string, h: Hit) {
   const before = folded.slice(Math.max(0, h.start - 20), h.start);
   const after = folded.slice(h.end, h.end + 24);
@@ -668,11 +668,16 @@ function ordinalRounds(folded: string, blocked: Span[]) {
     // belongs to that event, not to the encounter (Round 2).
     // Round 4 (B4-4): the rest of life's rounds join — applause,
     // golf, appetizers, interviews.
-    if (/^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres)\b/.test(after)) continue;
+    if (/^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones)\b/.test(after)) continue;
     // A "second time AT" an appointment is that appointment's count
     // (Round 4, B4-4): the guard used to ask only what followed the
     // ordinal, never what the time was spent at.
     if (/^\s*(?:at|en|a)\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital)\b/.test(after)) continue;
+    /* The same appointment reached by GOING (Round 5, B5-4): "my
+     * second time going to the dentist this year" is the dentist's
+     * count — the adjacency the at-guard demanded was one word too
+     * strict. */
+    if (/^\s*going to\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital|work|trabajo)\b/.test(after)) continue;
     if (/^\s*(?:on|en)\s+(?:the\s+|la\s+|el\s+)?(?:menu|list|page|carta|table|mesa)\b/.test(after)) continue;
     if (/^\s*(?:(?:that|que)\s+)?(?:we|i|she|he|they|ever|in|this|that|que|nos|lo|la|me|en|this year|este)\b/.test(after) && !/^\s*(?:was|fue|felt|se sintio|estuvo|lasted|duro)\b/.test(after)) continue;
     const key = (m[1] ?? m[0].split(/\s+/).pop() ?? "").trim();
@@ -710,7 +715,7 @@ const TEST_WORDS = /\b(pregnancy tests?|pruebas? de embarazo|tests? de embarazo)
 /* Round 4 (B4-2): the past frames join — a tally is reported with
  * "last week / la semana pasada / last month", and those were the
  * unframed ones, so the tally's count landed on the encounter. */
-const WEEK_FRAME = /\b(that week|this week|last week|esa semana|esta semana|la semana pasada|per week|por semana|that month|this month|last month|ese mes|este mes|el mes pasado|per month|por mes|that year|this year|last year|ese ano|este ano|el ano pasado)\b/;
+const WEEK_FRAME = /\b(that week|this week|last week|this past week|the past week|the previous week|esa semana|esta semana|la semana pasada|la semana anterior|la semana previa|per week|por semana|that month|this month|last month|the previous month|ese mes|este mes|el mes pasado|el mes anterior|per month|por mes|that year|this year|last year|ese ano|este ano|el ano pasado)\b/;
 
 function sentenceSpans(folded: string): Span[] {
   const out: Span[] = [];
@@ -718,8 +723,15 @@ function sentenceSpans(folded: string): Span[] {
   return out;
 }
 
+/* A phone call's tally is not the encounter's (Round 5, H2
+ * lead 1, convicted at the cure wave): "llame tres veces hace
+ * una semana" carried no encounter signal at all, yet the
+ * anchor door minted a past-dated entry wearing count 3 —
+ * calls are not rounds, in either language. */
+const CALL_EVENT = /\b(?:llam(?:e|o|aron|aba|ando|aste)|called|phoned|llamadas?|phone calls?)\b/;
 function foreignSentence(sentence: string) {
   if (TEST_WORDS.test(sentence) || FOREIGN_SUBJECT.test(sentence)) return true;
+  if (CALL_EVENT.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence)) return true;
   if (WEEK_FRAME.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence)) return true;
   return FOREIGN_FOOD.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence);
 }
@@ -756,7 +768,7 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
   // a count on both sides of it; as bare filler it discards nothing
   // (Round 2: "three times, I mean, twice" filed three).
   let correctionAt = -1;
-  for (const m of matches(/\b(?:no wait|mejor dicho|correction|en realidad)\b/g, folded)) correctionAt = m.index ?? 0;
+  for (const m of matches(/\b(?:no wait|mejor dicho|correction)\b/g, folded)) correctionAt = m.index ?? 0;
   const COUNTISH = /\b\d+\s*(?:times|veces|rounds|rondas)\b|\b(?:once|twice|thrice|una vez|dos veces|tres veces|cuatro veces|cinco veces|two times|three times|four times|five times|two rounds|three rounds)\b/;
   /* "actually" and "perdón" correct under the same two-sided law as
    * "i mean" (Round 3, B3-7): the two readers' correction inventories
@@ -764,8 +776,14 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
    * Round 4 (B4-3): the inventory is kinship.ts's CORRECTION_SRC —
    * "sorry", "digo" and the bare "wait" correct here too, under the
    * same two-sided law (a count on both sides), so filler uses
-   * ("wait for me", "sorry I'm late") discard nothing. */
-  for (const m of matches(new RegExp(`\\b(?:i mean|actually|perdon|sorry|digo|wait|lo siento)\\b`, "g"), folded)) {
+   * ("wait for me", "sorry I'm late") discard nothing.
+   * Round 5 (B5-8): "en realidad" joins the two-sided family — it
+   * sat in the unconditional list above, so a TRAILING "en
+   * realidad" ("tres veces en realidad", pure emphasis, nothing
+   * after it) discarded the only count the words stated. A marker
+   * corrects only when a count follows it; the pregnancy reader's
+   * survivor logic has always judged it so. */
+  for (const m of matches(new RegExp(`\\b(?:i mean|actually|perdon|sorry|digo|wait|lo siento|en realidad)\\b`, "g"), folded)) {
     const at = m.index ?? 0;
     if (COUNTISH.test(folded.slice(0, at)) && COUNTISH.test(folded.slice(at + m[0].length))) correctionAt = Math.max(correctionAt, at);
   }
@@ -774,7 +792,7 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
   // rounds/rondas count governed by a drink noun lends nothing
   // (Round 2).
   const foreignRound = (span: Span) => /(?:round|ronda|rounds|rondas)$/.test(folded.slice(span.start, span.end)) &&
-    /^\s+(?:of|de)\s+(?:drinks?|tragos?|bebidas?|cervezas?|beers?|shots?|copas?|vino|wine|whiskey|tequila|ron|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas)\b/.test(folded.slice(span.end, span.end + 20));
+    /^\s+(?:of|de)\s+(?:drinks?|tragos?|bebidas?|cervezas?|beers?|shots?|copas?|vino|wine|whiskey|tequila|ron|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|chemo|quimioterapia|negotiations|negociaciones)\b/.test(folded.slice(span.end, span.end + 20));
   for (const m of matches(/\b(\d{1,3})\s*(?:times|veces|x|rounds|rondas)\b|\bx\s?(\d)\b/g, folded)) {
     const span = { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
     if (!freeOf(blocked, span) || foreign(span.start) || foreignRound(span)) continue;
@@ -854,7 +872,7 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
   // A round phrase governed by another event — "round two of the
   // boxing match", "la segunda ronda del partido", "otra ronda de
   // tragos" — is that event's round, not the encounter's (Round 2).
-  const EVENT_AFTER = /^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres)\b/;
+  const EVENT_AFTER = /^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones)\b/;
   const againForeign = (span: Span) => foreignRound(span) || EVENT_AFTER.test(folded.slice(span.end, span.end + 26));
   let again = false;
   for (const m of matches(AGAIN_AT, folded)) {
@@ -907,7 +925,7 @@ function findNumericRatings(folded: string): Numeric[] {
     if (value > scale) continue;
     // A fraction scoring a named thing — "the movie was 10/10" —
     // scores that thing, not the night (Round 2).
-    if (/\b(?:movie|film|pelicula|hotel|restaurant|restaurante|game|partido|book|libro|dinner|cena|food|comida|show|service|servicio|concert|concierto|flight|vuelo|meal)\s+(?:was|fue|es|estuvo|era)?\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
+    if (/\b(?:movie|film|pelicula|hotel|hotel room|restaurant|restaurante|game|partido|book|libro|dinner|cena|food|comida|show|service|servicio|concert|concierto|flight|vuelo|meal|massage|masaje)\s+(?:was|fue|es|estuvo|era)?\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
     // A fraction standing after "on" is a date the words state —
     // "we first met back on 10/10" is October 10, not a perfect
     // score (Round 3, B3-3).
@@ -1034,7 +1052,7 @@ function fuzzyHits(folded: string, fuzzy: ReturnType<typeof buildRules>["fuzzy"]
  * brand survives company elsewhere in the entry is judged in
  * readEntry, inside the marker's own clause (RT-V2 B10, RT-V2M M27). */
 const SOLO_STRONG = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b/;
-const SOLO_RE = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b|(?<!guitar |guitarra |piano |violin |bateria |saxo |trompeta |flauta )\bsol[oa]\b(?!\s*(?:una vez|un rato|un momento|un poco|una noche|esta noche|esta manana|esta tarde|ese dia|esa noche|hoy|ayer|anoche|con\b|quiero|queria|fue\b|era\b|para\b|porque\b|eso\b|pienso|piensa|pensaba|pensando|creo|cree|creia|dije|dijo|dice|hablo|habla|de (?:guitarra|piano|violin|bateria|saxo|trompeta|flauta)))|\balone\b/;
+const SOLO_RE = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b|(?<!guitar |guitarra |piano |violin |bateria |saxo |trompeta |flauta )\bsol[oa]\b(?!\s*(?:una vez|un rato|un momento|un poco|una noche|esta noche|esta manana|esta tarde|ese dia|esa noche|hoy|ayer|anoche|con\b|quiero|queria|fue\b|era\b|para\b|porque\b|eso\b|pienso|piensa|pensaba|pensando|creo|cree|creia|dije|dijo|dice|digo|decia|hablo|habla|de (?:guitarra|piano|violin|bateria|saxo|trompeta|flauta)))|\balone\b/;
 const WE_RE = /\b(?:we|us|our|together|nosotros|juntos|lo hicimos|hicimos|fuimos|estuvimos)\b/;
 /** Another person taking part, named or not: in a first-person encounter log, a she/her/he/him
  * on stage IS the partner ("she stimulated me", "I made her finish"). Solo is a conclusion of
@@ -1063,7 +1081,14 @@ const NAME_STOP = new Set(
     // B4-8): "llego tarde" invented a partner named Tarde, "picked
     // up groceries" one named Groceries, "showed up late" one
     // named Late.
-    "tarde temprano late early groceries"
+    "tarde temprano late early groceries " +
+    // Number words and indefinite pronouns are not people either
+    // (Round 5, B5-1): "picked up two pizzas" invented Two,
+    // "slept with someone" invented Someone, "con alguien" one
+    // named Alguien. A person is a name; these are quantities and
+    // placeholders, in both languages.
+    "two three four five six seven eight nine ten eleven twelve uno dos tres cuatro cinco seis siete ocho nueve diez " +
+    "someone somebody anyone alguien nadie"
   ).split(" "),
 );
 
@@ -1359,7 +1384,15 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
      * place is where it was spent. */
     const spentDay = /\b(?:after|despues de|tras)\b[^.;]{0,24}\b(?:day|dia)\b/.test(clause) ||
       /\b(?:long|rough|hard|busy|tough|whole|largo|larga|duro|dura)\s+(?:day|dia)\b/.test(clause);
-    return spentDay || /\b(?:after|despues de|from|back from|coming back from|on the way (?:back )?from|left|leaving|met|meet|meetings?|saw|seen|vimos|vieron|vi|de vuelta de|volviendo de|volvimos de|regrese de|regresamos de|saliendo de|salimos de|shift|turno|jornada)\b/.test(clause);
+    /* A temporal "after" names WHEN, not where-from (Round 5,
+     * B5-6): "after dinner at the hotel" and "after work we went
+     * to the cabin" lost their scenes to the bare governor, though
+     * dinner and work are times, not places departed. The phrase
+     * lifts out before the governors judge; a spent day still
+     * governs through spentDay above, and a meeting point through
+     * "met". */
+    const temporal = clause.replace(/\b(?:after|despues de)\s+(?:dinner|lunch|breakfast|brunch|work|school|class|cenar|comer|almorzar|la cena|la comida|el almuerzo|el trabajo)\b/g, " ");
+    return spentDay || /\b(?:after|despues de|from|back from|coming back from|on the way (?:back )?from|left|leaving|met|meet|meetings?|saw|seen|vimos|vieron|vi|de vuelta de|volviendo de|volvimos de|regrese de|regresamos de|saliendo de|salimos de|shift|turno|jornada)\b/.test(temporal);
   };
   // A place the text only came FROM files no place at all: falling
   // back to it put the encounter at the office after "a rough day at
@@ -1372,11 +1405,21 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
 
   const levels = { intensity: 0, connection: 0, satisfaction: 0, energy: 0 };
   let overall = 0;
+  /* A feeling that describes the DAY is the day's weather, not the
+   * encounter's rating (Round 5, B5-7's root): "fue un dia
+   * tranquilo" states how the day went — the substance filter has
+   * always refused problems on that basis, but the rating the day
+   * word carried ("tranquilo" → energy) survived and minted a
+   * session out of a quiet day. The frame is a copula + article +
+   * day noun standing just before the feeling word. */
+  const dayWeather = (at: number) =>
+    /\b(?:fue|era|es|estuvo|was|were)\s+(?:un|una|a|an)\s+(?:\w+\s+){0,3}?(?:dia|day)\s+(?:\w+\s+){0,2}?$/.test(folded.slice(Math.max(0, at - 36), at));
   const feelings = [...feelingHits, ...fuzzy.filter((h) => h.rule.kind === "rating" || h.rule.kind === "overall")].sort((a, b) => a.start - b.start);
   for (const hit of feelings) {
     const rule = hit.rule;
     if ((rule.kind === "rating" || rule.kind === "multi") && rule.dim && rule.level) {
       if (hit.negated) continue;
+      if (dayWeather(hit.start)) continue;
       // A multi-orgasm claim inside someone else's sentence — "her
       // sister came twice that week to visit" — is not this
       // encounter's rating (RT-V2M M22).
@@ -1404,6 +1447,13 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
     // normal", how she looked, a said good night — scores that thing,
     // not the encounter (RT-V2 B12, RT-V2M M23).
     if (verdictAboutOtherThing(folded, hit)) continue;
+    /* A verdict inside somebody else's sentence is that person's
+     * verdict (Round 5, B5-2): counts, plain ratings and the multi
+     * rule all refuse foreign sentences — the overall loop never
+     * asked, so "her sister had an amazing time" scored HER night. */
+    const vs = sentenceSpans(folded).find((sp) => hit.start >= sp.start && hit.start < sp.end);
+    if (vs && foreignSentence(folded.slice(vs.start, vs.end))) continue;
+    if (dayWeather(hit.start)) continue;
     overall = rule.level; // the last verdict in the text wins ("meh at first, then amazing")
   }
   for (const n of numeric) {
@@ -1429,6 +1479,14 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
    * is the bare "alone" governed by a feel verb, it is no marker. */
   if (soloAt >= 0 && folded.slice(soloAt, soloAt + 5) === "alone" &&
     /\b(?:felt|feel|feeling|feels)\s+(?:so\s+|very\s+|really\s+|all\s+)?$/.test(folded.slice(Math.max(0, soloAt - 16), soloAt))) soloAt = -1;
+  /* The copula twin of the same loneliness (Round 5, B5-7): "I was
+   * alone all day, exhausted" is a day reported, not an act — the
+   * feel-verb guard never saw it because no feel verb stands
+   * there. A copula + a day-frame after the word is the same
+   * statement in the other grammar. */
+  if (soloAt >= 0 && folded.slice(soloAt, soloAt + 5) === "alone" &&
+    /\b(?:was|were|estaba|estuve)\s+(?:so\s+|very\s+|really\s+)?$/.test(folded.slice(Math.max(0, soloAt - 16), soloAt)) &&
+    /^\s+(?:all\s+(?:day|night)|todo\s+el\s+dia|toda\s+la\s+noche)\b/.test(folded.slice(soloAt + 5, soloAt + 28))) soloAt = -1;
   if (SOLO_STRONG.test(folded)) {
     // A strong form (masturbation, by myself, por mi cuenta) brands
     // the encounter only when nobody else takes part anywhere in it:
