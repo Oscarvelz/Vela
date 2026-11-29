@@ -21,7 +21,7 @@ import {
 } from "./cycle";
 import { trackerForPartner, trackerName, visibleTrackers, type CycleTracker } from "./cycle-trackers";
 import { firstOccurrences, longestStreak, sessionsSorted, timeBuckets, topCounts } from "./stats";
-import type { Encounter, QuietMark, QuietThemeId, RatingKey, Session } from "./types";
+import type { QuietMark, QuietThemeId, RatingKey, Session } from "./types";
 import { episodes, explanationFor } from "./quiet";
 import { voiceReading } from "./voices";
 import type { UpcomingDate } from "./anniversaries";
@@ -77,11 +77,6 @@ export type AdvisorReading = {
     partnerName: string;
     gap: { dial: RatingKey | "overall"; his: number; hers: number } | null;
   } | null;
-  /** The encounters (Asesor-Vela line, step 4; integrated 2.2.60):
-   *  counted and the last one, from the same structured data
-   *  Statistics already counts. Absent the parameter, the reading
-   *  reports zero and the card is unchanged. */
-  encounters: { total: number; last: Encounter | null };
 };
 
 function dayDiff(from: string, to: string) {
@@ -95,7 +90,6 @@ export function readAdvisor(
   dates: UpcomingDate[] = [],
   couple?: { partnerName: string; partnerId?: string },
   quiet: QuietMark[] = [],
-  encounters: Encounter[] = [],
 ): AdvisorReading {
   const list = sessionsSorted(sessions);
   const live = visibleTrackers(cycles).filter((tracker) => tracker.starts.length > 0);
@@ -407,10 +401,6 @@ export function readAdvisor(
     }
   }
 
-  const encSorted = encounters
-    .slice()
-    .sort((a, b) => (b.endDate + b.startDate).localeCompare(a.endDate + a.startDate) || b.createdAt - a.createdAt);
-
   return {
     basis: { sessions: list.length, cycles: live.length },
     people,
@@ -422,6 +412,5 @@ export function readAdvisor(
       soon: dates.filter((d) => d.daysUntil >= 1 && d.daysUntil <= 7),
     },
     voices,
-    encounters: { total: encSorted.length, last: encSorted[0] ?? null },
   };
 }
