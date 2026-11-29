@@ -627,6 +627,31 @@ export function reseatOtherClasses(journal: Journal, personId: string): Journal 
   };
 }
 
+/** Does this stored text name her? Identity's own law: case does not
+ * matter, accents do — "Lucia" is not "Lucía", and a longer name
+ * that merely contains hers ("Luciana") is not her either. The name
+ * must stand as its own words, at a non-letter edge on both sides. */
+function namesInWords(text: string | undefined, name: string): boolean {
+  if (!text || !name.trim()) return false;
+  const needle = name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[^\\p{L}])${needle}(?=$|[^\\p{L}])`, "iu").test(text);
+}
+
+/** The stored words a forever-deletion of this name would take
+ * (Oscar's ruling, 2026-11-27: what is deleted is deleted forever,
+ * and forever covers being named in stored words — under its
+ * warning window; nothing happens without notice). The doors show
+ * this count BEFORE anything is deleted; the cascade below takes
+ * exactly what this counts. */
+export function personWordTraces(journal: Journal, name: string): { quiet: number; tests: number } {
+  return {
+    quiet: (journal.quietDays ?? []).filter(
+      (m) => namesInWords(m.custom, name) || namesInWords(m.note, name) || namesInWords(m.themeText, name),
+    ).length,
+    tests: (journal.pregnancyTests ?? []).filter((t) => namesInWords(t.evidence, name)).length,
+  };
+}
+
 /**
  * The Deletion Law's cascade, shared by every door that removes a
  * person (Round 6, RT6-H1 B3): her proposals (hers and those about
@@ -638,6 +663,13 @@ export function reseatOtherClasses(journal: Journal, personId: string): Journal 
  * her tombstone and witness but leave all three trace classes
  * standing, her proposals undecidable, her voice attributed to a
  * non-person, her tracker bound to nobody.
+ *
+ * The stored words that name her fall with her too (Oscar's
+ * ruling, 2026-11-27, RT6-H4 L3): a quiet mark whose own word,
+ * note or theme text names her, and a pregnancy-test record whose
+ * evidence names her, are removed and tombstoned by id — the
+ * Advisor's explained line quoted her quiet word after her
+ * erasure, and her name rode verbatim in exported test evidence.
  */
 export function cascadePersonTraces(
   journal: Journal,
@@ -650,6 +682,10 @@ export function cascadePersonTraces(
   );
   const keptCycles = (journal.settings.cycles ?? []).filter((tr) => !removedTrackers.includes(tr));
   const cycles = keptCycles.length ? keptCycles : [defaultTracker()];
+  const removedMarks = (journal.quietDays ?? []).filter(
+    (m) => namesInWords(m.custom, person.name) || namesInWords(m.note, person.name) || namesInWords(m.themeText, person.name),
+  );
+  const removedTests = (journal.pregnancyTests ?? []).filter((t) => namesInWords(t.evidence, person.name));
   return {
     journal: {
       ...journal,
@@ -657,6 +693,8 @@ export function cascadePersonTraces(
       sessions: journal.sessions.map((s) =>
         s.partnerVoice?.by === person.id ? { ...s, partnerVoice: undefined } : s,
       ),
+      quietDays: (journal.quietDays ?? []).filter((m) => !removedMarks.includes(m)),
+      pregnancyTests: (journal.pregnancyTests ?? []).filter((t) => !removedTests.includes(t)),
       settings: {
         ...journal.settings,
         cycles,
@@ -664,7 +702,12 @@ export function cascadePersonTraces(
         cycleSelected: selectedId(cycles, journal.settings.cycleSelected),
       },
     },
-    tombstones: [...herProposals.map((p) => p.id), ...removedTrackers.map((tr) => trackerTombstone(tr.id))],
+    tombstones: [
+      ...herProposals.map((p) => p.id),
+      ...removedTrackers.map((tr) => trackerTombstone(tr.id)),
+      ...removedMarks.map((m) => m.id),
+      ...removedTests.map((t) => t.id),
+    ],
   };
 }
 
@@ -3046,10 +3089,22 @@ export const useJournal = create<Store>((set, get) => {
           match(draft.picked ?? "") ||
           wordRe.test((draft.text ?? "").toLowerCase()) ||
           Object.values(draft.edits ?? {}).some((e) => typeof e?.partnerName === "string" && match(e.partnerName)));
+      /* The stored words that name her fall too (Oscar's ruling,
+       * 2026-11-27, RT6-H4 L3): quiet marks carrying her name in
+       * their own word, note or theme text, and pregnancy-test
+       * records whose evidence names her — the same classes the
+       * shared cascade takes at the displacement doors, counted for
+       * the warning window by personWordTraces. */
+      const goneMarks = (journal.quietDays ?? []).filter(
+        (m) => namesInWords(m.custom, name) || namesInWords(m.note, name) || namesInWords(m.themeText, name),
+      );
+      const goneTests = (journal.pregnancyTests ?? []).filter((t) => namesInWords(t.evidence, name));
       commit({
         ...journal,
         sessions: renumber(keptSessions),
         encounters: journal.encounters.filter((e) => !goneEncIds.has(e.id)),
+        quietDays: (journal.quietDays ?? []).filter((m) => !goneMarks.includes(m)),
+        pregnancyTests: (journal.pregnancyTests ?? []).filter((t) => !goneTests.includes(t)),
         partners: journal.partners.filter((p) => !match(p)),
         ...(journal.people ? { people: journal.people.filter((p) => p.id !== herId) } : {}),
         ...(journal.proposals ? { proposals: journal.proposals.filter((p) => !herProposals.includes(p)) } : {}),
@@ -3071,6 +3126,8 @@ export const useJournal = create<Store>((set, get) => {
           ...herProposals.map((p) => p.id),
           ...goneAnniversaries.map((a) => a.id),
           ...goneArchived.map((p) => `archived:${partnerKey(p.name)}`),
+          ...goneMarks.map((m) => m.id),
+          ...goneTests.map((t) => t.id),
           ...(draftNamesHer ? ["batchDraft"] : []),
           // The partner-off tombstone: without it, the next merge with a
           // device that still lists her brings her straight back (V4 B4).

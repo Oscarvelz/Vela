@@ -36,6 +36,7 @@ import { selectActiveCycle, useJournal } from "@/lib/vela/store";
 import { MAX_TRACKERS, followsPartner, visibleTrackers, type CycleTracker } from "@/lib/vela/cycle-trackers";
 import { fill, trackerLabel } from "@/lib/vela/cycle-words";
 import { RemovePartnerDialog } from "./remove-partner-dialog";
+import { WordsNotice } from "./words-notice";
 import type { CopyKey } from "@/lib/vela/copy";
 import type { JournalWipe } from "@/lib/vela/types";
 import { cn } from "@/lib/cn";
@@ -466,6 +467,7 @@ function ArchiveSection() {
         }}
       >
         <p className="text-sm leading-relaxed text-dim">{deleteAsk ? fill(t("arcDeleteBody"), { name: deleteAsk.name }) : ""}</p>
+        {deleteAsk ? <WordsNotice name={deleteAsk.name} /> : null}
         <input
           className={fieldClass}
           value={typed}

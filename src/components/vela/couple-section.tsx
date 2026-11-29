@@ -13,6 +13,7 @@ import { signOut } from "@/lib/vela/sync";
 import type { Proposal } from "@/lib/vela/types";
 import { Button, ConfirmDialog, fieldClass } from "./ui";
 import { Hint } from "./hint";
+import { WordsNotice } from "./words-notice";
 import { cn } from "@/lib/cn";
 
 const pinOk = (pin: string) => /^\d{4,6}$/.test(pin);
@@ -295,6 +296,9 @@ function ProposalsInbox({ proposals }: { proposals: Proposal[] }) {
               <div key={p.id} className="rounded-2xl border border-border px-3.5 py-3" data-testid="proposal-row">
                 <p className="text-sm font-medium leading-snug">{title(p)}</p>
                 <p className="mt-0.5 text-xs text-dim">{fill(t("gvProposedBy"), { name: nameOf(p.proposedBy) })}</p>
+                {p.kind === "delete-person" && p.targetLabel ? (
+                  <WordsNotice name={p.targetLabel} className="mt-1.5 text-sm leading-relaxed text-dim" />
+                ) : null}
                 {p.state === "approved" ? (
                   <>
                     <p className="mt-1.5 text-sm leading-relaxed text-dim">
