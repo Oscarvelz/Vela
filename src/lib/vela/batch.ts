@@ -940,10 +940,14 @@ function findNumericRatings(folded: string): Numeric[] {
     if (/\b(?:gave|gives|given|rated|le di|le doy)\s+(?:the\s+|a\s+|el\s+|la\s+)?(?:hotel|motel|resort|restaurant|room|place|bar|movie|film|concert|concierto|flight|vuelo|meal|comida)\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
     add(m.index ?? 0, (m.index ?? 0) + m[0].length, Number(m[1].replace(",", ".")), 5);
   }
-  for (const m of matches(/\b(?:rated?(?: it)?|rating|score|le doy|le di|un)\s+(10|[1-9])\b(?!\s*(?:\/|de|out|times|veces|min|hours?|horas?|am|pm|:|dias?|days?))/g, folded)) {
+  for (const m of matches(/\b(?:rated?(?: it)?|rating|score|le doy|le di|un|a)\s+(10|[1-9])\b(?!\s*(?:\/|de|out|times|veces|min|hours?|horas?|am|pm|:|dias?|days?))/g, folded)) {
     const start = m.index ?? 0;
-    if (/^un\b/.test(m[0]) && !/\b(?:fue|estuvo|es|un)\s*$/.test(folded.slice(Math.max(0, start - 8), start))) continue;
-    add(start, start + m[0].length, Number(m[1]), 10);
+    if (/^(?:un|a)\b/.test(m[0]) && !/(?:fue|estuvo|es|un|was|were|mejor dicho|i mean|digo|doy|di|give it|gave it|actually)\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && !/[,;:]\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && folded.slice(0, start).trim() !== "") continue;
+    // A bare digit reads on the house scale when it fits it: the app
+    // stores 1–5, so «fue un 5» is a five, not a five out of ten.
+    // Digits above the house scale can only be tens («le doy un 8»).
+    const value = Number(m[1]);
+    add(start, start + m[0].length, value, value <= 5 ? 5 : 10);
   }
   return out;
 }
@@ -1458,8 +1462,7 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
   }
   for (const n of numeric) {
     if (n.dim === "overall") {
-      overall = n.level;
-      break;
+      overall = n.level; // the last numeric verdict wins, like the word rules: a correction restates it
     }
   }
   for (const n of numeric) if (n.dim !== "overall") levels[n.dim] = n.level;
@@ -1895,6 +1898,31 @@ export function parseBatch(text: string, now = new Date(), ctx: BatchContext = {
     // naming a partner still reads as a log line and stays.
     .filter((entry) => {
       if (entry.zero) return false;
+      /* Los vetos de la entrada (L17): una proposición negada, deseada,
+         planeada, oída de terceros o vivida por otra persona no es un
+         encuentro del que reporta, aunque nombre pareja, lugar y fecha.
+         El cero dicho en cualquier parte de su propio texto veta igual
+         que el cero contado (B7 vivía solo en el fragmento contado). */
+      const src = fold(entry.source);
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      if (/\b(?:cero|zero)\s+(?:veces|times|rounds|rondas)\b/.test(src)) return false;
+      if (/\b(?:no paso nada|nada paso|no hice nada|no hicimos nada|nothing happened|nothing went on|did nothing|we did nothing)\b/.test(src)) return false;
+      if (/\b(?:dicen que|se dice que|they say|told me that)\b/.test(src)) return false;
+      /* Lo oído veta cuando gobierna la proposición («me contó que
+         estuvo…», «she told me she was…»); cuando introduce un tema
+         («me contó sobre el trabajo misionero», «she told me about
+         the missionary work») el encuentro propio de la línea queda
+         en pie y el contenido oído no archiva como campo: lo juzgan
+         las guardas de cada campo, no este veto (M19a contra L17). */
+      if (/\bme (?:conto|contaron)\b(?! (?:sobre|acerca)\b)/.test(src)) return false;
+      if (/\b(?:she|he) told me\b(?! about\b)/.test(src)) return false;
+      const futureWord = /\b(?:ojala|i hope|i wish|voy a|vamos a|i am going to|i'm going to|planeo|reserve|reserv[eé]|booked|manana|tomorrow)\b/.test(src);
+      const wishVerb = /\b(?:quiero|espero|deseo|i want)\b[^.]{0,40}\b(?:ver|estar|salir|see|be|meet)\b/.test(src);
+      if ((futureWord || wishVerb) && (!entry.dateStated || entry.date > todayIso)) return false;
+      const thirdSubject = /\b(?:mi hermano|mi hermana|my brother|my sister|mi amigo|mi amiga|my friend)\b/.test(src);
+      const thirdVerb = /\b(?:estuvo|tuvo|fue|was with|hooked up)\b/.test(src);
+      const ownVerb = /\b(?:estuve|estuvimos|fuimos|hice|hicimos|i was|we were|we had|i had)\b/.test(src);
+      if (thirdSubject && thirdVerb && !ownVerb) return false;
       // Problems alone are a day's weather, not an encounter: a line
       // carrying only how the day felt ("exhausted and stressed all
       // day", "terrible back pain all day") files no session

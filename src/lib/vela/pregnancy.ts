@@ -45,7 +45,7 @@ export function newTestId(): string {
  * noun list demanded the full "prueba de embarazo" while the
  * result frames were already listening. The article keeps the
  * English school-test reading out. */
-const TEST_NOUN_SRC = "pregnancy tests?|tests? for pregnancy|pruebas? de embarazo|tests? de embarazo|pruebas? caseras? de embarazo|tests? caseros? de embarazo|(?:el|la|un|una)\\s+tests?\\b|examen(?:es)?";
+const TEST_NOUN_SRC = "pregnancy tests?|tests? for pregnancy|pruebas? de embarazo|tests? de embarazo|pruebas? caseras? de embarazo|tests? caseros? de embarazo|(?:el|la|un|una|a|an|the)\\s+(?:tests?|pruebas?)\\b|(?:dos|tres|cuatro|two|three|four|\\d+)\\s+(?:pruebas?|tests?)\\b|examen(?:es)?";
 const TEST_NOUN = new RegExp(`\\b(${TEST_NOUN_SRC})\\b`);
 /* Negation before the fact kills it ("I'm not pregnant", "no estoy…").
  * Straight apostrophe only: fold() straightens the text's apostrophes,
@@ -96,6 +96,10 @@ const OTHER_SUBJECT = new RegExp(`\\b(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUN
  * FOR the sister is the sister's, though the segment before the noun
  * names nobody. */
 const RECIPIENT_AFTER = new RegExp(`\\b(?:for|para|a)\\s+(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})\\b`);
+/* The possessor after the noun owns it too (L17): «la prueba de mi
+ * amiga» is the friend's test — Spanish writes the owner with «de»
+ * where English writes «for» or a Saxon genitive. */
+const POSSESSOR_AFTER = new RegExp(`^\\s*(?:de|of)\\s+(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})\\b`);
 
 const DECLARATIONS: RegExp[] = [
   /\bi(?:'m| am) pregnant\b/,
@@ -149,7 +153,7 @@ const TEST_SHAPED = /^\s*(it|that|this|they|the tests?|the results?|the second|r
 /* Round 3 (P3-9): the display verbs joined the frame — "it showed
  * positive", "it read positive", "marcó positivo" were silence. */
 const RESULT_FRAME = /(?:was|were|is|are|came|turned|result|showed|read|says|fue|fueron|era|eran|salio|salieron|resulto|resultaron|dio|dieron|quedo|quedaron|marco|dice|dicen|mostro|arrojo)\s+(?:back\s+|out\s+)?$|(?:one|two|three|four|five|both|all|una?|dos|tres|cuatro|cinco|ambas|ambos|todas|todos|las|los)\s+$|[:—-]\s*$/;
-const TOTALITY_FOR_RESULT = /\b(both|all|todas|todos|ambas|ambos|las dos|los dos)\s+(?:were\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|was\s+|came\s+back\s+)?(positiv|negativ)|\b(positiv|negativ)[a-z]*\s+(?:both|all|todas|todos|ambas|ambos)\b/;
+const TOTALITY_FOR_RESULT = /\b(both|all|todas|todos|ambas|ambos|las dos|los dos)\s+(?:were\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|was\s+|came\s+back\s+|came\s+out\s+)?(positiv|negativ)|\b(positiv|negativ)[a-z]*\s+(?:both|all|todas|todos|ambas|ambos)\b/;
 
 /** The match's own segment: the text since the last comma or
  * scope-break word. A veto lives and dies inside it (M4). */
@@ -622,6 +626,21 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
          * and the test, and the test is hers. */
         const headBefore = folded.slice(0, nounIndex);
         const clauseSubject = !headBefore.includes(",") && new RegExp(`^\\s*(?:(?:${DETERMINERS_SRC})\\s+(?:${SUBJECT_NOUNS_SRC})|(?:${TITLES.join("|")}))\\b`).test(headBefore);
+        /* El sujeto se hereda sobre la coma cuando la cláusula de la
+           prueba no trae sujeto propio (L17): «mi hermana está
+           embarazada, se hizo una prueba» — el «se hizo» sin sujeto
+           sigue siendo de la hermana. La forma fijada queda a salvo
+           porque su cláusula sí trae sujeto: «she took a test». */
+        const ownSegment = folded.slice(segStart, nounIndex);
+        const headClause = headBefore.split(",")[0];
+        const carrySubject = headBefore.includes(",")
+          && OTHER_SUBJECT.test(headClause)
+          && (!/\b(?:ella|she|yo|me|i)\b/.test(ownSegment)
+            /* Si la cláusula de cabeza predica la condición de la otra
+               («my sister is pregnant, she took a test»), el pronombre
+               la continúa a ella: la herencia manda aunque haya
+               pronombre, porque la frase entera habla de ella. */
+            || /\b(?:is pregnant|esta embarazada|got pregnant|se embarazo|is expecting|esta esperando|quedo embarazada)\b/.test(headClause));
         /* A bare "examen" naming another exam opens no event
          * (Round 5, P5-9): Round 4 admitted the bare noun so "salio
          * positivo el examen" could be heard, and "un examen de
@@ -636,7 +655,7 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
         if (bareExamen && deadExam && !/\b(took|se hizo|hizo|made|got|bought|compro|realizo)\b/.test(folded)) {
           orphans = []; orphanText = ""; dead = true; continue;
         }
-        if (OTHER_SUBJECT.test(beforeNoun) || clauseSubject || RECIPIENT_AFTER.test(afterNoun) || vetoed(folded, nounIndex)) { orphans = []; orphanText = ""; dead = true; continue; }
+        if (OTHER_SUBJECT.test(beforeNoun) || clauseSubject || carrySubject || RECIPIENT_AFTER.test(afterNoun) || POSSESSOR_AFTER.test(afterNoun) || vetoed(folded, nounIndex)) { orphans = []; orphanText = ""; dead = true; continue; }
         dead = false;
         open = { text: clause, results: results.map((r) => ({ ...r, clean: true })), evidence };
         if (!open.results.length && orphans.length) {
