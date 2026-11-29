@@ -3,13 +3,14 @@
    the journal's own patterns suggest, and one fact worth knowing. Every line carries
    its evidence; a section with nothing true to say does not render. The statistics
    below are its receipts — the reading comes from lib/vela/advisor.ts and nowhere else. */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { knownMethod, knownProblem, placeLabel, positionLabel } from "@/lib/vela/catalog";
 import type { CopyKey } from "@/lib/vela/copy";
 import { fill, trackerLabel } from "@/lib/vela/cycle-words";
 import { fmtDate, fmtDuration, fmtShort, todayStr } from "@/lib/vela/dates";
 import { useLang, useT } from "@/lib/vela/i18n";
 import { readAdvisor, type AdvisorLine } from "@/lib/vela/advisor";
+import { ASK_UI, askAdvisor, type AskAnswer } from "@/lib/vela/ask";
 import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } from "@/lib/vela/anniversaries";
 import { partnerPerson } from "@/lib/vela/people";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
@@ -63,11 +64,30 @@ export function AdvisorCard() {
   const coupleMode = useJournal((s) => s.journal.settings.coupleMode);
   const peopleList = useJournal((s) => s.journal.people);
   const quietMarks = useJournal((s) => s.journal.quietDays);
+  const encounters = useJournal((s) => s.journal.encounters);
   const partner = partnerPerson(peopleList);
   const reading = useMemo(
-    () => readAdvisor(sessions, cycles, todayStr(), upcoming, coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined, quietMarks ?? []),
-    [sessions, cycles, upcoming, coupleMode, partner, quietMarks],
+    () => readAdvisor(sessions, cycles, todayStr(), upcoming, coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined, quietMarks ?? [], encounters ?? []),
+    [sessions, cycles, upcoming, coupleMode, partner, quietMarks, encounters],
   );
+
+  /* The question door (Asesor-Vela line, steps 1–5; integrated
+   * 2.2.60): the reader asks in their own words and the gate
+   * answers from the same single reading, or names the exact
+   * frontier — what exists, what is missing, how much. */
+  const [askText, setAskText] = useState("");
+  const [askAnswer, setAskAnswer] = useState<AskAnswer | null>(null);
+  const runAsk = () => {
+    const text = askText.trim();
+    if (!text) return;
+    setAskAnswer(
+      askAdvisor(text, {
+        sessions, cycles, today: todayStr(), dates: upcoming,
+        couple: coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined,
+        quiet: quietMarks ?? [], encounters: encounters ?? [], lang,
+      }),
+    );
+  };
 
   /* The Advisor's voice for the dates (2.1.25): it congratulates the time,
      never the quality of the years, and it always uses the person's name —
@@ -140,7 +160,8 @@ export function AdvisorCard() {
   };
 
   const { people, last, lines, fact, basis, dates, voices } = reading;
-  if (!people.length && !last && !lines.length && !fact && !dates.today.length && !dates.soon.length && !voices) return null;
+  /* The question door stands even when the reading has nothing to publish:
+     a young journal is exactly where the frontier answers belong. */
   // A date that is today is the day's news: the rotating fact stands down.
   const shownFact = dates.today.length ? null : fact;
   const lastSession = last?.session;
@@ -320,6 +341,33 @@ export function AdvisorCard() {
             </span>
           </p>
         </>
+      ) : null}
+
+      <Subhead>{ASK_UI.title[lang]}</Subhead>
+      <div className="mt-2 flex gap-2" data-testid="advisor-ask">
+        <input
+          type="text"
+          value={askText}
+          onChange={(e) => setAskText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") runAsk();
+          }}
+          placeholder={ASK_UI.placeholder[lang]}
+          className="min-w-0 flex-1 rounded-full border border-border bg-surface px-4 py-2 text-sm text-fg placeholder:text-dim"
+        />
+        <button
+          type="button"
+          onClick={runAsk}
+          className="shrink-0 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg active:opacity-80"
+        >
+          {ASK_UI.send[lang]}
+        </button>
+      </div>
+      {askAnswer ? (
+        <p className="mt-2 flex gap-2 text-sm leading-relaxed" data-testid="advisor-ask-answer" data-family={askAnswer.family} data-status={askAnswer.status}>
+          <Sparkle className="mt-0.5 size-3.5 shrink-0 text-accent" />
+          <span className="min-w-0">{askAnswer.text}</span>
+        </p>
       ) : null}
     </Card>
   );
