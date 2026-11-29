@@ -1458,10 +1458,10 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
   }
   const marks = [...(j.quietDays ?? [])].sort((a, b) => a.from.localeCompare(b.from));
   const dstr = (ds: string) => fmtDate(ds, lang);
-  const span = (m: Journal["quietDays"][number]) => dayNum(m.to) - dayNum(m.from) + 1;
-  const rlabel = (m: Journal["quietDays"][number]) => (m.reason === "custom" ? (m.custom ?? s("razón a medida", "custom reason")) : (QUIET_LABEL[m.reason] ? s(QUIET_LABEL[m.reason][0], QUIET_LABEL[m.reason][1]) : m.reason));
-  const range = (m: Journal["quietDays"][number]) => s(`del ${dstr(m.from)} al ${dstr(m.to)}`, `from ${dstr(m.from)} to ${dstr(m.to)}`);
-  const card = (m: Journal["quietDays"][number]) => s(`${range(m)}, por ${rlabel(m)}: ${span(m)} días`, `${range(m)}, for ${rlabel(m)}: ${span(m)} days`);
+  const span = (m: NonNullable<Journal["quietDays"]>[number]) => dayNum(m.to) - dayNum(m.from) + 1;
+  const rlabel = (m: NonNullable<Journal["quietDays"]>[number]) => (m.reason === "custom" ? (m.custom ?? s("razón a medida", "custom reason")) : (QUIET_LABEL[m.reason] ? s(QUIET_LABEL[m.reason][0], QUIET_LABEL[m.reason][1]) : m.reason));
+  const range = (m: NonNullable<Journal["quietDays"]>[number]) => s(`del ${dstr(m.from)} al ${dstr(m.to)}`, `from ${dstr(m.from)} to ${dstr(m.to)}`);
+  const card = (m: NonNullable<Journal["quietDays"]>[number]) => s(`${range(m)}, por ${rlabel(m)}: ${span(m)} días`, `${range(m)}, for ${rlabel(m)}: ${span(m)} days`);
   if (!marks.length) {
     return ans("L12", s("El diario no trae ninguna marca de días quietos.", "The journal carries no quiet-day mark: none is stored."));
   }
@@ -2598,7 +2598,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
       "The future is not in the journal: sessions are logged when they happen, so there is no stored count for that future day.",
     ));
   }
-  if (rel && !isComparison(q, raw, j) && !(relDayMentions(q, today).length >= 2 && has(q, " mas ", " more ", "que", "than", "como", " as "))) {
+  if (rel?.kind === "win" && !isComparison(q, raw, j) && !(relDayMentions(q, today).length >= 2 && has(q, " mas ", " more ", "que", "than", "como", " as "))) {
     const countIntent = has(q, "cuantas", "cuantos", "how many", "hubo", "was there", "were there", "alguna sesion", "any session", "hay alguna") ||
       /* La forma corta («¿Sesiones ayer?») pide el conteo por elipsis:
          nombra las sesiones y la ventana, y ningún campo. */
