@@ -27,7 +27,13 @@ export function newQuietId(): string {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function cleanQuietMarks(raw: unknown): QuietMark[] {
+/** The gate's raw material (Round 6, RT6-H3 B1): cleaned and
+ * deduped by id, but NOT yet resolved — the gate must judge
+ * tombstones against the marks they name BEFORE the resolver
+ * unions or splits anything, the same order the merge keeps.
+ * cleanQuietMarks below remains the resolved form every other
+ * caller reads. */
+export function cleanQuietMarksRaw(raw: unknown): QuietMark[] {
   if (!Array.isArray(raw)) return [];
   const out: QuietMark[] = [];
   for (const item of raw) {
@@ -59,8 +65,18 @@ export function cleanQuietMarks(raw: unknown): QuietMark[] {
     const s = (m.updatedAt ?? m.createdAt) - (prev.updatedAt ?? prev.createdAt);
     if (s > 0 || (s === 0 && JSON.stringify(m) > JSON.stringify(prev))) byId.set(m.id, m);
   }
-  return resolveQuietOverlaps([...byId.values()]);
+  return [...byId.values()];
 }
+
+export function cleanQuietMarks(raw: unknown): QuietMark[] {
+  return resolveQuietOverlaps(cleanQuietMarksRaw(raw));
+}
+
+/* Code units break every tie in this module (Round 6, RT6-H6
+ * B7): localeCompare was the merge machinery's only locale law,
+ * and it names a different overlap owner than every sibling law
+ * on the same strings (Danish "aa" alone flips it). */
+const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /* One day, one name — at EVERY door (Round 5, RT5-H3 B4).
  * saveQuietMark has always enforced it at the writing door: a
@@ -89,7 +105,7 @@ export function resolveQuietOverlaps(marks: QuietMark[]): QuietMark[] {
   for (const m of marks) byName.set(nameKey(m), [...(byName.get(nameKey(m)) ?? []), m]);
   const unioned: QuietMark[] = [];
   for (const group of byName.values()) {
-    const sorted = [...group].sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id));
+    const sorted = [...group].sort((a, b) => cmpStr(a.from, b.from) || cmpStr(a.id, b.id));
     for (const m of sorted) {
       const prev = unioned[unioned.length - 1];
       if (prev && nameKey(prev) === nameKey(m) && m.from <= prev.to) {
@@ -112,8 +128,16 @@ export function resolveQuietOverlaps(marks: QuietMark[]): QuietMark[] {
    * the write door's trim/split, in edit-stamp order. */
   const ordered = [...unioned].sort((a, b) => {
     const s = (a.updatedAt ?? a.createdAt) - (b.updatedAt ?? b.createdAt);
-    return s !== 0 ? s : JSON.stringify(a).localeCompare(JSON.stringify(b));
+    return s !== 0 ? s : cmpStr(JSON.stringify(a), JSON.stringify(b));
   });
+  /* A split's right piece takes a derived id — and never one
+   * already in use (Round 6, RT6-H3 B2): a stored mark may
+   * literally carry the id a split would derive, and two marks
+   * under one id are conflated by every by-id door downstream,
+   * the next load's dedupe silently deleting a span. The minted
+   * id walks "~" until it is free; the walk depends only on the
+   * input set, so every device derives the same piece. */
+  const usedIds = new Set(unioned.map((m) => m.id));
   let out: QuietMark[] = [];
   for (const mark of ordered) {
     const kept: QuietMark[] = [];
@@ -123,12 +147,17 @@ export function resolveQuietOverlaps(marks: QuietMark[]): QuietMark[] {
         continue;
       }
       if (old.from < mark.from) kept.push({ ...old, to: addDays(mark.from, -1) });
-      if (old.to > mark.to) kept.push({ ...old, id: `${old.id}~${addDays(mark.to, 1)}`, from: addDays(mark.to, 1) });
+      if (old.to > mark.to) {
+        let pieceId = `${old.id}~${addDays(mark.to, 1)}`;
+        while (usedIds.has(pieceId)) pieceId += "~";
+        usedIds.add(pieceId);
+        kept.push({ ...old, id: pieceId, from: addDays(mark.to, 1) });
+      }
     }
     kept.push(mark);
     out = kept;
   }
-  return out.sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id));
+  return out.sort((a, b) => cmpStr(a.from, b.from) || cmpStr(a.id, b.id));
 }
 
 function dayDiff(from: string, to: string) {

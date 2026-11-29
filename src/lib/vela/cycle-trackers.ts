@@ -105,19 +105,30 @@ export function asLegacyCycle(tracker: CycleSettings): CycleSettings {
 export function cleanTrackers(rawCycles: unknown, rawLegacy: unknown): CycleTracker[] {
   const list = Array.isArray(rawCycles) ? rawCycles.filter((item) => item && typeof item === "object") : [];
   if (!list.length) return [{ ...cleanTracker(rawLegacy, FIRST_TRACKER_ID), id: FIRST_TRACKER_ID }];
+  const cleaned = list.map((item, index) => cleanTracker(item, index === 0 ? FIRST_TRACKER_ID : `c${index + 1}`));
+  /* The rename answers to EVERY id in the list, not only the ones
+   * already seen (Round 6, RT6-H3 B3): checking `seen` alone let a
+   * duplicate take the exact id a later tracker legitimately owns
+   * ("abcx" minted for Lucía's copy of "abc", Sofía's real "abcx"
+   * pushed to "abcxx") — and the seats depended on list order, so
+   * two devices gating the same set minted different identities
+   * for the same people. */
+  const everyId = new Set(cleaned.map((t) => t.id));
   const seen = new Set<string>();
   const out: CycleTracker[] = [];
-  list.forEach((item, index) => {
-    const tracker = cleanTracker(item, index === 0 ? FIRST_TRACKER_ID : `c${index + 1}`);
+  cleaned.forEach((tracker) => {
     // Duplicates are renamed INSIDE the validity band: the old "x"
     // suffix pushed a 40-char id to 41, the next gate pass rejected
     // it and renamed by index — ids and order shifted between passes
     // and the cleaner was not idempotent (RT2-H6-8). Truncating the
     // base to fit the suffix keeps every pass stable.
     let id = tracker.id;
-    for (let n = 1; seen.has(id); n += 1) {
-      const suffix = n === 1 ? "x" : `x${n}`;
-      id = tracker.id.slice(0, 40 - suffix.length) + suffix;
+    if (seen.has(id)) {
+      for (let n = 1; ; n += 1) {
+        const suffix = n === 1 ? "x" : `x${n}`;
+        const candidate = tracker.id.slice(0, 40 - suffix.length) + suffix;
+        if (!seen.has(candidate) && !everyId.has(candidate)) { id = candidate; break; }
+      }
     }
     seen.add(id);
     out.push(id === tracker.id ? tracker : { ...tracker, id });

@@ -10,7 +10,7 @@ import { renumber, sessionsSorted, type CompareMode } from "./stats";
 import { cleanMuted } from "./stories";
 import { cleanAnniversaries, cleanArchived, cleanChildren, dedupeById } from "./anniversaries";
 import { cleanPeople, cleanProposals, mergePeople, newPersonId, newProposalId, reseatPersonId, reseatRecordId, PROPOSAL_TTL_MS, WIPE_COOLING_MS } from "./people";
-import { cleanQuietMarks, newQuietId, resolveQuietOverlaps } from "./quiet";
+import { cleanQuietMarks, cleanQuietMarksRaw, newQuietId, resolveQuietOverlaps } from "./quiet";
 import { cleanPregnancyTests, newTestId } from "./pregnancy";
 import { runMigrations } from "./migrations";
 import type { Anniversary, ChildEntry, Draft, Encounter, Journal, JournalWipe, Person, PregnancyTestEvent, Profile, Proposal, QuietMark, Session, Settings, SpeakAs, TabId } from "./types";
@@ -488,7 +488,25 @@ export function journalFromUnknown(raw: unknown, language: Lang = readLang()): J
     const housed = attachOrphans(liveSessions, liveEncounters, encounterCut);
     const cleanedPeople = cleanPeople(peopleRaw);
     const liveProposals = cleanProposals(proposalsSource, cleanedPeople).filter((p) => !(deletedMap[p.id] >= p.proposedAt));
-    const liveQuiet = cleanQuietMarks(quietSource).filter((m) => !(deletedMap[m.id] >= (m.updatedAt ?? m.createdAt)));
+    /* Quiet tombstones are judged against the marks they NAME,
+     * before the resolver unions or splits anything (Round 6,
+     * RT6-H3 B1) — the merge's lawful order. Judged after
+     * resolution, a tombstoned mark unioned into a live neighbour
+     * resurrected its deleted days inside the winner's span, and
+     * a tombstoned union winner condemned the whole union,
+     * destroying days that were never deleted. The resolved
+     * output is judged once more, so a derived split piece is
+     * answered for under its own id. And an id the resolution
+     * absorbs is tombstoned at its own stamp (RT6-H6 B1): the
+     * union's winner carries its span, and the tombstone is what
+     * keeps a stale copy from resurrecting the absorbed mark. */
+    const rawQuiet = cleanQuietMarksRaw(quietSource);
+    const judgedQuiet = rawQuiet.filter((m) => !(deletedMap[m.id] >= (m.updatedAt ?? m.createdAt)));
+    const liveQuiet = resolveQuietOverlaps(judgedQuiet).filter((m) => !(deletedMap[m.id] >= (m.updatedAt ?? m.createdAt)));
+    const quietOutIds = new Set(liveQuiet.map((m) => m.id));
+    for (const m of rawQuiet) {
+      if (!quietOutIds.has(m.id)) setStamp(deletedMap, m.id, Math.max(deletedMap[m.id] ?? 0, m.updatedAt ?? m.createdAt));
+    }
     const liveTests = cleanPregnancyTests(testsSource).filter((t) => !(deletedMap[t.id] >= t.createdAt));
     if (settings.anniversaries) settings.anniversaries = settings.anniversaries.filter((a) => !(deletedMap[a.id] >= (a.updatedAt ?? a.createdAt)));
     if (settings.children) settings.children = settings.children.filter((c) => !(deletedMap[c.id] >= (c.updatedAt ?? c.createdAt)));
@@ -1254,8 +1272,20 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
       }
       const merged = [...byId.values()].filter((m) => !(deleted[m.id] >= (m.updatedAt ?? m.createdAt)) && !(wipeStamp > 0 && m.createdAt <= wipeStamp));
       /* The union re-applies the one-day-one-name law the
-       * writing door and the gate both keep (Round 5, RT5-H3 B4). */
-      return { quietDays: resolveQuietOverlaps(merged) };
+       * writing door and the gate both keep (Round 5, RT5-H3 B4).
+       * The resolved output is judged once more under its own
+       * ids, and an id the resolution absorbs is tombstoned at
+       * its own stamp (Round 6, RT6-H6 B1): without the record,
+       * a device that never saw the resolution re-offers the
+       * absorbed mark as new life and undoes the edit it lost —
+       * the tracker and people merges have guarded exactly this
+       * failure since their own rounds. */
+      const resolved = resolveQuietOverlaps(merged).filter((m) => !(deleted[m.id] >= (m.updatedAt ?? m.createdAt)) && !(wipeStamp > 0 && m.createdAt <= wipeStamp));
+      const outIds = new Set(resolved.map((m) => m.id));
+      for (const m of merged) {
+        if (!outIds.has(m.id)) setStamp(deleted, m.id, Math.max(deleted[m.id] ?? 0, m.updatedAt ?? m.createdAt));
+      }
+      return { quietDays: resolved };
     })(),
     // Pregnancy tests union by id (2.2.7): stated events never edit each
     // other, so the union is the whole merge; a tombstone still wins.
