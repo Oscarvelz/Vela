@@ -1,7 +1,10 @@
 /* Executes a manual «Ver en la app» jump: waits patiently for the target
  * control to exist on the new screen, scrolls it into view, and draws the
  * ring over it for ~2.8 s. The ring is an overlay — the element's own
- * styles are never touched — and it dies on the first tap or scroll.
+ * styles are never touched — and it dies on the first pointerdown
+ * anywhere (a scroll does not dismiss it: the settle snaps re-seat
+ * the ring on the living control instead — Round 6, H5-L2: the
+ * header once claimed scroll killed it; only the tap does).
  *
  * The ring is drawn only once the target's rect has SETTLED — two
  * consecutive measurements that agree — because a fold glide (460 ms)

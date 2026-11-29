@@ -88,7 +88,7 @@ export function readAdvisor(
   cycles: CycleTracker[],
   today = todayStr(),
   dates: UpcomingDate[] = [],
-  couple?: { partnerName: string },
+  couple?: { partnerName: string; partnerId?: string },
   quiet: QuietMark[] = [],
 ): AdvisorReading {
   const list = sessionsSorted(sessions);
@@ -387,7 +387,10 @@ export function readAdvisor(
   /* ── The two voices: only in couple mode, only above real evidence ────── */
   let voices: AdvisorReading["voices"] = null;
   if (couple) {
-    const reading = voiceReading(list);
+    /* The reading is scoped to HER voice (Round 6, H4-B1): the
+     * name printed on the block is hers, so the numbers must be —
+     * a previous partner's voiced sessions are not hers to wear. */
+    const reading = voiceReading(list, { id: couple.partnerId, name: couple.partnerName });
     if (reading && reading.paired >= 4) {
       voices = {
         paired: reading.paired,

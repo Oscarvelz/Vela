@@ -65,7 +65,7 @@ export function AdvisorCard() {
   const quietMarks = useJournal((s) => s.journal.quietDays);
   const partner = partnerPerson(peopleList);
   const reading = useMemo(
-    () => readAdvisor(sessions, cycles, todayStr(), upcoming, coupleMode && partner ? { partnerName: partner.name } : undefined, quietMarks ?? []),
+    () => readAdvisor(sessions, cycles, todayStr(), upcoming, coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined, quietMarks ?? []),
     [sessions, cycles, upcoming, coupleMode, partner, quietMarks],
   );
 

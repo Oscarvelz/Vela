@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { MANUAL_CHAPTERS, MANUAL_TOPICS, HINT_ONLY, LINKS, findTopic, findHint, type Topic } from "../src/lib/vela/manual";
 import { STR } from "../src/lib/vela/copy";
+import { SECTION_CLUSTER } from "../src/lib/vela/settings-clusters";
 
 const SRC = join(process.cwd(), "src");
 let failures = 0;
@@ -263,7 +264,34 @@ console.log(`(g) copy keys EN=${enKeys.length} ES=${esKeys.length}, mn keys=${en
   };
   for (const chapter of MANUAL_CHAPTERS) walkPair(chapter.intro, `chapter ${chapter.id} intro`);
   for (const h of HINT_ONLY) walkPair(h.what, `hint-only ${h.id} what`);
-  ok(`(k) ${extraPaths} chapter-intro and hint-bubble arrow paths checked against the copy inventory`);
+  /* Round 6 (H5-L1): the census opens the last two shut
+   * containers — chapter TITLES and the HINT_ONLY bubbles'
+   * whatAlt pairs. Both were verified empty of arrow paths by
+   * hand; a census that never walks them is how the next one
+   * would slip in unwatched. */
+  for (const chapter of MANUAL_CHAPTERS) walkPair(chapter.title, `chapter ${chapter.id} title`);
+  for (const h of HINT_ONLY) if (h.whatAlt) walkPair(h.whatAlt, `hint-only ${h.id} whatAlt`);
+  ok(`(k) ${extraPaths} chapter-intro/title and hint-bubble arrow paths checked against the copy inventory`);
+  // (l) The cluster census (Round 6, H5): SECTION_CLUSTER once
+  // claimed fourteen sections and listed twelve — manual and
+  // android were missing, and the el-manual topic's own door
+  // fell through the map silently. The map must cover every
+  // section a manual door can name, and exactly the fourteen
+  // sections the Settings screen renders.
+  const clusterKeys = Object.keys(SECTION_CLUSTER);
+  if (clusterKeys.length !== 14) fail(`(l) SECTION_CLUSTER lists ${clusterKeys.length} sections, expected 14`);
+  for (const id of ["manual", "android"]) {
+    if (SECTION_CLUSTER[id] !== "cl-help") fail(`(l) section ${id} must live under cl-help`);
+  }
+  let doorSections = 0;
+  for (const topic of MANUAL_TOPICS) {
+    const s = topic.go?.settings;
+    if (s) {
+      doorSections += 1;
+      if (!(s in SECTION_CLUSTER)) fail(`(l) topic ${topic.id} door names section "${s}", absent from SECTION_CLUSTER`);
+    }
+  }
+  ok(`(l) cluster census: ${clusterKeys.length} sections mapped, ${doorSections} manual doors covered`);
 }
 
 console.log(failures === 0 ? "MANUAL LINT: ALL PASS" : `MANUAL LINT: ${failures} FAILURES`);

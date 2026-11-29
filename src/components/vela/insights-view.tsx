@@ -43,17 +43,29 @@ function TwoVoicesCard({ sessions }: { sessions: Session[] }) {
   const coupleMode = useJournal((s) => s.journal.settings.coupleMode);
   const people = useJournal((s) => s.journal.people);
   const profileName = useJournal((s) => s.journal.profile?.displayName ?? "");
-  const reading = useMemo(() => voiceReading(sessions), [sessions]);
+  const partner = partnerPerson(people);
+  /* The card speaks for the CURRENT partner (Round 6, H4-B1): the
+   * reading is scoped to her voice, so a previous partner's
+   * moments never wear her name here either. */
+  const reading = useMemo(
+    () => voiceReading(sessions, partner ? { id: partner.id, name: partner.name } : undefined),
+    [sessions, partner],
+  );
   if (!coupleMode || !reading) return null;
   const hisName = ownerPerson(people)?.name ?? profileName;
-  const herName = partnerPerson(people)?.name ?? "";
+  const herName = partner?.name ?? "";
   const rows = reading.rows.filter((row) => row.both > 0);
   if (!rows.length) return null;
+  /* The agreement sentence reports OVERALL agreements, so its
+   * denominator is the overall row's own both (Round 6, H4-B2) —
+   * never the filtered list's first row, which is another dial's
+   * count whenever the overall row was filtered out. */
+  const overallRow = reading.rows.find((row) => row.dial === "overall");
   return (
     <Card className="ag-glass min-w-0 overflow-hidden" data-testid="two-voices-card" data-spot="two-voices">
       <h2 className="font-display text-2xl">{t("tvTitle")} <Hint topic="las-dos-voces" compact /></h2>
       <p className="mt-1 text-sm leading-relaxed text-dim">
-        {fill(t("tvLead"), { n: reading.paired })} {fill(t("tvSame"), { k: reading.sameOverall, n: rows[0].both })}
+        {fill(t("tvLead"), { n: reading.paired })} {fill(t("tvSame"), { k: reading.sameOverall, n: overallRow?.both ?? 0 })}
       </p>
       <div className="mt-3 space-y-3.5">
         {rows.map((row) => (
