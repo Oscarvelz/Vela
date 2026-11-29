@@ -313,8 +313,10 @@ export const WEEKDAYS: Record<string, number> = {
 
 export const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
-  fifteen: 15, twenty: 20, thirty: 30, forty: 40, "forty-five": 45, "forty five": 45, sixty: 60, ninety: 90,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+  twenty: 20, thirty: 30, forty: 40, "forty-five": 45, "forty five": 45, sixty: 60, ninety: 90,
   un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
-  quince: 15, veinte: 20, treinta: 30, cuarenta: 40, "cuarenta y cinco": 45, sesenta: 60, noventa: 90,
+  trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+  veinte: 20, treinta: 30, cuarenta: 40, "cuarenta y cinco": 45, sesenta: 60, noventa: 90,
   a: 1, an: 1, couple: 2, "a couple": 2, "a couple of": 2, par: 2, "un par de": 2,
 };

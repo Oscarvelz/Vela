@@ -28,7 +28,7 @@ import {
   WEEKDAYS,
   type Rule,
 } from "./batch-lexicon";
-import { DETERMINERS_SRC, RELATIONS_SRC } from "./kinship";
+import { DETERMINERS_SRC, RELATIONS_SRC, TITLES } from "./kinship";
 
 export type BatchEntry = {
   title: string;
@@ -578,7 +578,7 @@ const SLEPT_BEFORE = /\b(?:slept|sleeping|sleep|napped|napping|durmio|dormi|durm
  * "the movie lasted two hours" state the meeting's and the movie's
  * length — the subject-before-number frame the movie pin never
  * guarded, because its specimen put the number first. */
-const LASTED_SUBJECT_BEFORE = /\b(?:meeting|movie|film|pelicula|show|concert|concierto|class|clase|exam|examen|interview|entrevista|shift|turno|call|llamada|party|fiesta|game|partido|flight|vuelo|drive|trip|ceremony|ceremonia|viaje|journey)\s+(?:lasted|duro|duraron|dura)\s*$/;
+const LASTED_SUBJECT_BEFORE = /\b(?:meeting|movie|film|pelicula|show|concert|concierto|class|clase|exam|examen|interview|entrevista|shift|turno|call|llamada|party|fiesta|game|partido|flight|vuelo|drive|trip|ceremony|ceremonia|viaje|journey|commute|trayecto)\s+(?:lasted|duro|duraron|dura)\s*$/;
 const NOT_DURATION_BEFORE = /\b(?:hace|after|following|within|every|cada|despues de|tras|during|durante)\s+(?:(?:a|an|the|un|una|el|la)\s+)?$/;
 const WORK_BEFORE = /\b(?:works?|worked|working|trabaj\w+|shift|turno)\s*$/;
 
@@ -668,16 +668,16 @@ function ordinalRounds(folded: string, blocked: Span[]) {
     // belongs to that event, not to the encounter (Round 2).
     // Round 4 (B4-4): the rest of life's rounds join — applause,
     // golf, appetizers, interviews.
-    if (/^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones)\b/.test(after)) continue;
+    if (/^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones|antibiotics|antibioticos)\b/.test(after)) continue;
     // A "second time AT" an appointment is that appointment's count
     // (Round 4, B4-4): the guard used to ask only what followed the
     // ordinal, never what the time was spent at.
-    if (/^\s*(?:at|en|a)\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital)\b/.test(after)) continue;
+    if (/^\s*(?:at|en|a)\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital|church|iglesia)\b/.test(after)) continue;
     /* The same appointment reached by GOING (Round 5, B5-4): "my
      * second time going to the dentist this year" is the dentist's
      * count — the adjacency the at-guard demanded was one word too
      * strict. */
-    if (/^\s*going to\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital|work|trabajo)\b/.test(after)) continue;
+    if (/^\s*going to\s+(?:the\s+|la\s+|el\s+)?(?:dentist|dentista|doctor|medico|school|escuela|gym|gimnasio|clinic|clinica|hospital|work|trabajo|church|iglesia)\b/.test(after)) continue;
     if (/^\s*(?:on|en)\s+(?:the\s+|la\s+|el\s+)?(?:menu|list|page|carta|table|mesa)\b/.test(after)) continue;
     if (/^\s*(?:(?:that|que)\s+)?(?:we|i|she|he|they|ever|in|this|that|que|nos|lo|la|me|en|this year|este)\b/.test(after) && !/^\s*(?:was|fue|felt|se sintio|estuvo|lasted|duro)\b/.test(after)) continue;
     const key = (m[1] ?? m[0].split(/\s+/).pop() ?? "").trim();
@@ -706,7 +706,13 @@ function ordinalRounds(folded: string, blocked: Span[]) {
  * calls lent their counts to the encounter. `parents|padres` and
  * the team phrases ride along: a plural subject with no singular
  * relation word. */
-const FOREIGN_SUBJECT = new RegExp(`\\b(?:(?:${DETERMINERS_SRC})\\s+(?:${RELATIONS_SRC}|parents|padres)\\b|the team|el equipo)\\b`);
+/* Round 6 (BT-B): the determiner arm alone left the bare subject
+ * standing: "Mom had an amazing time" opened its sentence with no
+ * determiner, so the verdict loop scored HER night on the
+ * encounter. A sentence that OPENS with a bare relation or title
+ * is that person's sentence — the same clause-initial arm the
+ * pregnancy doors carry. */
+const FOREIGN_SUBJECT = new RegExp(`\\b(?:(?:${DETERMINERS_SRC})\\s+(?:${RELATIONS_SRC}|parents|padres)\\b|the team|el equipo)\\b|^\\s*(?:${RELATIONS_SRC}|${TITLES.join("|")})\\b`);
 const FOREIGN_FOOD = /\b(eaten|ate|eating|dinner|lunch|breakfast|brunch|comimos|cenamos|almorzamos|comiendo|cenando|comer|comida|restaurant|restaurante)\b/;
 const ENCOUNTER_SIGNAL = /\b(condom|condon|pill|pastilla|hotel|motel|bed|cama|shower|ducha|car|carro|couch|sofa|sex|sexo|love|hicimos|fuimos|tuvimos|did it|made love|hooked up|solo|alone)\b/;
 const TEST_WORDS = /\b(pregnancy tests?|pruebas? de embarazo|tests? de embarazo)\b/;
@@ -729,9 +735,23 @@ function sentenceSpans(folded: string): Span[] {
  * anchor door minted a past-dated entry wearing count 3 —
  * calls are not rounds, in either language. */
 const CALL_EVENT = /\b(?:llam(?:e|o|aron|aba|ando|aste)|called|phoned|llamadas?|phone calls?)\b/;
+const CALL_VERB = /\b(?:llam(?:e|o|aron|aba|ando|aste)|called|phoned)\b/;
+/* Round 6 (BT-C): two seams in the call law. (1) A PLACE signal
+ * rescued the tally — "she called three times from the car" let
+ * the car stand as encounter evidence, but a place is the call's
+ * circumstance, not the encounter's act: only ACT signals rescue
+ * a call tally now. (2) The noun arm poisoned the encounter's own
+ * sentence — "una llamada nos interrumpio" made the encounter
+ * foreign to itself and refused its stated count. A call named by
+ * noun alone is an event of its own only when the encounter does
+ * not anchor the sentence; inside the encounter's sentence it is
+ * an aside. */
+const ENCOUNTER_ACT = /\b(condom|condon|pill|pastilla|sex|sexo|love|hicimos|fuimos|tuvimos|did it|made love|hooked up|solo|alone)\b/;
+const ENCOUNTER_ANCHOR = new RegExp(`(?:${ENCOUNTER_ACT.source})|\\b(?:con|with)\\s+[a-z]+\\b`);
 function foreignSentence(sentence: string) {
   if (TEST_WORDS.test(sentence) || FOREIGN_SUBJECT.test(sentence)) return true;
-  if (CALL_EVENT.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence)) return true;
+  if (CALL_VERB.test(sentence) && !ENCOUNTER_ACT.test(sentence)) return true;
+  if (!CALL_VERB.test(sentence) && CALL_EVENT.test(sentence) && !ENCOUNTER_ANCHOR.test(sentence)) return true;
   if (WEEK_FRAME.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence)) return true;
   return FOREIGN_FOOD.test(sentence) && !ENCOUNTER_SIGNAL.test(sentence);
 }
@@ -792,7 +812,7 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
   // rounds/rondas count governed by a drink noun lends nothing
   // (Round 2).
   const foreignRound = (span: Span) => /(?:round|ronda|rounds|rondas)$/.test(folded.slice(span.start, span.end)) &&
-    /^\s+(?:of|de)\s+(?:drinks?|tragos?|bebidas?|cervezas?|beers?|shots?|copas?|vino|wine|whiskey|tequila|ron|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|chemo|quimioterapia|negotiations|negociaciones)\b/.test(folded.slice(span.end, span.end + 20));
+    /^\s+(?:of|de)\s+(?:drinks?|tragos?|bebidas?|cervezas?|beers?|shots?|copas?|vino|wine|whiskey|tequila|ron|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|chemo|quimioterapia|negotiations|negociaciones|antibiotics|antibioticos)\b/.test(folded.slice(span.end, span.end + 20));
   for (const m of matches(/\b(\d{1,3})\s*(?:times|veces|x|rounds|rondas)\b|\bx\s?(\d)\b/g, folded)) {
     const span = { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
     if (!freeOf(blocked, span) || foreign(span.start) || foreignRound(span)) continue;
@@ -872,7 +892,7 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
   // A round phrase governed by another event — "round two of the
   // boxing match", "la segunda ronda del partido", "otra ronda de
   // tragos" — is that event's round, not the encounter's (Round 2).
-  const EVENT_AFTER = /^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones)\b/;
+  const EVENT_AFTER = /^\s*(?:of|de|del)\s+(?:the\s+|la\s+|el\s+)?(?:\w+\s+)?(?:fight|match|game|partido|pelea|combate|juego|tournament|torneo|playoffs|championship|campeonato|league|liga|season|temporada|applause|aplausos|golf|appetizers|aperitivos|interviews|entrevistas|desserts|postres|chemo|quimioterapia|negotiations|negociaciones|antibiotics|antibioticos)\b/;
   const againForeign = (span: Span) => foreignRound(span) || EVENT_AFTER.test(folded.slice(span.end, span.end + 26));
   let again = false;
   for (const m of matches(AGAIN_AT, folded)) {
@@ -925,7 +945,7 @@ function findNumericRatings(folded: string): Numeric[] {
     if (value > scale) continue;
     // A fraction scoring a named thing — "the movie was 10/10" —
     // scores that thing, not the night (Round 2).
-    if (/\b(?:movie|film|pelicula|hotel|hotel room|restaurant|restaurante|game|partido|book|libro|dinner|cena|food|comida|show|service|servicio|concert|concierto|flight|vuelo|meal|massage|masaje)\s+(?:was|fue|es|estuvo|era)?\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
+    if (/\b(?:movie|film|pelicula|hotel|hotel room|room|cuarto|habitacion|restaurant|restaurante|game|partido|book|libro|dinner|cena|food|comida|show|service|servicio|concert|concierto|flight|vuelo|meal|massage|masaje)\s+(?:was|fue|es|estuvo|era)?\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
     // A fraction standing after "on" is a date the words state —
     // "we first met back on 10/10" is October 10, not a perfect
     // score (Round 3, B3-3).
@@ -1056,7 +1076,7 @@ function fuzzyHits(folded: string, fuzzy: ReturnType<typeof buildRules>["fuzzy"]
  * brand survives company elsewhere in the entry is judged in
  * readEntry, inside the marker's own clause (RT-V2 B10, RT-V2M M27). */
 const SOLO_STRONG = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b/;
-const SOLO_RE = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b|(?<!guitar |guitarra |piano |violin |bateria |saxo |trompeta |flauta )\bsol[oa]\b(?!\s*(?:una vez|un rato|un momento|un poco|una noche|esta noche|esta manana|esta tarde|ese dia|esa noche|hoy|ayer|anoche|con\b|quiero|queria|fue\b|era\b|para\b|porque\b|eso\b|pienso|piensa|pensaba|pensando|creo|cree|creia|dije|dijo|dice|digo|decia|hablo|habla|de (?:guitarra|piano|violin|bateria|saxo|trompeta|flauta)))|\balone\b/;
+const SOLO_RE = /\b(?:masturbat\w*|masturb\w*|jerk(?:ed|ing)? off|jack(?:ed|ing)? off|by myself|on my own|just me|solo (?:session|moment|time)|me toque|me hice una paja|una paja|por mi cuenta|yo sol[oa]|a solas|solit[oa]|en solitario|momento en solitario)\b|(?<!guitar |guitarra |piano |violin |bateria |saxo |trompeta |flauta )\bsol[oa]\b(?!\s*(?:una vez|un rato|un momento|un poco|una noche|esta noche|esta manana|esta tarde|ese dia|esa noche|hoy|ayer|anoche|con\b|quiero|queria|fue\b|era\b|para\b|porque\b|eso\b|pienso|piensa|pensaba|pensando|creo|cree|creia|dije|dijo|dice|digo|decia|comento|comentaba|comenta|comentando|hablo|habla|de (?:guitarra|piano|violin|bateria|saxo|trompeta|flauta)))|\balone\b/;
 const WE_RE = /\b(?:we|us|our|together|nosotros|juntos|lo hicimos|hicimos|fuimos|estuvimos)\b/;
 /** Another person taking part, named or not: in a first-person encounter log, a she/her/he/him
  * on stage IS the partner ("she stimulated me", "I made her finish"). Solo is a conclusion of
@@ -1095,6 +1115,15 @@ const NAME_STOP = new Set(
     "someone somebody anyone alguien nadie"
   ).split(" "),
 );
+/* Round 6 (BT-A): the stop list above enumerated the number words
+ * by hand and ended at twelve/diez — "thirteen pizzas" and "trece
+ * personas" invented saved partners named Thirteen and Trece, and
+ * discovered names are SAVED names. The judgment is by
+ * construction now: every word the counter itself knows as a
+ * number (NUMBER_WORDS, teens included since this wave) is in the
+ * stop set, so no count word in either language can ever be
+ * offered as a person. */
+for (const w of Object.keys(NUMBER_WORDS)) NAME_STOP.add(w);
 
 /* The discovery cue set: PARTNER_CUE minus the bare arrival verbs.
  * "Llego / vino / showed up" are intransitive — the word after them
@@ -1395,7 +1424,7 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
      * lifts out before the governors judge; a spent day still
      * governs through spentDay above, and a meeting point through
      * "met". */
-    const temporal = clause.replace(/\b(?:after|despues de)\s+(?:dinner|lunch|breakfast|brunch|work|school|class|cenar|comer|almorzar|la cena|la comida|el almuerzo|el trabajo)\b/g, " ");
+    const temporal = clause.replace(/\b(?:after|despues de)\s+(?:dinner|lunch|breakfast|brunch|work|school|class|church|iglesia|misa|templo|cenar|comer|almorzar|la cena|la comida|el almuerzo|el trabajo)\b/g, " ");
     return spentDay || /\b(?:after|despues de|from|back from|coming back from|on the way (?:back )?from|left|leaving|met|meet|meetings?|saw|seen|vimos|vieron|vi|de vuelta de|volviendo de|volvimos de|regrese de|regresamos de|saliendo de|salimos de|shift|turno|jornada)\b/.test(temporal);
   };
   // A place the text only came FROM files no place at all: falling
@@ -1416,8 +1445,17 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
    * word carried ("tranquilo" → energy) survived and minted a
    * session out of a quiet day. The frame is a copula + article +
    * day noun standing just before the feeling word. */
-  const dayWeather = (at: number) =>
-    /\b(?:fue|era|es|estuvo|was|were)\s+(?:un|una|a|an)\s+(?:\w+\s+){0,3}?(?:dia|day)\s+(?:\w+\s+){0,2}?$/.test(folded.slice(Math.max(0, at - 36), at));
+  /* Round 6 (BT-D): the frame learns the night and the inverted
+   * order. "fue una noche tranquila" is the night's weather in
+   * the same grammar, and "el dia fue tranquilo" puts the noun
+   * before the copula — both minted sessions out of quiet days. */
+  const dayWeather = (at: number) => {
+    const before = folded.slice(Math.max(0, at - 36), at);
+    return (
+      /\b(?:fue|era|es|estuvo|was|were)\s+(?:un|una|a|an)\s+(?:\w+\s+){0,3}?(?:dia|day|noche|night)\s+(?:\w+\s+){0,2}?$/.test(before) ||
+      /\b(?:el|la|the)\s+(?:dia|day|noche|night)\s+(?:fue|era|es|estuvo|was|were)\s+(?:muy\s+|tan\s+|so\s+|very\s+)?$/.test(before)
+    );
+  };
   const feelings = [...feelingHits, ...fuzzy.filter((h) => h.rule.kind === "rating" || h.rule.kind === "overall")].sort((a, b) => a.start - b.start);
   for (const hit of feelings) {
     const rule = hit.rule;
@@ -1488,8 +1526,16 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
    * there. A copula + a day-frame after the word is the same
    * statement in the other grammar. */
   if (soloAt >= 0 && folded.slice(soloAt, soloAt + 5) === "alone" &&
-    /\b(?:was|were|estaba|estuve)\s+(?:so\s+|very\s+|really\s+)?$/.test(folded.slice(Math.max(0, soloAt - 16), soloAt)) &&
+    /\b(?:was|were|estaba|estuve|stayed|remained)\s+(?:so\s+|very\s+|really\s+)?$/.test(folded.slice(Math.max(0, soloAt - 16), soloAt)) &&
     /^\s+(?:all\s+(?:day|night)|todo\s+el\s+dia|toda\s+la\s+noche)\b/.test(folded.slice(soloAt + 5, soloAt + 28))) soloAt = -1;
+  /* Round 6 (BT-H): the Spanish twin of the same day report —
+   * "estuve solo todo el dia, agotado" is a day told, not an act.
+   * The bare sol[oa] governed by a copula with a day-frame after
+   * it is the same statement in the other language; "stayed" joins
+   * the English copula list above for the same reason. */
+  if (soloAt >= 0 && /^sol[oa]$/.test(folded.slice(soloAt, soloAt + 4)) &&
+    /\b(?:estuve|estaba|fui|era|quede|me quede|was|were|stayed)\s+(?:muy\s+|tan\s+|so\s+|very\s+)?$/.test(folded.slice(Math.max(0, soloAt - 18), soloAt)) &&
+    /^\s+(?:todo\s+el\s+dia|toda\s+la\s+noche|all\s+(?:day|night))\b/.test(folded.slice(soloAt + 4, soloAt + 28))) soloAt = -1;
   if (SOLO_STRONG.test(folded)) {
     // A strong form (masturbation, by myself, por mi cuenta) brands
     // the encounter only when nobody else takes part anywhere in it:
