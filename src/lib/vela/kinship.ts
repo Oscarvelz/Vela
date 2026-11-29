@@ -29,7 +29,7 @@ export const RELATIONS_SRC = [
   "auntie", "granny", "comadre", "compadre",
   "hermana", "hermano", "madre", "padre", "tia", "tio", "prima", "primo", "hija", "hijo", "sobrina", "sobrino",
   "cunada", "cunado", "suegra", "suegro", "nuera", "yerno", "nieta", "nieto", "abuela", "abuelo",
-  "amiga", "amigo", "vecina", "vecino", "companera", "companero",
+  "amiga", "amigo", "vecina", "vecino", "companera", "companero", "jefa", "jefe",
   "hermanastra", "hermanastro", "madrastra", "padrastro", "hijastra", "hijastro", "madrina", "padrino", "ahijada", "ahijado",
 ].join("|");
 
