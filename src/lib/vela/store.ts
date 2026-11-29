@@ -487,6 +487,12 @@ export function journalFromUnknown(raw: unknown, language: Lang = readLang()): J
     const liveEncounters = dedupeById(encounters).filter((e) => !(deletedMap[e.id] >= stamp(e)));
     const housed = attachOrphans(liveSessions, liveEncounters, encounterCut);
     const cleanedPeople = cleanPeople(peopleRaw);
+    /* A couple mode stands only with its couple (Round 6,
+     * RT6-H1 B5): a blob whose roster holds no partner — a wipe's
+     * remainder, a foreign restore — cannot wake with the mode
+     * on. The construction is judged here and at the merge; the
+     * mode's temporal law is untouched. */
+    if (settings.coupleMode && !cleanedPeople.some((p) => p.role === "partner")) settings.coupleMode = undefined;
     const liveProposals = cleanProposals(proposalsSource, cleanedPeople).filter((p) => !(deletedMap[p.id] >= p.proposedAt));
     /* Quiet tombstones are judged against the marks they NAME,
      * before the resolver unions or splits anything (Round 6,
@@ -986,7 +992,15 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
   const canonical = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
     if (value && typeof value === "object") {
-      return `{${Object.keys(value as Record<string, unknown>).sort().map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`).join(",")}}`;
+      /* Content only (Round 6, RT6-H6 B2): a present-but-undefined
+       * key is not content — the merge's own output carries
+       * explicit undefined keys the gate's shape lacks and the
+       * vault's JSON drops, so counting them crowned different
+       * sides for one logical journal on different devices. */
+      const keys = Object.keys(value as Record<string, unknown>)
+        .filter((k) => (value as Record<string, unknown>)[k] !== undefined)
+        .sort();
+      return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`).join(",")}}`;
     }
     return JSON.stringify(value) ?? "null";
   };
@@ -1028,12 +1042,29 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
   const encounters = keep([...older.encounters, ...newer.encounters], encounterCut);
   // One row per person across the merge too, keyed by partnerKey —
   // two devices holding "Lucía" and "lucía" used to merge into two
-  // permanent rows (RT2-H4 B5). The older side's spelling wins; a
+  // permanent rows (RT2-H4 B5). The winning spelling is judged by
+  // content (Round 6, RT6-H6 B6 — see offerPartner); a
   // session's own spelling is a fact and stays in the session.
   const livePartnerMap = new Map<string, string>();
   const offerPartner = (name: string) => {
     const key = partnerKey(name);
-    if (key && !livePartnerMap.has(key)) livePartnerMap.set(key, name);
+    if (!key) return;
+    const incumbent = livePartnerMap.get(key);
+    if (incumbent === undefined) {
+      livePartnerMap.set(key, name);
+      return;
+    }
+    /* A spelling contest is judged by content, never by which
+     * side the crown called older (Round 6, RT6-H6 B6): under
+     * absorption the crown flips, and the roster's winning
+     * spelling — and the default partner paid in it — flipped
+     * with it. A spelling that carries capitalization beats an
+     * all-lowercase one; code units decide the rest, the same
+     * contest on every device and at every re-merge. */
+    const capped = (s: string) => (s !== s.toLowerCase() ? 1 : 0);
+    if (capped(name) !== capped(incumbent) ? capped(name) > capped(incumbent) : name > incumbent) {
+      livePartnerMap.set(key, name);
+    }
   };
   for (const side of [older, newer]) {
     if (side.updatedAt <= partnerCut) {
@@ -1114,6 +1145,11 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
   const mutedNewer = cleanMuted(newer.settings.storiesMuted);
   const draftOlder = older.settings.batchDraft;
   const draftNewer = newer.settings.batchDraft;
+  /* People resolve BEFORE settings here (hoisted, Round 6): the
+   * couple mode's survival is judged against the merged roster
+   * itself, and the resolution's own block below reuses this. */
+  const peopleSide = (list: Journal["people"]) => (wipeStamp > 0 ? (list ?? []).filter((p) => p.createdAt > wipeStamp) : list);
+  const people = mergePeople(peopleSide(local.people), peopleSide(remote.people), deleted);
   const settings: Settings = {
     ...newer.settings,
     cycles,
@@ -1160,7 +1196,15 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
        * remote side — so the pair's sharedFrom depended on which
        * device merged. The greater sharedFrom wins a tie,
        * identically everywhere. */
-      return modes.length
+      /* And the mode stands only with its couple (Round 6,
+       * RT6-H1 B5): a future-skewed enable stamp used to survive
+       * a wipe over an empty roster — the wiped diary woke with
+       * the mode on and nobody in it. The temporal law above is
+       * untouched; the construction is the roster's: no partner
+       * in the merged people, no mode. New life is proven by
+       * post-wipe people, not by a stamp alone. */
+      const hasPartner = (people ?? []).some((p) => p.role === "partner");
+      return modes.length && hasPartner
         ? { coupleMode: modes.reduce((a, b) => (b!.enabledAt !== a!.enabledAt ? (b!.enabledAt > a!.enabledAt ? b : a) : b!.sharedFrom >= a!.sharedFrom ? b : a)) }
         : { coupleMode: undefined };
     })(),
@@ -1175,8 +1219,6 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
    * wipe is an edit to her record, not a re-joining ceremony — sessions
    * are cut by createdAt and people now are too. A person born after
    * the wipe is new life and crosses freely. */
-  const peopleSide = (list: Journal["people"]) => (wipeStamp > 0 ? (list ?? []).filter((p) => p.createdAt > wipeStamp) : list);
-  const people = mergePeople(peopleSide(local.people), peopleSide(remote.people), deleted);
   const displacedAll: { id: string; name: string }[] = [];
   if (people) {
     const keptIds = new Set(people.map((person) => person.id));

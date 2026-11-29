@@ -391,7 +391,12 @@ export function mergeTracker(a: CycleTracker, b: CycleTracker): CycleTracker {
    * meta full tie differing only in lengths to argument order. */
   const metaKey = (t: CycleTracker) => JSON.stringify([t.enabled, t.perspective, t.ownerId ?? "", t.partnerLink ?? "", t.partnerName ?? "", t.periodDays, t.cycleDays, t.lutealDays, t.fertileDays]);
   const meta = b.metaAt > a.metaAt ? b : b.metaAt < a.metaAt ? a : metaKey(b) > metaKey(a) ? b : a;
-  const merged = cleanTracker({ ...meta, id: a.id, starts, ends, days, reasons, stamps, muteReasonAsks: muteAsks });
+  /* The field rides only when a side states it (Round 6,
+   * RT6-H6 B5): the gate's cleaner preserves muteReasonAsks only
+   * as a stated boolean, and materializing it here made
+   * merge(M,M) differ from M for a third of random pairs — one
+   * shape at both doors. */
+  const merged = cleanTracker({ ...meta, id: a.id, starts, ends, days, reasons, stamps, ...(a.muteReasonAsks === undefined && b.muteReasonAsks === undefined ? {} : { muteReasonAsks: muteAsks }) });
   return { ...merged, updatedAt: Math.max(a.updatedAt, b.updatedAt), metaAt: Math.max(a.metaAt, b.metaAt) };
 }
 
