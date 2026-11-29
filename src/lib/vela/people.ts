@@ -209,7 +209,13 @@ function hash36(text: string): string {
   return (h >>> 0).toString(36);
 }
 export function reseatPersonId(person: { id: string; name: string; createdAt: number }): string {
-  return `p${hash36(`${person.id}:${person.createdAt}:${person.name}`)}`;
+  /* The seat hashes BIRTH material only (Round 6, RT6-H6 B3): the
+   * name is mutable (a rename moved her seat, so diverged copies of
+   * one woman seated differently and her references split between
+   * two seats) and updatedAt changes at every edit. id + createdAt
+   * never change after birth, so every device seats her identically
+   * however her copies diverged. */
+  return `p${hash36(`${person.id}:${person.createdAt}`)}`;
 }
 export function reseatRecordId(prefix: string, rec: { id: string; createdAt?: number } & Record<string, unknown>): string {
   /* The seat hashes the record's flat scalar identity in a FIXED
@@ -221,7 +227,13 @@ export function reseatRecordId(prefix: string, rec: { id: string; createdAt?: nu
    * merge (cleaned record), and nested key order is not stable
    * across those doors. Twins identical in every scalar here are
    * substance duplicates; their collapse is dedupe's own law. */
-  const FIELDS = ["createdAt", "updatedAt", "proposedAt", "date", "from", "to", "startDate", "endDate", "partnerName", "name", "monthDay", "birthdate"] as const;
+  /* updatedAt is NOT seat material (Round 6, RT6-H6 B3): it changes
+   * at every edit, so diverged copies of one record seated
+   * differently and the merge met two records where one event
+   * happened. The remaining fields are the record's stated content;
+   * a copy edited in those is a genuinely different statement, and
+   * the merge's own stamp law judges it before any reseat. */
+  const FIELDS = ["createdAt", "proposedAt", "date", "from", "to", "startDate", "endDate", "partnerName", "name", "monthDay", "birthdate"] as const;
   const parts: string[] = [];
   for (const f of FIELDS) {
     const v = rec[f];
@@ -264,6 +276,17 @@ export function cleanProposals(raw: unknown, people?: readonly { id: string }[])
     // decideProposal — a wipe nobody in the diary proposed is void at
     // the gate, however genuine its second signature looks.
     if (people && p.state === "approved" && typeof p.decidedBy === "string" && (!people.some((person) => person.id === p.decidedBy) || !people.some((person) => person.id === p.proposedBy))) continue;
+    // Membership does NOT bind the pending arm at the gate (Round 6
+    // adjudication): a blob holding her proposal but not her record
+    // is the split shape — the gate cannot tell a ghost from a
+    // woman whose record lives on the other device, and burning
+    // her question here would strand the merge's recognition,
+    // which re-points her signature to her repair seat. The
+    // pending arm is judged where the whole diary is visible:
+    // decideProposal refuses a non-member's question, the merge
+    // screens it against the merged people, and caducity bounds
+    // whatever lingers. The gate keeps it, as it keeps every
+    // question it cannot honestly judge.
     // A pending proposal whose week has lapsed caduces silently (the law):
     // it is dropped here, at the gate, and never resurfaces.
     if (p.state !== "approved" && expiresAt < now) continue;

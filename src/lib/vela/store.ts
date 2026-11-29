@@ -543,12 +543,19 @@ function stamp(item: { createdAt: number; updatedAt?: number }) {
  * the tombstone keeps only its own class. Foreign ids are the only
  * way in: app ids are prefix-disjoint by construction.
  */
-export function repairPersonIdCollision(journal: Journal, oldId: string): Journal {
+export function repairPersonIdCollision(journal: Journal, oldId: string, seatHint?: string): Journal {
   const person = journal.people?.find((p) => p.id === oldId);
   /* The fresh id is deterministic (Round 4): the gate on one device
    * and the merge on another repair the same collision and must
-   * land on the same seat, or she forks into two records. */
-  const fresh = person ? reseatPersonId(person) : newPersonId();
+   * land on the same seat, or she forks into two records. A side
+   * that does not hold her record cannot invent her seat (Round 6,
+   * RT6-H1 B1): the old newPersonId() fallback was clock plus
+   * random, a different ghost on every device. Without the record
+   * the caller must name the seat (the merge derives it from the
+   * side that holds her); with neither, the journal is left
+   * untouched rather than re-pointed at a stranger. */
+  if (!person && seatHint === undefined) return journal;
+  const fresh = person ? reseatPersonId(person) : (seatHint as string);
   return {
     ...journal,
     people: journal.people?.map((p) => (p.id === oldId ? { ...p, id: fresh } : p)),
@@ -617,6 +624,47 @@ export function reseatOtherClasses(journal: Journal, personId: string): Journal 
       anniversaries: journal.settings.anniversaries?.map((a) => (a.id === personId ? { ...a, id: reseatRecordId("a", a) } : a)),
       children: journal.settings.children?.map((c) => (c.id === personId ? { ...c, id: reseatRecordId("c", c) } : c)),
     },
+  };
+}
+
+/**
+ * The Deletion Law's cascade, shared by every door that removes a
+ * person (Round 6, RT6-H1 B3): her proposals (hers and those about
+ * her) are removed and tombstoned, her authored voices come off
+ * other people's sessions, and her cycle trackers are removed and
+ * tombstoned. deletePersonForever runs its own wider cascade (it
+ * also takes her sessions, encounters, anniversaries and archive);
+ * DISPLACEMENT — re-pairing and the merge's seating — used to mint
+ * her tombstone and witness but leave all three trace classes
+ * standing, her proposals undecidable, her voice attributed to a
+ * non-person, her tracker bound to nobody.
+ */
+export function cascadePersonTraces(
+  journal: Journal,
+  person: { id: string; name: string },
+): { journal: Journal; tombstones: string[] } {
+  const herProposals = (journal.proposals ?? []).filter((p) => p.proposedBy === person.id || p.targetId === person.id);
+  const key = partnerKey(person.name);
+  const removedTrackers = (journal.settings.cycles ?? []).filter(
+    (tr) => tr.ownerId === person.id || followsPartner(tr, person.name) || partnerKey(tr.partnerName ?? "") === key,
+  );
+  const keptCycles = (journal.settings.cycles ?? []).filter((tr) => !removedTrackers.includes(tr));
+  const cycles = keptCycles.length ? keptCycles : [defaultTracker()];
+  return {
+    journal: {
+      ...journal,
+      proposals: (journal.proposals ?? []).filter((p) => !herProposals.includes(p)),
+      sessions: journal.sessions.map((s) =>
+        s.partnerVoice?.by === person.id ? { ...s, partnerVoice: undefined } : s,
+      ),
+      settings: {
+        ...journal.settings,
+        cycles,
+        cycle: asLegacyCycle(cycles[0]),
+        cycleSelected: selectedId(cycles, journal.settings.cycleSelected),
+      },
+    },
+    tombstones: [...herProposals.map((p) => p.id), ...removedTrackers.map((tr) => trackerTombstone(tr.id))],
   };
 }
 
@@ -791,11 +839,11 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
         ...(j.settings.children ?? []).map((c) => c.id),
       ]);
     const others = new Set([...otherIds(local), ...otherIds(remote)]);
-    const peopleById = new Map<string, { name: string; updatedAt: number }>();
+    const peopleById = new Map<string, { name: string; updatedAt: number; createdAt: number }>();
     for (const j of [local, remote])
       for (const p of j.people ?? []) {
         const prev = peopleById.get(p.id);
-        if (!prev || p.updatedAt > prev.updatedAt) peopleById.set(p.id, { name: p.name, updatedAt: p.updatedAt });
+        if (!prev || p.updatedAt > prev.updatedAt) peopleById.set(p.id, { name: p.name, updatedAt: p.updatedAt, createdAt: p.createdAt });
       }
     for (const [id, person] of peopleById) {
       const at = deleted[id] ?? 0;
@@ -816,7 +864,42 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
          * record is still here to be seen. */
         local = repairPersonIdCollision(local, id);
         remote = repairPersonIdCollision(remote, id);
+        /* The split shape (Round 6, RT6-H1 B1): the side that never
+         * held her record still holds her REFERENCES — a tracker's
+         * ownerId, a voice's by, a proposal's signature — naming
+         * the dead id. The gate repaired only the blob it saw, so
+         * the merge takes the references up itself and seats them
+         * at her repair seat, derived from the record the pre-pass
+         * holds; without it her forever-deletion would follow her
+         * current id and miss every stranded trace. */
+        const seat = reseatPersonId({ id, name: person.name, createdAt: person.createdAt });
+        local = repairPersonIdCollision(local, id, seat);
+        remote = repairPersonIdCollision(remote, id, seat);
       }
+    }
+    /* The gate-repaired split (Round 6, RT6-H1 B1, second face):
+     * when one device's GATE already repaired her, her record
+     * arrives under the repair seat and no people list carries the
+     * dead id — the loop above never sees it, and the other side's
+     * references (tracker, voice, proposal) name it forever. The
+     * seat is a hash of birth material (id + createdAt) and
+     * createdAt survives the repair, so the merge can RECOGNIZE
+     * her: a person whose seat reseatPersonId({id: deadId,
+     * createdAt: her createdAt}) reproduces exactly is the dead
+     * id's repaired self, and the references are re-pointed at
+     * her. The hash either matches or it does not — no guessing. */
+    for (const key of Object.keys(deleted)) {
+      if (key.startsWith(PERSON_OFF) || key.startsWith("partner-:")) continue;
+      const at = deleted[key] ?? 0;
+      if (at <= 0 || personWitnessed(deleted, key)) continue;
+      if ([...peopleById.keys()].includes(key)) continue;
+      for (const j of [local, remote])
+        for (const p of j.people ?? []) {
+          if (reseatPersonId({ id: key, name: p.name, createdAt: p.createdAt }) === p.id) {
+            local = repairPersonIdCollision(local, key, p.id);
+            remote = repairPersonIdCollision(remote, key, p.id);
+          }
+        }
     }
     /* A witnessed tombstone whose person is on NEITHER side of
      * this pair (Round 5, RT5-H1 B2): the witness still proves the
@@ -1033,6 +1116,7 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
    * the wipe is new life and crosses freely. */
   const peopleSide = (list: Journal["people"]) => (wipeStamp > 0 ? (list ?? []).filter((p) => p.createdAt > wipeStamp) : list);
   const people = mergePeople(peopleSide(local.people), peopleSide(remote.people), deleted);
+  const displacedAll: { id: string; name: string }[] = [];
   if (people) {
     const keptIds = new Set(people.map((person) => person.id));
     const stamp = Math.max(local.updatedAt, remote.updatedAt);
@@ -1047,10 +1131,11 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
         const at = Math.max(deleted[person.id] ?? 0, stamp, person.updatedAt);
         setStamp(deleted, person.id, at);
         setStamp(deleted, PERSON_OFF + person.id, at);
+        if (!displacedAll.some((p) => p.id === person.id)) displacedAll.push({ id: person.id, name: person.name });
       }
     }
   }
-  return {
+  const built: Journal = {
     ...newer,
     /* A profile journaled after the wipe is a new life; one that only
      * predates it was erased on purpose (RT2-H1 B1). The screen reads
@@ -1102,6 +1187,13 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
       const merged = [...byId.values()].filter(
         (p) =>
           !(deleted[p.id] >= p.proposedAt) &&
+          /* The pending arm is screened too (Round 6, RT6-H6 B4):
+           * every sibling class has a wipe/membership screen at the
+           * merge and proposals had none, so a wiped or ghost
+           * proposer's pending question resurrected through sync
+           * and lingered undecidable. When the merged diary has
+           * people, a proposer who is none of them loses the merge. */
+          (people === undefined || memberIds.has(p.proposedBy)) &&
           (p.state !== "approved" ||
             (p.decidedBy !== undefined && p.decidedBy !== p.proposedBy && memberIds.has(p.decidedBy) && memberIds.has(p.proposedBy))),
       );
@@ -1141,6 +1233,19 @@ export function mergeJournals(local: Journal, remote: Journal): Journal {
     })(),
     updatedAt: Math.max(local.updatedAt, remote.updatedAt),
   };
+  /* Displacement carries the Deletion Law's cascade (Round 6,
+   * RT6-H1 B3): the armor above removes her record, and the cascade
+   * now takes her proposals, her authored voices and her trackers
+   * with it — the same traces deletePersonForever takes — with
+   * their tombstones written into the merged deleted map, so no
+   * later merge can union any of them back. */
+  let mergedOut = built;
+  for (const person of displacedAll) {
+    const r = cascadePersonTraces(mergedOut, person);
+    mergedOut = r.journal;
+    for (const id of r.tombstones) setStamp(mergedOut.deleted ?? (mergedOut.deleted = {}), id, Math.max(mergedOut.deleted[id] ?? 0, built.updatedAt));
+  }
+  return mergedOut;
 }
 
 /** Reads the old plaintext journal (Grok build), if this device still has one. */
@@ -2568,16 +2673,28 @@ export const useJournal = create<Store>((set, get) => {
        * person-deletion witness, exactly as a merge displacement
        * does, plus her roster stamp when she was a partner. */
       const displaced = existing.filter((p) => p.id !== owner.id && p.id !== partner.id);
+      /* Displacement carries the cascade too (Round 6, RT6-H1 B3):
+       * her proposals, her authored voices and her trackers leave
+       * with her record, tombstoned, exactly as deletePersonForever
+       * would take them. */
+      let cascaded: Journal = { ...journal, settings: { ...journal.settings, cycles } };
+      const cascadeTombstones: string[] = [];
+      for (const p of displaced) {
+        const r = cascadePersonTraces(cascaded, p);
+        cascaded = r.journal;
+        cascadeTombstones.push(...r.tombstones);
+      }
       commit({
-        ...journal,
+        ...cascaded,
         people: [owner, partner],
-        settings: { ...journal.settings, cycles, coupleMode: { sharedFrom, enabledAt: now } },
+        settings: { ...cascaded.settings, coupleMode: { sharedFrom, enabledAt: now } },
         ...(displaced.length
           ? {
               deleted: tombstone(journal, [
                 ...displaced.map((p) => p.id),
                 ...displaced.map((p) => PERSON_OFF + p.id),
                 ...displaced.filter((p) => p.role === "partner").map((p) => PARTNER_OFF + partnerKey(p.name)),
+                ...cascadeTombstones,
               ]),
             }
           : {}),
@@ -2713,7 +2830,16 @@ export const useJournal = create<Store>((set, get) => {
       if (!approve) return;
       if (proposal.kind === "delete-session" && proposal.targetId) get().deleteSession(proposal.targetId);
       else if (proposal.kind === "delete-encounter" && proposal.targetId) get().removeEncounter(proposal.targetId);
-      else if (proposal.kind === "delete-person" && proposal.targetLabel) get().deletePersonForever(proposal.targetLabel);
+      /* A delete-person executes against its targetId, never its
+       * label (Round 6, RT6-H1 B2): the label is a name, and a name
+       * can be inherited by a different woman. The person the
+       * consent was given about is the record carrying the id; if
+       * that record is gone, the question is already answered by
+       * her absence and executes against nobody. */
+      else if (proposal.kind === "delete-person" && proposal.targetId) {
+        const target = (journal.people ?? []).find((p) => p.id === proposal.targetId);
+        if (target) get().deletePersonForever(target.name);
+      }
     },
     cancelProposal: (id) => {
       const journal = guardPersonCollision(get().journal, id);
@@ -2874,8 +3000,20 @@ export const useJournal = create<Store>((set, get) => {
       // erasure and execute on a signature the diary no longer contains.
       // All are tombstoned below, so a merge cannot bring them (or her)
       // back.
+      /* Proposals ABOUT her die with her too (Round 6, RT6-H1 B2):
+       * the filter used to read only proposedBy, so a pending
+       * delete-person question about her survived her erasure —
+       * and because execution read the target by NAME, a namesake
+       * who joined later could approve it and be erased by a
+       * consent never given about her. Targeted by id, or by label
+       * on a delete-person proposal that carries no id, the
+       * question is hers and it dies here, tombstoned like the rest. */
       const herProposals = (journal.proposals ?? []).filter(
-        (p) => herId !== undefined && p.proposedBy === herId,
+        (p) =>
+          herId !== undefined &&
+          (p.proposedBy === herId ||
+            p.targetId === herId ||
+            (p.kind === "delete-person" && p.targetLabel !== undefined && match(p.targetLabel))),
       );
       // Her anniversaries and her archive entry go too — tombstoned below,
       // because the settings unions would otherwise resurrect them from a
