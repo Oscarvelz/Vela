@@ -120,6 +120,10 @@ export type Profile = {
   createdAt: number;
   /** How Vela speaks about the user (2.1.24). Absent = neutral. */
   speakAs?: SpeakAs;
+  /** The Advisor's own name, given by the person (2.2.67). Absent
+   *  or empty = its birth name, «Asesor». One home, two doors: the
+   *  Settings profile and the chat's rename, both writing here. */
+  advisorName?: string;
 };
 
 export type Session = {

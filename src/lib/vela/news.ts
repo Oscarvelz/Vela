@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.67",
+    date: "2026-11-29",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "Your Advisor can have your name for it",
+      es: "Tu Asesor puede llevar el nombre que le des",
+    },
+    points: {
+      en: [
+        "The Advisor is born called Advisor, and you can rename it: say “I want to call you…” in its bar, or write the name in Settings, beside your own — it always asks you first, in its own voice, before the name is saved.",
+        "Call it by its name alone and it always answers. Ask who it is or what model it is, and it answers honestly: it is Vela's own advisor, and it needs no servers to answer you.",
+      ],
+      es: [
+        "El Asesor nace llamado Asesor, y puedes renombrarlo: dile «quiero llamarte…» en su barra, o escribe el nombre en Ajustes, junto al tuyo — siempre te lo pregunta primero, con su propia voz, antes de guardar el nombre.",
+        "Llámalo por su nombre solo y siempre responde. Pregúntale quién es o qué modelo es, y responde con honestidad: es el asesor propio de Vela, y no necesita servidores para responderte.",
+      ],
+    },
+  },
+  {
     version: "2.2.66",
     date: "2026-11-29",
     level: "minor",

@@ -292,6 +292,12 @@ export function journalFromUnknown(raw: unknown, language: Lang = readLang()): J
       profileRaw && typeof profileRaw === "object"
         ? {
             displayName: typeof profileRaw.displayName === "string" ? profileRaw.displayName : "",
+            // The Advisor's name (2.2.67) survives the gate like the
+            // person's own: a field the builder does not name is a
+            // field the load silently strips.
+            ...(typeof (profileRaw as Partial<Profile>).advisorName === "string"
+              ? { advisorName: (profileRaw as Partial<Profile>).advisorName }
+              : {}),
             createdAt: finiteStamp(profileRaw.createdAt) ?? 0,
             // speakAs (2.1.24) survives the gate like every other field.
             ...((profileRaw as Partial<Profile>).speakAs === "man" ||
@@ -1767,6 +1773,7 @@ type Store = {
   setConfirmDelete: (id: string | null) => void;
   setConfirmErase: (open: boolean) => void;
   saveDisplayName: (name: string) => void;
+  saveAdvisorName: (name: string) => void;
   setTheme: (theme: ThemeId) => void;
   toggleMode: () => void;
   setRatingStyle: (style: RatingStyle) => void;
@@ -2661,6 +2668,11 @@ export const useJournal = create<Store>((set, get) => {
       const journal = get().journal;
       if (!journal.profile) return;
       commit({ ...journal, profile: { ...journal.profile, displayName: name.trim() } });
+    },
+    saveAdvisorName: (name) => {
+      const journal = get().journal;
+      if (!journal.profile) return;
+      commit({ ...journal, profile: { ...journal.profile, advisorName: name.trim() } });
     },
     setTheme: (theme) => patchSettings({ theme }),
     toggleMode: () => patchSettings({ mode: get().journal.settings.mode === "night" ? "day" : "night" }),

@@ -14,6 +14,7 @@ import { readAdvisor, type AdvisorLine } from "@/lib/vela/advisor";
 import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } from "@/lib/vela/anniversaries";
 import { partnerPerson } from "@/lib/vela/people";
 import { askVelaLogic, type LogicAnswer } from "@/lib/vela/logic-chat";
+import { callReply, cleanCandidate, isNameCall, renameIntent, selfKind } from "@/lib/vela/advisor-self";
 import { dayPartOf, greetKey, greetingLine, markGreeted, shouldGreet } from "@/lib/vela/greeting";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
 import { REASON_KEY } from "./cycle-reason";
@@ -165,9 +166,20 @@ export function AdvisorCard() {
      it from; the greeting receives it already read. */
   const displayName = useJournal((s) => s.journal.profile?.displayName ?? "");
   const ownerName = displayName?.trim() ? displayName.trim() : null;
+  /* The Advisor's own name (2.2.67): its home is the profile,
+     beside the person's name; absent, it answers to its birth
+     name. The card's title is that name, read at speaking time. */
+  const advisorName = useJournal((s) => s.journal.profile?.advisorName ?? "");
+  const saveAdvisorName = useJournal((s) => s.saveAdvisorName);
+  const myName = advisorName.trim() ? advisorName.trim() : t("advTitle");
   const [askText, setAskText] = useState("");
   const [asked, setAsked] = useState("");
   const [answer, setAnswer] = useState<LogicAnswer | null>(null);
+  /* Talk about the Advisor itself stands at the door, not in the
+     engine: a rename awaiting its Sí, or a word of its own voice.
+     Nothing renames without the confirmation tap. */
+  const [door, setDoor] = useState<{ kind: "confirm"; name: string } | { kind: "say"; text: string } | null>(null);
+  const [awaitName, setAwaitName] = useState(false);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   /* The greeting is derived, not frozen: it shows while this
      arrival's key stands, and a change of language or of the day's
@@ -191,20 +203,83 @@ export function AdvisorCard() {
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
   }, [askText]);
+  const selfText = (kind: "identity" | "name" | "model" | "privacy"): string => {
+    if (kind === "name") return advisorName.trim() ? fill(t("selfName"), { name: myName }) : t("selfNameDefault");
+    if (kind === "model") return t("selfModel");
+    if (kind === "privacy") return t("selfPrivacy");
+    return t("selfIdentity");
+  };
   const runAsk = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
     setAsked(text);
-    setAnswer(askVelaLogic(text, journal, lang, todayStr()));
     setAskText("");
+    /* The Advisor was asked for a name and this message is the
+       name: it goes to the confirmation, never straight to the
+       saving. */
+    if (awaitName) {
+      setAwaitName(false);
+      setAnswer(null);
+      const candidate = cleanCandidate(text);
+      setDoor(candidate ? { kind: "confirm", name: candidate } : { kind: "say", text: t("renameBad") });
+      return;
+    }
+    /* The name called alone is never met with silence: the
+       Advisor answers, under the greeting law's conditions. A
+       full greeting spent here marks the arrival as greeted, so
+       the card's own greeting line does not spend it twice. */
+    if (isNameCall(text, [myName, t("advTitle"), "Vela"])) {
+      setAnswer(null);
+      const now = new Date();
+      const due = shouldGreet(now, lang);
+      setDoor({ kind: "say", text: callReply(lang, dayPartOf(now), due, ownerName, myName, now) });
+      if (due) {
+        markGreeted(now, lang);
+        setShownGreetKey(greetKey(now, lang));
+      }
+      return;
+    }
+    const intent = renameIntent(text);
+    if (intent?.kind === "named") {
+      setAnswer(null);
+      setDoor({ kind: "confirm", name: intent.name });
+      return;
+    }
+    if (intent?.kind === "open") {
+      setAnswer(null);
+      setAwaitName(true);
+      setDoor({ kind: "say", text: t("renameAskQ") });
+      return;
+    }
+    const self = selfKind(text);
+    if (self) {
+      setAnswer(null);
+      setDoor({ kind: "say", text: selfText(self) });
+      return;
+    }
+    setDoor(null);
+    setAnswer(askVelaLogic(text, journal, lang, todayStr()));
+  };
+  const confirmRename = () => {
+    if (door?.kind !== "confirm") return;
+    saveAdvisorName(door.name);
+    setDoor({ kind: "say", text: fill(t("renameDone"), { name: door.name }) });
+  };
+  const declineRename = () => {
+    if (door?.kind !== "confirm") return;
+    setDoor({ kind: "say", text: fill(t("renameKept"), { name: myName }) });
   };
   const closeAnswer = () => {
     setAnswer(null);
+    setDoor(null);
+    setAwaitName(false);
     setAsked("");
   };
   const editAsked = () => {
     setAskText(asked);
     setAnswer(null);
+    setDoor(null);
+    setAwaitName(false);
     setAsked("");
     requestAnimationFrame(() => taRef.current?.focus());
   };
@@ -219,7 +294,7 @@ export function AdvisorCard() {
     <Card className="ag-aurora min-w-0 overflow-hidden" data-testid="advisor-card" data-spot="advisor-card">
       <div className="flex items-center gap-2">
         <Sparkle className="size-5 shrink-0 text-accent" />
-        <h2 className="min-w-0 flex-1 truncate font-display text-2xl">{t("advTitle")}</h2>
+        <h2 className="min-w-0 flex-1 truncate font-display text-2xl">{myName}</h2>
         <Hint topic="el-asesor" compact />
       </div>
       <p className="mt-1 text-xs text-dim">{basis.cycles === 1 ? fill(t("advBasisOne"), { n: basis.sessions }) : fill(t("advBasis"), { n: basis.sessions, m: basis.cycles })}</p>
@@ -427,7 +502,42 @@ export function AdvisorCard() {
           <ArrowUp className="size-5" />
         </button>
       </div>
-      {answer && answerParts ? (
+      {door ? (
+        <div className="mt-3" data-testid="advisor-door">
+          <div className="flex items-start gap-2">
+            <button type="button" className="min-w-0 flex-1 text-left active:opacity-70" aria-label={t("askEditQ")} onClick={editAsked}>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-dim">{t("askYourQ")}</span>
+              <span className="mt-0.5 block text-sm font-medium leading-snug">{asked}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={t("askClose")}
+              data-testid="advisor-answer-close"
+              onClick={closeAnswer}
+              className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-dim active:opacity-70"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          <div className="mt-2.5 rounded-[20px] bg-surface-2 px-4 py-3.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06)]" data-testid="advisor-door-box">
+            {door.kind === "confirm" ? (
+              <>
+                <p className="text-[15px] leading-relaxed">{fill(t("renameConfirmQ"), { name: door.name })}</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" data-testid="advisor-rename-yes" onClick={confirmRename} className="flex-1 rounded-full bg-accent px-3 py-2 text-sm font-semibold text-on-accent active:opacity-80">
+                    {t("renameYes")}
+                  </button>
+                  <button type="button" data-testid="advisor-rename-no" onClick={declineRename} className="flex-1 rounded-full bg-chip px-3 py-2 text-sm font-medium active:opacity-70">
+                    {t("renameNo")}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <p className="text-[15px] leading-relaxed">{door.text}</p>
+            )}
+          </div>
+        </div>
+      ) : answer && answerParts ? (
         <div className="mt-3" data-testid="advisor-answer">
           <div className="flex items-start gap-2">
             <button type="button" className="min-w-0 flex-1 text-left active:opacity-70" aria-label={t("askEditQ")} onClick={editAsked}>

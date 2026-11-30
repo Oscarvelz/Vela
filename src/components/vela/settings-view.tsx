@@ -582,6 +582,9 @@ function ProfileSection() {
   const t = useT();
   const name = useJournal((s) => s.journal.profile?.displayName ?? "");
   const save = useJournal((s) => s.saveDisplayName);
+  const advisorName = useJournal((s) => s.journal.profile?.advisorName ?? "");
+  const saveAdvisorName = useJournal((s) => s.saveAdvisorName);
+  const [advValue, setAdvValue] = useState(advisorName);
   const speakAs = useJournal((s) => s.journal.profile?.speakAs ?? "neutral");
   const setSpeakAs = useJournal((s) => s.setSpeakAs);
   const lock = useJournal((s) => s.lock);
@@ -596,6 +599,19 @@ function ProfileSection() {
         {t("save")}
       </Button>
       <p className="text-sm leading-relaxed text-dim">{t("localProfileNote")}</p>
+      {/* The Advisor's name lives beside the person's own (2.2.67):
+          one home in the profile, two doors — this slot and the
+          chat's rename — both writing the same field. */}
+      <div className="space-y-3 border-t border-border pt-3">
+        <label className="block text-sm font-semibold" htmlFor="advisor-name">
+          {t("advNameLabel")}
+        </label>
+        <input id="advisor-name" className={fieldClass} value={advValue} placeholder={t("advTitle")} onChange={(event) => setAdvValue(event.target.value)} />
+        <Button className="w-full" aria-label={t("saveDisplayAria")} onClick={() => saveAdvisorName(advValue)}>
+          {t("save")}
+        </Button>
+        <p className="text-sm leading-relaxed text-dim">{t("advNameHint")}</p>
+      </div>
       <div className="border-t border-border pt-3">
         <p className="text-sm font-semibold">{t("profSpeakTitle")}</p>
         <p className="mt-1 text-sm leading-relaxed text-dim">{t("profSpeakBody")}</p>
