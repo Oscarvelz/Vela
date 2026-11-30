@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.66",
+    date: "2026-11-29",
+    level: "minor",
+    topic: "novedades",
+    title: {
+      en: "Settings, dressed properly",
+      es: "Ajustes, vestido como debe",
+    },
+    points: {
+      en: [
+        "The Settings header no longer repeats the flame: a small constellation keeps it company instead, twinkling at its own pace.",
+        "About has its own card in Settings now, like in every other app of the house — no longer loose text at the end of the screen.",
+      ],
+      es: [
+        "La cabecera de Ajustes ya no repite la llama: una pequeña constelación la acompaña en su lugar, con su propio titileo.",
+        "Acerca de tiene ahora su propia tarjeta en Ajustes, como en todas las demás apps de la casa — ya no es texto suelto al final de la pantalla.",
+      ],
+    },
+  },
+  {
     version: "2.2.65",
     date: "2026-11-29",
     level: "minor",

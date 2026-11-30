@@ -12,7 +12,12 @@
  * for the folds inside them. The map once listed twelve of the
  * fourteen sections (manual and android were missing, so the
  * el-manual topic's own door fell through it silently); it is
- * complete now, and the lint keeps it so. */
+ * complete now, and the lint keeps it so.
+ *
+ * A sixth tray stands outside this map since 2.2.66: cl-about holds
+ * the About card (Oscar's order — its own card, not loose text at
+ * the end). It holds no sections and no manual door points at it,
+ * so it is not a value here; the census above stays fifteen. */
 export const SECTION_CLUSTER: Record<string, string> = {
   language: "cl-personal",
   profile: "cl-personal",

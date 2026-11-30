@@ -41,7 +41,7 @@ import { WordsNotice } from "./words-notice";
 import type { CopyKey } from "@/lib/vela/copy";
 import type { JournalWipe } from "@/lib/vela/types";
 import { cn } from "@/lib/cn";
-import { Mark } from "./mark";
+import { Constellation } from "./mark";
 import { AccountPanel } from "./account-panel";
 import { useCloud } from "@/lib/vela/sync";
 import { CycleTune, useCycleUndo } from "./cycle-card";
@@ -97,12 +97,17 @@ export function SettingsView() {
 
   return (
     <div className="ag-settings space-y-3">
+      {/* The header's figure (2.2.66, Oscar's order): the flame is the
+          brand's mark and already heads the app; Settings carries the
+          constellation instead — the figure mark.tsx keeps for where
+          the flame would repeat — at the right of the word, with its
+          own animation (stars twinkling, not the flame's sway). */}
       <div className="flex items-start gap-2 px-1 pt-1">
-        <Mark className="mt-0.5 size-8" />
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 className="font-display text-3xl">{t("settings")}</h2>
           <p className="mt-1 text-sm leading-relaxed text-dim">{t("settingsSub")}</p>
         </div>
+        <Constellation className="mt-1 size-10" />
       </div>
       <Cluster id="cl-personal" title={t("clPersonal")} hint={t("clPersonalHint")}>
       <Accordion
@@ -203,6 +208,19 @@ export function SettingsView() {
         <DataSection />
       </Accordion>
       </Cluster>
+      {/* About in its own tray (2.2.66, Oscar's order): like every other
+          app in the house, Acerca de holds its own card in Settings —
+          not loose text at the end of the screen. It stands beside
+          Help & the app, and the version line lives inside it as its
+          last row. It holds no sections, so the section map does not
+          name it. */}
+      <Cluster id="cl-about" title={t("clAbout")} hint={t("clAboutHint")}>
+        <div data-testid="about-block" className="px-1">
+          <p className="text-sm leading-relaxed text-dim">{t("aboutBody")}</p>
+          <p className="mt-2 font-display text-base">{t("aboutLine")}</p>
+          <p className="mt-3 text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
+        </div>
+      </Cluster>
       <Cluster id="cl-help" title={t("clHelp")} hint={t("clHelpHint")}>
       <Accordion id="manual" icon={<BookOpen className="size-5" />} title={t("mnTitle")} open={open.manual} onToggle={toggle}>
         <ManualSection />
@@ -216,13 +234,7 @@ export function SettingsView() {
         </Accordion>
       ) : null}
       </Cluster>
-      <p className="px-4 pt-3 text-center text-xs tracking-wide text-dim">{t("footer")}</p>
-      <div className="px-4 pt-4 text-center" data-testid="about-block">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dim">{t("aboutTitle")}</p>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-dim">{t("aboutBody")}</p>
-        <p className="mt-2 font-display text-base">{t("aboutLine")}</p>
-      </div>
-      <p className="px-4 pb-2 pt-3 text-center text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
+      <p className="px-4 pb-2 pt-3 text-center text-xs tracking-wide text-dim">{t("footer")}</p>
     </div>
   );
 }
