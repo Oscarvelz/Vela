@@ -49,6 +49,28 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.64",
+    date: "2026-11-29",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor is here: ask your journal",
+      es: "El Asesor está aquí: pregunta a tu diario",
+    },
+    points: {
+      en: [
+        "The Advisor's card now carries its door: ask in your own words, and it answers only from what your journal holds, with its basis in plain sight.",
+        "It greets you by the time of day when you arrive, and by your name if you gave it one — on arrival, never as a habit.",
+        "When the journal cannot answer, it says so and names what is missing; nothing is invented.",
+      ],
+      es: [
+        "La tarjeta del Asesor ahora trae su puerta: pregunta con tus palabras, y responde solo desde lo que tu diario guarda, con su base a la vista.",
+        "Te saluda según la hora al llegar, y por tu nombre si le diste uno — al llegar, nunca como costumbre.",
+        "Cuando el diario no puede responder, lo dice y nombra lo que falta; nada se inventa.",
+      ],
+    },
+  },
+  {
     version: "2.2.63",
     date: "2026-11-29",
     level: "minor",

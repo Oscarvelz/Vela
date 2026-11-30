@@ -22,6 +22,14 @@
  * ANSWERED in both languages on a fake diary. And the ruling's
  * other half stands too: no door. The door returns only with
  * the new sealed corpus, run once, by Oscar's decision.
+ *
+ * SUPERSEDED IN PART (2.2.64, declared here as the house amends
+ * its fences): Oscar ordered the Advisor created (2026-11-29, in
+ * the Vela canon chat) and approved its design; the door arm
+ * below is flipped to pin that the card now calls the engine
+ * through the ruling's own prescribed call. The absorption arms
+ * — the delivered size and the center forms answered — stand
+ * unchanged, and wave40 guards the door's own shape.
  * Fake data only. */
 process.on("unhandledRejection", () => undefined);
 import { readFileSync } from "node:fs";
@@ -66,7 +74,7 @@ for (const [q, lang, family] of forms) {
 }
 
 const cardSrc = readFileSync("src/components/vela/advisor-card.tsx", "utf8");
-check("no door yet: the card does not call the engine", !cardSrc.includes("askVelaLogic"));
+check("the door, by Oscar's order (2.2.64): the card calls the engine", cardSrc.includes("askVelaLogic(text, journal, lang, todayStr())"));
 
 console.log(`WAVE39-ABSORPTION: ${breaks} break(s), ${holds} hold(s)`);
 if (breaks > 0) process.exitCode = 1;

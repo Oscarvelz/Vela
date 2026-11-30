@@ -19,6 +19,18 @@
  *   orders: the door returns only with the new sealed corpus,
  *   after the line's census absorption passes its 85% bar with
  *   zero regression on logic's own banks.
+ *
+ * SUPERSEDED IN PART (2.2.64, declared here as the house amends
+ * its fences): the absorption passed its bar and was integrated
+ * (2.2.63), and Oscar then ordered the Advisor created — in this
+ * chat, 2026-11-29 — approving its design with five corrections.
+ * The door returned BY HIS ORDER, served by logic through the one
+ * changed call the ruling itself prescribed. The three arms that
+ * pinned the withdrawal (no door on the card, the early return,
+ * no component calling logic) are flipped below to pin the
+ * return; the arms that survive stand unchanged: ask.ts stays
+ * gone, the reading carries no encounters field, and there is
+ * still exactly ONE engine behind the door — never two.
  * Fake data only. */
 process.on("unhandledRejection", () => undefined);
 import { existsSync, readFileSync } from "node:fs";
@@ -33,8 +45,8 @@ function check(name: string, ok: boolean, detail = "") {
 
 check("ask.ts is withdrawn from canon", !existsSync("src/lib/vela/ask.ts"));
 const cardSrc = readFileSync("src/components/vela/advisor-card.tsx", "utf8");
-check("the card carries no question door", !cardSrc.includes("advisor-ask") && !cardSrc.includes("askAdvisor") && !cardSrc.includes("ASK_UI"));
-check("the card's standing-lines shape is restored", cardSrc.includes("if (!people.length && !last && !lines.length) return null;"));
+check("the door that returned is logic's alone", cardSrc.includes("askVelaLogic") && !cardSrc.includes("askAdvisor") && !cardSrc.includes("ASK_UI"));
+check("the card stands even on a young diary (2.2.64)", !cardSrc.includes("if (!people.length && !last && !lines.length) return null;"));
 check("the card passes no encounters into the reading", !cardSrc.includes("encounters ?? []"));
 
 const T0 = Date.UTC(2026, 9, 1);
@@ -49,7 +61,7 @@ check("the reading carries no encounters field", !("encounters" in reading));
 
 const logicSrc = readFileSync("src/lib/vela/logic-chat.ts", "utf8");
 check("logic-chat stands as the one engine in canon", logicSrc.includes("export function askVelaLogic"));
-check("no component opens a door to logic yet", !readFileSync("src/components/vela/insights-view.tsx", "utf8").includes("askVelaLogic") && !cardSrc.includes("askVelaLogic"));
+check("the card opens the door to logic, as the ruling prescribed", cardSrc.includes("askVelaLogic(text, journal, lang, todayStr())"));
 
 console.log(`WAVE37-ASK-WITHDRAWN: ${breaks} break(s), ${holds} hold(s)`);
 if (breaks > 0) process.exitCode = 1;

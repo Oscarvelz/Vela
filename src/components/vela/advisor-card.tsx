@@ -3,7 +3,8 @@
    the journal's own patterns suggest, and one fact worth knowing. Every line carries
    its evidence; a section with nothing true to say does not render. The statistics
    below are its receipts — the reading comes from lib/vela/advisor.ts and nowhere else. */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, X } from "lucide-react";
 import { knownMethod, knownProblem, placeLabel, positionLabel } from "@/lib/vela/catalog";
 import type { CopyKey } from "@/lib/vela/copy";
 import { fill, trackerLabel } from "@/lib/vela/cycle-words";
@@ -12,6 +13,8 @@ import { useLang, useT } from "@/lib/vela/i18n";
 import { readAdvisor, type AdvisorLine } from "@/lib/vela/advisor";
 import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } from "@/lib/vela/anniversaries";
 import { partnerPerson } from "@/lib/vela/people";
+import { askVelaLogic, type LogicAnswer } from "@/lib/vela/logic-chat";
+import { dayPartOf, greetKey, greetingLine, markGreeted, shouldGreet } from "@/lib/vela/greeting";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
 import { REASON_KEY } from "./cycle-reason";
 import { useJournal } from "@/lib/vela/store";
@@ -21,6 +24,16 @@ import { Card, RatingIcon } from "./ui";
 import { Hint } from "./hint";
 
 const BUCKET_KEYS: CopyKey[] = ["bucketShortLateNight", "bucketShortMorning", "bucketShortAfternoon", "bucketShortEvening"];
+const CHIP_KEYS: CopyKey[] = ["askChipLast", "askChipRhythm", "askChipMost", "askChipSince"];
+
+/* The engine appends its basis as the text's last sentence; the
+   wrap lifts it into its own quiet line under a hairline, so the
+   answer never reads as one long note (2.2.64). */
+const splitBasis = (text: string): { body: string; basis: string | null } => {
+  const at = Math.max(text.lastIndexOf(" Base: "), text.lastIndexOf(" Basis: "));
+  if (at < 0) return { body: text, basis: null };
+  return { body: text.slice(0, at), basis: text.slice(at + 1) };
+};
 const lc = (text: string) => (text ? text.charAt(0).toLowerCase() + text.slice(1) : text);
 
 function Subhead({ children }: { children: string }) {
@@ -31,7 +44,7 @@ function DialRow({ label, value, style }: { label: string; value: number; style:
   if (value <= 0) return null;
   return (
     <span className="flex items-center gap-2">
-      <span className="w-24 shrink-0 truncate text-xs text-dim">{label}</span>
+      <span className="w-16 shrink-0 truncate text-xs text-dim">{label}</span>
       <span className="flex gap-0.5">
         {[1, 2, 3, 4, 5].map((level) => (
           <RatingIcon key={level} style={style} className="size-3.5" active={value >= level} />
@@ -139,8 +152,65 @@ export function AdvisorCard() {
     }
   };
 
+  /* The Advisor's door (2.2.64, Oscar's order; the engine is
+     logic-chat, the one that faces the user by his ruling). The bar
+     grows as the question grows and contracts when it is asked —
+     Faro's mechanism; the suggested questions live under the bar and
+     only while no answer stands; the greeting is spent on arrival,
+     once per stretch of the day, never as a filler. The card itself
+     now stands even on a young diary: the Advisor is here from the
+     first day, and its door stands with it. */
+  /* The name's one home in Vela is the profile's display name —
+     «What should Vela call you?» — the same place logic-chat reads
+     it from; the greeting receives it already read. */
+  const displayName = useJournal((s) => s.journal.profile?.displayName ?? "");
+  const ownerName = displayName?.trim() ? displayName.trim() : null;
+  const [askText, setAskText] = useState("");
+  const [asked, setAsked] = useState("");
+  const [answer, setAnswer] = useState<LogicAnswer | null>(null);
+  const taRef = useRef<HTMLTextAreaElement | null>(null);
+  /* The greeting is derived, not frozen: it shows while this
+     arrival's key stands, and a change of language or of the day's
+     stretch re-derives it in the new tongue or the new stretch —
+     the law's own mark (date + language + stretch) is the key. */
+  const [shownGreetKey, setShownGreetKey] = useState<string | null>(null);
+  const greetNow = new Date();
+  const greetStamp = greetKey(greetNow, lang);
+  const greet = shownGreetKey === greetStamp || shouldGreet(greetNow, lang)
+    ? greetingLine(lang, ownerName, dayPartOf(greetNow))
+    : null;
+  useEffect(() => {
+    if (greet && shownGreetKey !== greetStamp) {
+      markGreeted(new Date(), lang);
+      setShownGreetKey(greetStamp);
+    }
+  }, [greet, greetStamp, shownGreetKey, lang]);
+  useEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+  }, [askText]);
+  const runAsk = (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    setAsked(text);
+    setAnswer(askVelaLogic(text, journal, lang, todayStr()));
+    setAskText("");
+  };
+  const closeAnswer = () => {
+    setAnswer(null);
+    setAsked("");
+  };
+  const editAsked = () => {
+    setAskText(asked);
+    setAnswer(null);
+    setAsked("");
+    requestAnimationFrame(() => taRef.current?.focus());
+  };
+  const answerParts = answer ? splitBasis(answer.text) : null;
+
   const { people, last, lines, fact, basis, dates, voices } = reading;
-  if (!people.length && !last && !lines.length) return null;
   // A date that is today is the day's news: the rotating fact stands down.
   const shownFact = dates.today.length ? null : fact;
   const lastSession = last?.session;
@@ -227,7 +297,7 @@ export function AdvisorCard() {
               {lastSession.durationMins ? <> · {fmtDuration(lastSession.durationMins)}</> : null}
               {lastSession.place ? <> · {placeLabel(lang, lastSession.place)}</> : null}
             </span>
-            <span className="mt-2 grid gap-1">
+            <span className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
               <DialRow label={t("overall")} value={lastSession.overall} style={ratingStyle} />
               <DialRow label={t("satisfaction")} value={lastSession.satisfaction} style={ratingStyle} />
               <DialRow label={t("intensity")} value={lastSession.intensity} style={ratingStyle} />
@@ -322,6 +392,85 @@ export function AdvisorCard() {
         </>
       ) : null}
 
+      <Subhead>{t("askHead")}</Subhead>
+      {greet ? (
+        <div className="mt-2" data-testid="advisor-greet">
+          <p className="text-[15px] font-medium leading-relaxed">{greet}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-dim">{t("askCanDo")}</p>
+        </div>
+      ) : null}
+      <div className="mt-3 flex items-end gap-2">
+        <textarea
+          ref={taRef}
+          rows={1}
+          value={askText}
+          onChange={(e) => setAskText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              runAsk(askText);
+            }
+          }}
+          placeholder={t("askPlaceholder")}
+          aria-label={t("askHead")}
+          data-testid="advisor-ask"
+          className="max-h-[132px] min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl bg-surface-2 px-3.5 py-3 text-[15px] leading-snug text-fg placeholder:text-dim focus:outline-none"
+        />
+        <button
+          type="button"
+          aria-label={t("askSend")}
+          data-testid="advisor-ask-send"
+          disabled={!askText.trim()}
+          onClick={() => runAsk(askText)}
+          className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition-opacity disabled:opacity-40"
+        >
+          <ArrowUp className="size-5" />
+        </button>
+      </div>
+      {answer && answerParts ? (
+        <div className="mt-3" data-testid="advisor-answer">
+          <div className="flex items-start gap-2">
+            <button type="button" className="min-w-0 flex-1 text-left active:opacity-70" aria-label={t("askEditQ")} onClick={editAsked}>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-dim">{t("askYourQ")}</span>
+              <span className="mt-0.5 block text-sm font-medium leading-snug">{asked}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={t("askClose")}
+              data-testid="advisor-answer-close"
+              onClick={closeAnswer}
+              className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-dim active:opacity-70"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          {answer.status === "answer" ? (
+            <div className="mt-2.5 rounded-[20px] bg-surface-2 px-4 py-3.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06)]" data-testid="advisor-answer-box">
+              <p className="text-[15px] leading-relaxed">{answerParts.body}</p>
+              {answerParts.basis ? (
+                <p className="mt-2.5 border-t border-border pt-2 text-xs leading-relaxed text-dim">{answerParts.basis}</p>
+              ) : null}
+            </div>
+          ) : (
+            <div
+              className="mt-2.5 rounded-[20px] border border-dashed px-4 py-3.5"
+              style={{ borderColor: "color-mix(in srgb, var(--ag-dim) 55%, transparent)" }}
+              data-testid="advisor-answer-box"
+            >
+              <p className="text-sm leading-relaxed text-dim">{answerParts.body}</p>
+              {answerParts.basis ? <p className="mt-2 text-xs leading-relaxed text-dim opacity-80">{answerParts.basis}</p> : null}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2" data-testid="advisor-chips">
+          {CHIP_KEYS.map((k) => (
+            <button key={k} type="button" onClick={() => runAsk(t(k))} className="rounded-full bg-chip px-3 py-2 text-left text-[13px] leading-snug active:opacity-70">
+              {t(k)}
+            </button>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }
