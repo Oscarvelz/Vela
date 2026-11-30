@@ -49,6 +49,23 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.63",
+    date: "2026-11-29",
+    level: "minor",
+    topic: "el-asesor",
+    title: { en: "The Advisor's engine learns your questions", es: "El motor del Asesor aprende tus preguntas" },
+    points: {
+      en: [
+        "Behind the scenes, the Advisor's own engine learned to hear the ways you ask — when was the last time, how often do we see each other, how long since we last met, who have I been with the most — in both languages.",
+        "Nothing on screen changes yet: the Advisor keeps its standing lines while its engine grows an ear.",
+      ],
+      es: [
+        "Entre bastidores, el motor propio del Asesor aprendió a oír tus maneras de preguntar — cuándo fue la última vez, cada cuánto nos vemos, cuánto llevamos sin vernos, con quién he estado más — en ambos idiomas.",
+        "En pantalla no cambia nada todavía: el Asesor conserva sus líneas fijas mientras su motor gana oído.",
+      ],
+    },
+  },
+  {
     version: "2.2.62",
     date: "2026-11-29",
     level: "major",

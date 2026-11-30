@@ -77,7 +77,12 @@ check("B2: tvSame reads the overall row's own denominator", insightsSrc.includes
 
 /* H5 — the cluster map */
 const keys = Object.keys(SECTION_CLUSTER);
-check("H5: the map covers fourteen sections", keys.length === 14, `found ${keys.length}`);
+/* Census corrected in 2.2.63: the map grew to fifteen sections
+ * in 2.2.62 (news joined cl-help) and this expectation stayed at
+ * fourteen — the fence, not the map, was stale; gate62's run
+ * already showed the break and it was missed in that report.
+ * manual-lint's check (l) pins the same census at fifteen. */
+check("H5: the map covers fifteen sections", keys.length === 15, `found ${keys.length}`);
 check("H5: manual and android live under cl-help", SECTION_CLUSTER["manual"] === "cl-help" && SECTION_CLUSTER["android"] === "cl-help");
 let doorMiss = "";
 for (const ch of MANUAL_CHAPTERS) for (const tp of ch.topics) {
