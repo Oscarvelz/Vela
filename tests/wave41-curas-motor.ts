@@ -1,0 +1,97 @@
+/* WAVE41 — THE ENGINE'S TWO CURES (2.2.65).
+ *
+ * Canon reported two defects with specimens when the Advisor's
+ * door was verified rendered (2.2.64); the Asesor-Vela line cured
+ * both in logic-chat.ts and delivered the file, with canon's two
+ * type cures already applied — TSC read 0 on the integrated tree
+ * before anything else. The diff against 2.2.63's file is 28
+ * lines, all inside the claimed families. Canon's full gate then
+ * caught a THIRD defect inside the cure itself: the new time arm
+ * opened on the bare needle "time" and routed the census's EN
+ * center form "When was the last time?" to the time reading (a
+ * time-only answer, or a "no time stored" frontier on sessions
+ * without one). The line cured the routing the same day — the
+ * arm now opens only before a time question — and the file that
+ * stands in canon is sha256 66bf59287828e2b8…. This fence pins
+ * all three specimens and their controls:
+ * - The L02 long form composes only what is stored: no place, no
+ *   «en ,»; with a place, the place still prints. The same empty
+ *   slot family: a place asked of a session without one is an
+ *   honest frontier; the place ranking never counts the empty.
+ * - The day-part frontier's needle list is complete in both
+ *   languages: «por la mañana» and its kin fall in L02/frontier,
+ *   as the absorption acta's doctrine settles.
+ * Canon-side verification at integration: banks l01–l05 70/70
+ * each with zero falls; the V1 crossing identical to 2.2.63's
+ * canon run (68/70 + 26/28 = 94/98). Fake data only. */
+process.on("unhandledRejection", () => undefined);
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+const { askVelaLogic } = await import("../src/lib/vela/logic-chat");
+
+let breaks = 0;
+let holds = 0;
+function check(name: string, ok: boolean, detail = "") {
+  if (ok) { holds += 1; console.log(`HOLD ${name}`); }
+  else { breaks += 1; console.log(`BREAK ${name}${detail ? ` — ${detail}` : ""}`); }
+}
+
+const src = readFileSync("src/lib/vela/logic-chat.ts");
+check("the delivered engine stands in canon, byte for byte",
+  createHash("sha256").update(src).digest("hex").startsWith("66bf59287828e2b8"));
+
+const T0 = Date.UTC(2026, 0, 5, 12);
+const mk = (id: string, date: string, partnerName: string, at: number, place = "", overall = 4) => ({
+  id, date, time: "21:00", partnerName, count: 1, durationMins: 30, place, positions: [], contraception: [], problems: [],
+  intensity: 4, connection: 4, satisfaction: 4, energy: 4, overall, notes: "", createdAt: at, updatedAt: at,
+});
+const base: any = {
+  profile: { displayName: "Tester" }, settings: { cycles: [{ id: "c1", starts: [] }], cycle: { starts: [] } },
+  partners: ["Ana", "Lucía"], encounters: [], people: [], proposals: [], quietDays: [], pregnancyTests: [], updatedAt: T0,
+};
+const noPlace = { ...base, sessions: [mk("s1", "2026-10-05", "Ana", T0), mk("s5", "2026-11-23", "Ana", T0 + 4)] };
+const withPlace = { ...base, sessions: [mk("s1", "2026-10-05", "Ana", T0, "Cabin"), mk("s5", "2026-11-23", "Ana", T0 + 4, "Hotel", 5)] };
+
+const a1 = askVelaLogic("¿Cómo fue la sesión del 23 de noviembre?", noPlace, "es", "2026-11-27");
+check("specimen 1: no empty place slot in the long form",
+  a1.status === "answer" && a1.text.includes("fue con Ana, duró 30 minutos y su nota general fue 4.") && !a1.text.includes("en ,"),
+  a1.text.slice(0, 120));
+const a1c = askVelaLogic("¿Cómo fue la sesión del 23 de noviembre?", withPlace, "es", "2026-11-27");
+check("control: a stored place still prints", a1c.status === "answer" && a1c.text.includes("en Hotel"), a1c.text.slice(0, 120));
+const a1q = askVelaLogic("¿Dónde fue la sesión del 23 de noviembre?", noPlace, "es", "2026-11-27");
+check("the place asked of a session without one is an honest frontier",
+  a1q.family === "L02" && a1q.status === "frontier" && a1q.text.includes("no trae lugar guardado"), a1q.text.slice(0, 120));
+
+const a2 = askVelaLogic("¿Cuál fue la última vez por la mañana?", noPlace, "es", "2026-11-27");
+check("specimen 2: «por la mañana» falls in the day-part frontier", a2.family === "L02" && a2.status === "frontier", `${a2.family}/${a2.status}`);
+const a2en = askVelaLogic("When was the last time in the morning?", noPlace, "en", "2026-11-27");
+check("specimen 2 (EN): «in the morning» falls in the day-part frontier", a2en.family === "L02" && a2en.status === "frontier", `${a2en.family}/${a2en.status}`);
+const a2b = askVelaLogic("¿Cuál fue la última vez por la noche?", noPlace, "es", "2026-11-27");
+check("the completed list: «por la noche» also frontiers", a2b.family === "L02" && a2b.status === "frontier", `${a2b.family}/${a2b.status}`);
+const a2c = askVelaLogic("¿Cuándo fue la última vez?", noPlace, "es", "2026-11-27");
+check("control: the bare last time still answers", a2c.family === "L02" && a2c.status === "answer", `${a2c.family}/${a2c.status}`);
+
+/* Specimen 3: the cure's own regression, caught by wave40 in the
+ * full gate. The EN center form must reach the session reading —
+ * never the time arm — with or without a stored time; the time
+ * frontier stands only before a time question. */
+const a3 = askVelaLogic("When was the last time?", noPlace, "en", "2026-11-27");
+check("specimen 3: «When was the last time?» answers the session, no stored time needed",
+  a3.family === "L02" && a3.status === "answer" && a3.text.includes("was with Ana"), `${a3.family}/${a3.status} ${a3.text.slice(0, 90)}`);
+const timed = { ...base, sessions: [
+  { ...mk("s1", "2026-10-05", "Ana", T0, "Cabin"), time: "21:00" },
+  { ...mk("s5", "2026-11-23", "Ana", T0 + 4, "Hotel", 5), time: "21:00" },
+] };
+const a3b = askVelaLogic("When was the last time?", timed, "en", "2026-11-27");
+check("specimen 3 (timed): the center form is not answered with the clock alone",
+  a3b.family === "L02" && a3b.status === "answer" && a3b.text.includes("was with Ana"), `${a3b.family}/${a3b.status} ${a3b.text.slice(0, 90)}`);
+const a3c = askVelaLogic("What time was the session on November 23?", timed, "en", "2026-11-27");
+check("control: the direct time question still answers the time",
+  a3c.family === "L02" && a3c.status === "answer" && a3c.text.includes("21:00"), a3c.text.slice(0, 90));
+const noTime = { ...base, sessions: noPlace.sessions.map((x: any) => ({ ...x, time: undefined })) };
+const a3d = askVelaLogic("What time was the session on November 23?", noTime, "en", "2026-11-27");
+check("control: the direct time question without a stored time is the honest frontier",
+  a3d.family === "L02" && a3d.status === "frontier" && a3d.text.includes("no time stored"), `${a3d.family}/${a3d.status} ${a3d.text.slice(0, 90)}`);
+
+console.log(`WAVE41-CURAS-MOTOR: ${breaks} break(s), ${holds} hold(s)`);
+if (breaks > 0) process.exitCode = 1;

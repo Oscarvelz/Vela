@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.65",
+    date: "2026-11-29",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor's answers mind the gaps",
+      es: "Las respuestas del Asesor cuidan los huecos",
+    },
+    points: {
+      en: [
+        "Asked about a session, the Advisor now names only what the journal stored: no empty place hanging in the sentence.",
+        "Ask for the last time by a part of the day — in the morning, at night — and it answers honestly that the journal does not split the day that way.",
+      ],
+      es: [
+        "Al preguntar por una sesión, el Asesor ahora nombra solo lo que el diario guardó: ningún lugar vacío colgando en la frase.",
+        "Pide la última vez por una parte del día — por la mañana, por la noche — y responde con honestidad que el diario no parte el día así.",
+      ],
+    },
+  },
+  {
     version: "2.2.64",
     date: "2026-11-29",
     level: "major",

@@ -2946,7 +2946,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
     if (day) {
       const hits = sessionsSorted(j.sessions.filter((x) => x.date === day));
       return ans("L02", hits.length
-        ? s0(`Sí: el ${fmtDate(day, lang)} hubo ${hits.length} ${hits.length === 1 ? "sesión" : "sesiones"}; la primera, a las ${hits[hits.length - 1].time} con ${hits[hits.length - 1].partnerName} en ${hits[hits.length - 1].place}.`, `Yes: on ${fmtDate(day, lang)} there ${hits.length === 1 ? "was 1 session" : `were ${hits.length} sessions`}; the first at ${hits[hits.length - 1].time} with ${hits[hits.length - 1].partnerName} at ${hits[hits.length - 1].place}.`)
+        ? s0(`Sí: el ${fmtDate(day, lang)} hubo ${hits.length} ${hits.length === 1 ? "sesión" : "sesiones"}; la primera${hits[hits.length - 1].time ? `, a las ${hits[hits.length - 1].time}` : ""} con ${hits[hits.length - 1].partnerName}${hits[hits.length - 1].place ? ` en ${hits[hits.length - 1].place}` : ""}.`, `Yes: on ${fmtDate(day, lang)} there ${hits.length === 1 ? "was 1 session" : `were ${hits.length} sessions`}; the first${hits[hits.length - 1].time ? ` at ${hits[hits.length - 1].time}` : ""} with ${hits[hits.length - 1].partnerName}${hits[hits.length - 1].place ? ` at ${hits[hits.length - 1].place}` : ""}.`)
         : s0(`No: el ${fmtDate(day, lang)} no hubo ninguna sesión.`, `No: on ${fmtDate(day, lang)} there was no session.`));
     }
   }
@@ -3007,7 +3007,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
       }
       vezMonth = mi + 1;
     }
-    if (has(q, "en la manana", "en la tarde", "en la noche", "in the morning", "in the afternoon", "in the evening", "at night")) {
+    if (has(q, "en la manana", "por la manana", "de la manana", "en la tarde", "por la tarde", "de la tarde", "en la noche", "por la noche", "de la noche", "de noche", "por la madrugada", "en la madrugada", "al mediodia", "in the morning", "in the afternoon", "in the evening", "at night", "at noon", "at midday")) {
       return fro("L02", s(
         "La última vez se señala sobre el diario entero: esta lectura no la parte por la hora del día.",
         "The last time is picked over the whole journal: this reading does not split it by the time of day.",
@@ -3168,9 +3168,14 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
     return ans("L02", s(`La sesión del ${when} duró ${x.durationMins} minutos.`, `The session on ${when} lasted ${x.durationMins} minutes.`));
   }
   if (has(q, "donde", "where", "lugar", "place")) {
+    if (!x.place) return fro("L02", s(`La sesión del ${when} no trae lugar guardado.`, `The session on ${when} has no place stored.`));
     return ans("L02", s(`La sesión del ${when} fue en ${x.place}.`, `The session on ${when} was at ${x.place}.`));
   }
-  if (has(q, "hora", "time")) {
+  /* La pregunta por la hora es «what time» o «hora» suelta; la
+     forma central inglesa «when was the last time» trae la palabra
+     «time» sin preguntar la hora, y sigue a la forma larga. */
+  if (wordIn(q, "hora") || has(q, "what time", "at what time") || (has(q, "time") && !has(q, "last time", "ultima vez"))) {
+    if (!x.time) return fro("L02", s(`La sesión del ${when} no trae hora guardada.`, `The session on ${when} has no time stored.`));
     return ans("L02", s(`La sesión del ${when} fue a las ${x.time}.`, `The session on ${when} was at ${x.time}.`));
   }
   if (has(q, "con quien", "with whom", "who was", "con quien fue")) {
@@ -3195,10 +3200,18 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
       return ans("L02", s(`La ${esName} de la sesión del ${when} fue ${v}.`, `The ${enName} of the session on ${when} was ${v}.`));
     }
   }
-  return ans("L02", s(
-    `La sesión del ${when} fue con ${x.partnerName}, en ${x.place}, duró ${x.durationMins} minutos y su nota general fue ${x.overall}.`,
-    `The session on ${when} was with ${x.partnerName}, at ${x.place}, lasted ${x.durationMins} minutes and its overall rating was ${x.overall}.`,
-  ));
+  /* La forma larga nombra solo lo guardado: el lugar es opcional,
+     la duración y la nota pueden venir en blanco, y un hueco vacío
+     en la frase es una fabricación de forma. */
+  const longParts = [
+    x.place ? s(`en ${x.place}`, `at ${x.place}`) : null,
+    x.durationMins ? s(`duró ${x.durationMins} minutos`, `lasted ${x.durationMins} minutes`) : null,
+    x.overall ? s(`su nota general fue ${x.overall}`, `its overall rating was ${x.overall}`) : null,
+  ].filter(Boolean) as string[];
+  const longTail = longParts.length > 1 ? `${longParts.slice(0, -1).join(", ")}${s(" y ", " and ")}${longParts[longParts.length - 1]}` : (longParts[0] ?? "");
+  return ans("L02", lang === "es"
+    ? `La sesión del ${when} fue con ${x.partnerName}${longTail ? `, ${longTail}` : ""}.`
+    : `The session on ${when} was with ${x.partnerName}${longTail ? `, ${longTail}` : ""}.`);
 }
 
 /* ── L04 · Tiempo de las sesiones ──────────────────────────────────── */
@@ -3870,8 +3883,8 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
     const hits = sessionsSorted(rated.filter((x) => x.overall === topV));
     const x0 = hits[0];
     return ans("L05", s(
-      `Lo mejor es la sesión del ${fmtDate(x0.date, lang)} con ${x0.partnerName} en ${x0.place}: nota general de ${x0.overall}${hits.length > 1 ? `, y hay ${hits.length} con esa nota` : ""}.`,
-      `The best is the session on ${fmtDate(x0.date, lang)} with ${x0.partnerName} at ${x0.place}: overall rating of ${x0.overall}${hits.length > 1 ? `, and there are ${hits.length} with that rating` : ""}.`,
+      `Lo mejor es la sesión del ${fmtDate(x0.date, lang)} con ${x0.partnerName}${x0.place ? ` en ${x0.place}` : ""}: nota general de ${x0.overall}${hits.length > 1 ? `, y hay ${hits.length} con esa nota` : ""}.`,
+      `The best is the session on ${fmtDate(x0.date, lang)} with ${x0.partnerName}${x0.place ? ` at ${x0.place}` : ""}: overall rating of ${x0.overall}${hits.length > 1 ? `, and there are ${hits.length} with that rating` : ""}.`,
     ));
   }
   if (wantsPartnerRank || (wantsBestScope && !has(q, "donde", "where", "lugar", "place"))) {
@@ -3912,7 +3925,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   }
   if (wantsBestScope && has(q, "donde", "where", "lugar", "place")) {
     const byPlace = new Map<string, typeof j.sessions>();
-    for (const x of rankSessions) byPlace.set(x.place, [...(byPlace.get(x.place) ?? []), x]);
+    for (const x of rankSessions) { if (!x.place) continue; byPlace.set(x.place, [...(byPlace.get(x.place) ?? []), x]); }
     const rows = [...byPlace.entries()].map(([place, list]) => {
       const rated = list.filter((x) => x.overall > 0);
       return { place, count: list.length, avg: rated.length ? rated.reduce((a, x) => a + x.overall, 0) / rated.length : 0, rated: rated.length };
