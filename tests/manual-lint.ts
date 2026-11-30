@@ -125,7 +125,7 @@ for (const h of HINT_ONLY) {
   if (ids.has(h.id)) fail(`hint-only id ${h.id} collides with a topic`);
   if (findHint(h.id)?.topic.id !== h.into) fail(`hint-only ${h.id} into "${h.into}" does not resolve via findHint`);
 }
-if (MANUAL_TOPICS.length !== 30) fail(`expected 30 topics, found ${MANUAL_TOPICS.length}`);
+if (MANUAL_TOPICS.length !== 31) fail(`expected 31 topics, found ${MANUAL_TOPICS.length}`);
 if (MANUAL_CHAPTERS.length !== 7) fail(`expected 7 chapters, found ${MANUAL_CHAPTERS.length}`);
 ok("(f) graph integrity checked");
 
@@ -276,11 +276,12 @@ console.log(`(g) copy keys EN=${enKeys.length} ES=${esKeys.length}, mn keys=${en
   // claimed fourteen sections and listed twelve — manual and
   // android were missing, and the el-manual topic's own door
   // fell through the map silently. The map must cover every
-  // section a manual door can name, and exactly the fourteen
-  // sections the Settings screen renders.
+  // section a manual door can name, and exactly the sections
+  // the Settings screen renders — fifteen since 2.2.62, when
+  // the What's new fold joined cl-help.
   const clusterKeys = Object.keys(SECTION_CLUSTER);
-  if (clusterKeys.length !== 14) fail(`(l) SECTION_CLUSTER lists ${clusterKeys.length} sections, expected 14`);
-  for (const id of ["manual", "android"]) {
+  if (clusterKeys.length !== 15) fail(`(l) SECTION_CLUSTER lists ${clusterKeys.length} sections, expected 15`);
+  for (const id of ["manual", "android", "news"]) {
     if (SECTION_CLUSTER[id] !== "cl-help") fail(`(l) section ${id} must live under cl-help`);
   }
   let doorSections = 0;

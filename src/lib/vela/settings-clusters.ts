@@ -1,4 +1,4 @@
-/* Settings clusters (2.2.9): the fourteen sections live under five named
+/* Settings clusters (2.2.9): the fifteen sections live under five named
  * areas, so the main Settings screen stays short and related things are
  * found together. Section ids and their contents never changed — only
  * the roof over them is new.
@@ -28,4 +28,5 @@ export const SECTION_CLUSTER: Record<string, string> = {
   data: "cl-privacy",
   manual: "cl-help",
   android: "cl-help",
+  news: "cl-help",
 };

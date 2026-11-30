@@ -9,6 +9,7 @@ import { Starfield } from "./starfield";
 import { Fireflies } from "./fireflies";
 import { AuthScreen } from "./auth-screen";
 import { BioOffer } from "./bio";
+import { NewsAnnouncement } from "./news-announcement";
 import { markSeen } from "@/lib/vela/app-lock";
 import { CalendarView } from "./calendar-view";
 import { CloudSync } from "./cloud-sync";
@@ -84,6 +85,7 @@ function Gate() {
       {sky ? <Starfield dense={!unlocked} /> : null}
       {unlocked ? <Shell /> : <AuthScreen />}
       {unlocked ? <BioOffer /> : null}
+      {unlocked ? <NewsAnnouncement /> : null}
     </>
   );
 }

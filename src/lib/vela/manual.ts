@@ -994,6 +994,33 @@ export const MANUAL_CHAPTERS: Chapter[] = [
         go: { settings: "data", spot: "erase-all", where: ["Settings → Privacy & data → Data & Backup", "Ajustes → Privacidad y datos → Datos y copias"] },
         terms: [["delete everything", "eliminar todo"], ["wipe", "borrado"]],
       },
+      {
+        id: "novedades",
+        title: ["What's new", "Novedades"],
+        sum: [
+          "Every version of Vela leaves its note: what changed, in plain words and your language. The big ones are announced once; all of them stay in Settings to re-read.",
+          "Cada versión de Vela deja su nota: qué cambió, en lenguaje llano y en tu idioma. Las grandes se anuncian una sola vez; todas se quedan en Ajustes para releerlas.",
+        ],
+        what: [
+          "What's new is the diary of the app itself: each version's note, written for you — never the technical record. A note you have not seen yet never disappears unseen.",
+          "Novedades es el diario de la propia app: la nota de cada versión, escrita para ti — nunca el registro técnico. Una nota que aún no has visto nunca desaparece sin verse.",
+        ],
+        how: [
+          "A major note is announced once, when the app opens after an update — every unseen major note, one after another, however many versions you skipped.\nMinor notes never interrupt: they gather in the fold in silence.\nThe fold keeps the ten most recent notes, plus any you have not seen yet; while one is unseen, the fold's title carries a dot, and opening the fold is the seeing.\nA note that names a place carries its door to that place: one tap takes you there.",
+          "Una nota grande se anuncia una vez, al abrir la app tras una actualización — cada nota grande no vista, una tras otra, saltes las versiones que saltes.\nLas notas menores nunca interrumpen: se reúnen en el pliegue en silencio.\nEl pliegue guarda las diez notas más recientes, más cualquiera que aún no hayas visto; mientras una no se ha visto, el título del pliegue lleva su punto, y abrir el pliegue es el ver.\nUna nota que nombra un lugar lleva su puerta a ese lugar: un toque te lleva allí.",
+        ],
+        example: [
+          "The note of the version that brought this very system announced itself once when the app opened, and lives in the fold now, like every note after it.",
+          "La nota de la versión que trajo este mismo sistema se anunció una vez al abrir la app, y vive ahora en el pliegue, como cada nota después de ella.",
+        ],
+        cases: [
+          "You skip three versions: the next open announces each major note you missed — none is lost, and the minor ones wait in the fold.\nA fresh install hears nothing: nothing is new to someone who just arrived, and the notes wait in Settings all the same.",
+          "Saltas tres versiones: la próxima apertura anuncia cada nota grande que te perdiste — ninguna se pierde, y las menores esperan en el pliegue.\nUna instalación nueva no oye nada: nada es nuevo para quien acaba de llegar, y las notas esperan en Ajustes de todos modos.",
+        ],
+        related: ["el-manual", "copias"],
+        go: { settings: "news", spot: "news-fold", where: ["Settings → Help & the app → What's new", "Ajustes → Ayuda y la app → Novedades"] },
+        terms: [["release note", "nota de versión"], ["update", "actualización"]],
+      },
     ],
   },
 ];

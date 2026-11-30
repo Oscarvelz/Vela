@@ -1,0 +1,269 @@
+/* What's new — the note of each version, written for the user
+ * (Oscar, 2026-11-29; the system was born in Faro, live in its
+ * 1.3.346, and traveled to Weekly in its 1.9.77 with the same
+ * form): every version carries its note in plain language, in the
+ * user's language — never the technical log entry. The notes live
+ * here, as data, and are fed in the SAME delivery that brings the
+ * change (the fence in tests/wave38-news.ts requires the running
+ * version to carry its note: no future release forgets).
+ *
+ * Two levels: a "major" note is announced once when the app opens
+ * after the update — ALL unseen major notes, as a series the user
+ * pages through — and a "minor" note gathers silently in Settings,
+ * in the What's new fold. After the announcement, silence: the
+ * note stays in Settings to re-read. The fold shows the ten most
+ * recent notes PLUS any note not yet seen: an unseen note never
+ * disappears unseen. While something is unseen, the fold's title
+ * carries its dot; opening the fold is the seeing, and the dot
+ * goes out.
+ *
+ * The seen watermark is device state (localStorage), not journal
+ * data: it belongs to this phone, not to the diary. A fresh
+ * install is marked seen in silence — nothing is "new" to someone
+ * who just arrived.
+ *
+ * A note that names a place carries its door: the Manual topic
+ * whose place it names, and the fold's «Go there» rides that
+ * topic's own go. Without a topic, the note is only text — never
+ * an invented door. The announcement card carries no door; doors
+ * live in the fold.
+ *
+ * The About area lives at the end of Settings: what Vela is, in
+ * one paragraph, Vela's own line under it, and the version as the
+ * last line of Settings, read from the one version source. */
+
+export type NewsLevel = "major" | "minor";
+export type LangPair = { en: string; es: string };
+export type LangPoints = { en: string[]; es: string[] };
+
+export interface NewsEntry {
+  version: string;
+  date: string; // ISO yyyy-mm-dd
+  level: NewsLevel;
+  title: LangPair;
+  points: LangPoints;
+  /** The note's door: the Manual topic whose place the note names. */
+  topic?: string;
+}
+
+/** Newest first — this list's order IS the order they read in Settings. */
+export const NEWS: NewsEntry[] = [
+  {
+    version: "2.2.62",
+    date: "2026-11-29",
+    level: "major",
+    topic: "novedades",
+    title: { en: "What's new and About", es: "Novedades y Acerca de" },
+    points: {
+      en: [
+        "Every major change in Vela now arrives with its note: it is announced once when you open the app after an update, and then it lives here, in Settings, to re-read whenever you like.",
+        "A note you have not seen yet never disappears unseen — it stays in this fold beside the recent ones until you have seen it.",
+        "And About, at the end of Settings, tells what Vela is and what it seeks, with the version at its foot.",
+      ],
+      es: [
+        "Cada cambio grande de Vela llega ahora con su nota: se anuncia una sola vez al abrir la app tras una actualización, y luego vive aquí, en Ajustes, para releerla cuando quieras.",
+        "Una nota que aún no has visto nunca desaparece sin verse: se queda en este pliegue junto a las recientes hasta que la veas.",
+        "Y Acerca de, al final de Ajustes, cuenta qué es Vela y qué busca, con la versión al pie.",
+      ],
+    },
+  },
+  {
+    version: "2.2.61",
+    date: "2026-11-29",
+    level: "minor",
+    title: { en: "One engine for the Advisor", es: "Un solo motor para el Asesor" },
+    points: {
+      en: [
+        "The question box that briefly sat in the Advisor's card is gone. The Advisor keeps its standing lines, exactly as before.",
+        "Your questions are being taught to the Advisor's own engine first; if a question door returns, it returns with that one engine behind it, and only when it has earned it.",
+      ],
+      es: [
+        "La caja de preguntas que estuvo un día en la tarjeta del Asesor ya no está. El Asesor conserva sus líneas fijas, exactamente como antes.",
+        "Tus preguntas se le están enseñando primero al motor propio del Asesor; si una puerta de preguntas vuelve, vuelve con ese único motor detrás, y solo cuando se lo haya ganado.",
+      ],
+    },
+  },
+  {
+    version: "2.2.60",
+    date: "2026-11-29",
+    level: "major",
+    topic: "el-asesor",
+    title: { en: "The Advisor answers questions", es: "El Asesor responde preguntas" },
+    points: {
+      en: [
+        "At the foot of the Advisor's card you can ask in your own words: when was the last time, how often, with whom, what works best.",
+        "It answers from the same reading Statistics makes, and every answer carries its basis inside the sentence.",
+        "When the record cannot support an answer yet, it says exactly what is missing instead of inventing a number.",
+      ],
+      es: [
+        "Al pie de la tarjeta del Asesor puedes preguntar con tus palabras: cuándo fue la última vez, cada cuánto, con quién, qué funciona mejor.",
+        "Responde desde la misma lectura que hace Estadísticas, y cada respuesta lleva su base dentro de la frase.",
+        "Cuando el registro aún no sostiene una respuesta, dice exactamente qué falta en vez de inventar un número.",
+      ],
+    },
+  },
+  {
+    version: "2.2.54",
+    date: "2026-11-29",
+    level: "major",
+    topic: "archivar",
+    title: { en: "Deleted forever means her words too", es: "Borrar para siempre también borra sus palabras" },
+    points: {
+      en: [
+        "Deleting a person forever now reaches the stored words that name her: a quiet-day word written with her name, and the saved evidence of a pregnancy test.",
+        "Nothing happens without notice: the confirmation counts those words first and names them, before anything is erased.",
+        "Your own hand-written sentences are yours, and they are never rewritten.",
+      ],
+      es: [
+        "Eliminar a una persona para siempre alcanza ahora las palabras guardadas que la nombran: una palabra de días quietos escrita con su nombre, y la evidencia guardada de una prueba de embarazo.",
+        "Nada sucede sin aviso: la confirmación cuenta esas palabras primero y las nombra, antes de que nada se borre.",
+        "Tus propias frases escritas a mano son tuyas, y nunca se reescriben.",
+      ],
+    },
+  },
+  {
+    version: "2.2.45",
+    date: "2026-11-18",
+    level: "minor",
+    topic: "pruebas",
+    title: { en: "One vocabulary for both readers", es: "Un solo vocabulario para los dos lectores" },
+    points: {
+      en: [
+        "The batch reader and the pregnancy reader now share one family vocabulary: a sister, a boss, a doctor or a friend is never read as you.",
+        "What someone else lived stays theirs — it is no longer filed in your diary.",
+      ],
+      es: [
+        "El lector de lotes y el lector de embarazo comparten ahora un solo vocabulario de familia: una hermana, una jefa, una doctora o una amiga nunca se lee como tú.",
+        "Lo que otra persona vivió sigue siendo suyo: ya no se archiva en tu diario.",
+      ],
+    },
+  },
+  {
+    version: "2.2.33",
+    date: "2026-11-16",
+    level: "minor",
+    topic: "el-manual",
+    title: { en: "The Manual names the real doors", es: "El Manual nombra las puertas reales" },
+    points: {
+      en: [
+        "Every direction in the Manual was checked against the app itself: the paths now name the trays, sections and doors as they truly are, in both languages.",
+      ],
+      es: [
+        "Cada dirección del Manual se comprobó contra la propia app: las rutas nombran ahora las bandejas, las secciones y las puertas tal como son, en ambos idiomas.",
+      ],
+    },
+  },
+  {
+    version: "2.2.27",
+    date: "2026-11-15",
+    level: "major",
+    topic: "propuestas-lector",
+    title: { en: "The readers ask first", es: "Los lectores preguntan primero" },
+    points: {
+      en: [
+        "What the batch reader finds about a pregnancy is no longer saved in silence: clean findings save, and anything doubtful is shown to you first.",
+        "The spreadsheet export now carries her dials and her own words in their own columns, beside yours.",
+        "An archived person's cycle tracker now follows the Statistics switch you set for her.",
+      ],
+      es: [
+        "Lo que el lector de lotes encuentra sobre un embarazo ya no se guarda en silencio: lo limpio se guarda, y lo dudoso se te muestra primero.",
+        "La exportación a hoja de cálculo lleva ahora sus marcas y sus propias palabras en columnas propias, junto a las tuyas.",
+        "El seguidor de ciclo de una persona archivada sigue ahora el interruptor de Estadísticas que fijaste para ella.",
+      ],
+    },
+  },
+  {
+    version: "2.2.19",
+    date: "2026-11-15",
+    level: "major",
+    title: { en: "Settings, in trays", es: "Ajustes, en bandejas" },
+    points: {
+      en: [
+        "Settings now stands in five open trays — Personal, People & places, Cycle & couple diary, Privacy & data, Help & the app — so related things are found together.",
+        "Every section kept its contents; only the roof over them is new.",
+      ],
+      es: [
+        "Ajustes se presenta ahora en cinco bandejas abiertas — Personal, Personas y lugares, Ciclo y diario de pareja, Privacidad y datos, Ayuda y la app — para que lo relacionado se encuentre junto.",
+        "Cada sección conservó su contenido; solo el techo sobre ellas es nuevo.",
+      ],
+    },
+  },
+  {
+    version: "2.2.8",
+    date: "2026-11-14",
+    level: "major",
+    topic: "el-manual",
+    title: { en: "The Manual arrives", es: "Llega el Manual" },
+    points: {
+      en: [
+        "Vela now carries its own user manual: thirty topics in seven chapters, in your language, explaining what the screens do not show.",
+        "The small (?) beside a control gives the short answer, and the door to its full topic.",
+      ],
+      es: [
+        "Vela lleva ahora su propio manual de uso: treinta temas en siete capítulos, en tu idioma, que explican lo que las pantallas no muestran.",
+        "El pequeño (?) junto a un control da la respuesta corta, y la puerta a su tema completo.",
+      ],
+    },
+  },
+];
+
+/** Compares two "2.2.54" versions part by part: -1, 0 or 1. */
+export function cmpVersion(a: string, b: string): number {
+  const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/** The notes the user has not seen yet: seen < version ≤ current. */
+export function newsBetween(seen: string, current: string): NewsEntry[] {
+  return NEWS.filter((n) => cmpVersion(n.version, seen) > 0 && cmpVersion(n.version, current) <= 0);
+}
+
+/** The announcement series for the first open after an update: EVERY
+ * unseen major note, newest first — each one gets its moment, however
+ * many versions were skipped. Minor notes never interrupt: they live
+ * in Settings. Empty when there is nothing to announce. */
+export function announcementsFor(seen: string, current: string): NewsEntry[] {
+  return newsBetween(seen, current).filter((n) => n.level === "major");
+}
+
+/** How many recent notes the fold keeps. */
+export const NEWS_KEEP = 10;
+
+/** The notes the fold SHOWS: the NEWS_KEEP most recent, in their order —
+ * PLUS any note the user has not seen yet (its version is above the
+ * watermark on this device): an unseen note never disappears unseen.
+ * With no watermark (fresh install, or no storage), the fold shows
+ * the ten recent. */
+export function visibleNews(seen: string | null): NewsEntry[] {
+  return NEWS.filter((n, i) => i < NEWS_KEEP || (seen != null && cmpVersion(n.version, seen) > 0));
+}
+
+/** Whether anything in the fold is still unseen — the fold title's dot. */
+export function hasUnseenNews(seen: string | null, current: string): boolean {
+  if (seen == null) return false;
+  return NEWS.some((n) => cmpVersion(n.version, seen) > 0 && cmpVersion(n.version, current) <= 0);
+}
+
+/* The seen watermark — device state, never journal data. */
+export const NEWS_SEEN_KEY = "vela-news-seen";
+
+export function readNewsSeen(): string | null {
+  try {
+    return localStorage.getItem(NEWS_SEEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeNewsSeen(version: string): void {
+  try {
+    localStorage.setItem(NEWS_SEEN_KEY, version);
+  } catch {
+    /* no storage: the notes live in Settings all the same */
+  }
+}

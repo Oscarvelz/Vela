@@ -15,6 +15,7 @@ import {
   Palette,
   Settings2,
   Smartphone,
+  Sparkles,
   Sun,
   Upload,
   UserRound,
@@ -47,7 +48,9 @@ import { CycleTune, useCycleUndo } from "./cycle-card";
 import { CoupleSection } from "./couple-section";
 import { AddTracker } from "./cycle-add";
 import { Button, ConfirmDialog, MenuSelect, Switch, fieldClass, PassphraseInput } from "./ui";
-import { MANUAL_CHAPTERS, MANUAL_TOPICS } from "@/lib/vela/manual";
+import { MANUAL_CHAPTERS, MANUAL_TOPICS, findTopic } from "@/lib/vela/manual";
+import { goToGo } from "@/lib/vela/manual-nav";
+import { hasUnseenNews, readNewsSeen, visibleNews, writeNewsSeen } from "@/lib/vela/news";
 import { Hint } from "./hint";
 import { useBackLayer } from "@/lib/vela/back-stack";
 import { APK_URL, androidBrowser } from "@/lib/vela/native";
@@ -57,6 +60,17 @@ export function SettingsView() {
   const t = useT();
   const open = useJournal((s) => s.sections);
   const toggle = useJournal((s) => s.toggleSection);
+  /* What's new (2.2.62): the seen watermark is device state. Opening
+   * the fold IS the seeing — the watermark moves and the dot goes
+   * out in the same tap. */
+  const [newsSeen, setNewsSeen] = useState<string | null>(() => readNewsSeen());
+  const toggleSection = (id: string) => {
+    if (id === "news" && !open.news) {
+      writeNewsSeen(APP_VERSION);
+      setNewsSeen(APP_VERSION);
+    }
+    toggle(id);
+  };
   // Back / gesture: a visible open section folds first, then Settings
   // closes — one layer at a time. (The clusters were a fold layer of their
   // own until 2.2.19; as trays they live open and eat no gesture.)
@@ -193,6 +207,9 @@ export function SettingsView() {
       <Accordion id="manual" icon={<BookOpen className="size-5" />} title={t("mnTitle")} open={open.manual} onToggle={toggle}>
         <ManualSection />
       </Accordion>
+      <Accordion id="news" icon={<Sparkles className="size-5" />} title={t("newsTitle")} dot={hasUnseenNews(newsSeen, APP_VERSION)} open={open.news} onToggle={toggleSection}>
+        <NewsSection seen={newsSeen} />
+      </Accordion>
       {androidBrowser() ? (
         <Accordion id="android" icon={<Smartphone className="size-5" />} title={language === "es" ? "Instalar app Android" : "Install the Android app"} badge="APK" open={open.android} onToggle={toggle}>
           <AndroidAppSection es={language === "es"} />
@@ -200,7 +217,12 @@ export function SettingsView() {
       ) : null}
       </Cluster>
       <p className="px-4 pt-3 text-center text-xs tracking-wide text-dim">{t("footer")}</p>
-      <p className="px-4 pb-2 pt-1 text-center text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
+      <div className="px-4 pt-4 text-center" data-testid="about-block">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dim">{t("aboutTitle")}</p>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-dim">{t("aboutBody")}</p>
+        <p className="mt-2 font-display text-base">{t("aboutLine")}</p>
+      </div>
+      <p className="px-4 pb-2 pt-3 text-center text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
     </div>
   );
 }
@@ -228,6 +250,7 @@ function Accordion({
   icon,
   title,
   badge,
+  dot,
   open,
   onToggle,
   children,
@@ -236,6 +259,7 @@ function Accordion({
   icon: ReactNode;
   title: string;
   badge?: string;
+  dot?: boolean;
   open?: boolean;
   onToggle: (id: string) => void;
   children: ReactNode;
@@ -251,6 +275,7 @@ function Accordion({
       >
         <span className="text-accent">{icon}</span>
         <span className="min-w-0 flex-1 font-semibold">{title}</span>
+        {dot ? <span className="size-2 shrink-0 rounded-full bg-accent" data-testid="news-dot" /> : null}
         {badge ? (
           <span className="max-w-36 truncate rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">
             {badge}
@@ -306,6 +331,47 @@ function Cluster({
       </header>
       <div className="space-y-3">{children}</div>
     </section>
+  );
+}
+
+/* What's new (2.2.62): the fold the registered form describes —
+ * the ten most recent notes plus any note not yet seen, newest
+ * first, each in the reader's language. A note that names a place
+ * carries its door: the Manual topic's own go, one tap. Opening
+ * this fold already marked the watermark (SettingsView's toggle);
+ * what renders here is only the reading. */
+function NewsSection({ seen }: { seen: string | null }) {
+  const t = useT();
+  const lang = useLang();
+  const entries = visibleNews(seen);
+  return (
+    <div className="space-y-5" data-spot="news-fold" data-testid="news-fold">
+      {entries.map((entry) => (
+        <article key={entry.version}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
+            {entry.version} · {entry.date}
+          </p>
+          <h3 className="mt-1 font-semibold leading-snug">{entry.title[lang]}</h3>
+          <div className="mt-1.5 space-y-1.5">
+            {entry.points[lang].map((point, i) => (
+              <p key={i} className="text-sm leading-relaxed text-dim">{point}</p>
+            ))}
+          </div>
+          {entry.topic ? (
+            <button
+              type="button"
+              className="mt-2 text-sm font-semibold text-accent active:opacity-70"
+              onClick={() => {
+                const topic = entry.topic ? findTopic(entry.topic) : undefined;
+                if (topic?.go) goToGo(topic.go, topic.id);
+              }}
+            >
+              {t("newsGoThere")} →
+            </button>
+          ) : null}
+        </article>
+      ))}
+    </div>
   );
 }
 
