@@ -49,6 +49,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.75",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A filter that matches nothing no longer answers with the total",
+      es: "Un filtro que no acierta ya no contesta con el total",
+    },
+    points: {
+      en: [
+        "Asking how many sessions there were somewhere the journal does not hold, or with a method outside its catalog, used to answer with the journal's plain total, as if that were the count. Now the Advisor says plainly that the place or the method is not in the journal, and a threshold said as «at least 5» reads like any other threshold.",
+      ],
+      es: [
+        "Preguntar cuántas sesiones hubo en un lugar que el diario no trae, o con un método fuera de su catálogo, contestaba con el total llano del diario, como si ese fuera el conteo. Ahora el Asesor dice sin rodeos que ese lugar o ese método no está en el diario, y un umbral dicho como «al menos 5» se lee como cualquier otro umbral.",
+      ],
+    },
+  },
+  {
     version: "2.2.74",
     date: "2026-12-04",
     level: "minor",

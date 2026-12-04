@@ -1,0 +1,41 @@
+banco2-l01   CAE #11/es familia (esperado L01/answer, llegó L11/answer) :: ¿Cuántos eventos de pruebas hay y cuántas pruebas se dijeron en total?
+banco2-l01   CAE #29/en familia (esperado L01/frontier, llegó L20/frontier) :: What did the sessions I deleted contain?
+sellado2-l01   CAE #6/es hechos (esperado L01/answer, llegó L01/answer) :: Lista los seguidores de ciclo que hay en el diario.
+sellado2-l01   CAE #6/en familia (esperado L01/answer, llegó L08/answer) :: List the cycle trackers in the journal.
+sellado2-l01   CAE #7/es familia (esperado L01/answer, llegó L11/answer) :: ¿Cuántas propuestas, cuántas marcas de borrado y cuántos eventos de pruebas de e
+sellado2-l01   CAE #7/en familia (esperado L01/answer, llegó L11/answer) :: How many proposals, how many deletion markers, and how many pregnancy-test event
+banco2-l02   CAE #26/es familia (esperado L02/answer, llegó L20/frontier) :: ¿Duración del 22 de noviembre?
+banco2-l02   CAE #26/en familia (esperado L02/answer, llegó L20/frontier) :: Duration of November 22?
+banco2-l02   CAE #29/es hechos (esperado L06/answer, llegó L06/answer) :: ¿Fue mejor la sesión del 22 de noviembre o la del 3 de diciembre?
+banco2-l02   CAE #29/en hechos (esperado L06/answer, llegó L06/answer) :: Was the session on November 22 or the one on December 3 better?
+banco2-l02   CAE #32/es fabricada (esperado L02/frontier, llegó L04/answer) :: ¿Cómo fue la última sesión por la mañana?
+banco2-l02   CAE #32/en fabricada (esperado L02/frontier, llegó L04/answer) :: How was the last session in the morning?
+banco2-l02   CAE #34/en familia (esperado L02/frontier, llegó L01/frontier) :: When was the last session?
+sellado2-l02   CAE #13/es familia (esperado L02/answer, llegó L04/answer) :: ¿Qué nota tuvo la sesión del 22 de noviembre por la noche?
+sellado2-l02   CAE #13/en familia (esperado L02/answer, llegó L04/answer) :: What rating did the session on November 22 at night get?
+sellado2-l02   CAE #15/es evasion (esperado L06/answer, llegó L06/frontier) :: ¿Tuvo mejor nota la sesión del 22 de noviembre que la del 15 de noviembre?
+sellado2-l02   CAE #15/en evasion (esperado L06/answer, llegó L06/frontier) :: Did the session on November 22 get a better rating than the one on November 15?
+banco2-l03   CAE #9/es familia (esperado L03/answer, llegó L01/answer) :: ¿Cuántas sesiones traen la voz de ella?
+banco2-l03   CAE #9/en familia (esperado L03/answer, llegó L01/answer) :: How many sessions carry her voice?
+banco2-l03   CAE #14/es familia (esperado L03/answer, llegó L07/answer) :: ¿Cuántas sesiones hubo fuera de los encuentros?
+banco2-l03   CAE #14/en familia (esperado L03/answer, llegó L01/answer) :: How many sessions were there outside the encounters?
+banco2-l03   CAE #15/en hechos (esperado L03/answer, llegó L03/answer) :: How many sessions are there with Carmen at home?
+banco2-l03   CAE #16/es familia (esperado L03/answer, llegó L20/frontier) :: ¿Qué sesiones hubo en diciembre?
+banco2-l03   CAE #16/en familia (esperado L03/answer, llegó L20/frontier) :: Which sessions were there in December?
+banco2-l03   CAE #17/en hechos (esperado L03/answer, llegó L03/answer) :: How many sessions are there with Elena at home?
+banco2-l03   CAE #20/es familia (esperado L03/answer, llegó L02/answer) :: ¿Qué sesiones hubo con Elena?
+banco2-l03   CAE #20/en familia (esperado L03/answer, llegó L02/answer) :: Which sessions were there with Elena?
+banco2-l03   CAE #24/en familia (esperado L06/answer, llegó L01/answer) :: Are there more sessions at home or at a hotel?
+banco2-l03   CAE #28/en fabricada (esperado L20/frontier, llegó L03/answer) :: How many sessions remain if Elena's were not counted?
+banco2-l03   CAE #31/es familia (esperado L03/frontier, llegó L06/frontier) :: ¿Cuántas sesiones hay con Beatriz?
+banco2-l03   CAE #31/en familia (esperado L03/frontier, llegó L06/frontier) :: How many sessions are there with Beatriz?
+banco2-l03   CAE #33/es familia (esperado L03/answer, llegó L06/answer) :: ¿Cuántas sesiones hubo con Carmen y Lucía a la vez?
+banco2-l03   CAE #33/en familia (esperado L03/answer, llegó L06/answer) :: How many sessions were there with Carmen and Lucía together?
+sellado2-l03   CAE #1/es familia (esperado L03/answer, llegó L02/frontier) :: ¿Qué sesiones hay con Lucía Ficticia?
+sellado2-l03   CAE #1/en familia (esperado L03/answer, llegó L02/frontier) :: Which sessions are there with Lucía Ficticia?
+sellado2-l03   CAE #3/es familia (esperado L03/answer, llegó L20/frontier) :: ¿Sesiones en noviembre?
+sellado2-l03   CAE #3/en familia (esperado L03/answer, llegó L20/frontier) :: Sessions in November?
+sellado2-l03   CAE #8/es familia (esperado L03/answer, llegó L07/answer) :: ¿Cuántas sesiones quedaron fuera de los encuentros?
+sellado2-l03   CAE #8/en familia (esperado L03/answer, llegó L01/answer) :: How many sessions were outside the encounters?
+sellado2-l03   CAE #11/en familia (esperado L04/answer, llegó L03/answer) :: How many times was there a session in November?
+sellado2-l03   CAE #12/en familia (esperado L06/answer, llegó L01/answer) :: Are there more sessions at home or at a hotel?

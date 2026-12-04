@@ -5695,9 +5695,12 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     if (q.includes(fold(p))) apply((x) => x.positions.includes(p), `con la posición ${p}`, `with the position ${p}`);
   }
   const thr = /(nota|overall|rating)(?: general)?(?: de| of)? (\d)( o mas| o menos| or more| or less)?/.exec(q);
-  if (thr) {
-    const n = Number(thr[2]);
-    const mode = thr[3] ? (has(thr[3], "mas", "more") ? ">=" : "<=") : "==";
+  /* El umbral dicho con «al menos / at least» es el mismo umbral:
+     la cifra viene tras la frase, no tras la palabra de la nota. */
+  const thrLeast = !thr && has(q, "nota", "overall", "rating") ? /(al menos|at least) (\d)/.exec(q) : null;
+  if (thr || thrLeast) {
+    const n = Number(thr ? thr[2] : thrLeast![2]);
+    const mode = thrLeast ? ">=" : thr![3] ? (has(thr![3], "mas", "more") ? ">=" : "<=") : "==";
     apply((x) => (mode === "==" ? x.overall === n : mode === ">=" ? x.overall >= n : x.overall <= n),
       `con nota ${mode === "==" ? "" : mode === ">=" ? "de " : "de "}${n}${mode === ">=" ? " o más" : mode === "<=" ? " o menos" : ""}`,
       `with overall ${mode === "==" ? "" : mode === ">=" ? "of " : "of "}${n}${mode === ">=" ? " or more" : mode === "<=" ? " or less" : ""}`);
@@ -5756,6 +5759,27 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     apply((x) => x.encounterId !== "", "dentro de un encuentro", "inside an encounter");
   } else if (has(q, "fuera de encuentros", "outside encounters", "outside any encounter")) {
     apply((x) => x.encounterId === "", "fuera de encuentros", "outside any encounter");
+  }
+  /* Un filtro que no acierta no puede callar: si la pregunta nombra
+     un lugar de la lista cerrada de lugares que el diario no trae,
+     o un método fuera del catálogo, el conjunto no cae al total
+     llano del diario ni presta otro filtro como respuesta: es
+     frontera de este territorio, como la de L02 con sus listas. */
+  if (intent === "count" || intent === "list") {
+    const outPlaceM = /(?:en el|en la|en un|en una|en|at the|at a|at) (playa|beach|oficina|office|parque|park|coche|car|piscina|pool|cine|cinema|restaurant|restaurante|gimnasio|gym|escuela|school|biblioteca|library|iglesia|church|aeropuerto|airport)\b/.exec(q);
+    if (outPlaceM && !j.sessions.some((x) => fold(x.place) === outPlaceM[1])) {
+      return fro("L03", s(
+        `El diario no trae sesiones en ${outPlaceM[1]}: ese lugar no está entre los lugares guardados, así que no hay un conjunto que contar.`,
+        `The journal holds no sessions at ${outPlaceM[1]}: that place is not among the stored places, so there is no set to count.`,
+      ));
+    }
+    const outMethodM = /(?:con|with)(?: un| una| a)? (diafragma|diaphragm|espermicida|spermicide)\b/.exec(q);
+    if (outMethodM) {
+      return fro("L03", s(
+        `El diario no trae el método ${outMethodM[1]} en su catálogo: no hay sesiones con ese método que contar.`,
+        `The journal does not hold the method ${outMethodM[1]} in its catalog: there are no sessions with that method to count.`,
+      ));
+    }
   }
   if (!filtered) return null;
   /* La forma desnuda de filtro («¿Sesiones de más de 40 minutos?») es

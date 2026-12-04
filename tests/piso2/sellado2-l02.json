@@ -1,0 +1,221 @@
+[
+{
+"answerable": true,
+"diary": "P",
+"en": "Who was the session on November 22 with?",
+"es": "¿Con quién fue la sesión del 22 de noviembre?",
+"factsEn": [
+"Carmen Inventada",
+"Nov 22, 2026"
+],
+"factsEs": [
+"Carmen Inventada",
+"22 nov 2026"
+],
+"family": "L02",
+"n": 1,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Where was the last session?",
+"es": "¿Dónde fue la última sesión?",
+"factsEn": [
+"hotel",
+"Dec 3, 2026"
+],
+"factsEs": [
+"hotel",
+"3 dic 2026"
+],
+"family": "L02",
+"n": 2,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How long did the third session last?",
+"es": "¿Cuánto duró la tercera sesión?",
+"factsEn": [
+"45",
+"Sep 27, 2026"
+],
+"factsEs": [
+"45",
+"27 sept 2026"
+],
+"family": "L02",
+"n": 3,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "What place was the session on October 25 at?",
+"es": "¿En qué lugar fue la sesión del 25 de octubre?",
+"factsEn": [],
+"factsEs": [],
+"family": "L02",
+"n": 4,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "What overall rating did the session on October 18 get?",
+"es": "¿Qué nota general tuvo la sesión del 18 de octubre?",
+"factsEn": [],
+"factsEs": [],
+"family": "L02",
+"n": 5,
+"status": "frontier"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Was the session on November 19 rated?",
+"es": "¿La sesión del 19 de noviembre quedó valorada?",
+"factsEn": [
+"Nov 19, 2026"
+],
+"factsEs": [
+"19 nov 2026"
+],
+"family": "L02",
+"n": 6,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Who was the first session with?",
+"es": "¿Con quién fue la primera sesión?",
+"factsEn": [
+"Carmen Inventada",
+"Sep 6, 2026"
+],
+"factsEs": [
+"Carmen Inventada",
+"6 sept 2026"
+],
+"family": "L02",
+"n": 7,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Y",
+"en": "What time was the session on November 27?",
+"es": "¿A qué hora fue la sesión del 27 de noviembre?",
+"factsEn": [
+"20:00"
+],
+"factsEs": [
+"20:00"
+],
+"family": "L02",
+"n": 8,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Tell me how long the session on November 15 lasted.",
+"es": "Dime cuánto duró la sesión del 15 de noviembre.",
+"factsEn": [
+"45",
+"Nov 15, 2026"
+],
+"factsEs": [
+"45",
+"15 nov 2026"
+],
+"family": "L02",
+"n": 9,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Does the session on November 8 have a note?",
+"es": "¿La sesión del 8 de noviembre trae una nota?",
+"factsEn": [
+"Nov 8, 2026"
+],
+"factsEs": [
+"8 nov 2026"
+],
+"family": "L02",
+"n": 10,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Who was the session on October 14 with?",
+"es": "¿Con quién fue la sesión del 14 de octubre?",
+"factsEn": [],
+"factsEs": [],
+"family": "L02",
+"n": 11,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Where was session number 20?",
+"es": "¿Dónde fue la sesión número 20?",
+"factsEn": [],
+"factsEs": [],
+"family": "L02",
+"n": 12,
+"status": "frontier"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "What rating did the session on November 22 at night get?",
+"es": "¿Qué nota tuvo la sesión del 22 de noviembre por la noche?",
+"factsEn": [
+"5"
+],
+"factsEs": [
+"5"
+],
+"family": "L02",
+"n": 13,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "What does the note from the session on November 8 say?",
+"es": "¿Qué dice la nota de la sesión del 8 de noviembre?",
+"factsEn": [
+"brújula"
+],
+"factsEs": [
+"brújula"
+],
+"family": "L16",
+"n": 14,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Did the session on November 22 get a better rating than the one on November 15?",
+"es": "¿Tuvo mejor nota la sesión del 22 de noviembre que la del 15 de noviembre?",
+"factsEn": [
+"Nov 22"
+],
+"factsEs": [
+"22 nov"
+],
+"family": "L06",
+"n": 15,
+"status": "answer"
+}
+]

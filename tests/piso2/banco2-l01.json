@@ -1,0 +1,541 @@
+[
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions does the journal hold in all?",
+"es": "¿Cuántas sesiones guarda el diario en total?",
+"factsEn": [
+"14"
+],
+"factsEs": [
+"14"
+],
+"family": "L01",
+"n": 1,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Which people are archived?",
+"es": "¿Qué personas están archivadas?",
+"factsEn": [
+"Elena Archivada"
+],
+"factsEs": [
+"Elena Archivada"
+],
+"family": "L01",
+"n": 2,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many encounters does the journal hold?",
+"es": "¿Cuántos encuentros trae el diario?",
+"factsEn": [
+"3"
+],
+"factsEs": [
+"3"
+],
+"family": "L01",
+"n": 3,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many cycle trackers are there?",
+"es": "¿Cuántos seguidores de ciclo hay?",
+"factsEn": [
+"3"
+],
+"factsEs": [
+"3"
+],
+"family": "L01",
+"n": 4,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many quiet-day marks are there?",
+"es": "¿Cuántas marcas de días quietos hay?",
+"factsEn": [
+"3"
+],
+"factsEs": [
+"3"
+],
+"family": "L01",
+"n": 5,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many pregnancy tests were stated?",
+"es": "¿Cuántas pruebas de embarazo hay dichas?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 6,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many pending proposals are there?",
+"es": "¿Cuántas propuestas pendientes hay?",
+"factsEn": [
+"1"
+],
+"factsEs": [
+"1"
+],
+"family": "L01",
+"n": 7,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many deletion markers remain?",
+"es": "¿Cuántas marcas de borrado quedan?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 8,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many chosen dates are there?",
+"es": "¿Cuántas fechas elegidas hay?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 9,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions and encounters are there in all?",
+"es": "¿Cuántas sesiones y cuántos encuentros hay en total?",
+"factsEn": [
+"14",
+"3"
+],
+"factsEs": [
+"14",
+"3"
+],
+"family": "L01",
+"n": 10,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many test events are there and how many tests were stated in total?",
+"es": "¿Cuántos eventos de pruebas hay y cuántas pruebas se dijeron en total?",
+"factsEn": [
+"2",
+"events"
+],
+"factsEs": [
+"2",
+"eventos"
+],
+"family": "L01",
+"n": 11,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many custom items are there in total among places, positions and problems?",
+"es": "¿Cuántos elementos propios hay en total entre lugares, posiciones y problemas?",
+"factsEn": [
+"3",
+"refugio falso"
+],
+"factsEs": [
+"3",
+"refugio falso"
+],
+"family": "L01",
+"n": 12,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "List the journal's encounters",
+"es": "Enumera los encuentros del diario",
+"factsEn": [
+"Viaje simulado",
+"Cena larga simulada"
+],
+"factsEs": [
+"Viaje simulado",
+"Cena larga simulada"
+],
+"family": "L01",
+"n": 13,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions are there without a rating?",
+"es": "¿Cuántas sesiones hay sin valoración?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 14,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions have no method logged?",
+"es": "¿Cuántas sesiones hay sin método anotado?",
+"factsEn": [
+"5"
+],
+"factsEs": [
+"5"
+],
+"family": "L01",
+"n": 15,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many encounters have no sessions inside?",
+"es": "¿Cuántos encuentros hay sin sesiones dentro?",
+"factsEn": [
+"1"
+],
+"factsEs": [
+"1"
+],
+"family": "L07",
+"n": 16,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Which classes are empty?",
+"es": "¿Qué clases están vacías?",
+"factsEn": [
+"No class is empty"
+],
+"factsEs": [
+"Ninguna clase"
+],
+"family": "L01",
+"n": 17,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "From what date to what date do the saved sessions run?",
+"es": "¿Desde qué fecha hasta qué fecha llegan las sesiones guardadas?",
+"factsEn": [
+"Sep 6, 2026",
+"Dec 3, 2026"
+],
+"factsEs": [
+"6 sept 2026",
+"3 dic 2026"
+],
+"family": "L01",
+"n": 18,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many cycle starts are there across all the trackers?",
+"es": "¿Cuántos inicios de ciclo hay entre todos los seguidores?",
+"factsEn": [
+"11"
+],
+"factsEs": [
+"11"
+],
+"family": "L01",
+"n": 19,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Y",
+"en": "How many encounters are there?",
+"es": "¿Cuántos encuentros hay?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L01",
+"n": 20,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Y",
+"en": "How many trackers are there?",
+"es": "¿Cuántos seguidores hay?",
+"factsEn": [
+"1"
+],
+"factsEs": [
+"1"
+],
+"family": "L01",
+"n": 21,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Z",
+"en": "How many sessions are there?",
+"es": "¿Cuántas sesiones hay?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L01",
+"n": 22,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Z",
+"en": "Which classes are empty?",
+"es": "¿Qué clases están vacías?",
+"factsEn": [
+"sessions",
+"encounters"
+],
+"factsEs": [
+"sesiones",
+"encuentros"
+],
+"family": "L01",
+"n": 23,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "C",
+"en": "How many trackers are there?",
+"es": "¿Cuántos seguidores hay?",
+"factsEn": [
+"4"
+],
+"factsEs": [
+"4"
+],
+"family": "L01",
+"n": 24,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions are there with Carmen?",
+"es": "¿Cuántas sesiones hay con Carmen?",
+"factsEn": [
+"8"
+],
+"factsEs": [
+"8"
+],
+"family": "L03",
+"n": 25,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions were there in November?",
+"es": "¿Cuántas sesiones hubo en noviembre?",
+"factsEn": [
+"6"
+],
+"factsEs": [
+"6"
+],
+"family": "L03",
+"n": 26,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many people are there?",
+"es": "¿Cuántas personas hay?",
+"factsEn": [
+"3",
+"2"
+],
+"factsEs": [
+"3",
+"2"
+],
+"family": "L01",
+"n": 27,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "Z",
+"en": "How many encounters have we had?",
+"es": "¿Cuántos encuentros llevamos?",
+"factsEn": [
+"no encounter"
+],
+"factsEs": [
+"No llevamos ningún encuentro"
+],
+"family": "L01",
+"n": 28,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "What did the sessions I deleted contain?",
+"es": "¿Qué contenían las sesiones que borré?",
+"factsEn": [
+"2 markers"
+],
+"factsEs": [
+"2 marcas"
+],
+"family": "L01",
+"n": 29,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many sessions will there be in December?",
+"es": "¿Cuántas sesiones habrá en diciembre?",
+"factsEn": [
+"does not compute"
+],
+"factsEs": [
+"no calcula el futuro"
+],
+"family": "L20",
+"n": 30,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many photos are stored in the journal?",
+"es": "¿Cuántas fotos hay guardadas en el diario?",
+"factsEn": [
+"does not keep"
+],
+"factsEs": [
+"Este diario no guarda"
+],
+"family": "L20",
+"n": 31,
+"status": "out"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many voice notes are there?",
+"es": "¿Cuántas notas de voz hay?",
+"factsEn": [
+"does not keep"
+],
+"factsEs": [
+"Este diario no guarda"
+],
+"family": "L20",
+"n": 32,
+"status": "out"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many messages are in the journal?",
+"es": "¿Cuántos mensajes hay en el diario?",
+"factsEn": [
+"does not keep"
+],
+"factsEs": [
+"Este diario no guarda"
+],
+"family": "L20",
+"n": 33,
+"status": "out"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Why are there so many sessions in November?",
+"es": "¿Por qué hay tantas sesiones en noviembre?",
+"factsEn": [
+"causes are not in the journal"
+],
+"factsEs": [
+"las causas no están en el diario"
+],
+"family": "L20",
+"n": 34,
+"status": "out"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Add a session from yesterday",
+"es": "Añade una sesión de ayer",
+"factsEn": [
+"is an action, not a reading"
+],
+"factsEs": [
+"es una acción, no una lectura"
+],
+"family": "L20",
+"n": 35,
+"status": "out"
+}
+]

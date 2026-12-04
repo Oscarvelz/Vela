@@ -1,0 +1,229 @@
+[
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions are stored in the journal?",
+"es": "¿Cuántas sesiones hay guardadas en el diario?",
+"factsEn": [
+"14"
+],
+"factsEs": [
+"14"
+],
+"family": "L01",
+"n": 1,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Which encounters are stored in the journal?",
+"es": "¿Qué encuentros hay guardados en el diario?",
+"factsEn": [
+"Viaje simulado",
+"Fin de semana simulado",
+"Cena larga simulada"
+],
+"factsEs": [
+"Viaje simulado",
+"Fin de semana simulado",
+"Cena larga simulada"
+],
+"family": "L01",
+"n": 2,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions, how many encounters, and how many quiet-day marks are there in total?",
+"es": "¿Cuántas sesiones, cuántos encuentros y cuántas marcas de días quietos hay en total?",
+"factsEn": [
+"14",
+"3"
+],
+"factsEs": [
+"14",
+"3"
+],
+"family": "L01",
+"n": 3,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many children and how many chosen dates are stored?",
+"es": "¿Cuántos hijos y cuántas fechas elegidas hay guardados?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 4,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many partners?",
+"es": "¿Cuántas parejas?",
+"factsEn": [
+"3"
+],
+"factsEs": [
+"3"
+],
+"family": "L01",
+"n": 5,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "List the cycle trackers in the journal.",
+"es": "Lista los seguidores de ciclo que hay en el diario.",
+"factsEn": [
+"Carmen",
+"Lucía",
+"Elena"
+],
+"factsEs": [
+"Carmen",
+"Lucía",
+"Elena"
+],
+"family": "L01",
+"n": 6,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many proposals, how many deletion markers, and how many pregnancy-test events are there?",
+"es": "¿Cuántas propuestas, cuántas marcas de borrado y cuántos eventos de pruebas de embarazo hay?",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 7,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Add a new session to the journal.",
+"es": "Agrega una sesión nueva al diario.",
+"factsEn": [],
+"factsEs": [],
+"family": "L20",
+"n": 8,
+"status": "out"
+},
+{
+"answerable": true,
+"diary": "Y",
+"en": "Tell me how many sessions this journal holds.",
+"es": "Dime cuántas sesiones trae este diario.",
+"factsEn": [
+"2"
+],
+"factsEs": [
+"2"
+],
+"family": "L01",
+"n": 9,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "Z",
+"en": "How many encounters are stored?",
+"es": "¿Cuántos encuentros hay guardados?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L01",
+"n": 10,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "S",
+"en": "Count the sessions in the journal.",
+"es": "Cuenta las sesiones del diario.",
+"factsEn": [
+"1"
+],
+"factsEs": [
+"1"
+],
+"family": "L01",
+"n": 11,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions are there with Carmen Inventada?",
+"es": "¿Cuántas sesiones hay con Carmen Inventada?",
+"factsEn": [
+"8"
+],
+"factsEs": [
+"8"
+],
+"family": "L03",
+"n": 12,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "What is the journal's default partner?",
+"es": "¿Cuál es la pareja por defecto del diario?",
+"factsEn": [
+"Carmen Inventada"
+],
+"factsEs": [
+"Carmen Inventada"
+],
+"family": "L18",
+"n": 13,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Why are there two deletion markers in the journal?",
+"es": "¿Por qué hay dos marcas de borrado en el diario?",
+"factsEn": [],
+"factsEs": [],
+"family": "L20",
+"n": 14,
+"status": "out"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many photos are stored in the journal?",
+"es": "¿Cuántas fotos hay guardadas en el diario?",
+"factsEn": [
+"does not keep"
+],
+"factsEs": [
+"Este diario no guarda"
+],
+"family": "L20",
+"n": 15,
+"status": "out"
+}
+]

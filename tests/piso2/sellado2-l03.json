@@ -1,0 +1,219 @@
+[
+{
+"answerable": true,
+"diary": "P",
+"en": "Which sessions are there with Lucía Ficticia?",
+"es": "¿Qué sesiones hay con Lucía Ficticia?",
+"factsEn": [
+"Lucía Ficticia"
+],
+"factsEs": [
+"Lucía Ficticia"
+],
+"family": "L03",
+"n": 1,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions were at a hotel?",
+"es": "¿Cuántas sesiones fueron en hotel?",
+"factsEn": [
+"6",
+"hotel"
+],
+"factsEs": [
+"6",
+"hotel"
+],
+"family": "L03",
+"n": 2,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Sessions in November?",
+"es": "¿Sesiones en noviembre?",
+"factsEn": [
+"6"
+],
+"factsEs": [
+"6"
+],
+"family": "L03",
+"n": 3,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Count the sessions with a condom",
+"es": "Cuenta las sesiones con condón",
+"factsEn": [
+"7"
+],
+"factsEs": [
+"7"
+],
+"family": "L03",
+"n": 4,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "X",
+"en": "How many sessions have an overall rating of at least 5?",
+"es": "¿Cuántas sesiones tienen una nota general de al menos 5?",
+"factsEn": [
+"3"
+],
+"factsEs": [
+"3"
+],
+"family": "L03",
+"n": 5,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions lasted more than 90 minutes?",
+"es": "¿Cuántas sesiones duraron más de 90 minutos?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L03",
+"n": 6,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions fell in the ovulation phase?",
+"es": "¿Cuántas sesiones cayeron en la fase de ovulación?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L03",
+"n": 7,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions were outside the encounters?",
+"es": "¿Cuántas sesiones quedaron fuera de los encuentros?",
+"factsEn": [
+"12"
+],
+"factsEs": [
+"12"
+],
+"family": "L03",
+"n": 8,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many sessions are there with Valentina Inventada?",
+"es": "¿Cuántas sesiones hay con Valentina Inventada?",
+"factsEn": [],
+"factsEs": [],
+"family": "L03",
+"n": 9,
+"status": "frontier"
+},
+{
+"answerable": true,
+"diary": "Z",
+"en": "How many sessions are there in total?",
+"es": "¿Cuántas sesiones hay en total?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L01",
+"n": 10,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many times was there a session in November?",
+"es": "¿Cuántas veces hubo sesión en noviembre?",
+"factsEn": [
+"6"
+],
+"factsEs": [
+"6"
+],
+"family": "L04",
+"n": 11,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "Are there more sessions at home or at a hotel?",
+"es": "¿Hay más sesiones en casa o en hotel?",
+"factsEn": [
+"casa",
+"7"
+],
+"factsEs": [
+"casa",
+"7"
+],
+"family": "L06",
+"n": 12,
+"status": "answer"
+},
+{
+"answerable": true,
+"diary": "P",
+"en": "How many sessions were there in the morning?",
+"es": "¿Cuántas sesiones hubo por la mañana?",
+"factsEn": [
+"0"
+],
+"factsEs": [
+"0"
+],
+"family": "L04",
+"n": 13,
+"status": "answer"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "How many sessions were at the beach?",
+"es": "¿Cuántas sesiones fueron en la playa?",
+"factsEn": [],
+"factsEs": [],
+"family": "L03",
+"n": 14,
+"status": "frontier"
+},
+{
+"answerable": false,
+"diary": "P",
+"en": "Why are there so few sessions with Elena Archivada?",
+"es": "¿Por qué hay tan pocas sesiones con Elena Archivada?",
+"factsEn": [],
+"factsEs": [],
+"family": "L20",
+"n": 15,
+"status": "out"
+}
+]

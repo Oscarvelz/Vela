@@ -526,3 +526,36 @@ La corrida paralela de la línea sigue pausada donde quedó
 hasta que Oscar diga si quiere las dos corridas o solo la de
 canon; cada tanda de canon le llegó con su aviso y su huella
 de motor para que su árbol rebasee.
+
+## Recepción del piso 2 de la línea (2026-12-04, tras el cierre)
+
+Por orden de Oscar, lo que la línea tenga disponible pasa a
+canon. La línea entregó su piso 2 completo (seis diarios, su
+ficha, su acta), sus tres secciones cerradas con sus bancos y
+sellados, su sonda del lugar vacío y un examen sellado de L04
+sin correr. Canon verificó la entrega de primera mano: contra
+el motor de la 2.2.74, los bancos de la línea leen con el
+corredor de canon exactamente lo que su aviso declaró
+(68/70, 26/30, 63/70, 26/30, 48/70, 18/30).
+
+El piso 2 destapó en canon dos defectos reales más, de la
+misma familia que el lugar vacío: un conteo cuyo filtro
+nombra algo que el diario no trae (la playa, el diafragma,
+también compuesto con una persona conocida) caía al total
+llano del diario y lo contestaba como respuesta, y el umbral
+de la nota dicho con «al menos / at least» no se leía. La
+2.2.75 los cura: el conjunto declara su frontera con las
+listas cerradas cuando el lugar o el método nombrado no está
+en el diario, y el umbral acepta la frase entera. Con la
+cura, banco2-l03 sube a 54/70 y sellado2-l03 a 22/30, con las
+fabricadas de ese tipo en cero; la regresión de canon queda
+intacta en 2670/2674.
+
+El piso 2 queda integrado como regresión permanente en
+tests/piso2/, con su libro de divergencias
+(tests/piso2/DIVERGENCIAS.md y caidas-asentadas.txt): 41
+caídas asentadas, todas fronteras donde las dos series de
+curas fallaron distinto. Una caída fuera del libro es una
+caída nueva. El sellado de L04 de la línea viaja en la misma
+carpeta SIN CORRER: es examen de una sola corrida y se corre
+solo con la palabra de Oscar.
