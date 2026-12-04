@@ -49,6 +49,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.74",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A session without a place no longer bends the counts",
+      es: "Una sesión sin lugar ya no tuerce los conteos",
+    },
+    points: {
+      en: [
+        "A session saved without a place used to bend every filtered count: asking how many sessions there are with someone, in a month or with a method could answer with that one session and a broken text. An empty place is not a place now: the counts read the named places only, and the inventory can count the absence itself, how many sessions carry no place noted.",
+      ],
+      es: [
+        "Una sesión guardada sin lugar torcía todos los conteos con filtro: preguntar cuántas sesiones hay con alguien, en un mes o con un método podía contestar con esa única sesión y un texto roto. Un lugar vacío no es un lugar: los conteos leen solo los lugares nombrados, y el inventario puede contar la ausencia misma, cuántas sesiones no traen lugar anotado.",
+      ],
+    },
+  },
+  {
     version: "2.2.73",
     date: "2026-12-04",
     level: "minor",

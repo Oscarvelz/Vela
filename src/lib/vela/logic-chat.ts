@@ -52,7 +52,7 @@ const isComparison = (q: string, raw: string, j: Journal) => {
   const months = MONTHS_ES.filter((m) => wordIn(q, m)).length + MONTHS_EN.filter((m) => wordIn(q, fold(m))).length;
   if (months >= 2) return true;
   if (has(q, "este mes", "this month") && has(q, "mes pasado", "last month")) return true;
-  const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home"))));
+  const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "" && (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))));
   if (places.length >= 2) return true;
   if (Object.values(METHOD_LABEL).filter(([es, en]) => q.includes(fold(es)) || q.includes(en)).length >= 2) return true;
   if (Object.values(PROBLEM_LABEL).filter(([es, en]) => q.includes(fold(es)) || q.includes(en)).length >= 2) return true;
@@ -563,6 +563,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const n = j.sessions.filter((x) => x.contraception.length === 0).length;
         return ans("L01", s(`El método falta en ${n} sesiones.`, `The method is missing in ${n} sessions.`));
       }
+      if (has(q, "lugar", "place")) {
+        const n = j.sessions.filter((x) => x.place === "").length;
+        return ans("L01", s(`El lugar falta en ${n} ${n === 1 ? "sesión" : "sesiones"}.`, `The place is missing in ${n} session${n === 1 ? "" : "s"}.`));
+      }
       if (has(q, "valoracion", "rating")) {
         const n = j.sessions.filter((x) => x.overall === 0).length;
         return ans("L01", s(`La valoración falta en ${n} sesiones.`, `The rating is missing in ${n} sessions.`));
@@ -618,6 +622,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (has(q, "sin metodo", "without a method", "no method logged", "sin anticoncepcion", "without contraception")) {
       const n = j.sessions.filter((x) => x.contraception.length === 0).length;
       return ans("L01", s(`Hay ${n} sesiones sin método anotado.`, `There are ${n} sessions with no method logged.`));
+    }
+    if (has(q, "sin lugar", "without a place", "no place logged")) {
+      const n = j.sessions.filter((x) => x.place === "").length;
+      return ans("L01", s(`Hay ${n} ${n === 1 ? "sesión" : "sesiones"} sin lugar anotado.`, `There ${n === 1 ? "is" : "are"} ${n} session${n === 1 ? "" : "s"} with no place logged.`));
     }
     if (has(q, "sin valoracion", "without a rating", "no rating", "sin valorar", "unrated")) {
       const n = j.sessions.filter((x) => x.overall === 0).length;
@@ -3984,10 +3992,12 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
     const base = asc.filter((v) => (vezMonth === null || Number(v.date.slice(5, 7)) === vezMonth) && (vezMethod === null || v.contraception.includes(vezMethod)));
     let scope = person ? base.filter((v) => v.partnerName === person || v.partnerName.split(" ")[0] === person?.split(" ")[0]) : base;
     /* El lugar nombrado acota la selección cuando es un lugar del
-       diario; un lugar que el diario no trae deja la vez sin señalar. */
+       diario; un lugar que el diario no trae deja la vez sin señalar.
+       Un lugar vacío no es un lugar: no entra en el mapa. */
     if (ord || isLast || isFirstVez) {
       const placeWords = new Map<string, string>();
       for (const p of new Set(j.sessions.map((v) => v.place))) {
+        if (p === "") continue;
         for (const t of fold(p).split(" ")) placeWords.set(t, p);
         if (fold(p) === "home") placeWords.set("casa", p);
       }
@@ -4285,6 +4295,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     }
     const placeWords = new Map<string, string>();
     for (const p of new Set(j.sessions.map((v) => v.place))) {
+      if (p === "") continue;
       for (const t of fold(p).split(" ")) placeWords.set(t, p);
       if (fold(p) === "home") placeWords.set("casa", p);
     }
@@ -4689,7 +4700,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   let scope = [...j.sessions];
   const descParts: string[] = [];
   if (person) { scope = scope.filter((x) => x.partnerName === person); descParts.push(s(`con ${person}`, `with ${person}`)); }
-  const places = [...new Set(j.sessions.map((x) => x.place))];
+  const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "");
   for (const p of places) {
     if (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))) {
       scope = scope.filter((x) => x.place === p);
@@ -5363,7 +5374,7 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
     }
     if (kind === "place") {
       return [...new Set(j.sessions.map((x) => x.place))]
-        .filter((p) => q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home"))))
+        .filter((p) => p !== "" && (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))))
         .map((p) => ({ name: p, phrase: `en ${p}`, phraseEn: `at ${p}`, list: j.sessions.filter((x) => x.place === p) }));
     }
     if (kind === "month") {
@@ -5611,7 +5622,11 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   if (person && has(q, "segunda voz", "second voice") && has(q, "no traen", "do not carry", "does not carry", "sin segunda voz", "without a second voice", "without her second voice", "no trae su segunda voz")) {
     apply((x) => !x.partnerVoice, "sin segunda voz", "without a second voice");
   }
-  const places = [...new Set(j.sessions.map((x) => x.place))];
+  /* Un lugar vacío no es un lugar: la cadena vacía cabe en
+     cualquier pregunta y colapsaba todo conteo filtrado al
+     conjunto de las sesiones sin lugar, con el texto roto
+     («en .»). Los lugares que filtran son los nombrados. */
+  const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "");
   for (const p of places) {
     if (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))) {
       apply((x) => x.place === p, `en ${p}`, `at ${p}`);
