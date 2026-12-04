@@ -93,8 +93,12 @@ guarda tal como se midieron.
 
 ## El sellado de L04
 
-`sellado2-l04.json` viaja en esta carpeta **sin correr**: es un
-examen sellado de una sola corrida, escrito por la mano de la
-línea, y canon no lo ha corrido contra ningún motor. Se corre
-solo con la palabra de Oscar, y cuando se corra, su resultado
-se asienta aquí y en el acta de canon, tal como salga.
+`sellado2-l04.json` se corrió una sola vez, el 2026-12-04, por
+orden de Oscar, contra el motor de la 2.2.75: **25/30**,
+contenido 17/22, abstención 8/8, fabricadas 0. Sus caídas son
+las divergencias 11 y 17 de este libro (la forma desnuda; el
+«veces» en inglés) y una expectativa de la mano escrita con
+la cifra redondeada contra la precisa del motor. El registro
+completo, con la predicción asentada antes de correr y la
+adjudicación, está en `sellado2-l04-corrida.md`. El examen
+queda quemado: no se corre otra vez.
