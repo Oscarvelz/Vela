@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.72",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor reads its encounters closely",
+      es: "El Asesor lee sus encuentros de cerca",
+    },
+    points: {
+      en: [
+        "The encounters answer more: how many days they cover in total, the longest and the shortest, the ones in the last week, the sessions inside and outside counted together, and which encounter came before or after another.",
+        "And an encounter's card no longer lends its fields to what the journal does not store: not what happened inside, not where it was, not who proposed it, not whether to repeat it. What is not stored, the Advisor says so.",
+      ],
+      es: [
+        "Los encuentros responden más: cuántos días cubren en total, el más largo y el más corto, los de la última semana, las sesiones de dentro y de fuera contadas a la vez, y qué encuentro vino antes o después de otro.",
+        "Y la tarjeta de un encuentro ya no presta sus campos a lo que el diario no guarda: ni qué pasó dentro, ni dónde fue, ni quién lo propuso, ni si repetirlo. Lo que no está guardado, el Asesor lo dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.71",
     date: "2026-12-04",
     level: "minor",

@@ -109,6 +109,14 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       "That crosses two readings the program does not compose: quiet-day marks are read on their days and chosen dates on theirs, and whether one covers the other is not a stored reading.",
     ));
   }
+  /* El cruce de un encuentro con una marca es la misma composición
+     sin componer: cada clase se lee en su territorio. */
+  if (has(q, "encuentro", "encounter") && has(q, "marca", "mark") && has(q, "cruza", "cruzan", "cruce", "overlap", "cross")) {
+    return fro("L20", s(
+      "Eso cruza dos lecturas que el programa no compone: los encuentros se leen en sus días y las marcas de días quietos en los suyos, y si uno cae dentro de la otra no es una lectura guardada.",
+      "That crosses two readings the program does not compose: encounters are read on their days and quiet-day marks on theirs, and whether one falls inside the other is not a stored reading.",
+    ));
+  }
 
   /* El significado de salud de un dato del ciclo sale: preguntar si
      un ciclo «significa» un problema es pedir el significado médico
@@ -2200,6 +2208,10 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
   /* Lo que el texto de la marca dice se cita en L16: aquí solo su existencia. */
   if ((has(q, "dice", "says", "say", "cita", "quote") || has(q, "que texto", "what text")) && has(q, "texto", "text")) return null;
   if (has(q, "borrado", "deletion", "deleted")) return null;
+  /* Un encuentro que se cruza con una marca es una composición de
+     dos territorios: la marca no presta su cruce a los
+     encuentros, y la composición cae en la frontera genérica. */
+  if (has(q, "encuentro", "encounter")) return null;
   /* Un inventario compuesto que nombra más clases es de L01: esta
      puerta lee una marca, no hace el censo del diario. */
   if (has(q, "inventario", "inventory", "aniversarios", "anniversaries", "hijos", "children", "seguidores", "trackers", "propuestas", "proposals", "encuentros", "encounters")) return null;
@@ -3415,6 +3427,20 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
   }
 
+  /* Dos títulos nombrados con un hueco entre ellos: los días
+     entre el fin del primero y el inicio del segundo, en el
+     orden en que la pregunta los nombra. */
+  {
+    const namedTwo = encs.filter((e) => q.includes(fold(e.title)))
+      .sort((a, b) => q.indexOf(fold(a.title)) - q.indexOf(fold(b.title)));
+    if (namedTwo.length >= 2 && has(q, "entre", "between") && has(q, "dias", "days")) {
+      const gap = dayNum(namedTwo[1].startDate) - dayNum(namedTwo[0].endDate);
+      return ans("L07", s(
+        `Entre el fin del encuentro ${namedTwo[0].title} y el inicio del ${namedTwo[1].title} pasaron ${gap} días.`,
+        `Between the end of the encounter ${namedTwo[0].title} and the start of the ${namedTwo[1].title} there were ${gap} days.`,
+      ));
+    }
+  }
   if (title) {
     const e = title;
     const inner = inside(e);
@@ -3428,6 +3454,53 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     /* El texto del comentario se cita en L16: este territorio solo
        responde su existencia. */
     if (has(q, "dice", "says", "say", "cita", "quote") && has(q, "comentario", "comment")) return null;
+    /* Lo que pasó dentro, quién lo propuso, repetirlo, su dinero,
+       si se disfrutó y quién más estuvo no son campos del
+       encuentro: la tarjeta no los presta. */
+    if (has(q, "que paso", "what happened", "paso durante", "happened during", "propuso", "proposed", "sugirio", "suggested", "deberia", "should", "dinero", "money", "gasto", "gastaron", "spent", "disfrut", "enjoy", "quien mas", "who else", "ademas de", "besides")) return null;
+    /* El lugar del encuentro nombrado es la misma frontera que el
+       del sin nombrar: los encuentros no guardan lugar. */
+    if (has(q, "donde fue", "where was", "donde es el encuentro", "where is the encounter")) {
+      return fro("L07", s(
+        "Los encuentros no guardan lugar: guardan sus fechas, su persona y sus sesiones de dentro, y ningún sitio.",
+        "Encounters store no place: they store their dates, their person and their sessions inside, and no place.",
+      ));
+    }
+    /* La nota del encuentro nombrado es la misma frontera que la
+       del sin nombrar: los encuentros no traen valoración. */
+    if ((has(q, "valoracion", "rating", "overall") || wordIn(q, "nota")) && !has(q, "sesion", "session")) {
+      return fro("L07", s(
+        "Los encuentros no traen valoración guardada: la nota vive en las sesiones, y un encuentro no tiene nota propia que dar.",
+        "Encounters carry no stored rating: the rating lives in the sessions, and an encounter has no rating of its own to give.",
+      ));
+    }
+    /* El vecino en el orden: el encuentro que vino después o
+       antes de este, por su fecha de inicio. */
+    if (has(q, "despues de", "vino despues", "came after", "after the")) {
+      const idx = encs.findIndex((x) => x.id === e.id);
+      const next = encs[idx + 1];
+      return ans("L07", next
+        ? s(`Después del encuentro ${e.title} vino ${next.title}: ${range(next)}.`, `After the ${e.title} came the ${next.title}: ${range(next)}.`)
+        : s(`Después del encuentro ${e.title} no vino ningún encuentro más: es el último guardado.`, `No encounter came after the ${e.title}: it is the last one stored.`));
+    }
+    if (has(q, "antes de", "vino antes", "came before", "before the")) {
+      const idx = encs.findIndex((x) => x.id === e.id);
+      const prev = encs[idx - 1];
+      return ans("L07", prev
+        ? s(`Antes del encuentro ${e.title} vino ${prev.title}: ${range(prev)}.`, `Before the ${e.title} came the ${prev.title}: ${range(prev)}.`)
+        : s(`Antes del encuentro ${e.title} no vino ningún encuentro: es el primero guardado.`, `No encounter came before the ${e.title}: it is the first one stored.`));
+    }
+    /* Si las sesiones de dentro son todas de una persona: el sí o
+       el no con el nombre de la que no es. */
+    if (has(q, "sesiones", "sessions") && (has(q, "todas de", "all of", "all belong", "son todas", "are all") || wordIn(q, "all"))) {
+      const namedP = [...j.partners, ...(j.people ?? []).map((p) => p.name)].find((n) => nameIn(q, n));
+      if (namedP && inner.length) {
+        const others = [...new Set(inner.filter((x) => x.partnerName !== namedP).map((x) => x.partnerName))];
+        return ans("L07", others.length
+          ? s(`No: las sesiones de dentro del ${e.title} no son todas de ${namedP}: también las hay de ${others.join(", ")}.`, `No: the sessions inside the ${e.title} are not all ${namedP}'s: there are also some by ${others.join(", ")}.`)
+          : s(`Sí: las ${inner.length} sesiones de dentro del ${e.title} son todas de ${namedP}.`, `Yes: the ${inner.length} sessions inside the ${e.title} are all ${namedP}'s.`));
+      }
+    }
     if (has(q, "comentario", "comment") && has(q, "trae", "tiene", "hay", "does it have", "has", "carry", "carries")) {
       return ans("L07", e.comment
         ? s(`Sí: el encuentro ${e.title} trae un comentario guardado.`, `Yes: the encounter ${e.title} carries a saved comment.`)
@@ -3502,6 +3575,32 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
       `The first encounter was ${first.title} (${range(first)}) and the last one, ${last.title}, started ${n} day${n === 1 ? "" : "s"} ago (${range(last)}).`,
     ));
   }
+  /* El último encuentro cruzado con su comentario, y el primero
+     cruzado con su conteo de dentro: compuestos que las tarjetas
+     sueltas no traen. */
+  if (has(q, "ultimo encuentro", "last encounter") && has(q, "comentario", "comment")) {
+    const e = encs[encs.length - 1];
+    return ans("L07", e.comment
+      ? s(`Sí: el último encuentro, ${e.title}, trae un comentario guardado.`, `Yes: the last encounter, ${e.title}, carries a saved comment.`)
+      : s(`No: el último encuentro, ${e.title}, no trae comentario guardado.`, `No: the last encounter, ${e.title}, carries no saved comment.`));
+  }
+  if (has(q, "primer encuentro", "first encounter") && has(q, "cuantas sesiones", "how many sessions")) {
+    const e = encs[0];
+    const n = inside(e).length;
+    return ans("L07", s(`El primer encuentro, ${e.title}, trae ${n} sesion${n === 1 ? "" : "es"} dentro.`, `The first encounter, ${e.title}, holds ${n} session${n === 1 ? "" : "s"} inside.`));
+  }
+  /* El primer encuentro de un mes nombrado: el primero que
+     empieza en ese mes, no el primero del diario. */
+  {
+    const mIdx = MONTHS_ES.findIndex((mn, i) => wordIn(q, mn) || wordIn(q, fold(MONTHS_EN[i])));
+    if (mIdx >= 0 && has(q, "primer", "first")) {
+      const key = `${today.slice(0, 4)}-${String(mIdx + 1).padStart(2, "0")}`;
+      const mine = encs.filter((e) => e.startDate.startsWith(key));
+      if (mine.length) {
+        return ans("L07", s(`El primer encuentro de ${MONTHS_ES[mIdx]} fue ${mine[0].title}: ${range(mine[0])}.`, `The first encounter of ${MONTHS_EN[mIdx]} was ${mine[0].title}: ${range(mine[0])}.`));
+      }
+    }
+  }
   if (has(q, "ultimo encuentro", "last encounter", "mas reciente", "most recent")) {
     const e = encs[encs.length - 1];
     const n = dayNum(today) - dayNum(e.startDate);
@@ -3549,6 +3648,98 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
       "Los encuentros no traen valoración guardada: la nota vive en las sesiones, y un encuentro no tiene nota propia que dar.",
       "Encounters carry no stored rating: the rating lives in the sessions, and an encounter has no rating of its own to give.",
     ));
+  }
+  /* Las lecturas de conjunto de los encuentros: los días que
+     cubren entre todos, el más largo y el más corto, la ventana
+     de la última semana, el que cubre hoy o ayer, las sesiones
+     de dentro y de fuera contadas a la vez, los filtros por
+     duración, el conteo de una persona cruzado con las sesiones
+     de dentro, el encuentro que trae un campo, y el primero de
+     un mes. */
+  if (has(q, "dias", "days") && has(q, "cubren", "cover", "en total", "in total") && !has(q, "sesion", "session")) {
+    const total = encs.reduce((a, e) => a + span(e), 0);
+    return ans("L07", s(`Los encuentros guardados cubren en total ${total} día${total === 1 ? "" : "s"} del calendario.`, `The stored encounters cover ${total} calendar day${total === 1 ? "" : "s"} in total.`));
+  }
+  if (has(q, "mas largo", "longest", "dura mas", "lasts the longest", "which one lasts")) {
+    const max = Math.max(...encs.map((e) => span(e)));
+    const tops = encs.filter((e) => span(e) === max);
+    if (tops.length > 1) {
+      return ans("L07", s(`Es un empate: ${tops.map((e) => e.title).join(" y ")} son los encuentros más largos, con ${max} días cada uno.`, `It is a tie: ${tops.map((e) => e.title).join(" and ")} are the longest encounters, at ${max} days each.`));
+    }
+    return ans("L07", s(`El encuentro más largo es ${tops[0].title}: abarca ${max} días (${range(tops[0])}).`, `The longest encounter is ${tops[0].title}: it spans ${max} days (${range(tops[0])}).`));
+  }
+  if (has(q, "mas corto", "shortest", "dura menos", "lasts the least")) {
+    const min = Math.min(...encs.map((e) => span(e)));
+    const bots = encs.filter((e) => span(e) === min);
+    if (bots.length > 1) {
+      return ans("L07", s(`Es un empate: ${bots.map((e) => e.title).join(" y ")} son los encuentros más cortos, con ${min} día${min === 1 ? "" : "s"} cada uno.`, `It is a tie: ${bots.map((e) => e.title).join(" and ")} are the shortest encounters, at ${min} day${min === 1 ? "" : "s"} each.`));
+    }
+    return ans("L07", s(`El encuentro más corto es ${bots[0].title}: abarca ${min} día${min === 1 ? "" : "s"} (${range(bots[0])}).`, `The shortest encounter is ${bots[0].title}: it spans ${min} day${min === 1 ? "" : "s"} (${range(bots[0])}).`));
+  }
+  if (has(q, "ultima semana", "last week") && countIntent) {
+    const from = addDays(today, -6);
+    const mine = encs.filter((e) => e.endDate >= from && e.startDate <= today);
+    return ans("L07", s(`En la última semana hubo ${mine.length} encuentro${mine.length === 1 ? "" : "s"}${mine.length ? `: ${mine.map((e) => e.title).join(", ")}` : ""}.`, `In the last week there ${mine.length === 1 ? "was 1 encounter" : `were ${mine.length} encounters`}${mine.length ? `: ${mine.map((e) => e.title).join(", ")}` : ""}.`));
+  }
+  if ((has(q, "hoy", "today") || has(q, "ayer", "yesterday")) && has(q, "activo", "active", "cubria", "covered", "cubre", "covers", "hay algun", "is there", "was there")) {
+    const day = has(q, "ayer", "yesterday") ? addDays(today, -1) : today;
+    const mine = encs.filter((e) => e.startDate <= day && day <= e.endDate);
+    return ans("L07", mine.length
+      ? s(`El encuentro activo el ${fmtDate(day, lang)} es ${mine.map((e) => e.title).join(", ")}.`, `The encounter active on ${fmtDate(day, lang)} is ${mine.map((e) => e.title).join(", ")}.`)
+      : s(`No: el ${fmtDate(day, lang)} no hay ningún encuentro activo.`, `No: on ${fmtDate(day, lang)} there is no active encounter.`));
+  }
+  if (has(q, "sesiones", "sessions") && has(q, "dentro de encuentros", "dentro de los encuentros", "inside encounters") && has(q, "en total", "in total")) {
+    const total = encs.reduce((a, e) => a + inside(e).length, 0);
+    return ans("L07", s(`En total ${total} sesion${total === 1 ? "" : "es"} caen dentro de encuentros.`, `In total ${total} session${total === 1 ? "" : "s"} fall inside encounters.`));
+  }
+  if (has(q, "fuera de todo encuentro", "fuera de los encuentros", "outside every encounter", "outside any encounter", "left outside")) {
+    const n = j.sessions.filter((x) => !x.encounterId).length;
+    return ans("L07", s(`${n} sesion${n === 1 ? "" : "es"} quedaron fuera de todo encuentro.`, `${n} session${n === 1 ? "" : "s"} were left outside every encounter.`));
+  }
+  if (countIntent && has(q, "mas de un dia", "more than one day", "longer than one day")) {
+    const n = encs.filter((e) => span(e) > 1).length;
+    return ans("L07", s(`Hay ${n} encuentro${n === 1 ? "" : "s"} que duran más de un día.`, `There are ${n} encounter${n === 1 ? "" : "s"} lasting more than one day.`));
+  }
+  if (countIntent && has(q, "un solo dia", "a single day", "just one day", "exactly one day")) {
+    const n = encs.filter((e) => span(e) === 1).length;
+    return ans("L07", s(`Hay ${n} encuentro${n === 1 ? "" : "s"} que duran un solo día.`, `There are ${n} encounter${n === 1 ? "" : "s"} lasting a single day.`));
+  }
+  {
+    const personF = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...encs.map((e) => e.partnerName)].find((n) => nameIn(q, n));
+    if (personF && countIntent && has(q, "sesiones dentro", "sessions inside")) {
+      const n = encs.filter((e) => e.partnerName === personF && inside(e).length > 0).length;
+      return ans("L07", s(`Hay ${n} encuentro${n === 1 ? "" : "s"} con ${personF} que traen sesiones dentro.`, `There are ${n} encounter${n === 1 ? "" : "s"} with ${personF} holding sessions inside.`));
+    }
+    if (personF && countIntent && has(q, "ninguna sesion dentro", "no session inside", "no sessions inside", "sin ninguna sesion")) {
+      const n = encs.filter((e) => e.partnerName === personF && inside(e).length === 0).length;
+      return ans("L07", s(`Hay ${n} encuentro${n === 1 ? "" : "s"} con ${personF} que no traen ninguna sesión dentro.`, `There are ${n} encounter${n === 1 ? "" : "s"} with ${personF} holding no session inside.`));
+    }
+  }
+  if (has(q, "cual es el encuentro que", "which encounter") && has(q, "problema", "problem")) {
+    const mine = encs.filter((e) => e.problems.length);
+    return ans("L07", mine.length
+      ? s(`El encuentro que trae problemas anotados es ${mine.map((e) => e.title).join(", ")}.`, `The encounter carrying noted problems is ${mine.map((e) => e.title).join(", ")}.`)
+      : s("Ningún encuentro trae problemas anotados.", "No encounter carries noted problems."));
+  }
+  if (has(q, "cual es el encuentro que", "which encounter") && has(q, "comentario", "comment")) {
+    const mine = encs.filter((e) => e.comment);
+    return ans("L07", mine.length
+      ? s(`El encuentro que trae comentario guardado es ${mine.map((e) => e.title).join(", ")}.`, `The encounter carrying a saved comment is ${mine.map((e) => e.title).join(", ")}.`)
+      : s("Ningún encuentro trae comentario guardado.", "No encounter carries a saved comment."));
+  }
+  {
+    /* Quién trae más encuentros entre dos personas nombradas: el
+       conteo de cada una, comparado. */
+    const namedTwo = [...j.partners, ...(j.people ?? []).map((p) => p.name)].filter((n) => nameIn(q, n));
+    if (namedTwo.length >= 2 && has(q, "mas encuentros", "more encounters", "mas guardados", "more stored", "quien trae mas", "who carries more", "who has more")) {
+      const counts = namedTwo.map((n) => ({ n, c: encs.filter((e) => e.partnerName === n).length }));
+      const max = Math.max(...counts.map((x) => x.c));
+      const tops = counts.filter((x) => x.c === max);
+      if (tops.length > 1) {
+        return ans("L07", s(`Es un empate: ${tops.map((x) => x.n).join(" y ")} traen ${max} encuentros guardados cada una.`, `It is a tie: ${tops.map((x) => x.n).join(" and ")} carry ${max} stored encounters each.`));
+      }
+      return ans("L07", s(`${tops[0].n} trae más encuentros guardados: ${counts.map((x) => `${x.n} ${x.c}`).join(", ")}.`, `${tops[0].n} carries more stored encounters: ${counts.map((x) => `${x.n} ${x.c}`).join(", ")}.`));
+    }
   }
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...encs.map((e) => e.partnerName), ...new Set(j.sessions.map((v) => v.partnerName))].find((n) => nameIn(q, n));
   if (!person && countIntent) {
@@ -3641,6 +3832,18 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const isLast = has(q, "ultima sesion", "last session", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
   const isFirstVez = has(q, "primera vez", "first time");
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
+  /* A qué encuentro pertenece la sesión de un día: la sesión trae
+     su encuentro guardado, y eso es lo que se pregunta. */
+  if (date && has(q, "encuentro", "encounter") && has(q, "pertenece", "belongs", "cae", "falls", "in which", "en que", "a que")) {
+    const daySessions = j.sessions.filter((x) => x.date === date);
+    const withEnc = daySessions.find((x) => x.encounterId);
+    if (withEnc) {
+      const enc = j.encounters.find((e) => e.id === withEnc.encounterId);
+      if (enc) return ans("L02", s(`La sesión del ${fmtDate(date, lang)} cae en el encuentro ${enc.title}.`, `The session on ${fmtDate(date, lang)} falls in the encounter ${enc.title}.`));
+    }
+    if (daySessions.length) return ans("L02", s(`La sesión del ${fmtDate(date, lang)} no cae en ningún encuentro guardado.`, `The session on ${fmtDate(date, lang)} falls in no stored encounter.`));
+    return null;
+  }
   /* Pedir la fecha de la primera o la última sesión es el arco de L01. */
   if ((ord || isLast) && !person && has(q, "fecha", "date") && has(q, "cual es", "what is", "dime", "tell me")) return null;
 
@@ -5048,6 +5251,9 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   if (has(q, "deberia", "should i", "should we", "me conviene", "seria bueno", "would it be good", "is it a good idea")) return null;
   /* El compartir del modo pareja es de L13, no una comparación. */
   if (has(q, "modo pareja", "couple mode")) return null;
+  /* Quién trae más encuentros es un conteo del territorio de los
+     encuentros (L07), no una comparación de sesiones. */
+  if (has(q, "encuentro", "encounter") && has(q, "quien", "who")) return null;
   /* Las lecturas de las dos voces no se comparan aquí: un momento
      pareado, la media de ella o un extremo de lo que ella puso son
      de L14, no dos alcances de sesiones con la misma medida. */
@@ -5272,6 +5478,10 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* Las coincidencias entre las dos voces son la lectura de L14:
      «yo» en esa pregunta no es una persona del diario. */
   if (has(q, "coincid", "misma nota", "same rating", "same overall", "agree")) return null;
+  /* Contar encuentros no es contar sesiones: «cuántos encuentros
+     con X traen sesiones dentro» cuenta encuentros, y es de L07.
+     Contar las sesiones DE un encuentro sí es de este lector. */
+  if (has(q, "cuantos encuentros", "cuantas encuentros", "how many encounters")) return null;
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   if (!has(q, "sesion", "session", "sesiones", "sessions")) return null;
   if (has(q, "cuantos minutos", "how many minutes")) return null;

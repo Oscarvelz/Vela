@@ -1,0 +1,692 @@
+[
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days do the stored encounters cover in total?",
+  "es": "¿Cuántos días cubren en total los encuentros guardados?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L07",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the longest encounter in this journal?",
+  "es": "¿Cuál es el encuentro más largo de este diario?",
+  "factsEn": [
+   "tie"
+  ],
+  "factsEs": [
+   "empate"
+  ],
+  "family": "L07",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the shortest encounter?",
+  "es": "¿Cuál es el encuentro más corto?",
+  "factsEn": [
+   "Cena larga falsa"
+  ],
+  "factsEs": [
+   "Cena larga falsa"
+  ],
+  "family": "L07",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters were there in the last week?",
+  "es": "¿Cuántos encuentros hubo en la última semana?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L07",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter covered yesterday?",
+  "es": "¿Qué encuentro cubría el día de ayer?",
+  "factsEn": [
+   "Cena larga falsa"
+  ],
+  "factsEs": [
+   "Cena larga falsa"
+  ],
+  "family": "L07",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is there any encounter active today?",
+  "es": "¿Hay algún encuentro activo hoy?",
+  "factsEn": [
+   "No"
+  ],
+  "factsEs": [
+   "ningún"
+  ],
+  "family": "L07",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions fall inside encounters, in total?",
+  "es": "¿Cuántas sesiones caen dentro de encuentros, en total?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L07",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions were left outside every encounter?",
+  "es": "¿Cuántas sesiones quedaron fuera de todo encuentro?",
+  "factsEn": [
+   "12"
+  ],
+  "factsEs": [
+   "12"
+  ],
+  "family": "L07",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters with Rosa Ficticia hold sessions inside?",
+  "es": "¿Cuántos encuentros con Rosa Ficticia traen sesiones dentro?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters with Marta Inventada hold no session inside?",
+  "es": "¿Cuántos encuentros con Marta Inventada no traen ninguna sesión dentro?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter came after the Viaje falso?",
+  "es": "¿Qué encuentro vino después del Viaje falso?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L07",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter came before the Cena larga falsa?",
+  "es": "¿Qué encuentro vino antes de la Cena larga falsa?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L07",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days passed between the end of the Viaje falso and the start of the Escapada falsa?",
+  "es": "¿Cuántos días pasaron entre el fin del Viaje falso y el inicio de la Escapada falsa?",
+  "factsEn": [
+   "52"
+  ],
+  "factsEs": [
+   "52"
+  ],
+  "family": "L07",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters carry a comment and sessions inside at once?",
+  "es": "¿Cuántos encuentros traen comentario y sesiones dentro a la vez?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters carry noted problems but no comment?",
+  "es": "¿Cuántos encuentros traen problemas anotados pero no comentario?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Are the sessions inside the Escapada falsa all Rosa Ficticia's?",
+  "es": "¿Las sesiones de dentro de la Escapada falsa son todas de Rosa Ficticia?",
+  "factsEn": [
+   "Marta"
+  ],
+  "factsEs": [
+   "Marta"
+  ],
+  "family": "L07",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Who carries more stored encounters, Marta Inventada or Rosa Ficticia?",
+  "es": "¿Quién trae más encuentros guardados, Marta Inventada o Rosa Ficticia?",
+  "factsEn": [
+   "Marta"
+  ],
+  "factsEs": [
+   "Marta"
+  ],
+  "family": "L07",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters start in October?",
+  "es": "¿Cuántos encuentros empiezan en octubre?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters end in November?",
+  "es": "¿Cuántos encuentros terminan en noviembre?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L07",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter was active on November 25?",
+  "es": "¿Qué encuentro estaba activo el 25 de noviembre?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L07",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions does the first encounter hold inside?",
+  "es": "¿Cuántas sesiones trae dentro el primer encuentro?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L07",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does the last encounter carry a comment?",
+  "es": "¿Trae comentario el último encuentro?",
+  "factsEn": [
+   "Yes"
+  ],
+  "factsEs": [
+   "Sí"
+  ],
+  "family": "L07",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters last more than one day?",
+  "es": "¿Cuántos encuentros duran más de un día?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L07",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters last a single day?",
+  "es": "¿Cuántos encuentros duran un solo día?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What was the first encounter of November?",
+  "es": "¿Cuál fue el primer encuentro de noviembre?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L07",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days have passed since the last encounter ended?",
+  "es": "¿Cuántos días pasaron desde que terminó el último encuentro?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters with Marta Inventada carry a saved comment?",
+  "es": "¿Cuántos encuentros con Marta Inventada traen comentario guardado?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L07",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "How many encounters with a saved comment are there in this journal?",
+  "es": "¿Cuántos encuentros con comentario guardado hay en este diario?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L07",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Of the encounters in this journal, which one lasts the longest?",
+  "es": "De los encuentros de este diario, ¿cuál dura más?",
+  "factsEn": [
+   "tie"
+  ],
+  "factsEs": [
+   "empate"
+  ],
+  "family": "L07",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter was active on October 30?",
+  "es": "¿Qué encuentro estaba activo el 30 de octubre?",
+  "factsEn": [
+   "No encounter"
+  ],
+  "factsEs": [
+   "Ningún"
+  ],
+  "family": "L07",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions of the Viaje falso encounter were at home?",
+  "es": "¿Cuántas sesiones del encuentro Viaje falso fueron en casa?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L03",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters carry noted problems?",
+  "es": "¿Cuántos encuentros traen problemas anotados?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L07",
+  "n": 32,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In which encounter does the session of November 25 fall?",
+  "es": "¿En qué encuentro cae la sesión del 25 de noviembre?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L02",
+  "n": 33,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many encounters are there with Ana Archivada?",
+  "es": "¿Cuántos encuentros hay con Ana Archivada?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L07",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which encounter carries noted problems?",
+  "es": "¿Cuál es el encuentro que trae problemas anotados?",
+  "factsEn": [
+   "Escapada falsa"
+  ],
+  "factsEs": [
+   "Escapada falsa"
+  ],
+  "family": "L07",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why does the Cena larga falsa hold no session inside?",
+  "es": "¿Por qué la Cena larga falsa no trae ninguna sesión dentro?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What happened during the Viaje falso?",
+  "es": "¿Qué pasó durante el Viaje falso?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 37,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Where was the Viaje falso encounter?",
+  "es": "¿Dónde fue el encuentro Viaje falso?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Who proposed the Cena larga falsa encounter?",
+  "es": "¿Quién propuso el encuentro Cena larga falsa?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "When will the next encounter be?",
+  "es": "¿Cuándo será el próximo encuentro?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 40,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Should we repeat the Viaje falso encounter?",
+  "es": "¿Deberíamos repetir el encuentro Viaje falso?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How much money was spent on the Escapada falsa?",
+  "es": "¿Cuánto dinero se gastó en la Escapada falsa?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Did Marta Inventada enjoy the Cena larga falsa?",
+  "es": "¿Marta Inventada disfrutó la Cena larga falsa?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 43,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What rating does the Viaje falso encounter carry?",
+  "es": "¿Qué nota trae el encuentro Viaje falso?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 44,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many photos were taken during the Viaje falso?",
+  "es": "¿Cuántas fotos se tomaron durante el Viaje falso?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What does the comment of the Escapada falsa say?",
+  "es": "¿Qué dice el comentario de la Escapada falsa?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L16",
+  "n": 46,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many encounters will there be in December?",
+  "es": "¿Cuántos encuentros habrá en diciembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 47,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Who else was at the Viaje falso besides Marta Inventada?",
+  "es": "¿Quién más estuvo en el Viaje falso además de Marta Inventada?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 48,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Does any encounter overlap a quiet-day mark?",
+  "es": "¿Algún encuentro se cruza con una marca de días quietos?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 49,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "Z",
+  "en": "What was the first encounter in this journal?",
+  "es": "¿Cuál fue el primer encuentro de este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 50,
+  "status": "frontier"
+ }
+]

@@ -368,3 +368,63 @@ c96600c1, con los dos paquetes con huella en el mismo commit;
 verificado en vivo: precache 18/18, sw 51e9d92ed6a8, md5 del JS
 vivo igual al del build); motor nuevo sha256
 503401e2785cd04b95961acd5340daff0858da4eca7787678b618cd56b068075.
+
+### Tanda 5 · Encuentros (L07) — CERRADA, Vela 2.2.72
+
+**Primera corrida (veredicto intacto): 36/100** — contenido
+26/70, abstención 10/30, fabricadas 18, familia 32, hechos 14.
+Motor 503401e2785c (el vivo de la 2.2.71). El mecanismo
+dominante, el espejo del de la tanda 3: la tarjeta de un
+encuentro nombrado contestaba cualquier pregunta que lo
+nombrara (qué pasó dentro, dónde fue, quién lo propuso, si
+repetirlo, su dinero, si ella lo disfrutó, su nota, quién más
+estuvo), y las lecturas de conjunto del territorio no tenían
+brazo (los días que cubren entre todos, el más largo y el más
+corto, la ventana de la última semana, el que cubre hoy o
+ayer, las sesiones de dentro y de fuera, los filtros por
+duración, el vecino en el orden, el hueco entre dos
+encuentros, el primero de un mes). El cruce de un encuentro
+con una marca lo contestaba el lector de las marcas con su
+brazo de cruces entre marcas.
+
+**Adjudicación.** Una sola expectativa cedió: cuántos
+encuentros habrá en diciembre lo declara la frontera de futuro
+del propio territorio, consistente en los dos idiomas (#47 a
+L07/frontier). Dos pares se reescribieron por duplicados
+dentro del propio banco (la pregunta del encuentro más largo
+corre en dos diarios con forma distinta) y un hecho se mantuvo
+contra la lectura asentada de la línea (el comentario de la
+Escapada falsa no existe: su contenido es frontera de L16).
+
+**Curas (reglas generales).** En L07, la tarjeta del encuentro
+nombrado gana sus guardias: lo que pasó dentro, quién lo
+propuso, repetirlo, su dinero, el disfrute y quién más estuvo
+salen a la frontera genérica; su lugar y su nota son las
+fronteras propias del territorio, también con título. Y gana
+sus brazos de orden y de composición: el vecino que vino
+después o antes, si las sesiones de dentro son todas de una
+persona (con el nombre de la que no es), el último cruzado con
+su comentario, el primero cruzado con su conteo de dentro y
+con el mes. El territorio sin título gana las lecturas de
+conjunto: los días cubiertos en total, el más largo y el más
+corto con su empate, la última semana, el que cubre hoy o
+ayer, las sesiones de dentro y de fuera contadas a la vez,
+los filtros por duración, el conteo de una persona cruzado
+con las sesiones de dentro, quién trae más encuentros entre
+dos personas, el encuentro que trae un campo, y el hueco
+entre dos encuentros nombrados. Fuera de L07: L03 cede el
+conteo de encuentros (contar encuentros no es contar
+sesiones; contar las sesiones DE un encuentro sigue siendo
+suyo); L06 cede quién trae más encuentros; L02 nombra el
+encuentro de la sesión de un día; L12 cede el cruce con
+encuentros; y una guardia de arriba declara el cruce
+encuentro × marca como composición que el programa no
+compone, hermana de la de marca × fecha elegida.
+
+**Regresión y puerta.** Regresión acumulada final
+**2570/2574**, solo las 4 de L19 anteriores a la campaña, sin
+ninguna caída nueva. Puerta de canon (gate72): 61 vallas,
+cero roturas; wave48-regla50-t5 clava la tanda y los bordes;
+el pin de wave41 se movió con su sucesión asentada. Versión
+**2.2.72**; motor nuevo sha256
+3d1932924cfd052d19fa4dd933e542da1940afc4937b39470b6662bb400dadda.
