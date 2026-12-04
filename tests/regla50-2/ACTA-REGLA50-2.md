@@ -363,6 +363,8 @@ notas de su segunda voz.
 final **2470/2474**, solo las 4 de L19 anteriores a la campaña.
 Puerta de canon (gate71): 60 vallas, cero roturas;
 wave47-regla50-t4 clava la tanda y los bordes; el pin de wave41
-se movió con su sucesión asentada. Versión **2.2.71**; motor
-nuevo sha256
+se movió con su sucesión asentada. Versión **2.2.71** (commit
+c96600c1, con los dos paquetes con huella en el mismo commit;
+verificado en vivo: precache 18/18, sw 51e9d92ed6a8, md5 del JS
+vivo igual al del build); motor nuevo sha256
 503401e2785cd04b95961acd5340daff0858da4eca7787678b618cd56b068075.
