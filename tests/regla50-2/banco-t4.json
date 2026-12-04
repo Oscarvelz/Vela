@@ -1,0 +1,690 @@
+[
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is her average energy across the paired moments?",
+  "es": "¿Cuál es la media de energía de ella en los momentos pareados?",
+  "factsEn": [
+   "4.5"
+  ],
+  "factsEs": [
+   "4,5"
+  ],
+  "family": "L14",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is my average intensity in the moments with the two voices?",
+  "es": "¿Cuál es mi media de intensidad en los momentos con las dos voces?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L14",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What average do I carry on satisfaction when the two voices speak?",
+  "es": "¿Qué media traigo yo en satisfacción cuando hablamos las dos voces?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L14",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is my average energy in the paired moments?",
+  "es": "¿Cuál es mi media de energía en los momentos pareados?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L14",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the average gap on intensity between the two voices?",
+  "es": "¿Cuál es la brecha media en la intensidad entre las dos voces?",
+  "factsEn": [
+   "0.5"
+  ],
+  "factsEs": [
+   "0,5"
+  ],
+  "family": "L14",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Adding up all five dials, how many agreements are there in total between the two voices?",
+  "es": "Sumando los cinco diales, ¿cuántas coincidencias hay en total entre las dos voces?",
+  "factsEn": [
+   "9"
+  ],
+  "factsEs": [
+   "9"
+  ],
+  "family": "L14",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did she give a higher overall rating than mine?",
+  "es": "¿En cuántos momentos puso ella una nota general más alta que la mía?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L14",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did my overall rating end up above hers?",
+  "es": "¿En cuántos momentos mi nota general quedó por encima de la de ella?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did they agree on intensity, connection, satisfaction and energy, but not on the overall rating?",
+  "es": "¿En cuántos momentos coincidieron en intensidad, conexión, satisfacción y energía, pero no en la nota general?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L14",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "On which dial does she carry her highest average?",
+  "es": "¿En qué dial trae ella su media más alta?",
+  "factsEn": [
+   "tie"
+  ],
+  "factsEs": [
+   "empate"
+  ],
+  "family": "L14",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "On which dial do I carry my highest average?",
+  "es": "¿En qué dial traigo yo mi media más alta?",
+  "factsEn": [
+   "overall"
+  ],
+  "factsEs": [
+   "general"
+  ],
+  "family": "L14",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "By how much does her connection average beat mine?",
+  "es": "¿Cuánto le saca la media de conexión de ella a la mía?",
+  "factsEn": [
+   "0.25"
+  ],
+  "factsEs": [
+   "0,25"
+  ],
+  "family": "L14",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments was the gap on connection exactly one point?",
+  "es": "¿En cuántos momentos la brecha en la conexión fue de un punto?",
+  "factsEn": [
+   "3"
+  ],
+  "factsEs": [
+   "3"
+  ],
+  "family": "L14",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did both voices give a 5 on the overall rating?",
+  "es": "¿En cuántos momentos las dos voces pusieron un 5 en la nota general?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did she give a 5 on every dial?",
+  "es": "¿En cuántos momentos puso ella un 5 en todos los diales?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did I give a 5 on the overall rating and she did not?",
+  "es": "¿En cuántos momentos puse yo un 5 en la nota general y ella no?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "When was the first moment with the two voices?",
+  "es": "¿Cuándo fue el primer momento con las dos voces?",
+  "factsEn": [
+   "30",
+   "Oct"
+  ],
+  "factsEs": [
+   "30",
+   "oct"
+  ],
+  "family": "L14",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "When was the last moment with the two voices?",
+  "es": "¿Cuándo fue el último momento con las dos voces?",
+  "factsEn": [
+   "27",
+   "Nov"
+  ],
+  "factsEs": [
+   "27",
+   "nov"
+  ],
+  "family": "L14",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many moments with the two voices were there in November?",
+  "es": "¿Cuántos momentos con las dos voces hubo en noviembre?",
+  "factsEn": [
+   "3"
+  ],
+  "factsEs": [
+   "3"
+  ],
+  "family": "L14",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many paired moments were there in October?",
+  "es": "¿Cuántos momentos pareados hubo en octubre?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L14",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many moments with the two voices are there with Ana Archivada?",
+  "es": "¿Cuántos momentos con las dos voces hay con Ana Archivada?",
+  "factsEn": [
+   "no paired",
+   "Ana Archivada"
+  ],
+  "factsEs": [
+   "ningún momento",
+   "Ana Archivada"
+  ],
+  "family": "L14",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Did the two voices ever agree on connection?",
+  "es": "¿Coincidieron alguna vez las dos voces en la conexión?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L14",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "On which dial do the two voices differ the least?",
+  "es": "¿En qué dial difieren menos las dos voces?",
+  "factsEn": [
+   "tie"
+  ],
+  "factsEs": [
+   "empate"
+  ],
+  "family": "L14",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments was the gap on the overall rating zero?",
+  "es": "¿En cuántos momentos la brecha en la nota general fue de cero?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the highest overall rating she gave?",
+  "es": "¿Cuál es la nota general más alta que puso ella?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L14",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the lowest overall rating she gave?",
+  "es": "¿Cuál es la nota general más baja que puso ella?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L14",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is my highest overall rating in the paired moments?",
+  "es": "¿Cuál es mi nota general más alta en los momentos pareados?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L14",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did she leave her own words written?",
+  "es": "¿En cuántos momentos dejó ella escritas sus palabras propias?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L14",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions with Marta do not carry her second voice?",
+  "es": "¿Cuántas sesiones con Marta no traen su segunda voz?",
+  "factsEn": [
+   "7"
+  ],
+  "factsEs": [
+   "7"
+  ],
+  "family": "L03",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is her average overall rating in October?",
+  "es": "¿Cuál es la nota general media de ella en octubre?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L14",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the average gap on satisfaction in the moments with Marta Inventada?",
+  "es": "¿Cuál es la brecha media en la satisfacción en los momentos con Marta Inventada?",
+  "factsEn": [
+   "0.5"
+  ],
+  "factsEs": [
+   "0,5"
+  ],
+  "family": "L14",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "Y",
+  "en": "What is her average on the overall rating in this journal?",
+  "es": "¿Cuál es la media de ella en la nota general en este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 32,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "Z",
+  "en": "On which dial do the two voices differ most in this journal?",
+  "es": "¿En qué dial difieren más las dos voces en este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 33,
+  "status": "frontier"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments did they agree at once on energy and on the overall rating?",
+  "es": "¿En cuántos momentos coincidieron a la vez en energía y en la nota general?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L14",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many moments was her overall rating a 5?",
+  "es": "¿En cuántos momentos la nota general de ella fue un 5?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L14",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why did we agree so little in November?",
+  "es": "¿Por qué coincidimos tan poco en noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How did she feel in the moments with the two voices?",
+  "es": "¿Cómo se sintió ella en los momentos con las dos voces?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 37,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Will she keep giving her ratings next month?",
+  "es": "¿Seguirá ella poniendo sus notas el mes que viene?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Should I show her my ratings before she gives hers?",
+  "es": "¿Debería mostrarle mis notas antes de que ella ponga las suyas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Which of us is more generous when giving ratings?",
+  "es": "¿Quién de los dos es más generoso poniendo notas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 40,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did she note down in the notes of her second voice?",
+  "es": "¿Qué anotó ella en las notas de su segunda voz?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Did she see my ratings before giving hers?",
+  "es": "¿Ella vio mis notas antes de poner las suyas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Will we agree more next month?",
+  "es": "¿Coincidiremos más el mes que viene?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 43,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What does it mean that she gave me a 3 on connection?",
+  "es": "¿Qué significa que ella me pusiera un 3 en conexión?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 44,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many times did she change a rating after saving it?",
+  "es": "¿Cuántas veces cambió ella una nota después de guardarla?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Did she give ratings in the encounters too?",
+  "es": "¿Ella puso notas también en los encuentros?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 46,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Who invented this app's second voice?",
+  "es": "¿Quién inventó la segunda voz de esta app?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 47,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What ratings did she give on the days there was no session?",
+  "es": "¿Qué notas puso ella los días que no hubo sesión?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 48,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Does she agree with my average overall rating?",
+  "es": "¿Ella está de acuerdo con mi nota general media?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 49,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Did she leave any rating half-given, unfinished?",
+  "es": "¿Ella dejó alguna nota puesta a medias, sin terminar de poner?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L14",
+  "n": 50,
+  "status": "frontier"
+ }
+]

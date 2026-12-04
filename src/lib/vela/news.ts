@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.71",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor reads the two voices closely",
+      es: "El Asesor lee las dos voces de cerca",
+    },
+    points: {
+      en: [
+        "The two voices answer more: how many agreements there are in total, who ended up higher moment by moment, the counts by rating value, the first and last paired moments, the averages inside a named month, and the dial where they differ least.",
+        "And the summary no longer lends its text to what the journal does not store: not what she felt, not whether she saw my ratings first, not ratings on days with no session, not a rating left half-given. What is not stored, the Advisor says so.",
+      ],
+      es: [
+        "Las dos voces responden más: cuántas coincidencias hay en total, quién quedó por encima momento a momento, los conteos por valor de nota, el primer y el último momento pareado, las medias dentro de un mes nombrado, y el dial donde menos difieren.",
+        "Y el resumen ya no presta su texto a lo que el diario no guarda: ni lo que ella sintió, ni si vio mis notas antes, ni notas de días sin sesión, ni una nota dejada a medias. Lo que no está guardado, el Asesor lo dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.70",
     date: "2026-12-04",
     level: "minor",

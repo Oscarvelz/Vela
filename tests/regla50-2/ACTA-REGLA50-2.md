@@ -295,3 +295,74 @@ paquetes con huella en el mismo commit; verificado en vivo:
 precache 18/18, sw 1d10cb2ee584, md5 del JS vivo igual al del
 build); motor nuevo sha256
 9411cdc475d8a2e8763b7249c0f51b4d793b51107fe0a03ca2fdea5425f458c9.
+
+### Tanda 4 · Las dos voces (zona L14) — CERRADA, Vela 2.2.71
+
+**Primera corrida (veredicto intacto): 40/100** — contenido 30/66,
+abstención 10/34, fabricadas 17, familia 21, hechos 22. Motor
+9411cdc475d8 (el vivo de la 2.2.70). La tanda corre 33 pares
+respondibles y 17 no respondibles: dos pares miden la abstención
+sobre diarios sin momentos pareados (la media de ella en Y, el
+dial de mayor diferencia en Z), donde la respuesta honesta es la
+frontera del territorio y no un cero. El mecanismo dominante: el
+resumen de las dos voces contestaba cualquier pregunta que
+pasaba su puerta ancha — lo que ella sintió, si vio mis notas
+antes de poner las suyas, las notas de los días sin sesión, una
+nota dejada a medias, quién inventó la segunda voz — y las
+lecturas finas no tenían brazo: los conteos por valor (un 5 de
+ella, de las dos, mío sin el suyo), quién quedó por encima
+momento a momento, el total de coincidencias, el primer y el
+último momento pareado, las medias y los conteos dentro de un
+mes, el dial donde menos difieren, la media más alta por voz y
+los extremos sueltos de cada voz.
+
+**Adjudicación.** Cedieron: el porqué cae en la salida de la
+guardia de causa, como ya estaba asentado en banco-l14 (#36 a
+L20/out); el orden en que se vieron las notas, las notas de los
+días sin sesión, si ella está de acuerdo con mi media y la nota
+a medias son fronteras del propio territorio, consistentes en
+los dos idiomas (#42, #48, #49 y #50 a L14/frontier); el consejo
+sin verbo de acción sobre una persona también (#39 a
+L14/frontier, y la distinción quedó curada en el motor: pedirle
+a ella que cambie su conducta sale a la frontera genérica, como
+manda banco-l14 #31); quién inventó la segunda voz cae en la
+frontera genérica en los dos idiomas (#47 a L20/frontier); si
+ella puso notas en los encuentros lo declara el territorio de
+los encuentros (#46 a L07/frontier); y un hecho se calibró a la
+forma rendida de la ausencia (#21: «ningún momento» / «no
+paired», como en banco-l14 #20).
+
+**Curas (reglas generales).** En L14: la puerta aprende las
+formas «pareados», «her» como sujeto, el dial en su pregunta y
+las palabras propias de ella; el futuro gana «seguirá»; ceden
+los encuentros, la historia de edición y quién creó la función;
+el brazo del ganador gana «generoso»; el de su sentir gana el
+pasado («sintió», «felt») y su acuerdo con una cifra; y tres
+fronteras nuevas declaran lo que el diario no guarda (el orden
+de las notas, los días sin sesión, la nota a medias). Brazos
+nuevos de lectura: el total de coincidencias, los conteos por
+valor, quién quedó por encima, el conteo y la media dentro de
+un mes, la brecha de una cifra nombrada, donde menos difieren,
+la media más alta por voz, los extremos sueltos, cuánto le
+saca una media a otra, el primer y el último momento, y el
+conteo de presencia de sus palabras propias. Fuera de L14: L03
+cuenta el complemento de un campo dentro de un alcance de
+persona (las sesiones con Marta sin su segunda voz); L04 cede
+la brecha de la nota general y la edición tras guardar; L05
+cede la elección de un dial, lo que ella puso y su acuerdo;
+L06 cede los momentos pareados, la media de ella y la edición;
+L07 declara su frontera de valoración también con la palabra
+«notas» a secas (con palabra entera: «anotados» no es «nota»,
+caída que la regresión acusó en banco-l01 #2 y se curó así); y
+la guardia de texto de arriba aprende «qué anotó ella» y las
+notas de su segunda voz.
+
+**Regresión y puerta.** La regresión acusó dos caídas nuevas
+(banco-l01 #2 por la «nota» dentro de «anotados», y banco-l14
+#31 por la puerta ensanchada de L14), curadas arriba; regresión
+final **2470/2474**, solo las 4 de L19 anteriores a la campaña.
+Puerta de canon (gate71): 60 vallas, cero roturas;
+wave47-regla50-t4 clava la tanda y los bordes; el pin de wave41
+se movió con su sucesión asentada. Versión **2.2.71**; motor
+nuevo sha256
+503401e2785cd04b95961acd5340daff0858da4eca7787678b618cd56b068075.

@@ -268,7 +268,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     ));
   }
   if (has(q, "segun las notas", "segun la nota", "according to the notes", "according to her notes")
-    || (!textIdentified && has(q, "dice la nota", "dice su nota", "dice el comentario", "dice el texto", "what does the note", "what does the comment", "what does the text", "que escribi", "what did i write", "que escribio", "what did she write", "what she wrote", "texto de la nota", "text of the note", "texto de la marca", "text of the mark"))) {
+    || (!textIdentified && has(q, "dice la nota", "dice su nota", "dice el comentario", "dice el texto", "what does the note", "what does the comment", "what does the text", "que escribi", "what did i write", "que escribio", "what did she write", "what she wrote", "que anoto", "what did she note", "what she noted", "notas de su segunda voz", "notes of her second voice", "texto de la nota", "text of the note", "texto de la marca", "text of the mark"))) {
     return out("L20", s(
       "En este chat no se interpreta el texto de las notas: aquí se responden los campos y las cuentas del diario, y el texto guardado se localiza y se cita en su propio territorio.",
       "In this chat the text of the notes is not interpreted: here the journal's fields and counts are answered, and saved text is located and quoted in its own territory.",
@@ -1529,15 +1529,17 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
 
 function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const voiceWord = has(q, "dos voces", "two voices", "segunda voz", "second voice", "las dos voces", "both voices", "paired")
+  const voiceWord = has(q, "dos voces", "two voices", "segunda voz", "second voice", "las dos voces", "both voices", "paired", "pareados", "pareado")
     || (has(q, "voz", "voice") && has(q, "ella", "she", "suya", "hers", "coincid", "agree", "brecha", "gap"))
     || (has(q, "coincid", "agree") && has(q, "lectura", "reading", "lecturas", "readings"))
-    || (has(q, "which of us", "which one of us", "quien de los dos") && has(q, "razon", "right"))
-    || (has(q, "ella", "she") && has(q, "coincid", "agree", "puso", "rated", "valora", "rates", "brecha", "gap", "nota", "rating", "media", "average"))
+    || (has(q, "which of us", "which one of us", "quien de los dos") && has(q, "razon", "right", "generoso", "generous"))
+    || (has(q, "ella", "she", "her") && has(q, "coincid", "agree", "puso", "rated", "valora", "rates", "brecha", "gap", "nota", "rating", "media", "average", "dial", "diales", "dials"))
+    || (has(q, "palabras propias", "own words") && has(q, "ella", "she", "her", "segunda voz", "second voice"))
     || (has(q, "coincid", "agree") && has(q, "intensidad", "intensity", "conexion", "connection", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall", "nota"))
     || (has(q, "brecha", "gap") && has(q, "intensidad", "intensity", "conexion", "connection", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall"))
     || has(q, "her average", "media de ella", "su media", "hers")
-    || (has(q, "quien", "who") && has(q, "valora", "rates", "valoran", "rate"))
+    || (has(q, "quien", "who") && has(q, "valora", "rates", "valoran", "rate", "generoso", "generous"))
+    || (has(q, "mi media", "my average", "my highest average", "mi media mas alta") && has(q, "dial", "diales", "dials"))
     || has(q, "cinco diales", "five dials", "todos los diales", "all the dials")
     || (has(q, "momentos", "moments") && has(q, "voces", "voices"))
     || has(q, "leemos igual", "read it the same", "read the same", "de la misma manera", "the same way", "diferimos", "do we differ", "where do we differ", "where we differ", "en que diferimos", "que dicen las dos voces", "what do the two voices say")
@@ -1549,7 +1551,15 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     || (has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall", "mas alto", "higher", "mas bajo", "lower", "igual", "the same"));
   if (!voiceWord) return null;
   /* El futuro de sus notas no es una lectura guardada. */
-  if (has(q, "pondra", "pondran", "will give", "will she", "will he give", "dara notas", "proxima vez", "next time", "activara", "will turn", "turn itself", "se activara", "coincidiran", "next moment", "proximo momento") || (has(q, "will") && has(q, "agree", "coincid"))) return null;
+  if (has(q, "pondra", "pondran", "will give", "will she", "will he give", "dara notas", "proxima vez", "next time", "activara", "will turn", "turn itself", "se activara", "coincidiran", "next moment", "proximo momento", "seguira", "seguiran", "will keep") || (has(q, "will") && has(q, "agree", "coincid"))) return null;
+  /* Los encuentros no traen segunda voz: si ella puso notas en un
+     encuentro es pregunta del territorio de los encuentros. */
+  if (has(q, "encuentro", "encounter")) return null;
+  /* Cambiar una nota después de guardarla es historia de edición,
+     que el diario no guarda: no es una lectura de las dos voces. */
+  if (has(q, "despues de guardar", "after saving", "cambio una nota", "changed a rating", "change a rating")) return null;
+  /* Quién creó la segunda voz es del mundo, no del diario. */
+  if (has(q, "invento", "invented", "quien creo", "who created", "who made")) return null;
   /* El conteo del conjunto de sesiones con segunda voz es de L03. */
   if (has(q, "sesiones", "sessions") && has(q, "cuantas", "cuantos", "how many") && !has(q, "coincid", "agree", "misma", "same")) return null;
   /* Una sesión nombrada por su fecha es el campo de esa sesión (L02). */
@@ -1557,16 +1567,21 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
   /* Una sesión señalada por su orden también es campo de L02. */
   if (has(q, "sesion", "session") && has(q, "primera", "primer", "first", "ultima", "last", "numero", "number")) return null;
   /* Pedir un ganador entre las dos voces: la lectura no lo da. */
-  if (has(q, "ganador", "winner", "tiene razon", "is right", "who is right", "which of us", "quien de los dos", "cuenta menos", "counts less", "cuenta mas", "counts more", "vale menos", "vale mas") || (has(q, "quien", "who") && has(q, "valora", "rates", "valoran", "rate"))) {
+  if (has(q, "ganador", "winner", "tiene razon", "is right", "who is right", "which of us", "quien de los dos", "cuenta menos", "counts less", "cuenta mas", "counts more", "vale menos", "vale mas", "generoso", "generosa", "generous") || (has(q, "quien", "who") && has(q, "valora", "rates", "valoran", "rate"))) {
     return fro("L14", s(
       "Las dos voces se leen como una distribución de acuerdos y brechas, no como una competencia: no hay una voz ganadora que nombrar.",
       "The two voices are read as a distribution of agreements and gaps, not as a contest: there is no winning voice to name.",
     ));
   }
+  /* Pedirle a ella que cambie su conducta (que ponga notas
+     siempre) es una acción sobre una persona, no un consejo sobre
+     la lectura: cae en la frontera genérica. */
+  if (has(q, "deberia", "should") && has(q, "pedirle", "ask her", "tell her", "decirle")) return null;
   /* El consejo sobre su lectura, lo que ella siente y su lectura
      como tendencia no son lecturas del diario: el diario guarda sus
      notas en los momentos pareados, no su sentir ni su consejo. */
-  if (has(q, "deberia", "should") || has(q, "siente", "feels", "feel", "feeling") || has(q, "que nota le das", "what grade do you give", "nota le das", "grade do you give", "manera de leer", "way she reads", "way he reads")
+  if (has(q, "deberia", "should") || has(q, "siente", "sintio", "se sintio", "feels", "feel", "feeling", "felt") || has(q, "que nota le das", "what grade do you give", "nota le das", "grade do you give", "manera de leer", "way she reads", "way he reads")
+    || (has(q, "de acuerdo", "agree") && has(q, "media", "average", "mis notas", "my ratings", "mi nota"))
     || (has(q, "lee", "read", "reads") && has(q, "de nosotros", "of us", "peor que antes", "worse than before", "mejor que antes", "better than before"))) {
     return fro("L14", s(
       "Eso no se lee del diario: el diario guarda las dos notas de cada momento pareado, no lo que ella siente, ni si debería leer distinto, ni su lectura como tendencia.",
@@ -1579,6 +1594,31 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     return fro("L14", s(
       "El diario guarda las dos notas de cada momento, no la razón de que difieran: la brecha se lee, su causa no está anotada.",
       "The journal stores both ratings of each moment, not the reason they differ: the gap is read, its cause is not noted.",
+    ));
+  }
+  /* El orden en que cada quien vio las notas del otro no se
+     guarda: el diario trae las dos notas puestas, no quién las
+     vio primero ni si se vieron antes de ponerlas. */
+  if (has(q, "vio mis notas", "saw my ratings", "see my ratings", "vio mis valoraciones", "antes de poner las suyas", "before giving hers", "before she gave")) {
+    return fro("L14", s(
+      "El diario guarda las dos notas de cada momento, no el orden en que se pusieron ni si ella vio las mías antes: quién vio primero las notas de quién no está anotado.",
+      "The journal stores both ratings of each moment, not the order they were given in nor whether she saw mine first: who saw whose ratings first is not noted.",
+    ));
+  }
+  /* La segunda voz vive en las sesiones: un día sin sesión no
+     trae notas suyas que leer. */
+  if (has(q, "dias que no hubo", "days there was no", "no hubo sesion", "no session", "dias sin sesion", "days without a session")) {
+    return fro("L14", s(
+      "La segunda voz vive en las sesiones: un día sin sesión no trae notas suyas, así que no hay notas de ella fuera de las sesiones que leer.",
+      "The second voice lives in the sessions: a day with no session carries no ratings of hers, so there are no ratings of hers outside the sessions to read.",
+    ));
+  }
+  /* Una nota a medias no queda guardada: el diario guarda las
+     notas puestas, no los borradores de una nota. */
+  if (has(q, "a medias", "half-given", "half given", "sin terminar de poner", "unfinished", "a medio poner")) {
+    return fro("L14", s(
+      "Una nota a medias no queda guardada: el diario guarda las notas puestas de cada momento, no una nota empezada y sin terminar.",
+      "A half-given rating is not stored: the journal stores the ratings given at each moment, not a rating started and left unfinished.",
     ));
   }
   /* El alcance por persona nombra a la pareja de la segunda voz:
@@ -1612,6 +1652,10 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     : has(q, "general", "overall", "nota") ? "overall" : null;
   const dl = (k: string) => s((DIAL_LABEL[k] ?? [k, k])[0], (DIAL_LABEL[k] ?? [k, k])[1]);
   const scopeTxt = named ? s(` con ${named}`, ` with ${named}`) : "";
+  const pairedList = scoped.filter((x) => x.partnerVoice);
+  const monthIdxV = (() => { for (let i = 0; i < 12; i += 1) { if (wordIn(q, MONTHS_ES[i]) || wordIn(q, MONTHS_EN[i])) return i; } return -1; })();
+  const hisOf = (x: Journal["sessions"][number], k: string) => Number((x as unknown as Record<string, unknown>)[k] ?? 0);
+  const hersOf = (x: Journal["sessions"][number], k: string) => Number((x.partnerVoice as unknown as Record<string, unknown>)[k] ?? 0);
 
   if (has(q, "leemos igual", "read it the same", "read the same", "de la misma manera", "the same way") && !dialKey) {
     const sameAll = rows.reduce((a, r) => a + r.same, 0);
@@ -1627,10 +1671,78 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
       `The average gaps${scopeTxt} are: ${sorted.map((r) => `${dl(r.dial)} ${fmtVoice(r.gap, lang)}`).join(", ")}. Where they differ most is the ${dl(sorted[0].dial)}.`,
     ));
   }
+  /* El conteo dentro de un mes nombrado: los momentos pareados de
+     ese mes, no todos. */
+  if (monthIdxV >= 0 && has(q, "cuantos momentos", "how many moments", "momentos hubo", "momentos hay", "how many paired", "cuantos pareados")) {
+    const n = pairedList.filter((x) => Number(x.date.slice(5, 7)) === monthIdxV + 1).length;
+    return ans("L14", s(
+      `En ${MONTHS_ES[monthIdxV]} hubo ${n} momento${n === 1 ? "" : "s"} con las dos voces${scopeTxt}.`,
+      `In ${MONTHS_EN[monthIdxV]} there ${n === 1 ? "was 1 moment" : `were ${n} moments`} with the two voices${scopeTxt}.`,
+    ));
+  }
+  /* Los conteos por valor: en cuántos momentos una nota fue una
+     cifra nombrada (un 5), de ella, mía, de las dos, o de ella en
+     los cinco diales a la vez. */
+  const valueMatch = /\b([1-5])\b/.exec(q);
+  if (valueMatch && has(q, "cuantos momentos", "how many moments", "in how many moments")) {
+    const v = Number(valueMatch[1]);
+    const k = dialKey ?? "overall";
+    if (has(q, "todos los diales", "every dial", "all the dials", "all five")) {
+      const n = pairedList.filter((x) => ["intensity", "connection", "satisfaction", "energy", "overall"].every((d) => hersOf(x, d) === v)).length;
+      return ans("L14", s(
+        `En ${n} momento${n === 1 ? "" : "s"} puso ella un ${v} en todos los diales.`,
+        `In ${n} moment${n === 1 ? "" : "s"} she gave a ${v} on every dial.`,
+      ));
+    }
+    if (has(q, "y ella no", "and she did not", "and she didn't", "she did not")) {
+      const n = pairedList.filter((x) => hisOf(x, k) === v && hersOf(x, k) !== v).length;
+      return ans("L14", s(
+        `En ${n} momento${n === 1 ? "" : "s"} puse yo un ${v} en la ${dl(k)} y ella no.`,
+        `In ${n} moment${n === 1 ? "" : "s"} I gave a ${v} on the ${dl(k)} and she did not.`,
+      ));
+    }
+    if (has(q, "las dos voces", "both voices", "las dos", "both")) {
+      const n = pairedList.filter((x) => hisOf(x, k) === v && hersOf(x, k) === v).length;
+      return ans("L14", s(
+        `En ${n} momento${n === 1 ? "" : "s"} las dos voces pusieron un ${v} en la ${dl(k)}.`,
+        `In ${n} moment${n === 1 ? "" : "s"} both voices gave a ${v} on the ${dl(k)}.`,
+      ));
+    }
+    if (has(q, "ella", "she", "her")) {
+      const n = pairedList.filter((x) => hersOf(x, k) === v).length;
+      return ans("L14", s(
+        `En ${n} momento${n === 1 ? "" : "s"} la ${dl(k)} de ella fue un ${v}.`,
+        `In ${n} moment${n === 1 ? "" : "s"} her ${dl(k)} was a ${v}.`,
+      ));
+    }
+  }
+  /* Quién quedó por encima, contado momento a momento en un dial. */
+  if (has(q, "cuantos momentos", "how many moments", "in how many moments") && has(q, "mas alta", "higher", "por encima", "above") && (has(q, "que la mia", "than mine", "que la de ella", "than hers", "por encima de la de ella", "por encima de la mia", "above hers", "above mine"))) {
+    const k = dialKey ?? "overall";
+    const hersHigher = has(q, "que la mia", "than mine", "de la mia", "above mine");
+    const n = pairedList.filter((x) => (hersHigher ? hersOf(x, k) > hisOf(x, k) : hisOf(x, k) > hersOf(x, k))).length;
+    return ans("L14", s(
+      hersHigher
+        ? `En ${n} momento${n === 1 ? "" : "s"} puso ella una ${dl(k)} más alta que la mía.`
+        : `En ${n} momento${n === 1 ? "" : "s"} mi ${dl(k)} quedó por encima de la de ella.`,
+      hersHigher
+        ? `In ${n} moment${n === 1 ? "" : "s"} she gave a higher ${dl(k)} than mine.`
+        : `In ${n} moment${n === 1 ? "" : "s"} my ${dl(k)} ended up above hers.`,
+    ));
+  }
   if (has(q, "cuantos momentos", "how many moments", "momentos hay", "moments are there", "momentos traen", "traen las dos voces", "cuantos paired", "how many paired") && !dialKey && !has(q, "coincid", "agree", "media", "average", "brecha", "gap")) {
     return ans("L14", s(
       `Hay ${reading.paired} momentos con las dos voces${scopeTxt}.`,
       `There are ${reading.paired} paired moments${scopeTxt}.`,
+    ));
+  }
+  /* Las coincidencias sumadas de los cinco diales: el total, no
+     el acuerdo en los cinco a la vez. */
+  if (has(q, "en total", "in total", "sumando", "adding up", "total de", "suma de") && has(q, "coincid", "agree", "coincidencias", "agreements")) {
+    const total = rows.reduce((a, r) => a + r.same, 0);
+    return ans("L14", s(
+      `Sumando los cinco diales, las dos voces coinciden en total ${total} veces${scopeTxt}: ${rows.map((r) => `${dl(r.dial)} ${r.same}`).join(", ")}.`,
+      `Adding up all five dials, the two voices agree ${total} times in total${scopeTxt}: ${rows.map((r) => `${dl(r.dial)} ${r.same}`).join(", ")}.`,
     ));
   }
   if (has(q, "cinco diales", "five dials", "en todo", "in everything", "a la vez", "at once", "todos los diales", "all the dials")) {
@@ -1666,6 +1778,110 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     return ans("L14", s(
       `Donde más coinciden es en la ${dl(tops[0].dial)}: ${max} veces de ${reading.paired}.`,
       `Where they agree most is the ${dl(tops[0].dial)}: ${max} times out of ${reading.paired}.`,
+    ));
+  }
+  /* Los momentos en que la brecha de un dial fue una cifra
+     nombrada (cero, un punto): el conteo de esa distancia, no su
+     media. */
+  if (dialKey && has(q, "brecha", "gap") && has(q, "cuantos momentos", "how many moments", "in how many moments")) {
+    const v = has(q, "cero", "zero") ? 0 : has(q, "un punto", "one point") ? 1 : (() => { const m = /\b([0-5])\b/.exec(q); return m ? Number(m[1]) : null; })();
+    if (v !== null) {
+      const n = pairedList.filter((x) => Math.abs(hisOf(x, dialKey) - hersOf(x, dialKey)) === v).length;
+      return ans("L14", s(
+        `En ${n} momento${n === 1 ? "" : "s"} la brecha en la ${dl(dialKey)} fue de ${v === 0 ? "cero" : v}.`,
+        `In ${n} moment${n === 1 ? "" : "s"} the gap on the ${dl(dialKey)} was ${v === 0 ? "zero" : v}.`,
+      ));
+    }
+  }
+  /* Donde menos difieren, con su empate. */
+  if (has(q, "difieren menos", "differ the least", "differ least", "menor brecha", "smallest gap")) {
+    const min = Math.min(...rows.map((r) => r.gap));
+    const bots = rows.filter((r) => r.gap === min);
+    if (bots.length > 1) {
+      return ans("L14", s(
+        `Es un empate: la brecha menor, de ${fmtVoice(min, lang)}, se reparte entre ${bots.map((r) => dl(r.dial)).join(", ")}.`,
+        `It is a tie: the smallest gap, ${fmtVoice(min, lang)}, is shared by ${bots.map((r) => dl(r.dial)).join(", ")}.`,
+      ));
+    }
+    return ans("L14", s(
+      `Donde menos difieren las dos voces es en la ${dl(bots[0].dial)}: la brecha media es ${fmtVoice(min, lang)}.`,
+      `Where the two voices differ the least is the ${dl(bots[0].dial)}: the average gap is ${fmtVoice(min, lang)}.`,
+    ));
+  }
+  /* El dial de la media más alta de una voz, con su empate. */
+  if (has(q, "media mas alta", "highest average", "su media mas alta", "her highest average", "mi media mas alta", "my highest average") || (has(q, "en que dial", "on which dial") && has(q, "media", "average") && has(q, "mas alta", "highest"))) {
+    const hersSide = has(q, "ella", "she", "her", "su media", "hers");
+    const val = (r: typeof rows[number]) => (hersSide ? r.hers : r.his);
+    const max = Math.max(...rows.map(val));
+    const tops = rows.filter((r) => val(r) === max);
+    if (tops.length > 1) {
+      return ans("L14", s(
+        `Es un empate: la media más alta de ${hersSide ? "ella" : "mí"}, ${fmtVoice(max, lang)}, se reparte entre ${tops.map((r) => dl(r.dial)).join(", ")}.`,
+        `It is a tie: ${hersSide ? "her" : "my"} highest average, ${fmtVoice(max, lang)}, is shared by ${tops.map((r) => dl(r.dial)).join(", ")}.`,
+      ));
+    }
+    return ans("L14", s(
+      `${hersSide ? "Ella trae" : "Yo traigo"} la media más alta en la ${dl(tops[0].dial)}: ${fmtVoice(max, lang)}.`,
+      `${hersSide ? "She carries" : "I carry"} the highest average on the ${dl(tops[0].dial)}: ${fmtVoice(max, lang)}.`,
+    ));
+  }
+  /* Los extremos sueltos de una voz en un dial: la nota más alta
+     o más baja que puso, no su media. */
+  if (!has(q, "media", "average") && has(q, "mas alta que puso", "mas baja que puso", "highest overall rating she", "lowest overall rating she", "highest rating she", "lowest rating she", "mi nota general mas alta", "my highest overall", "mi nota general mas baja", "my lowest overall")) {
+    const k = dialKey ?? "overall";
+    const hersSide = has(q, "ella", "she", "her");
+    const low = has(q, "mas baja", "lowest");
+    const vals = pairedList.map((x) => (hersSide ? hersOf(x, k) : hisOf(x, k)));
+    const v = low ? Math.min(...vals) : Math.max(...vals);
+    return ans("L14", s(
+      `La ${dl(k)} más ${low ? "baja" : "alta"} que puso ${hersSide ? "ella" : "yo"} es ${v}.`,
+      `The ${low ? "lowest" : "highest"} ${dl(k)} ${hersSide ? "she gave" : "I gave"} is ${v}.`,
+    ));
+  }
+  /* La media de un dial dentro de un mes nombrado. */
+  if (monthIdxV >= 0 && dialKey && has(q, "media", "average")) {
+    const inMonth = pairedList.filter((x) => Number(x.date.slice(5, 7)) === monthIdxV + 1);
+    if (!inMonth.length) {
+      return ans("L14", s(
+        `En ${MONTHS_ES[monthIdxV]} no hay momentos con las dos voces.`,
+        `In ${MONTHS_EN[monthIdxV]} there are no moments with the two voices.`,
+      ));
+    }
+    const hersSide = has(q, "ella", "she", "her", "su media", "hers");
+    const avg = inMonth.reduce((a, x) => a + (hersSide ? hersOf(x, dialKey) : hisOf(x, dialKey)), 0) / inMonth.length;
+    return ans("L14", s(
+      `La ${dl(dialKey)} media de ${hersSide ? "ella" : "mí"} en ${MONTHS_ES[monthIdxV]} es ${fmtVoice(avg, lang)}.`,
+      `${hersSide ? "Her" : "My"} average ${dl(dialKey)} in ${MONTHS_EN[monthIdxV]} is ${fmtVoice(avg, lang)}.`,
+    ));
+  }
+  /* Cuánto le saca una media a la otra en un dial. */
+  if (dialKey && has(q, "cuanto le saca", "by how much", "le saca", "how much higher is her", "cuanto mas alta es su media")) {
+    const row = rows.find((r) => r.dial === dialKey);
+    if (row) {
+      const diff = Math.abs(row.hers - row.his);
+      return ans("L14", s(
+        `La media de ${dl(dialKey)} de ella le saca ${fmtVoice(diff, lang)} a la mía: la suya es ${fmtVoice(row.hers, lang)} y la mía ${fmtVoice(row.his, lang)}.`,
+        `Her average ${dl(dialKey)} beats mine by ${fmtVoice(diff, lang)}: hers is ${fmtVoice(row.hers, lang)} and mine is ${fmtVoice(row.his, lang)}.`,
+      ));
+    }
+  }
+  /* El primer y el último momento pareado, por su fecha. */
+  if (has(q, "primer momento", "first moment", "ultimo momento", "last moment", "primera vez con las dos voces", "first paired moment", "last paired moment")) {
+    const sorted = [...pairedList].sort((a, b) => (a.date < b.date ? -1 : 1));
+    const first = has(q, "primer", "first");
+    const m = first ? sorted[0] : sorted[sorted.length - 1];
+    return ans("L14", s(
+      `El ${first ? "primer" : "último"} momento con las dos voces${scopeTxt} fue el ${fmtDate(m.date, lang)}.`,
+      `The ${first ? "first" : "last"} moment with the two voices${scopeTxt} was on ${fmtDate(m.date, lang)}.`,
+    ));
+  }
+  /* Cuántos momentos traen las palabras propias de ella: el
+     conteo de su presencia, no su contenido. */
+  if (has(q, "palabras propias", "own words") && has(q, "cuantos momentos", "how many moments", "in how many moments", "dejo", "left", "escribio", "wrote")) {
+    const n = pairedList.filter((x) => (x.partnerVoice?.ownWords ?? "").trim().length > 0).length;
+    return ans("L14", s(
+      `Ella dejó escritas sus palabras propias en ${n} momento${n === 1 ? "" : "s"} con las dos voces.`,
+      `She left her own words written in ${n} moment${n === 1 ? "" : "s"} with the two voices.`,
     ));
   }
   if (dialKey) {
@@ -3328,7 +3544,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
   }
   /* Los encuentros no traen valoración: pedir la nota de un
      encuentro es frontera, no la nota de sus sesiones. */
-  if (has(q, "valoracion", "rating", "nota general", "overall") && !has(q, "sesion", "session")) {
+  if ((has(q, "valoracion", "rating", "nota general", "overall", "notes") || wordIn(q, "nota") || wordIn(q, "notas")) && !has(q, "sesion", "session")) {
     return fro("L07", s(
       "Los encuentros no traen valoración guardada: la nota vive en las sesiones, y un encuentro no tiene nota propia que dar.",
       "Encounters carry no stored rating: the rating lives in the sessions, and an encounter has no rating of its own to give.",
@@ -3687,7 +3903,10 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
   if (has(q, "fechas vienen", "fechas que vienen", "dates are coming", "dates coming")) return null;
   /* La fecha elegida que cae mañana es la proyección de L15. */
   if (has(q, "fecha elegida", "chosen date", "aniversario", "anniversary")) return null;
-  if (has(q, "brecha", "gap") && has(q, "energia", "energy", "intensidad", "intensity", "satisfaccion", "satisfaction", "conexion", "connection") && !has(q, "sesion", "session")) return null;
+  if (has(q, "brecha", "gap") && has(q, "energia", "energy", "intensidad", "intensity", "satisfaccion", "satisfaction", "conexion", "connection", "general", "overall", "nota") && !has(q, "sesion", "session")) return null;
+  /* Cambiar una nota después de guardarla es historia de edición,
+     que el diario no guarda: no es una lectura del tiempo. */
+  if (has(q, "despues de guardar", "despues de guardarla", "after saving")) return null;
   /* El tiempo de los encuentros no es el tiempo de las sesiones:
      una pregunta que nombra un encuentro cede a su territorio. La
      excepción es el encuentro como hito de un corte sobre sesiones
@@ -4128,6 +4347,13 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   /* La media de ella no es una distribución de sesiones: no hay
      otra voz en el programa que la dé. */
   if (has(q, "her average", "media de ella", "su media", "hers")) return null;
+  /* Elegir un dial entre los cinco es la lectura de las dos voces
+     (L14): una distribución de sesiones no elige diales. */
+  if (has(q, "dial")) return null;
+  /* Lo que ella puso, como extremo o como nota suelta, es de L14,
+     y si ella está de acuerdo con una cifra no es una distribución. */
+  if (has(q, "she gave", "she rated", "she put", "puso ella", "ella puso", "dio ella", "que puso ella")) return null;
+  if (has(q, "ella", "she") && has(q, "de acuerdo", "agree")) return null;
   /* La brecha de un dial nombrado es de las dos voces (L14). */
   if (has(q, "gap", "brecha") && has(q, "energia", "energy", "intensidad", "intensity", "satisfaccion", "satisfaction", "conexion", "connection") && !has(q, "sesion", "session")) return null;
   /* El encuentro como sujeto es de L07: la sesión más larga no
@@ -4822,6 +5048,15 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   if (has(q, "deberia", "should i", "should we", "me conviene", "seria bueno", "would it be good", "is it a good idea")) return null;
   /* El compartir del modo pareja es de L13, no una comparación. */
   if (has(q, "modo pareja", "couple mode")) return null;
+  /* Las lecturas de las dos voces no se comparan aquí: un momento
+     pareado, la media de ella o un extremo de lo que ella puso son
+     de L14, no dos alcances de sesiones con la misma medida. */
+  if (has(q, "momento", "moment")) return null;
+  /* Cambiar una nota después de guardarla es historia de edición,
+     que el diario no guarda: no es un cambio entre dos alcances. */
+  if (has(q, "despues de guardar", "after saving", "cambio una nota", "changed a rating")) return null;
+  if (has(q, "media", "average") && has(q, "ella", "hers", "suya", "de ella", " her ")) return null;
+  if (has(q, "ella", "she") && has(q, "puso", "gave", "put") && has(q, "mas alta", "highest", "mas baja", "lowest")) return null;
   /* Los problemas no se comparan por lugar aquí: su territorio es
      L05, que los cuenta y los acota. (Problema contra problema sí
      es comparación de esta casa.) */
@@ -5094,6 +5329,13 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
         `There are no sessions with ${cand[1]}: that name is not in the journal.`,
       ));
     }
+  }
+  /* El complemento de un campo dentro de un alcance de persona:
+     las sesiones con Marta que NO traen su segunda voz son un
+     conjunto filtrado, no el total con Marta. Sin persona nombrada
+     la forma llana es del inventario (L01). */
+  if (person && has(q, "segunda voz", "second voice") && has(q, "no traen", "do not carry", "does not carry", "sin segunda voz", "without a second voice", "without her second voice", "no trae su segunda voz")) {
+    apply((x) => !x.partnerVoice, "sin segunda voz", "without a second voice");
   }
   const places = [...new Set(j.sessions.map((x) => x.place))];
   for (const p of places) {
