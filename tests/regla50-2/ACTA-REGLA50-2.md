@@ -159,3 +159,78 @@ entera y los bordes de las curas, y el pin de bytes de wave41 se
 movió a la huella nueva con su sucesión asentada en la propia
 valla. Versión **2.2.68**; motor nuevo sha256
 13daeabcc847351b4fa682f497af3f0faada4ba749069c48c28b45d4784949ec.
+
+### Tanda 2 · Personas, archivo y fechas elegidas (zonas L13 y L15) — CERRADA, Vela 2.2.69
+
+**Primera corrida (veredicto intacto): 47/100** — contenido 34/70,
+abstención 13/30, fabricadas 11, familia 24, estado 5, hechos 13.
+Motor 13daeabcc847 (el vivo de la 2.2.68). La construcción costó
+dos pasadas de deduplicación: los bancos de la primera campaña ya
+habían preguntado casi todas las formas obvias de estas dos zonas
+(24 choques duros en el primer borrador, cero en el banco final),
+y las formas nuevas señalaron huecos reales: el registro no sabía
+decir si una persona nombrada tiene entrada ni qué nombre trae la
+entrada propia; las fechas elegidas no se podían contar con
+alcance (las que quedan este año, las ligadas a una persona), ni
+filtrar por mes, ni comparar dos nombradas; y el motor prestaba
+respuestas para lo que no guarda: el futuro de una persona
+archivada (su resumen de interruptores contestaba cualquier
+pregunta que la nombrara), su nota inexistente, el lugar de
+nacimiento de un hijo (leído de su fecha) y el cumpleaños de
+quien pregunta (leído del de Marta).
+
+**Adjudicación.** Cedieron mis expectativas donde el fallo
+asentado mandaba: quién está archivada es de L01 (banco-l13 #8;
+#1 a L01); el conjunto de «fechas elegidas» es el de los
+aniversarios guardados, sin los cumpleaños de los hijos, que
+tienen sus propios brazos (las que quedan este año son 2, no 3;
+en diciembre cae solo el cumpleaños de Marta; #21 y #30 con sus
+hechos ajustados); el teléfono y la dirección de una persona y
+quién puede ver el diario caen en la frontera genérica, como el
+correo de banco-l13 #31 (#39, #40, #43 a frontier); los lectores
+del diario también (#45 a L20/frontier, con su forma inglesa
+reescrita porque «how many people» cae en la ambigüedad asentada
+de L01, que es otra abstención honesta pero no la que este par
+mide); y dos hechos se calibraron a la forma en que el motor
+rinde las fechas (mes abreviado: #28 «oct», #32 «jun»).
+
+**Curas (reglas generales).** En L13: brazos de existencia de
+entrada (una persona nombrada la tiene o no la tiene, y si falta
+dice dónde sí está su nombre), el nombre de la entrada propia, y
+quiénes tienen entrada; la fecha del archivo gana a los
+interruptores cuando la pregunta pide la fecha («en qué fecha»,
+«what date»); el resumen de interruptores solo contesta preguntas
+sobre el estado de archivo, y el futuro de la persona archivada
+cede al entrar en su bloque; la historia del archivo («han estado
+archivadas en total») es frontera nombrada. En L15: conteos con
+alcance de las fechas elegidas (quedan este año; ligadas a una
+persona); los hitos como lista; la comparación de dos fechas
+nombradas; el próximo cumpleaños entre los hijos (solo hijos); el
+mes nombrado filtra las fechas elegidas; la existencia («¿este
+diario guarda alguna fecha elegida?») llega al brazo de listado;
+un día nombrado se lee contra los días silenciados de las
+Historias antes que la lista de personas; el lugar de nacimiento
+cede y «birth» suelto ya no roba «birthday» (la aguja era
+subcadena de la otra palabra); si la pregunta pide los días, la
+tarjeta del hijo contesta entera antes que la forma de los años;
+y el cumpleaños de quien pregunta cede si ninguna fecha elegida
+está ligada a la dueña. En la puerta de L01: el listado de
+archivadas no se abre cuando la pregunta nombra a una persona
+(su nombre lleva la palabra de la clase dentro: «Ana Archivada»
+abría el listado ante cualquier pregunta sobre ella), y su
+guardia de futuro aprendió «volverá» y el «will … have» con la
+persona en medio. Arriba: «archive» como nombre en más formas
+(«in the archive», «en el archivo») ya no se lee como acción.
+
+**Regresión y puerta.** Regresión acumulada final: **2270/2274**
+(43 bancos de la primera campaña más las tandas 1 y 2 en 100/100;
+las únicas 4 caídas son las de L19 anteriores a la campaña, la
+divergencia del conteo de temas del Manual). Puerta de canon
+(gate69): 58 vallas, cero roturas; wave45-regla50-t2 clava la
+tanda y los bordes de las curas; el pin de wave41 se movió con su
+sucesión asentada. Versión **2.2.69** (commits e5f33ef4 y
+5b0ca85d — el segundo trae el chunk de leaflet nuevo que el
+índice nuevo referencia; la verificación en vivo lo cazó antes
+de declarar: precache 18/18, sw dbd48a50dc61, md5 del JS vivo
+igual al del build); motor nuevo sha256
+d190980619c00bb97c1e5e4be9c8d3221b63164f507cf67f9c21a94378683cd0.
