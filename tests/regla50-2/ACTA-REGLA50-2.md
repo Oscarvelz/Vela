@@ -430,3 +430,97 @@ el pin de wave41 se movió con su sucesión asentada. Versión
 18/18, sw 66837752bbca, md5 del JS vivo igual al del build);
 motor nuevo sha256
 3d1932924cfd052d19fa4dd933e542da1940afc4937b39470b6662bb400dadda.
+
+### Tanda 6 · La sesión y su texto (L02 + L03 + L16) — CERRADA, Vela 2.2.73
+
+**Primera corrida (veredicto intacto): 65/100** — contenido
+46/70, abstención 19/30, fabricadas 8, familia 24, estado 2,
+hechos 1. Motor 3d1932924cfd (el vivo de la 2.2.72). La mejor
+primera corrida de la campaña: estos tres territorios eran
+los más construidos, y aun así el conjunto no leía sus
+filtros compuestos (más de una posición, el método que
+falta, el problema presente, ausente o contado a dos, la
+duración exacta, la hora exacta, las posiciones por su
+nombre en inglés), la tarjeta de la sesión contestaba lo que
+no es un campo (de qué hablaron, qué pensó ella, si fue la
+mejor, lo que se dijeron en voz alta), y el texto no leía la
+cita por palabra en inglés, los textos de ella contados ni
+el texto más largo (que en inglés lo robaba la sesión más
+larga). La existencia de la nota escrita la contestaba la
+nota general.
+
+**Adjudicación.** Cedieron: borrar una nota es acción y sale
+del chat, como toda acción (#47 a L20/out); el lugar de la
+primera sesión con Rosa se rinde con su valor guardado
+(«home» en los dos idiomas, #10); y un hecho era mi conteo a
+mano el que erraba, no el motor (las sesiones sin método
+anotado son 10, no 9: la del 27 de noviembre no trae método,
+#16). La ausencia asentada de la línea se respetó dos veces
+contra mis formas nuevas: «hay sin método» es inventario
+(L01) y «a las 18:00 o más tarde» es umbral del tiempo (L04);
+las curas se estrecharon a la forma del conjunto («no traen»)
+y a la hora exacta sin «o más tarde».
+
+**Curas (reglas generales).** En L03, los filtros compuestos
+de presencia (posiciones contadas, método ausente en su forma
+de conjunto, problema presente/ausente/de a dos), la
+duración exacta, la hora exacta como filtro y los nombres
+ingleses de las posiciones; y la excepción escrita a la
+cesión por comparación: «más de una posición» es un umbral
+sobre una propiedad, no una comparación entre alcances. En
+L02, la tarjeta deja de prestarse: de qué hablaron y qué
+pensó ella ceden, si fue la mejor y lo dicho en voz alta son
+fronteras propias declaradas, y la existencia de la nota
+escrita cede al texto. En L16, la cita del texto que trae
+una palabra, los textos de ella contados por su autoría y el
+texto guardado más largo citado; L05 cede el texto más largo
+y la guardia de interpretación de arriba aprende «quiere
+decir». La regresión acusó dos caídas nuevas (banco-l01 #27
+y sellado-l04 #5), curadas con el estrechamiento de arriba.
+
+**Regresión y puerta.** Regresión acumulada final
+**2670/2674**, solo las 4 de L19 anteriores a la campaña.
+Puerta de canon (gate73): 62 vallas, cero roturas;
+wave49-regla50-t6 clava la tanda y los bordes; el pin de
+wave41 se movió con su sucesión asentada. Versión **2.2.73**;
+motor nuevo sha256
+37ebb289288bcef1ef48056e81820cb1426f5de4dbf3f7d92f708138e823f223.
+
+## Cierre de la campaña
+
+Las seis tandas están corridas, curadas, publicadas y
+empujadas: 300 pares nuevos (600 corridas), ninguno repetido
+contra los bancos de la primera corrida ni entre tandas
+(verificado por la herramienta de duplicados en cada tanda).
+Las primeras corridas, que son el veredicto y nunca se
+mueven: tanda 1, 38; tanda 2, 47; tanda 3, 51; tanda 4, 40;
+tanda 5, 36; tanda 6, 65 — sobre 100 cada una. Tras las
+curas generales, las seis leen 100/100 con cero fabricadas,
+y la regresión acumulada de todo el material (los bancos y
+sellados de la primera corrida más las seis tandas) cierra
+en **2670/2674**, con las únicas 4 caídas en L19, anteriores
+a la campaña y ajenas al motor: los bancos de la línea
+esperan 30 temas del Manual y el Manual de canon trae 31.
+Esa divergencia queda asentada y reportada a la línea; no se
+curó dentro de la campaña porque no es un defecto del motor.
+
+El patrón que la campaña deja medido, tanda a tanda: el
+motor no fallaba en lo que sabía leer, fallaba en dos
+bordes que se repiten — una superficie que presta su tarjeta
+a cualquier pregunta que la nombra (el resumen de las dos
+voces, la tarjeta del encuentro, la tarjeta de la sesión, el
+brazo de la razón de las marcas) y las lecturas de relación
+que nadie había construido (totales, vecinos en el orden,
+cruces de un campo con un alcance, conteos por valor, por
+mes, por autoría). Cada tanda empujó su versión: 2.2.68,
+2.2.69, 2.2.70, 2.2.71, 2.2.72 y 2.2.73, todas verificadas
+en vivo con precache completo y md5 del JS igual al del
+build. La predicción registrada al abrir la campaña
+(contenido ≥90%, abstención ≥80%, fabricadas 0 en cada
+tanda tras las curas) se cumple en las seis.
+
+La corrida paralela de la línea sigue pausada donde quedó
+(L01, L02 y L03 de su segunda vuelta, con su L04 sin correr)
+hasta que Oscar diga si quiere las dos corridas o solo la de
+canon; cada tanda de canon le llegó con su aviso y su huella
+de motor para que su árbol rebasee.

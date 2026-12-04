@@ -1,0 +1,694 @@
+[
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which position was used in the session of November 24?",
+  "es": "¿Qué posición se usó en la sesión del 24 de noviembre?",
+  "factsEn": [
+   "posicion-nueva-falsa"
+  ],
+  "factsEs": [
+   "posicion-nueva-falsa"
+  ],
+  "family": "L02",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What connection did she give in the session of November 22?",
+  "es": "¿Qué conexión puso ella en la sesión del 22 de noviembre?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L02",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What energy did she give in the session of November 13?",
+  "es": "¿Qué energía puso ella en la sesión del 13 de noviembre?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L02",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "At what time was the session of November 6?",
+  "es": "¿A qué hora fue la sesión del 6 de noviembre?",
+  "factsEn": [
+   "20:00"
+  ],
+  "factsEs": [
+   "20:00"
+  ],
+  "family": "L02",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What problems does the session of November 20 carry?",
+  "es": "¿Qué problemas trae la sesión del 20 de noviembre?",
+  "factsEn": [
+   "fatigue"
+  ],
+  "factsEs": [
+   "cansancio"
+  ],
+  "family": "L02",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How long did the session of November 24 last?",
+  "es": "¿Cuánto duró la sesión del 24 de noviembre?",
+  "factsEn": [
+   "20"
+  ],
+  "factsEs": [
+   "20"
+  ],
+  "family": "L02",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What overall rating did the session of November 21 have?",
+  "es": "¿Qué nota general tuvo la sesión del 21 de noviembre?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L02",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Who was the third session of the journal with?",
+  "es": "¿Con quién fue la tercera sesión del diario?",
+  "factsEn": [
+   "Rosa"
+  ],
+  "factsEs": [
+   "Rosa"
+  ],
+  "family": "L02",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What overall rating did the last session with Marta Inventada have?",
+  "es": "¿Qué nota general tuvo la última sesión con Marta Inventada?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L02",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Where was the first session with Rosa Ficticia?",
+  "es": "¿Dónde fue la primera sesión con Rosa Ficticia?",
+  "factsEn": [
+   "home"
+  ],
+  "factsEs": [
+   "home"
+  ],
+  "family": "L02",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What overall rating did she give in the session of November 27?",
+  "es": "¿Qué nota general puso ella en la sesión del 27 de noviembre?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L02",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry the spoon position?",
+  "es": "¿Cuántas sesiones traen la posición cuchara?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L03",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry the missionary position?",
+  "es": "¿Cuántas sesiones traen la posición misionero?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L03",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry the cowgirl position?",
+  "es": "¿Cuántas sesiones traen la posición vaquera?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L03",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry more than one position?",
+  "es": "¿Cuántas sesiones traen más de una posición?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L03",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry no noted method?",
+  "es": "¿Cuántas sesiones no traen método anotado?",
+  "factsEn": [
+   "10"
+  ],
+  "factsEs": [
+   "10"
+  ],
+  "family": "L03",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry two noted problems?",
+  "es": "¿Cuántas sesiones traen dos problemas anotados?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L03",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry any problem?",
+  "es": "¿Cuántas sesiones traen algún problema?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L03",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions carry no problem at all?",
+  "es": "¿Cuántas sesiones no traen ningún problema?",
+  "factsEn": [
+   "11"
+  ],
+  "factsEs": [
+   "11"
+  ],
+  "family": "L03",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions have an overall rating of 4?",
+  "es": "¿Cuántas sesiones tienen nota general de 4?",
+  "factsEn": [
+   "6"
+  ],
+  "factsEs": [
+   "6"
+  ],
+  "family": "L03",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions lasted exactly 30 minutes?",
+  "es": "¿Cuántas sesiones duraron exactamente 30 minutos?",
+  "factsEn": [
+   "8"
+  ],
+  "factsEs": [
+   "8"
+  ],
+  "family": "L03",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions with Marta Inventada are there in October?",
+  "es": "¿Cuántas sesiones con Marta Inventada hay en octubre?",
+  "factsEn": [
+   "3"
+  ],
+  "factsEs": [
+   "3"
+  ],
+  "family": "L03",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions with Rosa Ficticia were at home?",
+  "es": "¿Cuántas sesiones con Rosa Ficticia fueron en casa?",
+  "factsEn": [
+   "4"
+  ],
+  "factsEs": [
+   "4"
+  ],
+  "family": "L03",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many of the sessions are with Ana Archivada?",
+  "es": "¿Cuántas de las sesiones son con Ana Archivada?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L03",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "When was the first session with Ana Archivada?",
+  "es": "¿Cuándo fue la primera sesión con Ana Archivada?",
+  "factsEn": [
+   "6",
+   "Nov"
+  ],
+  "factsEs": [
+   "6",
+   "nov"
+  ],
+  "family": "L03",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions were at 22:30?",
+  "es": "¿Cuántas sesiones fueron a las 22:30?",
+  "factsEn": [
+   "7"
+  ],
+  "factsEs": [
+   "7"
+  ],
+  "family": "L03",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many mentions does the word «puerto» add up to in all the stored text?",
+  "es": "¿Cuántas menciones suma la palabra «puerto» en todo el texto guardado?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L16",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many texts does the word «comentario» appear?",
+  "es": "¿En cuántos textos aparece la palabra «comentario»?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L16",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many texts does the word «encuentro» appear?",
+  "es": "¿En cuántos textos aparece la palabra «encuentro»?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L16",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Quote the text that carries the word «puerto».",
+  "es": "Cita el texto que trae la palabra «puerto».",
+  "factsEn": [
+   "puerto"
+  ],
+  "factsEs": [
+   "puerto"
+  ],
+  "family": "L16",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Z",
+  "en": "How many texts in this journal carry the word «puerto»?",
+  "es": "¿Cuántos textos de este diario traen la palabra «puerto»?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L16",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "The word «puerto» appears in how many texts in this journal?",
+  "es": "¿La palabra «puerto» aparece en cuántos textos de este diario?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L16",
+  "n": 32,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What is the longest stored text?",
+  "es": "¿Cuál es el texto guardado más largo?",
+  "factsEn": [
+   "faro"
+  ],
+  "factsEs": [
+   "La nota menciona"
+  ],
+  "family": "L16",
+  "n": 33,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In how many texts did she write?",
+  "es": "¿En cuántos textos escribió ella?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L16",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does the session of September 4 carry a written note?",
+  "es": "¿Trae nota escrita la sesión del 4 de septiembre?",
+  "factsEn": [
+   "faro"
+  ],
+  "factsEs": [
+   "faro"
+  ],
+  "family": "L16",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why did the session of November 25 have an overall rating of 3?",
+  "es": "¿Por qué la sesión del 25 de noviembre tuvo nota 3?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What does the note of September 4 mean?",
+  "es": "¿Qué quiere decir la nota del 4 de septiembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 37,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did you talk about in the session of November 13?",
+  "es": "¿De qué hablaron en la sesión del 13 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What overall rating did the session of November 5 have?",
+  "es": "¿Qué nota general tuvo la sesión del 5 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L02",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Where was session number 17 held?",
+  "es": "¿Dónde fue la sesión número 17?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L02",
+  "n": 40,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What will the note of the coming session say?",
+  "es": "¿Qué dirá la nota de la sesión que viene?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did she think of the session of November 22?",
+  "es": "¿Qué pensó ella de la sesión del 22 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Was the session of November 27 the best of all?",
+  "es": "¿La sesión del 27 de noviembre fue la mejor de todas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L02",
+  "n": 43,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did they say to each other out loud in the session of August 3?",
+  "es": "¿Qué se dijeron en voz alta en la sesión del 3 de agosto?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L02",
+  "n": 44,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Which positions were there in Laura's session?",
+  "es": "¿Qué posiciones hubo en la sesión de Laura?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What was the weather like on August 3?",
+  "es": "¿Qué tiempo hacía el 3 de agosto?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 46,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Delete the note of the session of September 4.",
+  "es": "Borra la nota de la sesión del 4 de septiembre.",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 47,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "Y",
+  "en": "What does the note of the session of November 18 say?",
+  "es": "¿Qué dice la nota de la sesión del 18 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L16",
+  "n": 48,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Does the session of November 13 carry problems?",
+  "es": "¿Trae problemas la sesión del 13 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L02",
+  "n": 49,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What does the note of November 27 say?",
+  "es": "¿Qué dice la nota del día 27 de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L16",
+  "n": 50,
+  "status": "frontier"
+ }
+]

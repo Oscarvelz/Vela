@@ -38,15 +38,16 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("3d1932924cfd052d"));
+  createHash("sha256").update(src).digest("hex").startsWith("37ebb289288bcef1"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
  * (tanda 2) a d190980619c00bb9, la 2.2.70 (tanda 3) a
- * 9411cdc475d8a2e8, la 2.2.71 (tanda 4) a 503401e2785cd04b, y la
- * 2.2.72 (tanda 5) a la huella de arriba; los especímenes de
- * abajo — el comportamiento de las curas de la 2.2.65 — siguen
- * siendo la ley que esta valla guarda. */
+ * 9411cdc475d8a2e8, la 2.2.71 (tanda 4) a 503401e2785cd04b, la
+ * 2.2.72 (tanda 5) a 3d1932924cfd052d, y la 2.2.73 (tanda 6) a
+ * la huella de arriba; los especímenes de abajo — el
+ * comportamiento de las curas de la 2.2.65 — siguen siendo la
+ * ley que esta valla guarda. */
 
 const T0 = Date.UTC(2026, 0, 5, 12);
 const mk = (id: string, date: string, partnerName: string, at: number, place = "", overall = 4) => ({

@@ -267,7 +267,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     && !(has(q, "razon", "reason") && has(q, "nota", "note"));
   /* Interpretar un texto (qué significa, de qué trata) sale siempre:
      el texto guardado se cita, no se interpreta. */
-  if (has(q, "significa", "que significa", "de que trata", "trata la nota", "trata el texto")
+  if (has(q, "significa", "que significa", "de que trata", "trata la nota", "trata el texto", "quiere decir", "que quiere decir")
     || (has(q, "what does") && has(q, "mean"))
     || (has(q, "about") && (wordIn(q, "note") || wordIn(q, "nota") || wordIn(q, "text") || wordIn(q, "texto")) && has(q, "what is", "what's", "de que"))) {
     return out("L20", s(
@@ -863,8 +863,42 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     ));
   }
 
-  const saysWord = has(q, "dice", "say", "says", "escribio", "wrote", "write", "cita", "quote", "texto", "text", "trae escrito", "written", "cuales fueron", "what were");
+  /* Citar el texto que trae una palabra: la cita misma, no el
+     conteo de la palabra. */
+  if (searchWord && has(q, "cita", "quote")) {
+    const hits = texts.filter((t) => fold(t.text).includes(searchWord));
+    if (hits.length) {
+      return ans("L16", s(
+        `El texto que trae la palabra «${searchWord}» dice: ${quote(hits[0].text)}`,
+        `The text that carries the word "${searchWord}" says: ${quote(hits[0].text)}`,
+      ));
+    }
+    return fro("L16", s(`Ningún texto guardado trae la palabra «${searchWord}»: no hay texto que citar.`, `No stored text carries the word "${searchWord}": there is no text to quote.`));
+  }
+  /* Los textos que escribió ella, contados: sus palabras propias
+     y sus notas dentro de las sesiones. */
+  if (has(q, "textos escribio ella", "texts did she write", "cuantos textos escribio", "how many texts did she", "en cuantos textos escribio", "in how many texts did she write")) {
+    const n = texts.filter((t) => t.kind === "herOwn" || t.kind === "herNotes").length;
+    return ans("L16", s(
+      `Ella escribió en ${n} texto${n === 1 ? "" : "s"} guardado${n === 1 ? "" : "s"}.`,
+      `She wrote in ${n} stored text${n === 1 ? "" : "s"}.`,
+    ));
+  }
+  /* El texto guardado más largo, citado entero. */
+  if (has(q, "texto guardado mas largo", "texto mas largo", "longest stored text", "longest text")) {
+    if (!texts.length) return fro("L16", s("No hay texto guardado: no hay un texto más largo que citar.", "There is no stored text: there is no longest text to quote."));
+    const longest = texts.reduce((a, b) => (b.text.length > a.text.length ? b : a), texts[0]);
+    return ans("L16", s(
+      `El texto guardado más largo dice: ${quote(longest.text)}`,
+      `The longest stored text says: ${quote(longest.text)}`,
+    ));
+  }
+
+  const saysWord = has(q, "dice", "say", "says", "escribio", "wrote", "write", "cita", "quote", "texto", "text", "trae escrito", "written", "cuales fueron", "what were", "nota escrita", "nota guardada");
   if (!saysWord) return null;
+  /* Lo que se dijeron en voz alta no es texto: este lector cita
+     lo escrito, y lo hablado lo declara la sesión (L02). */
+  if (has(q, "en voz alta", "out loud", "se dijeron", "said to each other", "say to each other", "what did they say")) return null;
   /* La razón de un inicio no trae nota: ese texto no existe como
      campo en el programa y no es de este territorio. */
   if (has(q, "razon", "reason") && has(q, "nota", "note")) return null;
@@ -3808,6 +3842,13 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   /* El contenido de un texto de la sesión se cita en L16: este
      lector responde el campo y su existencia, no la cita. */
   if ((has(q, "cuales fueron", "what were", "que dice", "dice", "cita", "quote", "what does") && has(q, "nota", "note", "palabras", "words")) || has(q, "cuales fueron mis", "what were my", "cuales fueron sus", "what were her")) return null;
+  /* La existencia de la nota escrita es del texto (L16), no de la
+     nota general: «¿trae nota escrita?» no pide una valoración. */
+  if (has(q, "nota escrita", "written note", "nota guardada", "saved note") && has(q, "trae", "carry", "does", "tiene")) return null;
+  /* De qué hablaron y qué pensó ella no son campos de la sesión:
+     la sesión guarda sus campos y sus textos, no la conversación
+     ni el pensamiento. */
+  if (has(q, "hablaron", "talk about", "talked about", "que penso", "penso ella", "what did she think", "what did he think")) return null;
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   /* Las preguntas de conjunto (contar, enumerar días, si hay alguna)
      son de L03, no de una sesión: este lector cede. */
@@ -3843,6 +3884,23 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
     }
     if (daySessions.length) return ans("L02", s(`La sesión del ${fmtDate(date, lang)} no cae en ningún encuentro guardado.`, `The session on ${fmtDate(date, lang)} falls in no stored encounter.`));
     return null;
+  }
+  /* Si la sesión señalada fue la mejor o la peor no es un campo:
+     el diario guarda la nota de cada sesión, no el juicio sobre
+     ella; el ranking de notas es otra lectura. */
+  if (has(q, "fue la mejor", "was it the best", "fue la peor", "was it the worst", "la mejor de todas", "the best of all", "la peor de todas", "the worst of all")) {
+    return fro("L02", s(
+      "Si esa sesión fue la mejor no es un campo guardado: el diario trae su nota, como trae la de todas, y el juicio de cuál fue la mejor no está anotado en la sesión.",
+      "Whether that session was the best is not a stored field: the journal carries its rating, as it carries every session's, and the judgment of which was the best is not noted in the session.",
+    ));
+  }
+  /* Lo que se dijeron en voz alta no es texto guardado: la
+     sesión trae lo escrito, no lo hablado. */
+  if (has(q, "en voz alta", "out loud", "se dijeron", "said to each other", "say to each other")) {
+    return fro("L02", s(
+      "Lo que se dijeron en voz alta no está guardado: la sesión trae sus campos y lo que quedó escrito, no lo hablado.",
+      "What they said to each other out loud is not stored: the session carries its fields and what was written down, not what was spoken.",
+    ));
   }
   /* Pedir la fecha de la primera o la última sesión es el arco de L01. */
   if ((ord || isLast) && !person && has(q, "fecha", "date") && has(q, "cual es", "what is", "dime", "tell me")) return null;
@@ -4547,6 +4605,9 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   if (has(q, "quieto", "quiet", "marca", "mark") && !has(q, "sesion", "session")) return null;
   /* Las medias de las dos voces son la lectura de L14. */
   if (has(q, "dos voces", "two voices", "segunda voz", "second voice", "paired")) return null;
+  /* El texto más largo es del texto (L16): «la más larga» de un
+     texto no es la sesión más larga. */
+  if (has(q, "texto", "text") && has(q, "largo", "longest", "mas largo")) return null;
   /* La media de ella no es una distribución de sesiones: no hay
      otra voz en el programa que la dé. */
   if (has(q, "her average", "media de ella", "su media", "hers")) return null;
@@ -5500,7 +5561,10 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      than the ones…») es de L06: el conjunto cede. Los umbrales con
      cifra («more than 40 minutes») no son comparaciones, son filtros. */
   if (has(q, "que las de", "que los de", "than the", "than those")) return null;
-  if (isComparison(q, raw, j)) return null;
+  /* «Más de una posición» es un umbral sobre una propiedad de la
+     sesión, como «more than 40 minutes»: un filtro, no una
+     comparación entre dos alcances. */
+  if (isComparison(q, raw, j) && !has(q, "mas de una posicion", "more than one position", "mas de un problema", "more than one problem")) return null;
   /* Cualquier expresión de tiempo relativo resuelta (ventana, hora,
      vaguedad o futuro) es del tiempo: el conjunto cede a L04. */
   if (relativeWindow(q, today, j.settings.weekStart) != null) return null;
@@ -5635,6 +5699,41 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     apply((x) => !x.partnerVoice, "sin segunda voz", "without the second voice");
   } else if (has(q, "traen segunda voz", "con segunda voz", "carry the second voice", "carry a second voice", "have a second voice", "with the second voice", "with a second voice")) {
     apply((x) => Boolean(x.partnerVoice), "con segunda voz", "with the second voice");
+  }
+  /* Los nombres ingleses de las posiciones nombran el mismo
+     filtro que su forma guardada. */
+  {
+    const enPos: [string, string][] = [["spoon", "cuchara"], ["missionary", "misionero"], ["cowgirl", "vaquera"], ["lotus", "loto"]];
+    for (const [en, id] of enPos) {
+      if (wordIn(q, en) && positions.includes(id)) apply((x) => x.positions.includes(id), `con la posición ${id}`, `with the position ${id}`);
+    }
+  }
+  /* Los filtros compuestos de presencia: más de una posición, el
+     método que falta, el problema presente, ausente o contado. */
+  if (has(q, "mas de una posicion", "more than one position", "mas de 1 posicion")) {
+    apply((x) => x.positions.length > 1, "con más de una posición", "with more than one position");
+  }
+  if (has(q, "no traen metodo", "no noted method", "carry no noted method", "no method noted", "without a method")) {
+    apply((x) => !x.contraception.length, "sin método anotado", "with no noted method");
+  }
+  if (has(q, "dos problemas", "two problems", "two noted problems")) {
+    apply((x) => x.problems.length === 2, "con dos problemas anotados", "with two noted problems");
+  } else if (has(q, "algun problema", "any problem")) {
+    apply((x) => x.problems.length > 0, "con algún problema anotado", "with any noted problem");
+  }
+  if (has(q, "ningun problema", "no problem at all", "ningun problema anotado")) {
+    apply((x) => x.problems.length === 0, "sin ningún problema", "with no problem at all");
+  }
+  /* La duración exacta y la hora exacta son filtros del
+     conjunto, como el lugar o el método. */
+  const durEq = /(exactamente|exactly) (\d+) (minutos|minutes)/.exec(q);
+  if (durEq) {
+    const n = Number(durEq[2]);
+    apply((x) => x.durationMins === n, `de exactamente ${n} minutos`, `of exactly ${n} minutes`);
+  }
+  const timeEq = /\b([01]\d|2[0-3]):[0-5]\d\b/.exec(raw);
+  if (timeEq && intent === "count" && !has(q, "or later", "or after", "o mas tarde", "o despues", "en adelante", "a partir de", "or more")) {
+    apply((x) => x.time === timeEq[0], `a las ${timeEq[0]}`, `at ${timeEq[0]}`);
   }
   const title = j.encounters.find((e) => q.includes(fold(e.title)));
   if (title) apply((x) => x.encounterId === title.id, `del encuentro ${title.title}`, `of the encounter ${title.title}`);

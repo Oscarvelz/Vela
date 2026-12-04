@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.73",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor reads the session and its text closely",
+      es: "El Asesor lee la sesión y su texto de cerca",
+    },
+    points: {
+      en: [
+        "The session sets answer more: sessions with more than one position, with no noted method, with a problem present or none at all, of an exact duration or at an exact time, and the positions asked by their English names.",
+        "The stored text answers more too: the text that carries a word, quoted; how many texts she wrote; and the longest stored text. And a session's card no longer lends its fields to what is not a field: not what you talked about, not what she thought, not whether it was the best. What is not stored, the Advisor says so.",
+      ],
+      es: [
+        "Los conjuntos de sesiones responden más: las sesiones con más de una posición, sin método anotado, con un problema presente o con ninguno, de una duración exacta o a una hora exacta, y las posiciones pedidas por su nombre en inglés.",
+        "El texto guardado también responde más: el texto que trae una palabra, citado; cuántos textos escribió ella; y el texto guardado más largo. Y la tarjeta de una sesión ya no presta sus campos a lo que no es un campo: ni de qué hablaron, ni qué pensó ella, ni si fue la mejor. Lo que no está guardado, el Asesor lo dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.72",
     date: "2026-12-04",
     level: "minor",
