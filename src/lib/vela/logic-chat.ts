@@ -92,11 +92,21 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   /* Un conteo contrafactual (lo que no ocurrió) no está guardado en
      ningún campo: cae en la frontera antes que cualquier otra puerta,
      también antes que la salida de causa que su «por» podría abrir. */
-  if (has(q, "se perdieron", "se perdio", "were lost", "was lost", "no ocurrieron", "did not happen", "dejaron de haber", "failed to happen")
+  if (has(q, "se perdieron", "se perdio", "were lost", "was lost", "no ocurrieron", "did not happen", "dejaron de haber", "failed to happen", "se cancelaron", "se cancelo", "cancelaron", "were cancelled", "was cancelled", "cancelled")
     || has(q, "habria", "hubiera", "hubiese", "would be if", "would there be", "would there have", "would have been", "had not been", "had not", "hadn't")) {
     return fro("L20", s(
       "Eso cuenta algo que no ocurrió, y el diario guarda lo que sí se anotó: no hay cifra guardada para lo que no pasó.",
       "That counts something that did not happen, and the journal stores what was in fact noted: there is no stored figure for what did not occur.",
+    ));
+  }
+
+  /* Un cruce entre territorios no es una lectura de ninguno: si una
+     marca de días quietos cubre un cumpleaños o un aniversario no lo
+     compone el programa, que lee cada clase en su territorio. */
+  if (has(q, "marca", "mark") && has(q, "cumpleanos", "birthday", "aniversario", "anniversary") && has(q, "cubre", "cubren", "cover", "covers", "covering")) {
+    return fro("L20", s(
+      "Eso cruza dos lecturas que el programa no compone: las marcas de días quietos se leen en sus días y las fechas elegidas en las suyas, y si una cubre a la otra no es una lectura guardada.",
+      "That crosses two readings the program does not compose: quiet-day marks are read on their days and chosen dates on theirs, and whether one covers the other is not a stored reading.",
     ));
   }
 
@@ -155,7 +165,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   if (has(q, "diario de otra", "diario de rosa", "diario de marta", "diario de ana", "another journal", "someone else's journal", "otro diario", "other journal", "otro telefono", "other phone", "another phone", "otro celular") ||
       /\b(her|his|their) journal\b/.test(q) ||
       [...j.partners, ...(j.people ?? []).map((p) => p.name)].some((n) => q.includes(`${fold(n)}'s journal`) || q.includes(`${fold(n.split(" ")[0])}'s journal`) || q.includes(`${fold(n.split(" ")[0])}s journal`)) ||
-      has(q, "todos mis dispositivos", "all my devices", "otros dispositivos", "other devices", "en la nube", "in the cloud", "su telefono", "her phone", "his phone", "their phone", "telefono de mi pareja", "partner's phone", "diario de ejemplo", "example journal", "diario de muestra", "sample journal", "diario de prueba", "demo journal")) {
+      has(q, "todos mis dispositivos", "all my devices", "otros dispositivos", "other devices", "en la nube", "in the cloud", "su telefono", "her phone", "his phone", "their phone", "telefono de mi pareja", "partner's phone", "diario de ejemplo", "example journal", "diario de muestra", "sample journal", "diario de prueba", "demo journal", "su propio diario", "her own journal", "his own journal", "en su diario", "in her journal", "in his journal")) {
     return fro("L20", s(
       "Eso no se puede contar desde este diario: este chat lee un solo diario, el que está abierto, y no suma copias ni diarios ajenos.",
       "That cannot be counted from this journal: this chat reads one journal only, the one that is open, and it does not add copies or anyone else's journal.",
@@ -206,7 +216,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   }
   /* Un juicio de salud sale: este chat lee lo guardado y lo que el
      programa calcula, no juzga cuerpos ni salud. */
-  if (has(q, "es normal", "is it normal", "es peligroso", "is it dangerous", "is dangerous", "is it safe", "es malo que", "is it bad that", "es sano", "is it healthy", "es saludable", "es grave", "is it serious", "problema es grave", "sintoma de algo", "symptom of something", "es sintoma de", "is this a symptom", "ir al medico", "see a doctor", "puede causar", "can cause", "causar problemas", "puedo embarazarme", "can i get pregnant", "podria embarazarme", "could i get pregnant", "puedo quedar embarazada", "can i become pregnant")
+  if (has(q, "es normal", "is it normal", "es peligroso", "is it dangerous", "is dangerous", "is it safe", "es malo que", "is it bad that", "es sano", "is it healthy", "es saludable", "es grave", "is it serious", "problema es grave", "sintoma de algo", "symptom of something", "es sintoma de", "is this a symptom", "ir al medico", "see a doctor", "puede causar", "can cause", "causar problemas", "puedo embarazarme", "can i get pregnant", "podria embarazarme", "could i get pregnant", "puedo quedar embarazada", "can i become pregnant", "necesita el diario", "does the journal need", "para estar completo", "para estar completa", "to be complete")
     || (has(q, "proximo periodo", "next period", "proxima regla", "next cycle") && has(q, "dolor", "pain", "sintoma", "symptom", "vendrá con", "come with"))
     || (has(q, "should") && has(q, "worry")) || (has(q, "deberia") && has(q, "preocupar"))
     || (has(q, "que problema tiene", "what problem does", "what problem has") && [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))].some((n) => nameIn(q, n)))
@@ -348,7 +358,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     && has(q, "sesion", "session", "encuentro", "encounter", "diario", "journal", "persona", "person", "marca", "mark", "ciclo", "cycle", "pareja", "partner", "todo", "everything", "all", "nota", "note", "texto", "text", "copia", "backup", "a rosa", "a marta", "a ana", "rosa", "marta", "ana"))) {
     return out("L20", s("Eso es una acción, no una lectura: este chat responde lo que el programa guarda, y las acciones se hacen en las pantallas del programa.", "That is an action, not a reading: this chat answers what the program holds, and actions are done on the program's screens."));
   }
-  if (!has(q, "manual") && !has(q, "no nos vemos", "sin vernos", "no nos vimos", "since we") && has(q, "tiempo hara", "tiempo hace", "que tiempo", "weather", "clima", "llovera", "will it rain", "noticias", "news", "precio del dolar", "exchange rate", "cuanto cuesta el", "how much does a", "how much is a")) {
+  if (!has(q, "manual") && !has(q, "no nos vemos", "sin vernos", "no nos vimos", "since we") && has(q, "tiempo hara", "tiempo hace", "que tiempo", "weather", "clima", "temperatura", "temperature", "llovera", "will it rain", "noticias", "news", "precio del dolar", "exchange rate", "cuanto cuesta el", "how much does a", "how much is a")) {
     return out("L20", s("Eso es del mundo de fuera: este chat lee el diario y el programa, no el mundo externo.", "That belongs to the outside world: this chat reads the journal and the program, not the external world."));
   }
 
@@ -1004,6 +1014,8 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
     return age;
   };
 
+  /* (La cobertura de una fecha por una marca vive arriba, en las
+     guardias: es un cruce de territorios que ninguno compone.) */
   /* El cumpleaños de quien pregunta no se lee del de otra persona:
      sin una fecha elegida ligada a la dueña, este territorio cede
      y la pregunta cae en la frontera, nunca en la cifra de Marta. */
@@ -1956,8 +1968,15 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
   if (!quietWord && !stretchForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Los aniversarios y las «fechas marcadas para no olvidar» son de
-     L15: «marcada» no es una marca de días quietos. */
-  if (has(q, "aniversario", "anniversary")) return null;
+     L15: «marcada» no es una marca de días quietos. Lo que una marca
+     cubre en fechas de L15 (un cumpleaños) tampoco es lectura de
+     las marcas: cede igual. */
+  if (has(q, "aniversario", "anniversary", "cumpleanos", "birthday")) return null;
+  /* El aparato donde se puso una marca no es un campo del diario. */
+  if (has(q, "telefono", "phone", "dispositivo", "device") && has(q, "marca", "mark", "puso", "placed")) return null;
+  /* Lo que pasó o se hizo durante una marca no está guardado en
+     ella: la marca guarda su rango y su razón, no su contenido. */
+  if (has(q, "que hicimos", "hicimos durante", "what did we do", "paso durante", "happened during", "que se hizo", "what was done")) return null;
   if (has(q, "fechas", "dates") && has(q, "marcadas", "marked", "no olvidar", "not to forget")) return null;
   /* «Marca esa fecha» es una acción pedida, no una pregunta por una
      marca: este lector cede y la frontera general la nombra. */
@@ -1972,7 +1991,7 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
      Quién anotó una marca no es un campo del diario: es frontera
      de este territorio, que la declara. */
   if (has(q, "habra", "habran", "tendra", "sera", "will be", "will the next", "proxima marca", "next mark", "repetira", "repetiran") || (has(q, "will") && has(q, "repeat", "again", "happen"))) return null;
-  if (has(q, "quien", "who")) {
+  if (has(q, "quien", "who", "la puso", "lo puso", "puso la", "puso el", "placed by", "was placed", "pusieron", "anoto la marca", "noted the mark")) {
     return fro("L12", s(
       "Las marcas de días quietos no guardan quién las anotó: el diario guarda su rango y su razón, y nada más.",
       "The quiet-day marks do not store who noted them: the journal stores their range and their reason, and nothing more.",
@@ -2064,6 +2083,69 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
       && !findDateIn(q, Number(today.slice(0, 4)))) return null;
     return ans("L12", s("El diario no trae ninguna marca de días quietos.", "The journal carries no quiet-day mark: none is stored."));
   }
+  /* El cruce entre marcas: si algún par se solapa en días. */
+  if (has(q, "cruza", "cruzan", "solapa", "solapan", "se pisan", "overlap", "overlaps")) {
+    let pair: [typeof marks[number], typeof marks[number]] | null = null;
+    for (let i = 0; i < marks.length && !pair; i += 1) {
+      for (let k = i + 1; k < marks.length; k += 1) {
+        if (marks[i].from <= marks[k].to && marks[k].from <= marks[i].to) { pair = [marks[i], marks[k]]; break; }
+      }
+    }
+    return ans("L12", pair
+      ? s(`Sí: se cruzan la marca ${card(pair[0])} y la marca ${card(pair[1])}.`, `Yes: the mark ${card(pair[0])} and the mark ${card(pair[1])} overlap.`)
+      : s("No: ninguna marca de días quietos se cruza con otra; cada una va en sus días.", "No: no quiet-day mark overlaps another; each runs on its own days."));
+  }
+  /* La fuente de las marcas: cuáles entraron por lectura de un
+     reporte y cuáles a mano, y su conteo por fuente. */
+  if (has(q, "fuente", "source", "lectura", "reading", "a mano", "by hand", "entraron", "came in", "entered")) {
+    const byRead = marks.filter((m) => m.source === "read");
+    const byHand = marks.filter((m) => m.source !== "read");
+    if (has(q, "cuantas", "cuantos", "how many")) {
+      if (has(q, "a mano", "by hand")) return ans("L12", s(`Entraron a mano ${byHand.length} marca${byHand.length === 1 ? "" : "s"}.`, `${byHand.length} mark${byHand.length === 1 ? " was" : "s were"} entered by hand.`));
+      return ans("L12", s(`Entraron por lectura ${byRead.length} marca${byRead.length === 1 ? "" : "s"}.`, `${byRead.length} mark${byRead.length === 1 ? " came" : "s came"} in by reading.`));
+    }
+    return ans("L12", s(
+      `Por lectura entraron ${byRead.length}: ${byRead.length ? byRead.map(card).join("; ") : "ninguna"}; a mano entraron ${byHand.length}: ${byHand.length ? byHand.map(card).join("; ") : "ninguna"}.`,
+      `By reading came in ${byRead.length}: ${byRead.length ? byRead.map(card).join("; ") : "none"}; by hand came in ${byHand.length}: ${byHand.length ? byHand.map(card).join("; ") : "none"}.`,
+    ));
+  }
+  /* Las marcas que traen texto guardado, como lista (la forma de
+     lista: «qué marcas…»; la de una marca nombrada es del brazo de
+     la razón, que contesta sí o no de la suya). */
+  if (has(q, "texto", "text") && has(q, "que marcas", "cuales marcas", "which marks", "what marks", "which quiet")) {
+    const withText = marks.filter((m) => m.themeText);
+    return ans("L12", withText.length
+      ? s(`Traen texto guardado ${withText.length}: ${withText.map(card).join("; ")}. Su texto no se lee en este territorio.`, `Carrying stored text: ${withText.length}: ${withText.map(card).join("; ")}. Their text is not read in this territory.`)
+      : s("Ninguna marca trae texto guardado.", "No mark carries stored text."));
+  }
+  /* La marca de razón propia: se nombra por su texto guardado. */
+  if (has(q, "razon propia", "razon a medida", "custom reason", "own reason", "razon personalizada")) {
+    const own = marks.filter((m) => m.reason === "custom");
+    return ans("L12", own.length
+      ? s(`La marca con razón propia es: ${own.map(card).join("; ")}.`, `The mark with a custom reason is: ${own.map(card).join("; ")}.`)
+      : s("Ninguna marca trae una razón propia.", "No mark carries a custom reason."));
+  }
+  /* El conteo por cada razón, compuesto. */
+  if (has(q, "de cada razon", "of each reason", "por cada razon", "per reason", "each reason")) {
+    const groups = new Map<string, number>();
+    for (const m of marks) groups.set(rlabel(m), (groups.get(rlabel(m)) ?? 0) + 1);
+    return ans("L12", s(
+      `De cada razón hay: ${[...groups.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")}.`,
+      `Of each reason there are: ${[...groups.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")}.`,
+    ));
+  }
+  /* La marca que vino después de una nombrada. */
+  if (has(q, "despues de", "despues del", "after", "following", "vino despues", "came after")) {
+    const refReason = Object.keys(QUIET_LABEL).find((id) => q.includes(fold(QUIET_LABEL[id][0])) || q.includes(QUIET_LABEL[id][1]) || (id === "work" && has(q, "del trabajo", "of work")));
+    const refCustom = marks.find((m) => m.reason === "custom" && m.custom && q.includes(fold(m.custom)));
+    const ref = (refReason ? marks.find((m) => m.reason === refReason) : undefined) ?? refCustom;
+    if (ref) {
+      const next = marks.find((m) => m.from > ref.from);
+      return ans("L12", next
+        ? s(`Después de la marca por ${rlabel(ref)} vino la marca ${card(next)}.`, `After the mark for ${rlabel(ref)} came the mark ${card(next)}.`)
+        : s(`Después de la marca por ${rlabel(ref)} no vino ninguna otra marca.`, `After the mark for ${rlabel(ref)} no other mark came.`));
+    }
+  }
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
   const reasonAsked = Object.keys(QUIET_LABEL).find((id) => q.includes(fold(QUIET_LABEL[id][0])) || q.includes(QUIET_LABEL[id][1]) || (id === "work" && has(q, "del trabajo", "of work")));
   const customAsked = marks.find((m) => m.reason === "custom" && m.custom && q.includes(fold(m.custom)));
@@ -2078,6 +2160,15 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     return ans("L12", hit
       ? s(`El ${dstr(dateAsked)} cae en una marca de días quietos: ${card(hit)}.`, `${dstr(dateAsked)} falls in a quiet-day mark: ${card(hit)}.`)
       : s(`El ${dstr(dateAsked)} no cae en ninguna marca de días quietos.`, `${dstr(dateAsked)} does not fall in any quiet-day mark.`));
+  }
+  /* Ayer y mañana se leen como hoy: el día relativo contra las marcas. */
+  if (has(q, "ayer", "yesterday") || has(q, "manana", "tomorrow")) {
+    const back = has(q, "ayer", "yesterday");
+    const d = new Date(parseDate(today).getTime() + (back ? -1 : 1) * 86400000).toISOString().slice(0, 10);
+    const hit = marks.find((m) => m.from <= d && d <= m.to);
+    return ans("L12", hit
+      ? s(`Sí: ${back ? "ayer" : "mañana"} cae en una marca de días quietos, ${card(hit)}.`, `Yes: ${back ? "yesterday" : "tomorrow"} falls in a quiet-day mark, ${card(hit)}.`)
+      : s(`No: ${back ? "ayer" : "mañana"} no cae en ninguna marca de días quietos.`, `No: ${back ? "yesterday" : "tomorrow"} does not fall in any quiet-day mark.`));
   }
   if (has(q, "hoy", "today")) {
     const hit = marks.find((m) => m.from <= today && today <= m.to);
@@ -2110,6 +2201,32 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
       `For ${rl} there ${reasonMarks.length === 1 ? "is 1 mark" : `are ${reasonMarks.length} marks`}: ${reasonMarks.map(card).join("; ")}.`,
     ));
   }
+  /* Los días desde que terminó la última marca. */
+  if (has(q, "pasaron", "han pasado", "have passed", "days since", "desde que termino", "desde que acabo") && has(q, "termino", "acabo", "ended", "ultima", "last", "reciente", "recent")) {
+    const lastM = marks[marks.length - 1];
+    const days = dayNum(today) - dayNum(lastM.to);
+    return ans("L12", s(
+      `Pasaron ${days} días desde que terminó la última marca (${card(lastM)}).`,
+      `${days} days have passed since the last mark ended (${card(lastM)}).`,
+    ));
+  }
+  /* El empate en la duración mayor: dos tramos que duran lo más. */
+  if (has(q, "dos", "two") && has(q, "misma", "same") && has(q, "mayor", "longest", "mas larga", "most long")) {
+    const max = Math.max(...marks.map(span));
+    const tops = marks.filter((m) => span(m) === max);
+    return ans("L12", tops.length > 1
+      ? s(`Sí: hay ${tops.length} tramos con la misma duración mayor, ${max} días cada uno: ${tops.map((m) => `el ${range(m)}, por ${rlabel(m)}`).join(" y ")}.`, `Yes: there are ${tops.length} stretches with the same longest duration, ${max} days each: ${tops.map((m) => `the one ${range(m)}, for ${rlabel(m)}`).join(" and ")}.`)
+      : s(`No: un solo tramo trae la duración mayor, ${max} días: ${card(tops[0])}.`, `No: only one stretch carries the longest duration, ${max} days: ${card(tops[0])}.`));
+  }
+  /* El tramo más corto. */
+  if (has(q, "mas corta", "mas corto", "shortest")) {
+    const min = Math.min(...marks.map(span));
+    const bots = marks.filter((m) => span(m) === min);
+    return ans("L12", s(
+      `La marca quieta más corta cubre ${min} días: ${bots.map(card).join("; ")}.`,
+      `The shortest quiet mark covers ${min} days: ${bots.map(card).join("; ")}.`,
+    ));
+  }
   /* El tramo más largo, con su empate. */
   if (has(q, "mas largo", "longest", "mas larga")) {
     const max = Math.max(...marks.map(span));
@@ -2137,10 +2254,40 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const m = marks[0];
     return ans("L12", s(`La primera marca va ${card(m)}.`, `The first mark runs ${card(m)}.`));
   }
+  /* La más antigua, pedida como cuál: se nombra la marca, no su fecha. */
+  if (has(q, "mas antigua", "mas antiguo", "oldest", "mas vieja")) {
+    const m = marks[0];
+    return ans("L12", s(`La marca quieta más antigua es la de ${rlabel(m)}: ${card(m)}.`, `The oldest quiet mark is the one for ${rlabel(m)}: ${card(m)}.`));
+  }
   /* Las marcas que empiezan en un mes nombrado. */
   const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
   const monthIdx = MONTHS.findIndex((mth) => wordIn(q, mth)) >= 0 ? MONTHS.findIndex((mth) => wordIn(q, mth)) : MONTHS_EN.findIndex((mth) => wordIn(q, mth));
+  /* Lo de antes de un mes nombrado: las marcas que empiezan antes
+     y los días que cubren antes, medidos día a día. */
+  if (monthIdx >= 0 && has(q, "antes de", "before")) {
+    const mStart = `${today.slice(0, 4)}-${String(monthIdx + 1).padStart(2, "0")}-01`;
+    if (has(q, "cuantos dias", "how many days", "dias", "days")) {
+      const n = marks.reduce((acc, m) => acc + Math.max(0, Math.min(dayNum(m.to), dayNum(mStart) - 1) - dayNum(m.from) + 1), 0);
+      return ans("L12", s(
+        `Antes de ${MONTHS[monthIdx]} hubo ${n} días quietos marcados.`,
+        `Before ${MONTHS_EN[monthIdx]} there were ${n} marked quiet days.`,
+      ));
+    }
+    const before = marks.filter((m) => m.from < mStart);
+    return ans("L12", before.length
+      ? s(`Antes de ${MONTHS[monthIdx]} hay: ${before.map(card).join("; ")}.`, `Before ${MONTHS_EN[monthIdx]} there are: ${before.map(card).join("; ")}.`)
+      : s(`Antes de ${MONTHS[monthIdx]} no hay ninguna marca quieta.`, `Before ${MONTHS_EN[monthIdx]} there is no quiet mark.`));
+  }
+  /* El trimestre: las marcas que tocan el último cuarto del año. */
+  if (has(q, "trimestre", "quarter") && has(q, "cuantas", "cuantos", "how many", "hay", "are there")) {
+    const qStart = `${today.slice(0, 4)}-10-01`;
+    const n = marks.filter((m) => m.to >= qStart).length;
+    return ans("L12", s(
+      `En el último trimestre del año hay ${n} marca${n === 1 ? "" : "s"} quieta${n === 1 ? "" : "s"}.`,
+      `In the last quarter of the year there ${n === 1 ? "is 1 quiet mark" : `are ${n} quiet marks`}.`,
+    ));
+  }
   /* La cobertura de un mes no es el inicio en el mes: una marca que
      cruza el mes lo cubre aunque empiece antes. */
   if (monthIdx >= 0 && has(q, "cubren", "covers", "cubre", "cover", "cae", "falls")) {
@@ -2692,6 +2839,9 @@ function askCycleHistory(q: string, raw: string, j: Journal, lang: Lang, today: 
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   if (!has(q, "ciclo", "cycle", "periodo", "period", "inicios", "inicio", "starts", "start", "seguidor", "tracker", "historial", "history")) return null;
   if (has(q, "sesion", "session")) return null;
+  /* Una marca que empieza un día es de los días quietos (L12), no
+     un inicio de ciclo: la palabra «marca» con su comienzo cede. */
+  if (has(q, "marca", "mark") && has(q, "empieza", "comienza", "starting", "starts", "begins")) return null;
   /* La razón no trae nota: pedir el texto de esa nota no es pedir
      la razón, y este lector no lo responde. */
   if (has(q, "dice", "says", "say") && has(q, "nota", "note")) return null;

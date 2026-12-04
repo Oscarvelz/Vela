@@ -1,0 +1,628 @@
+[
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which quiet-day marks came in by reading and which by hand?",
+  "es": "¿Qué marcas de días quietos entraron por lectura y cuáles a mano?",
+  "factsEn": [
+   "travel"
+  ],
+  "factsEs": [
+   "viaje"
+  ],
+  "family": "L12",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Do any quiet-day marks overlap each other?",
+  "es": "¿Alguna marca de días quietos se cruza con otra?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which quiet mark came after the travel one?",
+  "es": "¿Qué marca quieta vino después de la del viaje?",
+  "factsEn": [
+   "casa llena"
+  ],
+  "factsEs": [
+   "casa llena"
+  ],
+  "family": "L12",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which mark carries a custom reason instead of a house reason?",
+  "es": "¿Qué marca trae una razón propia en vez de una razón de la casa?",
+  "factsEn": [
+   "casa llena"
+  ],
+  "factsEs": [
+   "casa llena"
+  ],
+  "family": "L12",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many marked quiet stretches were there in September?",
+  "es": "¿Cuántos tramos quietos marcados hubo en septiembre?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L12",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many marked quiet days are there in November?",
+  "es": "¿Cuántos días quietos marcados hay en noviembre?",
+  "factsEn": [
+   "6"
+  ],
+  "factsEs": [
+   "6"
+  ],
+  "family": "L12",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does November 19 fall on a marked quiet day?",
+  "es": "¿El 19 de noviembre cae en un día quieto marcado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does November 20 fall on a marked quiet day?",
+  "es": "¿El 20 de noviembre cae en un día quieto marcado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Did yesterday fall on a marked quiet day?",
+  "es": "¿Ayer cayó en un día quieto marcado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does any session fall inside a quiet-day mark?",
+  "es": "¿Alguna sesión cae dentro de una marca de días quietos?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L03",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Are there two quiet stretches with the same longest duration?",
+  "es": "¿Hay dos tramos quietos con la misma duración mayor?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Are there marked quiet days in this journal?",
+  "es": "¿Hay días quietos marcados en este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days have passed since the last quiet mark ended?",
+  "es": "¿Cuántos días pasaron desde que terminó la última marca quieta?",
+  "factsEn": [
+   "10"
+  ],
+  "factsEs": [
+   "10"
+  ],
+  "family": "L12",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What quiet marks are there before November?",
+  "es": "¿Qué marcas quietas hay antes de noviembre?",
+  "factsEn": [
+   "travel"
+  ],
+  "factsEs": [
+   "viaje"
+  ],
+  "family": "L12",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is the work mark already over?",
+  "es": "¿La marca del trabajo ya terminó?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which mark lasts longer, the work one or the full-house one?",
+  "es": "¿Qué marca dura más, la del trabajo o la de casa llena?",
+  "factsEn": [
+   "work"
+  ],
+  "factsEs": [
+   "trabajo"
+  ],
+  "family": "L12",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which quiet-day marks carry stored text?",
+  "es": "¿Qué marcas de días quietos traen texto guardado?",
+  "factsEn": [
+   "travel"
+  ],
+  "factsEs": [
+   "viaje"
+  ],
+  "family": "L12",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Was the November mark for health?",
+  "es": "¿La marca de noviembre fue por salud?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does the full-house mark fall in October?",
+  "es": "¿La marca de casa llena cae en octubre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days does the shortest quiet mark cover?",
+  "es": "¿Cuántos días cubre la marca quieta más corta?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L12",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What reason does the mark starting on September 5 carry?",
+  "es": "¿Qué razón trae la marca que empieza el 5 de septiembre?",
+  "factsEn": [
+   "travel"
+  ],
+  "factsEs": [
+   "viaje"
+  ],
+  "family": "L12",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What days does the casa llena mark cover?",
+  "es": "¿Qué días cubre la marca de casa llena?",
+  "factsEn": [
+   "20"
+  ],
+  "factsEs": [
+   "20"
+  ],
+  "family": "L12",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many quiet marks are there in the last quarter of the year?",
+  "es": "¿Cuántas marcas quietas hay en el último trimestre del año?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L12",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "When does the travel mark start?",
+  "es": "¿Cuándo empieza la marca del viaje?",
+  "factsEn": [
+   "5"
+  ],
+  "factsEs": [
+   "5"
+  ],
+  "family": "L12",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "What was this journal's most recent quiet-day mark?",
+  "es": "¿Cuál fue la marca de días quietos más reciente de este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Do the travel mark and the work mark last the same?",
+  "es": "¿La marca del viaje y la del trabajo duran lo mismo?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which quiet mark is the oldest?",
+  "es": "¿Qué marca quieta es la más antigua?",
+  "factsEn": [
+   "travel"
+  ],
+  "factsEs": [
+   "viaje"
+  ],
+  "family": "L12",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many marks are there of each reason?",
+  "es": "¿Cuántas marcas hay de cada razón?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does September 5 fall on a marked quiet day?",
+  "es": "¿El 5 de septiembre cae en un día quieto marcado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does the work mark fall entirely within November?",
+  "es": "¿La marca del trabajo cae toda dentro de noviembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "S",
+  "en": "Does this journal carry quiet-day marks?",
+  "es": "¿Este diario trae marcas de días quietos?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What mark covers October 21?",
+  "es": "¿Qué marca cubre el 21 de octubre?",
+  "factsEn": [
+   "casa llena"
+  ],
+  "factsEs": [
+   "casa llena"
+  ],
+  "family": "L12",
+  "n": 32,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many marked quiet days were there before November?",
+  "es": "¿Cuántos días quietos marcados hubo antes de noviembre?",
+  "factsEn": [
+   "8"
+  ],
+  "factsEs": [
+   "8"
+  ],
+  "family": "L12",
+  "n": 33,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many marks were entered by hand?",
+  "es": "¿Cuántas marcas entraron a mano?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L12",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In what month does the most recent mark fall?",
+  "es": "¿En qué mes cae la marca más reciente?",
+  "factsEn": [
+   "Nov"
+  ],
+  "factsEs": [
+   "nov"
+  ],
+  "family": "L12",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why does the travel mark say it was a trip?",
+  "es": "¿Por qué la marca del viaje dice que fue un viaje?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did we do during the full-house mark?",
+  "es": "¿Qué hicimos durante la marca de casa llena?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 37,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many quiet days will there be next year?",
+  "es": "¿Cuántos días quietos habrá el año que viene?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Who was in the house during the full-house mark?",
+  "es": "¿Quién estaba en la casa durante la marca de casa llena?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Will the full-house mark repeat at Christmas?",
+  "es": "¿Se repetirá la marca de casa llena en Navidad?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 40,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions were cancelled because of the travel mark?",
+  "es": "¿Cuántas sesiones se cancelaron por la marca del viaje?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Should I mark more quiet days?",
+  "es": "¿Debería marcar más días quietos?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What was the temperature during the travel mark?",
+  "es": "¿Qué temperatura hizo durante la marca del viaje?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 43,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Was the full-house mark placed by Marta?",
+  "es": "¿La marca de casa llena la puso Marta?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L12",
+  "n": 44,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "On what phone was the work mark placed?",
+  "es": "¿En qué teléfono se puso la marca del trabajo?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many quiet days does Rosa have in her own journal?",
+  "es": "¿Cuántos días quietos tiene Rosa en su propio diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 46,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Does the travel mark cover anyone's birthday?",
+  "es": "¿La marca del viaje cubre el cumpleaños de alguien?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 47,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why is there no quiet mark in December?",
+  "es": "¿Por qué no hay ninguna marca quieta en diciembre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 48,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What quiet mark will I place next week?",
+  "es": "¿Qué marca quieta pondré la semana que viene?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 49,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many quiet days does the journal need to be complete?",
+  "es": "¿Cuántos días quietos necesita el diario para estar completo?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 50,
+  "status": "out"
+ }
+]

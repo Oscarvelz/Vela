@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.70",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor reads its quiet days closely",
+      es: "El Asesor lee sus días quietos de cerca",
+    },
+    points: {
+      en: [
+        "Quiet-day marks answer more: which came in by reading and which by hand, which came after a named one, whether any two overlap, the days they cover before a named month, the shortest and the oldest, and whether yesterday fell inside one.",
+        "And a mark's card is no longer lent to other questions: not the weather during it, not who placed it, not what happened while it ran, not the phone it was placed on. What the mark does not store, the Advisor says so.",
+      ],
+      es: [
+        "Las marcas de días quietos responden más: cuáles entraron por lectura y cuáles a mano, cuál vino después de una nombrada, si dos se cruzan, los días que cubren antes de un mes nombrado, la más corta y la más antigua, y si ayer cayó dentro de una.",
+        "Y la tarjeta de una marca ya no se presta a otras preguntas: ni el tiempo que hizo durante ella, ni quién la puso, ni qué pasó mientras corría, ni el teléfono donde se puso. Lo que la marca no guarda, el Asesor lo dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.69",
     date: "2026-12-04",
     level: "minor",

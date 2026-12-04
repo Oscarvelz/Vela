@@ -234,3 +234,61 @@ sucesión asentada. Versión **2.2.69** (commits e5f33ef4 y
 de declarar: precache 18/18, sw dbd48a50dc61, md5 del JS vivo
 igual al del build); motor nuevo sha256
 d190980619c00bb97c1e5e4be9c8d3221b63164f507cf67f9c21a94378683cd0.
+
+### Tanda 3 · Días quietos (zona L12) — CERRADA, Vela 2.2.70
+
+**Primera corrida (veredicto intacto): 51/100** — contenido 38/70,
+abstención 13/30, fabricadas 13, familia 23, estado 1, hechos 12.
+Motor d190980619c0 (el vivo de la 2.2.69). El mecanismo dominante
+fue uno solo y grande: el brazo de la razón de L12 prestaba la
+tarjeta de una marca a cualquier pregunta que la nombrara — el
+tiempo que hizo durante ella, quién la puso, qué se hizo durante
+ella, en qué teléfono se puso, si cubre un cumpleaños — y las
+relaciones entre marcas no tenían lector: su orden (la que vino
+después), su cruce, su fuente (lectura o mano), los días y las
+marcas de antes de un mes, la más corta, la más antigua, el
+empate en la duración mayor, los días desde que terminó la
+última, y ayer contra las marcas.
+
+**Adjudicación.** Cedieron: la pregunta compuesta de sesiones
+dentro de marcas es del territorio del conjunto (L03 la contesta
+bien en los dos idiomas; #10 a L03); quién estaba en la casa
+durante una marca es frontera del propio territorio, consistente
+en los dos idiomas (#39 a L12/frontier); y dos hechos se
+calibraron a la forma rendida (el mes abreviado de la tarjeta:
+#35 «nov»/«Nov»). La forma inglesa de #22 se corrigió en el
+banco: la razón a medida se nombra por su texto guardado
+(«casa llena»), no traducida — traducirla rompía la referencia,
+como los rótulos de la tanda 2.
+
+**Curas (reglas generales).** En L12, guardias de cabeza: el
+aparato donde se puso una marca cede; lo que se hizo o pasó
+durante una marca cede; lo que una marca cubre en fechas de L15
+cede; y quién puso una marca es frontera del territorio en
+cualquier forma («la puso», «placed by»), no solo con «quién».
+Brazos nuevos: la fuente de las marcas y su conteo por fuente;
+las marcas con texto como lista (solo forma de lista: su primera
+versión robaba la forma de una marca nombrada de banco-l12 #14 y
+la regresión lo cazó; quedó estrechada); la marca de razón
+propia; el conteo por cada razón; la marca que vino después de
+una nombrada; el cruce entre marcas; ayer y mañana contra las
+marcas; los días desde que terminó la última; el empate en la
+duración mayor; la más corta; la más antigua pedida como cuál;
+lo de antes de un mes (marcas y días medidos día a día); y el
+trimestre. Arriba: las sesiones canceladas entran en la guardia
+asentada de lo que no ocurrió; la temperatura entra en la
+guardia del tiempo; el diario propio de otra persona entra en
+la guardia de un solo diario; y «necesita el diario… para estar
+completo» entra en la guardia de juicio. En L09: una marca que
+empieza un día no es un inicio de ciclo y cede. Y una guardia
+nueva arriba nombra el cruce entre territorios: si una marca
+cubre un cumpleaños no lo compone ningún territorio.
+
+**Regresión y puerta.** La regresión acusó una caída nueva
+(banco-l12 #14, la forma de texto de una marca nombrada) que se
+curó estrechando el brazo nuevo; regresión final **2370/2374**,
+solo las 4 de L19 anteriores a la campaña. Puerta de canon
+(gate70): 59 vallas, cero roturas; wave46-regla50-t3 clava la
+tanda y los bordes; el pin de wave41 se movió con su sucesión
+asentada. Versión **2.2.70**; motor nuevo sha256
+9411cdc475d8a2e8763b7249c0f51b4d793b51107fe0a03ca2fdea5425f458c9.
