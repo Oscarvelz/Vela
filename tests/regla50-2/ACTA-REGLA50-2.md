@@ -482,8 +482,10 @@ y sellado-l04 #5), curadas con el estrechamiento de arriba.
 **2670/2674**, solo las 4 de L19 anteriores a la campaña.
 Puerta de canon (gate73): 62 vallas, cero roturas;
 wave49-regla50-t6 clava la tanda y los bordes; el pin de
-wave41 se movió con su sucesión asentada. Versión **2.2.73**;
-motor nuevo sha256
+wave41 se movió con su sucesión asentada. Versión **2.2.73**
+(commit bec68367; verificado en vivo: precache 18/18, sw
+621c9521c7af, md5 del JS vivo igual al del build); motor
+nuevo sha256
 37ebb289288bcef1ef48056e81820cb1426f5de4dbf3f7d92f708138e823f223.
 
 ## Cierre de la campaña
