@@ -426,5 +426,7 @@ compone, hermana de la de marca × fecha elegida.
 ninguna caída nueva. Puerta de canon (gate72): 61 vallas,
 cero roturas; wave48-regla50-t5 clava la tanda y los bordes;
 el pin de wave41 se movió con su sucesión asentada. Versión
-**2.2.72**; motor nuevo sha256
+**2.2.72** (commit ebdbc884; verificado en vivo: precache
+18/18, sw 66837752bbca, md5 del JS vivo igual al del build);
+motor nuevo sha256
 3d1932924cfd052d19fa4dd933e542da1940afc4937b39470b6662bb400dadda.
