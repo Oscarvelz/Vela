@@ -290,5 +290,8 @@ curó estrechando el brazo nuevo; regresión final **2370/2374**,
 solo las 4 de L19 anteriores a la campaña. Puerta de canon
 (gate70): 59 vallas, cero roturas; wave46-regla50-t3 clava la
 tanda y los bordes; el pin de wave41 se movió con su sucesión
-asentada. Versión **2.2.70**; motor nuevo sha256
+asentada. Versión **2.2.70** (commit eb52342b, con los dos
+paquetes con huella en el mismo commit; verificado en vivo:
+precache 18/18, sw 1d10cb2ee584, md5 del JS vivo igual al del
+build); motor nuevo sha256
 9411cdc475d8a2e8763b7249c0f51b4d793b51107fe0a03ca2fdea5425f458c9.
