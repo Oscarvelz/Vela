@@ -49,6 +49,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.68",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor answers more, and invents nothing",
+      es: "El Asesor responde más, y no inventa nada",
+    },
+    points: {
+      en: [
+        "Ask it plainly — “is there any session?”, “what are the encounters called?”, “from when to when do the sessions run?”, “what does a session carry?” — and it answers, where before it stayed silent.",
+        "And it no longer invents counts: not for another phone, not for the cloud, not for calories, not for what you thought about logging and didn't. What is not stored, it says so.",
+      ],
+      es: [
+        "Pregúntale en llano — «¿hay alguna sesión?», «¿cómo se llaman los encuentros?», «¿desde cuándo hasta cuándo van las sesiones?», «¿qué campos trae una sesión?» — y responde, donde antes callaba.",
+        "Y ya no inventa conteos: ni para otro teléfono, ni para la nube, ni para las calorías, ni para lo que pensaste anotar y no anotaste. Lo que no está guardado, lo dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.67",
     date: "2026-11-29",
     level: "major",

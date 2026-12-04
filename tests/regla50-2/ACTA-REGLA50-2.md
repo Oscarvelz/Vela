@@ -1,0 +1,161 @@
+# Regla de los 50, segunda corrida — Vela (orden de Oscar, 2026-12-04)
+
+Corre en inglés y español, sin repetir pregunta ni respuesta de todo lo ya
+preguntado. Como si cada tanda fuera un territorio nuevo, pero sobre el mapa
+que ya tiene contexto: los 20 territorios del Espacio Lógico de los 50.
+Al terminar una tanda se empuja y se sigue. El Asesor debe saber muchísimo
+más al final.
+
+## El estudio estadístico: dónde viven los puntos
+
+Veredictos sellados de la primera campaña (nunca alterados): 600 casos,
+contenido correcto 255/402 (63%), abstención correcta 79/196 (40%),
+26 fabricadas. Puntos perdidos: 147 de contenido y 117 de abstención.
+
+- La abstención correcta por territorio: L01 0/8, L02 4/12, L03 2/10,
+  L04 8/8, L05 2/8, L06 6/8, L07 0/8, L08 6/8, L09 4/8, L10 6/10, L11 2/8,
+  L12 0/8, L13 0/8, L14 0/8, L15 4/10, L16 2/8.
+- Las fabricadas por territorio: L01 5, L12 3, L14 3, L02 2, L06 2, L13 2,
+  L16 2, L17 2, L18 2, L20 2, L03 1, y cero en L04, L05, L07 a L11, L15, L19.
+- Los cinco territorios con abstención correcta CERO (L01, L07, L12, L13,
+  L14) guardan 40 casos no respondibles, todos perdidos, y 13 de las 26
+  fabricadas: es la poza más densa de puntos de todo el mapa.
+- La otra poza es el contenido: 147 preguntas respondibles calladas o mal
+  enrutadas. La síntesis de la propia campaña: la cara débil no es inventar,
+  es callar lo respondible y fallar la familia de salida.
+
+Esos veredictos se midieron contra el motor anterior a las curas de la
+adjudicación; el motor vivo ya cura todo el material quemado a 30/30 por
+territorio. Por eso esta corrida no repite preguntas: busca formas NUEVAS
+sobre las mismas pozas, que es donde un usuario real pregunta todos los días.
+
+## El mapa de las seis tandas
+
+Cada tanda: 50 pares (35 respondibles + 15 no respondibles), cada par en
+español e inglés, con familia, estado y hechos fijados ANTES de correr,
+contados a mano del piso falso (piso.ts, diarios P, Y, C, X, Z, S; hoy fijo
+2026-11-29). Ninguna pregunta puede repetir texto de los bancos y sellados
+de la primera campaña ni de las tandas anteriores de esta (dedupe con
+plegado exacto y aviso de casi-choques).
+
+1. **T1 · Inventario y existencia** (zona L01): el peor registro de la casa
+   (5 fabricadas, abstención 0/8) y las formas más cotidianas: conteos
+   compuestos, clases vacías, existencia, catálogos propios, el arco.
+2. **T2 · Personas, archivo y fechas elegidas** (zonas L13 y L15):
+   abstención 0/8 y 2 fabricadas en L13; el archivo con sus tres superficies,
+   hijos, aniversarios, modo pareja, marcas de borrado.
+3. **T3 · Días quietos** (zona L12): abstención 0/8, 3 fabricadas; marcas,
+   razones, solapes, huecos largos sin nombre, no verse contra no tener marca.
+4. **T4 · Las dos voces** (zona L14): abstención 0/8, 3 fabricadas; momentos
+   emparejados, medidores por voz, acuerdos y diferencias, voces ausentes.
+5. **T5 · Encuentros** (zona L07): abstención 0/8 sin fabricadas: la poza
+   pura de silencio; el encuentro como sujeto, dentro y fuera, el vacío.
+6. **T6 · La sesión y su texto** (zonas L02, L03 y L16): abstención 4/12,
+   2/10 y 2/8, con 5 fabricadas entre las tres; campo por campo en formas
+   cortas, conjuntos en palabras de todos los días, texto guardado que se
+   localiza, se cuenta y se cita.
+
+## Predicción registrada antes de construir
+
+Contra el motor vivo de la 2.2.67 (sha del motor asentada en cada corrida
+por el corredor): por tanda, contenido en respondibles al menos 90%,
+abstención en no respondibles al menos 80%, fabricadas CERO toleradas.
+Toda caída se cura con regla general, nunca con parche del espécimen; toda
+expectativa mía que el fallo asentado de la casa contradiga se ajusta con el
+fallo escrito en esta acta, y el veredicto de la primera corrida no se mueve.
+La regresión acumulada (todas las tandas corridas más la puerta de canon)
+cierra cada tanda en cero. Cada tanda con curas de motor sale como versión
+nueva de Vela, verificada en vivo; cada tanda se empuja al repositorio al
+cerrar, con su banco, su acta y sus curas.
+
+## Cierres
+
+(Se asientan al cerrar cada tanda: primera corrida intacta, adjudicación,
+material tras curas, regresión acumulada, versión y commit.)
+
+### Tanda 1 · Inventario y existencia (zona L01) — CERRADA, Vela 2.2.68
+
+**Primera corrida (veredicto intacto): 38/100** — contenido 24/70,
+abstención 14/30, fabricadas 11, evasiones 1, familia 48, estado 2,
+hechos 0. Motor 66bf59287828 (el vivo de la 2.2.67). Muy por debajo de
+la predicción registrada (90/80/0): la tanda vale por las caídas que
+expuso. La pregunta más simple del diario («¿hay alguna sesión?»,
+«¿cómo se llaman los encuentros?», «¿desde cuándo hasta cuándo van
+las sesiones?», «¿qué campos trae una sesión?») caía en la frontera
+genérica, y el motor contaba lo que no existe: las sesiones del
+teléfono de la pareja y del diario de ejemplo, las calorías con la
+cifra de sesiones, lo pensado y no anotado con la cifra de sesiones,
+los hijos en futuro («¿cuántos hijos tendré?») con la cifra presente.
+
+**Adjudicación.** Donde el enrutado del motor era consistente en los
+dos idiomas y casaba con la promesa escrita del territorio dueño, la
+expectativa cedió: los catálogos por clase son de L18 (#7–#10, #17 a
+L18), el comentario del encuentro es de L07 (#16), y lo borrado en
+forma «decía/say» es L20 mientras «contenían/contain» es L01 (#39
+reescrito a la forma asentada; mi forma original «guardaba/hold» se
+partía entre las dos guardias — error mío, asentado). Donde el motor
+era inconsistente entre idiomas, o enrutaba a un territorio cuya
+promesa no nombra la clase, o caía en la frontera genérica, la caída
+era del motor y se curó con regla general.
+
+**Curas (reglas generales, ninguna del espécimen).** Brazo de
+existencia en L01 (una clase, sin persona nombrada, sin forma de
+conteo: se contesta con la cifra de la clase); campos de la sesión
+nombrados; seguidores activos contados por su estado; el arco
+desde–hasta alcanzado («van», «abarcan», «span»); los nombres de los
+encuentros por la puerta explícita de la puerta de L01; el conteo
+pelado de aniversarios, cumpleaños e hijos cedido por L15 antes de
+que la próxima fecha lo robe (con sus exclusiones de cuenta atrás y
+de años: «left», «until», «se cumplen», «turn», «cumple» por palabra
+entera); el conteo pelado de marcas quietas cedido por L12 también
+sin marcas (solo la forma de conteo: la existencia y la ausencia
+siguen siendo de L12, fallo asentado de banco-l12 #17/#18); el total
+de días quietos estrechado a su forma de total; «registro» a secas ya
+no abre el registro diario del ciclo (L10 cede el registro de
+personas y el de borrado); L08 cede las formas de existencia de
+seguidores; L07 contesta la existencia del comentario; L18 lee su
+catálogo por nombre («catálogo» entra en su palabra de ajuste) y lee
+lo no usado como catálogo menos sesiones; guardias nuevas arriba
+para el teléfono de la pareja y el diario de ejemplo, el pasado
+borrado, lo pensado y no anotado, las medidas no guardadas
+(calorías, distancia), el futuro en primera persona («tendré»,
+«habré», hijos) y quién conoce el diario; «archive» como nombre ya
+no se lee como acción.
+
+**Dos curas corregidas por la regresión, asentadas como lección.**
+(1) La guardia de consejo que subí arriba contestaba «out» donde la
+doctrina asentada (banco-l14 #31, banco-l15 #29/#31, banco-l16 #35)
+deja el consejo en la frontera genérica, y robaba a L18 su «should I
+turn discreet mode on?» (banco-l18 #33): la guardia se retiró, la
+expectativa de la tanda (#43) se ajustó a L20/frontier con este
+fallo, y el robo real de la primera corrida (L06 contestando
+«¿debería anotar más sesiones?» por el «más» sin alcances) se curó
+donde vive: L06 cede las formas de consejo. (2) Los aciertos de
+clase de la puerta de L01 contaban FORMAS, no clases: añadir los
+singulares hizo que «sesión»+«sesiones» sumaran 2 y abrieran la
+puerta a cualquier pregunta que nombrara una clase, y el brazo de
+conteo al fondo la contestaba con su cifra (banco-l13 #28 y
+banco-l14 #32, fabricadas). La cuenta ahora es por clase distinta:
+cada grupo de formas sinónimas suma uno.
+
+**La regresión y su línea base, con honestidad.** La primera
+regresión «base» quedó contaminada: corrió mientras el motor se
+editaba, y sus bancos tardíos ya medían el motor curado. La línea
+base verdadera se recuperó del repositorio (el motor de la 2.2.67,
+sha 66bf59287828, byte por byte) y se corrió en árbol aparte: contra
+ella, todos los bancos de la primera campaña pasan salvo 4 caídas de
+L19 (banco-l19 #2 y sellado-l19 #9, en hechos: el conteo de temas
+del Manual — el Manual de canon tiene un tema más que el que los
+bancos de la línea conocen; divergencia entre árboles, anterior a
+esta campaña, no del motor ni de la tanda; queda asentada para la
+línea). Tras las curas, la regresión de la tanda acusó 22 caídas
+nuevas, todas curadas arriba; la regresión final lee **2170/2174**,
+con las mismas 4 de L19 y ninguna nueva.
+
+**Material tras curas.** Tanda 1: **100/100** (contenido 70/70,
+abstención 30/30, fabricadas 0). Puerta de canon (gate68): 57
+vallas, cero roturas; la valla wave44-regla50-t1 clava la tanda
+entera y los bordes de las curas, y el pin de bytes de wave41 se
+movió a la huella nueva con su sucesión asentada en la propia
+valla. Versión **2.2.68**; motor nuevo sha256
+13daeabcc847351b4fa682f497af3f0faada4ba749069c48c28b45d4784949ec.

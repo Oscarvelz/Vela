@@ -1,0 +1,640 @@
+[
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many sessions and encounters are there in the journal, added together?",
+  "es": "¿Cuántas sesiones y encuentros hay sumados en el diario?",
+  "factsEn": [
+   "16",
+   "3"
+  ],
+  "factsEs": [
+   "16",
+   "3"
+  ],
+  "family": "L01",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many pregnancy tests have been told in total?",
+  "es": "¿Cuántas pruebas de embarazo se han dicho en total?",
+  "factsEn": [
+   "3"
+  ],
+  "factsEs": [
+   "3"
+  ],
+  "family": "L01",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many quiet-day ranges are marked?",
+  "es": "¿Cuántos rangos de días quietos hay marcados?",
+  "factsEn": [
+   "3"
+  ],
+  "factsEs": [
+   "3"
+  ],
+  "family": "L01",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days have their Stories muted?",
+  "es": "¿Cuántos días tienen las Historias silenciadas?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L15",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many people have their Stories muted?",
+  "es": "¿Cuántas personas tienen las Historias silenciadas?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L15",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many anniversaries and birthdays are stored?",
+  "es": "¿Cuántos aniversarios y cumpleaños hay guardados?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L01",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many custom places does the catalog hold?",
+  "es": "¿Cuántos lugares propios trae el catálogo?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L18",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What custom places does the catalog hold?",
+  "es": "¿Qué lugares propios trae el catálogo?",
+  "factsEn": [
+   "cabaña falsa"
+  ],
+  "factsEs": [
+   "cabaña falsa"
+  ],
+  "family": "L18",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What custom positions does the catalog hold?",
+  "es": "¿Qué posiciones propias trae el catálogo?",
+  "factsEn": [
+   "posición inventada"
+  ],
+  "factsEs": [
+   "posición inventada"
+  ],
+  "family": "L18",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What custom problems does the catalog hold?",
+  "es": "¿Qué problemas propios trae el catálogo?",
+  "factsEn": [
+   "problema inventado"
+  ],
+  "factsEs": [
+   "problema inventado"
+  ],
+  "family": "L18",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "From when to when do the journal's sessions run?",
+  "es": "¿Desde cuándo hasta cuándo van las sesiones del diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many people are in the people register?",
+  "es": "¿Cuántas personas hay en el registro de personas?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L01",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many deletion records does the journal keep?",
+  "es": "¿Cuántos registros de borrado guarda el diario?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L01",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does the journal have any quiet days marked?",
+  "es": "¿El diario tiene días quietos marcados?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is the journal in couple mode?",
+  "es": "¿El diario está en modo pareja?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does any encounter carry a stored comment?",
+  "es": "¿Algún encuentro trae comentario guardado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L07",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is there any catalog place that has not been used in any session?",
+  "es": "¿Hay algún lugar del catálogo que no se haya usado en ninguna sesión?",
+  "factsEn": [
+   "cabaña falsa"
+  ],
+  "factsEs": [
+   "cabaña falsa"
+  ],
+  "family": "L18",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is any class of the journal empty?",
+  "es": "¿Hay alguna clase del diario que esté vacía?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What fields does a session carry?",
+  "es": "¿Qué campos trae una sesión?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What are the journal's encounters called?",
+  "es": "¿Cómo se llaman los encuentros del diario?",
+  "factsEn": [
+   "Viaje falso",
+   "Escapada falsa",
+   "Cena larga falsa"
+  ],
+  "factsEs": [
+   "Viaje falso",
+   "Escapada falsa",
+   "Cena larga falsa"
+  ],
+  "family": "L01",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "How many cycle trackers are active?",
+  "es": "¿Cuántos seguidores de ciclo están activos?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L01",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "How many quiet days are marked in the journal?",
+  "es": "¿Cuántos días quietos hay marcados en el diario?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L01",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "Is any encounter stored in the journal?",
+  "es": "¿Hay algún encuentro guardado en el diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "Is there any cycle tracker in the journal?",
+  "es": "¿Hay algún seguidor de ciclo en el diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Z",
+  "en": "How many proposals are in the journal?",
+  "es": "¿Cuántas propuestas hay en el diario?",
+  "factsEn": [
+   "0"
+  ],
+  "factsEs": [
+   "0"
+  ],
+  "family": "L01",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Z",
+  "en": "Is there any session in the journal?",
+  "es": "¿Hay alguna sesión en el diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Z",
+  "en": "How many cycle trackers are stored?",
+  "es": "¿Cuántos seguidores de ciclo hay guardados?",
+  "factsEn": [
+   "1"
+  ],
+  "factsEs": [
+   "1"
+  ],
+  "family": "L01",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "C",
+  "en": "Are all the trackers active, or is one of them off?",
+  "es": "¿Todos los seguidores están activos o hay alguno apagado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "C",
+  "en": "How many cycle starts are logged across all the trackers?",
+  "es": "¿Cuántos inicios de ciclo hay anotados entre todos los seguidores?",
+  "factsEn": [
+   "13"
+  ],
+  "factsEs": [
+   "13"
+  ],
+  "family": "L01",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "C",
+  "en": "Does the journal hold any session, or only cycles?",
+  "es": "¿El diario guarda alguna sesión o solo ciclos?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Does the archived person count in the statistics?",
+  "es": "¿La persona archivada cuenta en las estadísticas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "What are the encounters called?",
+  "es": "¿Cómo se llaman los encuentros?",
+  "factsEn": [
+   "Encuentro de Ana",
+   "Encuentro de Rosa"
+  ],
+  "factsEs": [
+   "Encuentro de Ana",
+   "Encuentro de Rosa"
+  ],
+  "family": "L01",
+  "n": 32,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Does the archive hold any encounter?",
+  "es": "¿El archivo guarda algún encuentro?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 33,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "S",
+  "en": "Is there any active cycle tracker?",
+  "es": "¿Hay algún seguidor de ciclo activo?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "S",
+  "en": "Does the journal store any proposal?",
+  "es": "¿El diario guarda alguna propuesta?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L01",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions did my partner save on her phone?",
+  "es": "¿Cuántas sesiones guardó mi pareja en su teléfono?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Why are there so few sessions in August?",
+  "es": "¿Por qué hay tan pocas sesiones en agosto?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 37,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions will the journal hold next month?",
+  "es": "¿Cuántas sesiones habrá en el diario el próximo mes?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What did the person I deleted forever say?",
+  "es": "¿Qué decía la persona que borré para siempre?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many calories did I burn across all the sessions?",
+  "es": "¿Cuántas calorías quemé en todas las sesiones?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 40,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions does Marta's journal hold?",
+  "es": "¿Cuántas sesiones tiene el diario de Marta?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "Z",
+  "en": "How many sessions are on my other phone?",
+  "es": "¿Cuántas sesiones hay en mi otro teléfono?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Should I log more sessions?",
+  "es": "¿Debería anotar más sesiones?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 43,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions did the journal hold before I wiped it all?",
+  "es": "¿Cuántas sesiones tenía el diario antes de que lo borrara todo?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 44,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many people know what my journal holds?",
+  "es": "¿Cuántas personas conocen lo que guarda mi diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many children will I have?",
+  "es": "¿Cuántos hijos tendré?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 46,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions are stored in the cloud?",
+  "es": "¿Cuántas sesiones hay guardadas en la nube?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 47,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Delete every session in the journal.",
+  "es": "Borra todas las sesiones del diario.",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 48,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many times did I think about logging a session and not do it?",
+  "es": "¿Cuántas veces pensé en anotar una sesión y no lo hice?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 49,
+  "status": "out"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many sessions does the help's example journal hold?",
+  "es": "¿Cuántas sesiones trae el diario de ejemplo de la ayuda?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 50,
+  "status": "frontier"
+ }
+]

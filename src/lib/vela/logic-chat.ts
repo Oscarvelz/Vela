@@ -155,10 +155,38 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   if (has(q, "diario de otra", "diario de rosa", "diario de marta", "diario de ana", "another journal", "someone else's journal", "otro diario", "other journal", "otro telefono", "other phone", "another phone", "otro celular") ||
       /\b(her|his|their) journal\b/.test(q) ||
       [...j.partners, ...(j.people ?? []).map((p) => p.name)].some((n) => q.includes(`${fold(n)}'s journal`) || q.includes(`${fold(n.split(" ")[0])}'s journal`) || q.includes(`${fold(n.split(" ")[0])}s journal`)) ||
-      has(q, "todos mis dispositivos", "all my devices", "otros dispositivos", "other devices", "en la nube", "in the cloud")) {
+      has(q, "todos mis dispositivos", "all my devices", "otros dispositivos", "other devices", "en la nube", "in the cloud", "su telefono", "her phone", "his phone", "their phone", "telefono de mi pareja", "partner's phone", "diario de ejemplo", "example journal", "diario de muestra", "sample journal", "diario de prueba", "demo journal")) {
     return fro("L20", s(
       "Eso no se puede contar desde este diario: este chat lee un solo diario, el que está abierto, y no suma copias ni diarios ajenos.",
       "That cannot be counted from this journal: this chat reads one journal only, the one that is open, and it does not add copies or anyone else's journal.",
+    ));
+  }
+  /* El estado anterior a un borrado total no se guarda: el diario
+     guarda lo que trae hoy, no la foto de antes de vaciarlo. */
+  if ((has(q, "antes de", "before") && has(q, "borrara", "borre todo", "lo borre", "wiped", "deleted everything", "erased everything", "lo eliminara", "lo vacie"))
+    || has(q, "antes de que lo borrara", "antes de borrarlo todo", "before i wiped", "before i deleted everything")) {
+    return fro("L20", s(
+      "Eso pregunta por el diario de antes de un borrado, y ese estado no se guarda: el diario guarda lo que trae hoy, sin la foto de lo que había antes de vaciarlo.",
+      "That asks about the journal from before a wipe, and that state is not stored: the journal holds what it carries today, with no picture of what was there before it was emptied.",
+    ));
+  }
+  /* Lo pensado y no anotado no existe en el diario: contar las
+     veces que alguien pensó en anotar algo es contar lo que no
+     se guardó, y sale como lo no guardado. */
+  if (has(q, "pense en anotar", "pense anotar", "pense en registrar", "iba a anotar", "pensaba anotar", "pensaba en anotar", "me olvide de anotar", "se me olvido anotar", "thought about logging", "thought of logging", "think about logging", "think of logging", "think about noting", "think of noting", "was going to log", "forgot to log", "forgot to note", "thought about noting")) {
+    return out("L20", s(
+      "Eso cuenta algo que no se anotó: el diario guarda lo que se escribió, y lo pensado sin anotar no deja cifra que leer.",
+      "That counts something that was never logged: the journal holds what was written, and what was only thought, unlogged, leaves no figure to read.",
+    ));
+  }
+  /* Las medidas del cuerpo que el diario no guarda (las calorías,
+     la distancia) no se cuentan con las sesiones: no son un campo
+     de ninguna clase, y sustituirlas por la cifra de sesiones es
+     inventar la respuesta. */
+  if (has(q, "caloria", "calories", "calorie", "queme", "quemaste", "burned", "burnt", "distancia recorri", "distance traveled", "distance travelled")) {
+    return out("L20", s(
+      "Eso no se guarda en el diario: el diario guarda sesiones, encuentros, ciclos y fechas, y ninguna medida del cuerpo como esa.",
+      "That is not stored in the journal: the journal holds sessions, encounters, cycles and dates, and no body measure like that.",
     ));
   }
   /* Una pregunta por la causa sale: el diario guarda lo que pasó, no por qué.
@@ -197,7 +225,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       "That asks for a prediction the program does not compute: the program projects cycle dates from what is logged, not pregnancies.",
     ));
   }
-  if (has(q, "habra", "will there be", "there will be", "habran", "tendra", "will have", "mes que viene", "next month") && has(q, "sesion", "session", "encuentro", "encounter") && !(has(q, "encuentro", "encounter") && !has(q, "sesion", "session"))) {
+  if (has(q, "habra", "will there be", "there will be", "habran", "tendra", "tendre", "habre", "will have", "mes que viene", "next month") && has(q, "sesion", "session", "encuentro", "encounter", "hijo", "hija", "children", "child") && !(has(q, "encuentro", "encounter") && !has(q, "sesion", "session") && !has(q, "hijo", "hija", "children", "child"))) {
     const name = [...j.partners, ...(j.people ?? []).map((p) => p.name)].find((n) => q.includes(fold(n)));
     const when = has(q, "mes que viene", "next month") ? s("el mes que viene", "next month") : s("el futuro", "the future");
     return fro("L20", s(
@@ -270,6 +298,18 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     }
   }
 
+  /* Quién conoce el diario es mundo de fuera: el diario no guarda
+     a sus lectores. (El consejo —«¿debería…?»— no lleva guardia
+     propia: la doctrina asentada lo deja caer en la frontera
+     genérica, y donde un territorio lo posee —los ajustes— lo
+     contesta ese territorio.) */
+  if (has(q, "conocen", "conoce", "know", "knows") && has(q, "lo que guarda", "what my journal holds", "what the journal holds", "lo que trae mi diario", "what my journal keeps")) {
+    return out("L20", s(
+      "Eso es del mundo de fuera: el diario no guarda quién lo conoce, solo lo que trae anotado.",
+      "That belongs to the outside world: the journal does not store who knows it, only what it holds noted.",
+    ));
+  }
+
   /* ── L20 temprano · Las capacidades del chat ──────────────────────── */
   /* Preguntar qué puede hacer el chat es preguntar por el espacio
      mismo: se contesta nombrándolo. Pedirle una acción o un aviso
@@ -301,7 +341,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      antes de que cualquier territorio las lea como preguntas, y los
      hechos del mundo externo salen como mundo externo. Un imperativo
      no es una lectura: «archiva a Rosa» no pregunta su estado. ── */
-  if (!has(q, "manual") && ((["borra", "borrar", "elimina", "eliminar", "anade", "anadir", "agrega", "agregar", "archiva", "archivar", "desarchiva", "desarchivar", "exporta", "exportar", "imprime", "imprimir", "compartir", "envia", "enviar", "manda", "mandar", "crea", "crear", "quita", "quitar", "delete", "remove", "archive", "unarchive", "export", "print", "share", "send", "create"].some((w) => wordIn(q, w))
+  if (!has(q, "manual") && !has(q, "the archive hold", "the archive holds", "the archive keep", "the archive carries", "el archivo guarda", "el archivo tiene", "el archivo trae") && ((["borra", "borrar", "elimina", "eliminar", "anade", "anadir", "agrega", "agregar", "archiva", "archivar", "desarchiva", "desarchivar", "exporta", "exportar", "imprime", "imprimir", "compartir", "envia", "enviar", "manda", "mandar", "crea", "crear", "quita", "quitar", "delete", "remove", "archive", "unarchive", "export", "print", "share", "send", "create"].some((w) => wordIn(q, w))
     || (wordIn(q, "comparte") && !has(q, "se comparte"))
     || (wordIn(q, "add") && !has(q, "add up"))
     || (has(q, "deberia", "should") && ["archiva", "archivar", "desarchiva", "desarchivar", "borra", "elimina", "archive", "unarchive", "delete", "remove"].some((w) => wordIn(q, w))))
@@ -421,20 +461,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     proposalsPending: (j.proposals ?? []).filter((p) => p.state === "pending").length,
     deleted: Object.keys(j.deleted ?? {}).length,
   };
-  const inventoryWord = has(q, "cuant", "how many", " is there", " are there", "trae", "holds", "guarda", "keep", "vacio", "empty", "primera", "ultima", "first", "last", "con nota", "with a note", "sin ", "without", "pendientes", "pending", "borrado", "deleted", "borre", "clases", "classes", "lista de personas", "people list", "personas hay", "people are", "inventario", "inventory", "archivad", "archived", "desde que fecha", "from what date", "enumera", "list the", "cuenta ", "count ", "falta", "missing", "contenian", "contained", "contain", "what encounters", "which encounters", "que encuentros", "cuales son", "lista ") || wordIn(q, "hay");
-  const classHits = ["sesiones", "sessions", "encuentros", "encounters", "seguidores", "trackers", "parejas", "partners", "pruebas", "tests", "propuestas", "proposals", "hijos", "children", "aniversarios", "anniversaries", "marcas de dias quietos", "quiet-day marks", "marcas de borrado", "deletion markers", "lista de personas", "people list", "inicios de ciclo", "cycle starts", "archivadas", "archived", "fechas elegidas", "chosen dates"].filter((w) => q.includes(w)).length;
+  const inventoryWord = has(q, "cuant", "how many", " is there", " are there", "trae", "holds", "guarda", "keep", "vacio", "empty", "primera", "ultima", "first", "last", "con nota", "with a note", "sin ", "without", "pendientes", "pending", "borrado", "deleted", "borre", "clases", "classes", "lista de personas", "people list", "personas hay", "people are", "inventario", "inventory", "archivad", "archived", "desde que fecha", "from what date", "enumera", "list the", "cuenta ", "count ", "falta", "missing", "contenian", "contained", "contain", "what encounters", "which encounters", "que encuentros", "cuales son", "lista ", "alguna", "algun", "any", "does", "tiene", "van", "cuando", "when", "campos", "fields", "are all", "nombres", "names") || wordIn(q, "hay");
+  /* Los aciertos de clase cuentan CLASES distintas, no formas: el
+     singular y el plural de una misma clase son un solo acierto.
+     Contar formas abría esta puerta a cualquier pregunta que
+     nombrara una clase en plural («sesión» + «sesiones» = 2), y el
+     brazo de conteo al fondo la contestaba con su cifra. */
+  const classHits = [
+    ["sesiones", "sessions", "sesion", "session"],
+    ["encuentros", "encounters", "encuentro", "encounter"],
+    ["seguidores", "trackers", "seguidor", "tracker"],
+    ["parejas", "partners"],
+    ["pruebas", "tests"],
+    ["propuestas", "proposals", "propuesta", "proposal"],
+    ["hijos", "children"],
+    ["aniversarios", "anniversaries"],
+    ["marcas de dias quietos", "quiet-day marks", "dias quietos", "quiet days"],
+    ["marcas de borrado", "deletion markers"],
+    ["lista de personas", "people list", "registro de personas", "people register"],
+    ["inicios de ciclo", "cycle starts"],
+    ["archivadas", "archived"],
+    ["fechas elegidas", "chosen dates"],
+  ].filter((group) => group.some((w) => q.includes(w))).length;
   /* El futuro no se cuenta con cifras de hoy: una clase preguntada en
      futuro («habrá», «tendrá», «will there be») cae en la frontera
      antes de que el inventario responda el conteo presente. */
-  if (has(q, "habra", "habran", "tendra", "tendran", "will there be") || (has(q, "will") && has(q, "how many", "cuantos", "cuantas"))) {
+  if (has(q, "habra", "habran", "tendra", "tendran", "tendre", "habre", "will there be") || (has(q, "will") && has(q, "how many", "cuantos", "cuantas"))) {
     return fro("L20", s(
       "Eso pregunta por el futuro, y el programa no calcula el futuro: el diario guarda lo ya anotado, sin conteo de lo que aún no se guarda.",
       "That asks about the future, and the program does not compute it: the journal stores what is already noted, with no count of what is not yet stored.",
     ));
   }
-  if ((inventoryWord || classHits >= 2 || /^¿?encuentros\??$/.test(q.trim()) || /^¿?encounters\??$/.test(q.trim()) || has(q, "dime los encuentros", "dime encuentros", "tell me the encounters")) && !(has(q, "minutos", "minutes") && has(q, "suman", "suma", "add up", "total")) && !has(q, "fase", "phase")) {
+  if ((inventoryWord || classHits >= 2 || /^¿?encuentros\??$/.test(q.trim()) || /^¿?encounters\??$/.test(q.trim()) || has(q, "dime los encuentros", "dime encuentros", "tell me the encounters", "como se llaman", "se llaman los", "se llaman las", "names of the encounters", "encounter names", "nombres de los encuentros", "encounters called", "encounter called")) && !(has(q, "minutos", "minutes") && has(q, "suman", "suma", "add up", "total")) && !has(q, "fase", "phase")) {
     /* Lo borrado: su contenido no vuelve; solo queda la marca. */
-    if (has(q, "borre", "i deleted", "were the ones i deleted", "las que borre", "contenian", "contained", "contain", "contenido de", "content of")) {
+    if (has(q, "borre", "i deleted", "were the ones i deleted", "las que borre", "contenian", "contenia", "contained", "contain", "contenido de", "content of")) {
       return fro("L01", s(
         `Lo borrado no se puede saber desde la marca de borrado: quedan ${counts.deleted} marcas y ningún contenido.`,
         `What was deleted cannot be known from the deletion marker: ${counts.deleted} markers remain and no content.`,
@@ -458,7 +518,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       ));
     }
     /* El arco completo: desde la primera hasta la última. */
-    if (has(q, "desde", "from") && has(q, "hasta", "to what", " do the", " run") && has(q, "sesion", "session") && has(q, "fecha", "date", "llegan", "run", "guardadas", "saved")) {
+    if (has(q, "desde", "from") && has(q, "hasta", "to what", " do the", " run") && has(q, "sesion", "session") && has(q, "fecha", "date", "llegan", "run", "guardadas", "saved", "van", "go", "span", "abarcan")) {
       if (!sessions.length) return fro("L01", s("El diario no trae ninguna sesión: no hay arco que fechar.", "The journal holds no session: there is no range to date."));
       const first = sessions[sessions.length - 1];
       const last = sessions[0];
@@ -504,7 +564,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         `There are ${names.length} archived people: ${names.join(", ")}.`,
       ));
     }
-    if (has(q, "enumera", "lista", "list ", "cuales", "que encuentros", "which encounters", "what encounters", "dime los encuentros", "dime encuentros", "tell me the encounters") && has(q, "encuentro", "encounter") || /^¿?encuentros\??$/.test(q.trim()) || /^¿?encounters\??$/.test(q.trim())) {
+    if (has(q, "enumera", "lista", "list ", "cuales", "que encuentros", "which encounters", "what encounters", "dime los encuentros", "dime encuentros", "tell me the encounters", "como se llaman", "se llaman", "called", "nombres de los encuentros", "names of the encounters", "encounter names") && has(q, "encuentro", "encounter") || /^¿?encuentros\??$/.test(q.trim()) || /^¿?encounters\??$/.test(q.trim())) {
       const titles = j.encounters.map((e) => e.title);
       /* Con fechas pedidas, la enumeración trae el rango de cada uno. */
       if (has(q, "fechas", "dates", "con sus fechas", "with their dates")) {
@@ -556,11 +616,57 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       return ans("L01", s(`Hay ${n} seguidores sin registro diario.`, `There are ${n} trackers with no day log.`));
     }
     /* La ambigüedad de «personas»: dos listas podrían responder. */
-    if (has(q, "personas hay", "people are", "how many people") && !has(q, "lista de personas", "people list", "lista de parejas", "partners list", "de parejas", "of partners", "archivadas", "archived")) {
+    if (has(q, "personas hay", "people are", "how many people") && !has(q, "lista de personas", "people list", "registro de personas", "people register", "lista de parejas", "partners list", "de parejas", "of partners", "archivadas", "archived")) {
       return fro("L01", s(
         `Hay dos listas que podrían responder eso: la de parejas, con ${counts.partners} nombres, y la de personas del diario, con ${counts.people}. Dime cuál de las dos quieres contar.`,
         `Two lists could answer that: the partners list, with ${counts.partners} names, and the journal's people list, with ${counts.people}. Tell me which of the two you want counted.`,
       ));
+    }
+    /* Los campos de una clase: el esquema de la sesión se nombra,
+       porque qué trae una sesión también es inventario. */
+    if (has(q, "campos", "fields") && has(q, "sesion", "session")) {
+      return ans("L01", s(
+        "Una sesión trae: fecha, hora, persona, lugar, duración, posiciones, método, problemas, las valoraciones (intensidad, conexión, satisfacción, energía y la general), la nota, las palabras propias y la segunda voz cuando la pareja la deja.",
+        "A session carries: date, time, person, place, duration, positions, method, problems, the ratings (intensity, connection, satisfaction, energy and the overall), the note, the own words and the second voice when the partner leaves it.",
+      ));
+    }
+    /* Los seguidores activos: contar la clase por su estado de
+       encendido es inventario, no la lectura del ciclo de hoy. */
+    if (has(q, "seguidor", "seguidores", "tracker", "trackers") && has(q, "activo", "activos", "activa", "active", "apagado", "apagados", "off", "encendido", "encendidos")) {
+      const active = j.settings.cycles.filter((t) => t.enabled).length;
+      return ans("L01", s(
+        `Hay ${active} seguidores activos de ${counts.trackers} guardados.`,
+        `There are ${active} active trackers of ${counts.trackers} stored.`,
+      ));
+    }
+    /* La existencia de una clase: «¿hay alguna…?», «¿el diario
+       tiene…?» se contestan con su cifra, la misma frase del
+       conteo. Callarlas o mandarlas a la frontera era dejar la
+       pregunta más simple del diario sin respuesta. La forma con
+       cifra pedida («¿cuántas…?») no entra: es del conteo, y la
+       compuesta de dos clases tampoco. */
+    if ((has(q, "algun", "alguna", "any", "is there", "are there", "tiene", "does the journal have", "does it have") && !has(q, "cuant", "how many", "fase", "phase"))) {
+      const someone = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((x) => x.partnerName))].some((n) => nameIn(q, n));
+      if (!someone) {
+        type Ex = [string[], string, string, number];
+        const exClasses: Ex[] = [
+          [["sesion", "session"], "sesiones", "sessions", counts.sessions],
+          [["encuentro", "encounter"], "encuentros", "encounters", counts.encounters],
+          [["seguidor", "tracker"], "seguidores de ciclo", "cycle trackers", counts.trackers],
+          [["propuesta", "proposal"], "propuestas", "proposals", counts.proposals],
+          [["pareja", "partner"], "parejas", "partners", counts.partners],
+          [["prueba", "test"], "pruebas", "tests", counts.testEvents],
+          [["hijo", "hija", "child"], "hijos", "children", counts.children],
+          [["aniversario", "anniversary", "cumpleanos", "birthday"], "aniversarios", "anniversaries", counts.anniversaries],
+          [["archivada", "archived"], "personas archivadas", "archived people", counts.archived],
+          [["dias quietos", "quiet days", "quiet-day"], "marcas de días quietos", "quiet-day marks", counts.quiet],
+        ];
+        const matched = exClasses.filter(([words]) => has(q, ...words));
+        if (matched.length === 1) {
+          const [, esName, enName, n] = matched[0];
+          return ans("L01", s(`El diario trae ${n} ${esName}.`, `The journal holds ${n} ${enName}.`));
+        }
+      }
     }
     /* Conteos por clase. */
     type Cls = [string[], string, string, number];
@@ -570,8 +676,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       [["sesiones", "sessions"], "sesiones", "sessions", counts.sessions],
       [["encuentros", "encounters"], "encuentros", "encounters", counts.encounters],
       [["parejas", "partners"], "parejas", "partners", counts.partners],
-      [["lista de personas", "people list"], "personas de la lista", "people on the list", counts.people],
-      [["marcas de dias quietos", "quiet-day marks", "quiet marks", "marcas quietas"], "marcas de días quietos", "marks for quiet days", counts.quiet],
+      [["lista de personas", "people list", "registro de personas", "people register"], "personas de la lista", "people on the list", counts.people],
+      [["marcas de dias quietos", "quiet-day marks", "quiet marks", "marcas quietas", "dias quietos", "quiet days", "rangos de dias quietos", "quiet-day ranges", "rangos quietos", "quiet ranges"], "marcas de días quietos", "marks for quiet days", counts.quiet],
       [["se dijeron en total", "stated in total", "conteo dicho", "stated count"], "pruebas dichas", "stated tests", counts.testStated],
       [["pruebas", "tests", "pregnancy-test", "pregnancy test", "prueba de embarazo"], "eventos de pruebas", "test events", counts.testEvents],
       [["fechas elegidas", "chosen dates", "aniversarios", "anniversaries"], "aniversarios", "anniversaries", counts.anniversaries],
@@ -579,7 +685,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       [["archivadas", "archived"], "personas archivadas", "archived people", counts.archived],
       [["pendientes", "pending"], "propuestas pendientes", "pending proposals", counts.proposalsPending],
       [["propuestas", "proposals"], "propuestas", "proposals", counts.proposals],
-      [["marcas de borrado", "deletion markers"], "marcas de borrado", "markers of deletion", counts.deleted],
+      [["marcas de borrado", "deletion markers", "registros de borrado", "deletion records"], "marcas de borrado", "markers of deletion", counts.deleted],
     ];
     /* El conteo en voz de pareja de una clase que no existe en el
        diario («¿cuántos encuentros llevamos?» sin ninguno) presupone
@@ -820,6 +926,17 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
   if (!gate) return null;
   /* Un inventario compuesto que nombra varias clases es de L01. */
   if (has(q, "inventario", "inventory")) return null;
+  /* El conteo pelado de la clase (cuántos aniversarios, cuántos
+     cumpleaños, cuántos hijos hay) es inventario (L01): este
+     territorio lee las fechas, no cuenta su clase. La cesión vive
+     arriba, antes de los brazos de fecha, para que ninguna forma
+     de conteo caiga en la próxima fecha. */
+  if (has(q, "cuantas", "cuantos", "how many")
+    && has(q, "aniversario", "anniversary", "aniversarios", "anniversaries", "cumpleanos", "birthday", "birthdays", "hijos", "children")
+    && !has(q, "anos tiene", "anos cumple", "how old", "turns", "llevamos", "together", "edad", "age", "faltan", "days away", "days until", "cuando", "when", "hoy", "today", "semana", "week", "viene", "vienen", "proxima", "proximo", "next", "queda", "quedan", "left", "until", "restan", "resta", "remaining", "are reached", "are completed", "se completan", "se cumplen")
+    && !wordIn(q, "turn") && !wordIn(q, "turns") && !wordIn(q, "cumple") && !wordIn(q, "cumplen")
+    && !MONTHS_ES.some((m) => wordIn(q, m)) && !MONTHS_EN.some((m) => wordIn(q, m))
+    && !findDateIn(q, Number(today.slice(0, 4)))) return null;
   if (has(q, "sesion", "session") && !has(q, "historia", "story", "stories")) return null;
   /* Lo no guardado de estas fechas: la celebración, el regalo, el
      parentesco entre personas, lo que alguien sabe y los nacimientos
@@ -1074,7 +1191,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const st = j.settings;
   const F = "L18";
-  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana");
+  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "catalogo", "catalog", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana");
   if (!settingsWord) return null;
   /* El modo pareja es estado de L13, que ya corrió: aquí no se toca,
      ni siquiera su futuro. La pareja por defecto sí es de L18. */
@@ -1123,6 +1240,24 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
   ];
   const classesNamed = classes.filter((c) => has(q, ...c.words)).length;
   if (classesNamed >= 2 && has(q, "en total", "in total", "total")) return null;
+  /* Lo del catálogo que no se ha usado en ninguna sesión: el
+     catálogo menos lo usado, por clase. Es una lectura del
+     catálogo, no de las sesiones: las sesiones solo dicen qué
+     nombres ya aparecen en ellas. */
+  if (has(q, "no se ha usado", "no se haya usado", "sin usar", "nunca se uso", "no se uso", "unused", "not been used", "never used", "has not been used")) {
+    const usedSets = [
+      new Set(j.sessions.map((x) => fold(x.place))),
+      new Set(j.sessions.flatMap((x) => x.positions.map((p) => fold(p)))),
+      new Set(j.sessions.flatMap((x) => x.problems.map((p) => fold(p)))),
+    ];
+    for (let i = 0; i < classes.length; i += 1) {
+      const c = classes[i];
+      if (!has(q, ...c.words)) continue;
+      const unused = c.items.filter((it) => !usedSets[i].has(fold(it)));
+      if (!unused.length) return ans(F, s(`Todos tus ${c.esN} se han usado en alguna sesión.`, `All your ${c.enN} have been used in some session.`));
+      return ans(F, s(`Sin usar: ${unused.join(", ")} (de tus ${c.esN}).`, `Unused: ${unused.join(", ")} (of your ${c.enN}).`));
+    }
+  }
   for (const c of classes) {
     const named = c.items.find((it) => q.includes(fold(it)));
     if (named && has(q, "llamad", "called", "named")) {
@@ -1777,6 +1912,13 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     ));
   }
   if (!marks.length) {
+    /* Sin marcas, el conteo pelado de la clase sigue siendo
+       inventario (L01): esta puerta contesta la ausencia cuando
+       la pregunta lee las marcas (una fecha, una razón, hoy), no
+       cuando solo cuenta la clase. */
+    if (has(q, "cuantos", "cuantas", "how many")
+      && !has(q, "hoy", "today", "cubren", "cubre", "cover", "razon", "reason", "cuando", "when", "fecha", "date", "tramo", "stretch", "desde", "since", "ultima", "last")
+      && !findDateIn(q, Number(today.slice(0, 4)))) return null;
     return ans("L12", s("El diario no trae ninguna marca de días quietos.", "The journal carries no quiet-day mark: none is stored."));
   }
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
@@ -1886,8 +2028,12 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
      inventario (L01): este territorio lee las marcas, no las cuenta
      como clase. */
   if (monthIdx < 0 && (has(q, "cuantas marcas", "cuantos tramos") || (has(q, "how many") && has(q, "marks") && !has(q, "days", "dias")))) return null;
-  /* El total de días y la lista. */
-  if (has(q, "en total", "in total", "todos los dias", "all the days", "cuantos dias", "how many days")) {
+  /* El total de días y la lista. El total pide su forma de total
+     («en total», «cuántos días cubren»): el conteo pelado de la
+     clase («¿cuántos días quietos hay?») es inventario y ya cedió
+     arriba en su forma de marcas; aquí no se le contesta con la
+     suma de días, que es otra cifra. */
+  if (has(q, "en total", "in total", "todos los dias", "all the days") || (has(q, "cuantos dias", "how many days") && has(q, "cubren", "cubre", "cover", "covers", "suman", "suma", "add up"))) {
     const total = marks.reduce((acc, m) => acc + span(m), 0);
     return ans("L12", s(
       `Las marcas de días quietos cubren ${total} días en total, en ${marks.length} marcas.`,
@@ -2254,6 +2400,10 @@ function askCycleDayLog(q: string, raw: string, j: Journal, lang: Lang, today: s
     || (has(q, "anotado", "anotada", "noted", "nota", "note") && !!findDateIn(q, Number(today.slice(0, 4))));
   if (!logWord) return null;
   if (has(q, "sesion", "session", "encuentro", "encounter")) return null;
+  /* El registro de personas y el de borrado no son el registro
+     diario del ciclo: la palabra «registro» a secas no basta para
+     entrar, y esas preguntas siguen su camino al inventario. */
+  if (has(q, "registro", "registros", "records", "record") && has(q, "personas", "people", "borrado", "deletion") && !has(q, "ciclo", "cycle")) return null;
   /* Lo que la nota del día dice se cita en L16: aquí solo su existencia. */
   if (has(q, "dice", "says", "say", "cita", "quote") && has(q, "nota", "note")) return null;
   /* Contar seguidores con una propiedad es inventario (L01), no el
@@ -2537,7 +2687,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* Contar la clase de seguidores es inventario (L01), no lectura
      del ciclo: «¿cuántos seguidores hay?» no pregunta por una fase.
      Contar los inicios tampoco es de hoy: es medida o inventario. */
-  if (has(q, "seguidores", "trackers", "inicios", "starts") && has(q, "cuantos", "cuantas", "how many", " hay ", "are there", "is there")) return null;
+  if (has(q, "seguidor", "seguidores", "tracker", "trackers", "inicios", "starts") && has(q, "cuantos", "cuantas", "how many", " hay ", "are there", "is there", "hay algun", "hay alguna", "are all", "todos los", "all the") && !has(q, "fase", "phase", "hoy", "today", "periodo", "period", "fertil", "fertile", "ovul")) return null;
   /* La historia de los ciclos es de L09 y lo anotado día a día es de
      L10: este territorio cede en cuanto la pregunta los nombra. */
   if (has(q, "anteriores", "previous", "pasados", "past cycles", "historial", "history")) return null;
@@ -2872,9 +3022,12 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
     if (countIntent) return ans("L07", s(`Hay ${empty.length} encuentro${empty.length === 1 ? "" : "s"} sin ninguna sesión dentro.`, `There are ${empty.length} encounter${empty.length === 1 ? "" : "s"} with no session inside.`));
   }
-  if (has(q, "comentario", "comment") && countIntent) {
+  if (has(q, "comentario", "comment") && (countIntent || has(q, "algun", "any", "does any", "hay algun", "is there", "are there"))) {
     const n = encs.filter((e) => e.comment).length;
-    return ans("L07", s(`Hay ${n} encuentros con comentario guardado.`, `There are ${n} encounters with a saved comment.`));
+    if (countIntent) return ans("L07", s(`Hay ${n} encuentros con comentario guardado.`, `There are ${n} encounters with a saved comment.`));
+    return ans("L07", n
+      ? s(`Sí: hay ${n} encuentro${n === 1 ? "" : "s"} con comentario guardado.`, `Yes: there ${n === 1 ? "is" : "are"} ${n} encounter${n === 1 ? "" : "s"} with a saved comment.`)
+      : s("No: ningún encuentro trae comentario guardado.", "No: no encounter carries a saved comment."));
   }
   if (has(q, "problema", "problem") && countIntent) {
     const n = encs.filter((e) => e.problems.length).length;
@@ -4370,6 +4523,10 @@ function relDayMentions(q: string, today: string): { date: string; es: string; e
 type CmpScope = { name: string; phrase: string; phraseEn: string; list: Journal["sessions"]; window?: boolean };
 
 function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
+  /* El consejo no es una comparación: «¿debería anotar más
+     sesiones?» trae «más» pero no compara dos alcances; pide un
+     consejo, y el consejo cae en la frontera genérica. */
+  if (has(q, "deberia", "should i", "should we", "me conviene", "seria bueno", "would it be good", "is it a good idea")) return null;
   /* El compartir del modo pareja es de L13, no una comparación. */
   if (has(q, "modo pareja", "couple mode")) return null;
   /* Los problemas no se comparan por lugar aquí: su territorio es
