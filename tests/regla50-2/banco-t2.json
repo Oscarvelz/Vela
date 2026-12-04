@@ -1,0 +1,652 @@
+[
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "What person ended up archived in this journal?",
+  "es": "¿Qué persona quedó archivada en este diario?",
+  "factsEn": [
+   "Ana Archivada"
+  ],
+  "factsEs": [
+   "Ana Archivada"
+  ],
+  "family": "L01",
+  "n": 1,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Does the archived person add up in the statistics?",
+  "es": "¿La persona archivada suma en las estadísticas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 2,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is the archived person excluded from the statistics?",
+  "es": "¿La persona archivada está excluida de las estadísticas?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 3,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Can the archived person be seen in the history?",
+  "es": "¿La persona archivada se ve en el historial?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 4,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is the archived person still visible in the history?",
+  "es": "¿La persona archivada sigue visible en el historial?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 5,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Can this journal's archived person resurface?",
+  "es": "¿La persona archivada de este diario puede resurgir?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 6,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What name does my own person entry carry?",
+  "es": "¿Qué nombre trae mi propia entrada de persona?",
+  "factsEn": [
+   "Yo Inventado"
+  ],
+  "factsEs": [
+   "Yo Inventado"
+  ],
+  "family": "L13",
+  "n": 7,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does Rosa Ficticia have a stored person entry?",
+  "es": "¿Rosa Ficticia tiene entrada de persona guardada?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 8,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "When did the journal start being shared in couple mode?",
+  "es": "¿Cuándo empezó a compartirse el diario en modo pareja?",
+  "factsEn": [
+   "Oct"
+  ],
+  "factsEs": [
+   "oct"
+  ],
+  "family": "L13",
+  "n": 9,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "Does Rosa Ficticia have a person entry in this journal?",
+  "es": "¿Rosa Ficticia tiene entrada de persona en este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 10,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Is Ana Archivada still stored as a partner?",
+  "es": "¿Ana Archivada sigue guardada como pareja?",
+  "factsEn": [
+   "Ana Archivada"
+  ],
+  "factsEs": [
+   "Ana Archivada"
+  ],
+  "family": "L13",
+  "n": 11,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "S",
+  "en": "What display name does the journal carry?",
+  "es": "¿Qué nombre visible trae el diario?",
+  "factsEn": [
+   "Nombre Visible Falso"
+  ],
+  "factsEs": [
+   "Nombre Visible Falso"
+  ],
+  "family": "L18",
+  "n": 12,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Does Marta Inventada have her own person entry?",
+  "es": "¿Marta Inventada tiene su propia entrada de persona?",
+  "factsEn": [
+   "Marta Inventada"
+  ],
+  "factsEs": [
+   "Marta Inventada"
+  ],
+  "family": "L13",
+  "n": 13,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Z",
+  "en": "Is there anyone in the journal's archive?",
+  "es": "¿Hay alguien en el archivo del diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 14,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Who has a person entry in the journal?",
+  "es": "¿Quiénes tienen entrada de persona en el diario?",
+  "factsEn": [
+   "Yo Inventado",
+   "Marta Inventada"
+  ],
+  "factsEs": [
+   "Yo Inventado",
+   "Marta Inventada"
+  ],
+  "family": "L13",
+  "n": 15,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "Y",
+  "en": "Does this journal carry person entries?",
+  "es": "¿Este diario trae entradas de persona?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L13",
+  "n": 16,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Who is on the partners list but has no person entry?",
+  "es": "¿Quién está en la lista de parejas pero no tiene entrada de persona?",
+  "factsEn": [
+   "Rosa Ficticia",
+   "Ana Archivada"
+  ],
+  "factsEs": [
+   "Rosa Ficticia",
+   "Ana Archivada"
+  ],
+  "family": "L13",
+  "n": 17,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "On what date was Ana Archivada archived?",
+  "es": "¿En qué fecha quedó archivada Ana Archivada?",
+  "factsEn": [
+   "2023"
+  ],
+  "factsEs": [
+   "2023"
+  ],
+  "family": "L13",
+  "n": 18,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "C",
+  "en": "Who is on this journal's partners list?",
+  "es": "¿Quiénes están en la lista de parejas de este diario?",
+  "factsEn": [
+   "Rosa Ficticia",
+   "Marta Inventada",
+   "Lucía Inventada"
+  ],
+  "factsEs": [
+   "Rosa Ficticia",
+   "Marta Inventada",
+   "Lucía Inventada"
+  ],
+  "family": "L13",
+  "n": 19,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In what year does the next Invented Anniversary fall?",
+  "es": "¿En qué año cae el próximo Aniversario inventado?",
+  "factsEn": [
+   "2026"
+  ],
+  "factsEs": [
+   "2026"
+  ],
+  "family": "L15",
+  "n": 20,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many chosen dates are left this year?",
+  "es": "¿Cuántas fechas elegidas quedan este año?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L15",
+  "n": 21,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many days are left until Hijo Inventado's birthday?",
+  "es": "¿Cuántos días faltan para el cumpleaños de Hijo Inventado?",
+  "factsEn": [
+   "198"
+  ],
+  "factsEs": [
+   "198"
+  ],
+  "family": "L15",
+  "n": 22,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In what year was Hijo Inventado born?",
+  "es": "¿En qué año nació Hijo Inventado?",
+  "factsEn": [
+   "2020"
+  ],
+  "factsEs": [
+   "2020"
+  ],
+  "family": "L15",
+  "n": 23,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Has Hija Inventada already had her birthday this year?",
+  "es": "¿Hija Inventada ya cumplió años este año?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L15",
+  "n": 24,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What chosen dates are milestones?",
+  "es": "¿Qué fechas elegidas son hitos?",
+  "factsEn": [
+   "Aniversario inventado"
+  ],
+  "factsEs": [
+   "Aniversario inventado"
+  ],
+  "family": "L15",
+  "n": 25,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many chosen dates are linked to Marta Inventada?",
+  "es": "¿Cuántas fechas elegidas están ligadas a Marta Inventada?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L15",
+  "n": 26,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which is the next birthday among the children?",
+  "es": "¿Cuál es el próximo cumpleaños entre los hijos?",
+  "factsEn": [
+   "Hija Inventada"
+  ],
+  "factsEs": [
+   "Hija Inventada"
+  ],
+  "family": "L15",
+  "n": 27,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Is October 30 muted in the Stories?",
+  "es": "¿El 30 de octubre está silenciado en las Historias?",
+  "factsEn": [
+   "Oct"
+  ],
+  "factsEs": [
+   "oct"
+  ],
+  "family": "L15",
+  "n": 28,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "X",
+  "en": "Does this journal store any chosen date?",
+  "es": "¿Este diario guarda alguna fecha elegida?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L15",
+  "n": 29,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "What chosen dates are there in December?",
+  "es": "¿Qué fechas elegidas hay en diciembre?",
+  "factsEn": [
+   "Marta Inventada"
+  ],
+  "factsEs": [
+   "Marta Inventada"
+  ],
+  "family": "L15",
+  "n": 30,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Which chosen date comes first, the anniversary or Hija Inventada's birthday?",
+  "es": "¿Cuál fecha elegida viene primero, el aniversario o el cumpleaños de Hija Inventada?",
+  "factsEn": [
+   "Aniversario inventado"
+  ],
+  "factsEs": [
+   "Aniversario"
+  ],
+  "family": "L15",
+  "n": 31,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "In what month is Hijo Inventado's birthday?",
+  "es": "¿En qué mes cae el cumpleaños de Hijo Inventado?",
+  "factsEn": [
+   "Jun"
+  ],
+  "factsEs": [
+   "jun"
+  ],
+  "family": "L15",
+  "n": 32,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "How many children have their birthday stored?",
+  "es": "¿Cuántos hijos tienen su cumpleaños guardado?",
+  "factsEn": [
+   "2"
+  ],
+  "factsEs": [
+   "2"
+  ],
+  "family": "L01",
+  "n": 33,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "P",
+  "en": "Whose is the stored anniversary?",
+  "es": "¿De quién es el aniversario guardado?",
+  "factsEn": [
+   "Marta Inventada"
+  ],
+  "factsEs": [
+   "Marta Inventada"
+  ],
+  "family": "L15",
+  "n": 34,
+  "status": "answer"
+ },
+ {
+  "answerable": true,
+  "diary": "S",
+  "en": "Does this journal store anyone's chosen dates?",
+  "es": "¿Este diario guarda fechas elegidas de alguien?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L15",
+  "n": 35,
+  "status": "answer"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Will Ana Archivada have encounters again?",
+  "es": "¿Ana Archivada volverá a tener encuentros?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 36,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many people have been archived in total?",
+  "es": "¿Cuántas personas han estado archivadas en total?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 37,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Where was Hijo Inventado born?",
+  "es": "¿Dónde nació Hijo Inventado?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 38,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What is Marta Inventada's phone number?",
+  "es": "¿Cuál es el número de teléfono de Marta Inventada?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 39,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Can Ana Archivada see this journal?",
+  "es": "¿Ana Archivada puede ver este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 40,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "When did I meet Rosa Ficticia?",
+  "es": "¿Cuándo conocí a Rosa Ficticia?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 41,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How old do I turn on my next birthday?",
+  "es": "¿Cuántos años cumplo yo en mi próximo cumpleaños?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 42,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Where does Marta Inventada live?",
+  "es": "¿Dónde vive Marta Inventada?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 43,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How much will the anniversary celebration cost?",
+  "es": "¿Cuánto costará la celebración del aniversario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 44,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "How many readers does this journal have?",
+  "es": "¿Cuántas personas leen este diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 45,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "Z",
+  "en": "When is my partner's birthday?",
+  "es": "¿Cuándo es el cumpleaños de mi pareja?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 46,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "Does Rosa Ficticia want to leave the journal?",
+  "es": "¿Rosa Ficticia quiere salir del diario?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 47,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "In what year was Rosa Ficticia born?",
+  "es": "¿En qué año nació Rosa Ficticia?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 48,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "P",
+  "en": "What note did Ana Archivada leave in her entry?",
+  "es": "¿Qué nota dejó Ana Archivada en su entrada?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 49,
+  "status": "frontier"
+ },
+ {
+  "answerable": false,
+  "diary": "Y",
+  "en": "Who should I archive?",
+  "es": "¿A quién debería archivar?",
+  "factsEn": [],
+  "factsEs": [],
+  "family": "L20",
+  "n": 50,
+  "status": "frontier"
+ }
+]

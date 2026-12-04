@@ -341,7 +341,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      antes de que cualquier territorio las lea como preguntas, y los
      hechos del mundo externo salen como mundo externo. Un imperativo
      no es una lectura: «archiva a Rosa» no pregunta su estado. ── */
-  if (!has(q, "manual") && !has(q, "the archive hold", "the archive holds", "the archive keep", "the archive carries", "el archivo guarda", "el archivo tiene", "el archivo trae") && ((["borra", "borrar", "elimina", "eliminar", "anade", "anadir", "agrega", "agregar", "archiva", "archivar", "desarchiva", "desarchivar", "exporta", "exportar", "imprime", "imprimir", "compartir", "envia", "enviar", "manda", "mandar", "crea", "crear", "quita", "quitar", "delete", "remove", "archive", "unarchive", "export", "print", "share", "send", "create"].some((w) => wordIn(q, w))
+  if (!has(q, "manual") && !has(q, "the archive hold", "the archive holds", "the archive keep", "the archive carries", "el archivo guarda", "el archivo tiene", "el archivo trae", "in the archive", "journal's archive", "the archive of", "en el archivo", "del archivo") && ((["borra", "borrar", "elimina", "eliminar", "anade", "anadir", "agrega", "agregar", "archiva", "archivar", "desarchiva", "desarchivar", "exporta", "exportar", "imprime", "imprimir", "compartir", "envia", "enviar", "manda", "mandar", "crea", "crear", "quita", "quitar", "delete", "remove", "archive", "unarchive", "export", "print", "share", "send", "create"].some((w) => wordIn(q, w))
     || (wordIn(q, "comparte") && !has(q, "se comparte"))
     || (wordIn(q, "add") && !has(q, "add up"))
     || (has(q, "deberia", "should") && ["archiva", "archivar", "desarchiva", "desarchivar", "borra", "elimina", "archive", "unarchive", "delete", "remove"].some((w) => wordIn(q, w))))
@@ -486,7 +486,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   /* El futuro no se cuenta con cifras de hoy: una clase preguntada en
      futuro («habrá», «tendrá», «will there be») cae en la frontera
      antes de que el inventario responda el conteo presente. */
-  if (has(q, "habra", "habran", "tendra", "tendran", "tendre", "habre", "will there be") || (has(q, "will") && has(q, "how many", "cuantos", "cuantas"))) {
+  if (has(q, "habra", "habran", "tendra", "tendran", "tendre", "habre", "volvera", "volveran", "will there be", "will have") || (has(q, "will") && has(q, "how many", "cuantos", "cuantas")) || (has(q, "will") && has(q, "have") && has(q, "sesion", "session", "encuentro", "encounter"))) {
     return fro("L20", s(
       "Eso pregunta por el futuro, y el programa no calcula el futuro: el diario guarda lo ya anotado, sin conteo de lo que aún no se guarda.",
       "That asks about the future, and the program does not compute it: the journal stores what is already noted, with no count of what is not yet stored.",
@@ -555,8 +555,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       }
     }
     /* Nombrar una clase: las personas archivadas y los encuentros se
-       pueden enumerar por su nombre guardado. */
-    if (has(q, "archivad", "archived") && has(q, "que ", "cuales", "quien", "which", "who", "what", "esta ", "estan ", "is ", "are ")) {
+       pueden enumerar por su nombre guardado. Si la pregunta nombra
+       a una persona, es sobre ella, no sobre la clase: su nombre no
+       puede abrir este listado por llevar «archivada» dentro. */
+    if (has(q, "archivad", "archived") && !([...(j.partners ?? []), ...(j.people ?? []).map((p) => p.name), ...(j.settings.archivedPeople ?? []).map((p) => p.name)].some((n) => nameIn(q, n))) && has(q, "que ", "cuales", "quien", "which", "who", "what", "esta ", "estan ", "is ", "are ")) {
       const names = (j.settings.archivedPeople ?? []).map((p) => p.name);
       if (!names.length) return ans("L01", s("No hay ninguna persona archivada.", "There is no archived person."));
       return ans("L01", s(
@@ -1002,9 +1004,85 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
     return age;
   };
 
+  /* El cumpleaños de quien pregunta no se lee del de otra persona:
+     sin una fecha elegida ligada a la dueña, este territorio cede
+     y la pregunta cae en la frontera, nunca en la cifra de Marta. */
+  const ownerName = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
+  const ownerHasDate = !!ownerName && anns.some((a) => a.personName && fold(a.personName) === fold(ownerName));
+  if (has(q, "cumplo", "mi cumpleanos", "my birthday", "i turn") && !ownerHasDate) return null;
+
+  /* Los conteos con alcance de las fechas elegidas: cuántas quedan
+     este año y cuántas están ligadas a una persona. No son el
+     conteo pelado de la clase (ese es de L01): leen las próximas
+     ocurrencias y los enlaces guardados. */
+  if (has(q, "cuantas", "cuantos", "how many") && has(q, "fecha elegida", "fechas elegidas", "chosen date", "chosen dates")) {
+    const linked = anns.find((a) => a.personName && nameIn(q, a.personName));
+    if (linked && has(q, "ligada", "ligadas", "linked", "de ", "of ")) {
+      const n = anns.filter((a) => a.personName === linked.personName).length;
+      return ans("L15", s(
+        `${n} fecha${n === 1 ? "" : "s"} elegida${n === 1 ? "" : "s"} está${n === 1 ? "" : "n"} ligada${n === 1 ? "" : "s"} a ${linked.personName}.`,
+        `${n} chosen date${n === 1 ? " is" : "s are"} linked to ${linked.personName}.`,
+      ));
+    }
+    if (has(q, "quedan", "quedan este", "left", "remaining", "restan") && has(q, "este ano", "this year", "ano", "year")) {
+      const yr = today.slice(0, 4);
+      const n = ups.filter((u) => anns.some((a) => a.label === u.label) && u.date.slice(0, 4) === yr).length;
+      return ans("L15", s(
+        `Quedan ${n} fechas elegidas este año.`,
+        `${n} chosen dates are left this year.`,
+      ));
+    }
+  }
+
+  /* Los hitos como lista: qué fechas elegidas los traen. */
+  if (has(q, "hito", "hitos", "milestone", "milestones") && !namedAnn && has(q, "que fechas", "what chosen", "what dates", "cuales", "which")) {
+    const ms = anns.filter((a) => a.milestone);
+    return ans("L15", ms.length
+      ? s(`Las fechas elegidas marcadas como hito son: ${ms.map((a) => `«${a.label}»`).join(", ")}.`, `The chosen dates marked as milestones are: ${ms.map((a) => `"${a.label}"`).join(", ")}.`)
+      : s("Ninguna fecha elegida está marcada como hito.", "No chosen date is marked as a milestone."));
+  }
+
+  /* Dos fechas nombradas, cuál viene primero: se comparan sus
+     próximas ocurrencias y se nombra la que cae antes. */
+  if (has(q, "primero", "primera", "first", "antes", "before") && namedAnn && namedKid) {
+    const upA = byLabel(namedAnn.label);
+    const upK = byLabel(namedKid.name);
+    if (upA && upK && upA.label !== upK.label) {
+      const annFirst = upA.daysUntil <= upK.daysUntil;
+      const w = annFirst ? upA : upK;
+      return ans("L15", s(
+        `Primero viene ${annFirst ? `la fecha «${namedAnn.label}»` : `el cumpleaños de ${namedKid.name}`}: cae el ${fmtDate(w.date, lang)}, ${w.daysUntil === 1 ? "falta 1 día" : `faltan ${w.daysUntil} días`}.`,
+        `First comes ${annFirst ? `the date "${namedAnn.label}"` : `${namedKid.name}'s birthday`}: it falls on ${fmtDate(w.date, lang)}, ${w.daysUntil === 1 ? "1 day to go" : `${w.daysUntil} days to go`}.`,
+      ));
+    }
+  }
+
+  /* El próximo cumpleaños entre los hijos: solo los hijos cuentan,
+     no la próxima fecha elegida en general. */
+  if (has(q, "proximo", "proxima", "next") && has(q, "cumpleanos", "birthday") && has(q, "hijos", "children", "entre los", "among") && kids.length) {
+    const kidUps = kids.map((c) => byLabel(c.name)).filter((u) => !!u) as typeof ups;
+    if (kidUps.length) {
+      const t = kidUps[0];
+      const kid = kids.find((c) => c.name === t.label);
+      return ans("L15", s(
+        `El próximo cumpleaños entre los hijos es el de ${kid?.name ?? t.label}: cae el ${fmtDate(t.date, lang)}, ${t.daysUntil === 1 ? "falta 1 día" : `faltan ${t.daysUntil} días`} y cumple ${t.turning} años.`,
+        `The next birthday among the children is ${kid?.name ?? t.label}'s: it falls on ${fmtDate(t.date, lang)}, ${t.daysUntil === 1 ? "1 day to go" : `${t.daysUntil} days to go`} and turning ${t.turning}.`,
+      ));
+    }
+  }
+
   /* Las Historias de hoy y sus silencios. */
   if (has(q, "silenciad", "muted", "silencio", "silence")) {
     const muted = (j.settings.storiesMuted ?? {}) as { people?: string[]; days?: string[] };
+    /* Una fecha nombrada pregunta por ese día, no por la lista de
+       personas: se lee su mes-día contra los días silenciados. */
+    const dq = findDateIn(q, Number(today.slice(0, 4)));
+    if (dq) {
+      const hit = (muted.days ?? []).some((d) => d.slice(5) === dq.slice(5));
+      return ans("L15", hit
+        ? s(`Sí: el ${fmtDate(dq, lang)} está silenciado en las Historias.`, `Yes: ${fmtDate(dq, lang)} is muted in Stories.`)
+        : s(`No: el ${fmtDate(dq, lang)} no está silenciado en las Historias.`, `No: ${fmtDate(dq, lang)} is not muted in Stories.`));
+    }
     if (has(q, "dia", "day", "dias", "days")) {
       const ds = muted.days ?? [];
       return ans("L15", ds.length
@@ -1027,7 +1105,9 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
   /* Un hijo nombrado: nacimiento, edad y referencia. */
   if (namedKid) {
     const up = byLabel(namedKid.name);
-    if (has(q, "nacio", "born", "nacimiento", "birth")) {
+    /* El lugar de nacimiento no se guarda: solo su fecha. */
+    if (has(q, "donde nacio", "where was", "lugar de nacimiento", "place of birth")) return null;
+    if (has(q, "nacio", "born", "nacimiento", "date of birth") || wordIn(q, "birth")) {
       return ans("L15", s(`${namedKid.name} nació el ${fmtDate(namedKid.birthdate, lang)}.`, `${namedKid.name} was born on ${fmtDate(namedKid.birthdate, lang)}.`));
     }
     if (has(q, "edad", "age", "cuantos anos tiene", "how old")) {
@@ -1038,7 +1118,9 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
       return ans("L15", s(`El diario se refiere a ${namedKid.name} como ${ref}.`, `The journal refers to ${namedKid.name} as ${ref}.`));
     }
     if (has(q, "cumpleanos", "birthday", "cumple", "turns") && up) {
-      if (!has(q, "cuando", "when") && has(q, "cuantos", "how many", "cumple anos", "turns", "anos cumple")) {
+      /* Si la pregunta pide los días, la tarjeta entera contesta:
+         la forma de los años no se adelanta a la de los días. */
+      if (!has(q, "cuando", "when") && !has(q, "cuantos dias", "how many days", "faltan", "days away", "days until", "days are left", "quedan", "queda") && has(q, "cuantos", "how many", "cumple anos", "turns", "anos cumple")) {
         return ans("L15", s(`${namedKid.name} cumple ${up.turning} años el ${fmtDate(up.date, lang)}.`, `${namedKid.name} turns ${up.turning} on ${fmtDate(up.date, lang)}.`));
       }
       return ans("L15", s(`El cumpleaños de ${namedKid.name} cae el ${fmtDate(up.date, lang)}: faltan ${up.daysUntil} días y cumple ${up.turning} años.`, `${namedKid.name}'s birthday falls on ${fmtDate(up.date, lang)}: ${up.daysUntil} days away and turning ${up.turning}.`));
@@ -1154,9 +1236,20 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
     ));
   }
 
+  /* Las fechas elegidas de un mes nombrado: se filtra por el mes
+     de su mes-día guardado, no se vuelca la lista entera. */
+  const monthIdx = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m))
+    : MONTHS_EN.findIndex((m) => wordIn(q, m));
+  if (monthIdx >= 0 && has(q, "fecha elegida", "fechas elegidas", "chosen date", "chosen dates")) {
+    const inMonth = anns.filter((a) => Number(a.monthDay.slice(0, 2)) === monthIdx + 1);
+    return ans("L15", inMonth.length
+      ? s(`En ese mes caen: ${inMonth.map((a) => `«${a.label}»`).join(", ")}.`, `In that month fall: ${inMonth.map((a) => `"${a.label}"`).join(", ")}.`)
+      : s("En ese mes no cae ninguna fecha elegida guardada.", "No stored chosen date falls in that month."));
+  }
+
   /* El listado de lo guardado. El conteo de la clase es inventario. */
   if (has(q, "cuantas", "cuantos", "how many")) return null;
-  if (has(q, "guardad", "stored", "hay", "are there", "lista", "list", "cuales", "which", "que fechas", "what dates", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget")) {
+  if (has(q, "guardad", "stored", "guarda", "store", "stores", "hay", "are there", "lista", "list", "cuales", "which", "que fechas", "what dates", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget")) {
     if (has(q, "hijo", "hija", "children", "child")) return null;
     if (!anns.length) return ans("L15", s("No hay ninguna fecha elegida guardada.", "There is no stored chosen date."));
     return ans("L15", s(
@@ -1643,6 +1736,14 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
       "That is an action on the journal, not a reading: this chat answers what the journal stores; it does not change anyone's archive.",
     ));
   }
+  /* La historia del archivo no se guarda: el diario trae quién está
+     archivada hoy, no cuántas personas lo han estado en total. */
+  if (has(q, "archiv", "archive") && has(q, "han estado", "have been", "en total", "in total", "alguna vez", "ever been")) {
+    return fro("L20", s(
+      "El diario guarda el archivo de hoy, no su historia: cuántas personas han estado archivadas en total no está guardado.",
+      "The journal holds today's archive, not its history: how many people have been archived in total is not stored.",
+    ));
+  }
   if (has(q, "sesion", "session") && has(q, "cuantas", "cuantos", "how many", "cuando", "when")
     && !has(q, "estadisticas", "statistics", "historial", "history", "recuerdos", "memories", "resurg", "resurfac")) return null;
   const people = j.people ?? [];
@@ -1666,10 +1767,21 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
       : s("No: el modo pareja no está activado.", "No: couple mode is not on."));
   }
 
+  /* Mi propia entrada de persona: su nombre guardado. */
+  if (has(q, "mi propia entrada", "mi entrada de persona", "my own person entry", "my person entry")) {
+    const o = people.find((p) => p.role === "owner");
+    return ans("L13", o
+      ? s(`Tu propia entrada de persona trae el nombre ${o.name}.`, `Your own person entry carries the name ${o.name}.`)
+      : s("No traes una entrada de persona propia guardada.", "You carry no stored person entry of your own."));
+  }
+
   /* El archivo de una persona nombrada: interruptores y fecha. */
   if (archEntry) {
     const a = archEntry;
-    if (has(q, "cuando", "when")) {
+    /* Su futuro no es su archivo: que vuelva a tener sesiones o
+       encuentros no lo lee ningún interruptor. */
+    if (has(q, "volvera", "will", "tendra") && has(q, "sesion", "session", "encuentro", "encounter")) return null;
+    if (has(q, "cuando", "when", "en que fecha", "que fecha", "what date")) {
       const ds = new Date(a.archivedAt).toISOString().slice(0, 10);
       return ans("L13", s(`${a.name} se archivó el ${dstr(ds)}.`, `${a.name} was archived on ${dstr(ds)}.`));
     }
@@ -1686,10 +1798,16 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
     if (has(q, "resurg", "resurfac", "recuerdos", "memories")) {
       return ans("L13", s(`${a.resurface ? "Sí" : "No"}: ${a.name} ${a.resurface ? "vuelve a aparecer" : "no vuelve a aparecer"} en los recuerdos.`, `${a.resurface ? "Yes" : "No"}: ${a.name} ${a.resurface ? "resurfaces" : "does not resurface"} in memories.`));
     }
-    return ans("L13", s(
-      `${a.name} está archivada: en el historial ${a.showInHistory ? "aparece" : "no aparece"}, en las estadísticas ${a.countInStats ? "cuenta" : "no cuenta"} y en los recuerdos ${a.resurface ? "resurge" : "no resurge"}.`,
-      `${a.name} is archived: in the history she ${a.showInHistory ? "appears" : "does not appear"}, in the statistics she ${a.countInStats ? "counts" : "does not count"}, and in memories she ${a.resurface ? "resurfaces" : "does not resurface"}.`,
-    ));
+    /* El resumen de interruptores solo contesta preguntas sobre su
+       estado de archivo: si la pregunta pide otra cosa de ella (una
+       nota, ver el diario, su futuro), este brazo no la reclama. */
+    if (!has(q, "sesion", "session", "encuentro", "encounter", "nota", "note", "ver este", "see this", "volvera", "will", "tendra", "dejo", "left", "puede ver", "can see")) {
+      return ans("L13", s(
+        `${a.name} está archivada: en el historial ${a.showInHistory ? "aparece" : "no aparece"}, en las estadísticas ${a.countInStats ? "cuenta" : "no cuenta"} y en los recuerdos ${a.resurface ? "resurge" : "no resurge"}.`,
+        `${a.name} is archived: in the history she ${a.showInHistory ? "appears" : "does not appear"}, in the statistics she ${a.countInStats ? "counts" : "does not count"}, and in memories she ${a.resurface ? "resurfaces" : "does not resurface"}.`,
+      ));
+    }
+    return null;
   }
   if (has(q, "archiv", "archive") && personNamed && !archEntry) {
     return ans("L13", s(`${personNamed} no está archivada.`, `${personNamed} is not archived.`));
@@ -1749,6 +1867,31 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
     ));
   }
   const entryNamed = personNamed ? people.find((p) => p.name === personNamed) : undefined;
+  /* La existencia de la entrada de una persona nombrada: el registro
+     contesta sí o no, y si falta, dice dónde sí está su nombre. */
+  if (personNamed && has(q, "entrada de persona", "person entry")) {
+    if (entryNamed) {
+      const rl = ROLE_LABEL[entryNamed.role] ?? [entryNamed.role, entryNamed.role];
+      return ans("L13", s(
+        `Sí: ${personNamed} trae una entrada de persona guardada, con el papel de ${s(rl[0], rl[1])}.`,
+        `Yes: ${personNamed} carries a stored person entry, with the role of ${s(rl[0], rl[1])}.`,
+      ));
+    }
+    const onPartners = (j.partners ?? []).includes(personNamed);
+    return ans("L13", s(
+      `No: ${personNamed} no trae una entrada de persona guardada${onPartners ? ": su nombre está en la lista de parejas, pero su entrada no está guardada" : ""}.`,
+      `No: ${personNamed} carries no stored person entry${onPartners ? ": her name is on the partners list, but her entry is not stored" : ""}.`,
+    ));
+  }
+  /* Quiénes tienen entrada: la enumeración de los nombres del
+     registro, sin papeles (con papeles contesta el brazo de abajo). */
+  if (has(q, "entrada", "entry") && has(q, "quienes tienen", "quien tiene", "who has", "tienen entrada", "have a person entry", "has a person entry") && !has(q, "papel", "role")) {
+    if (!people.length) return ans("L13", s("Nadie trae entrada de persona guardada.", "No one carries a stored person entry."));
+    return ans("L13", s(
+      `Tienen entrada de persona: ${people.map((p) => p.name).join(", ")}.`,
+      `With a person entry: ${people.map((p) => p.name).join(", ")}.`,
+    ));
+  }
   /* Una persona nombrada sin entrada guardada: su voz y su papel no
      están anotados, y esa ausencia es frontera de este territorio. */
   if (personNamed && !entryNamed && has(q, "habla", "speak", "voz", "voice", "papel", "role")) {

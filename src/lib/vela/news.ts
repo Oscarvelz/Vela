@@ -49,6 +49,28 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.69",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor knows its people and its dates",
+      es: "El Asesor conoce a su gente y a sus fechas",
+    },
+    points: {
+      en: [
+        "Ask about the people register directly — who has a person entry, whether a named person has one, what name your own entry carries — and it answers from the register, where before it stayed silent.",
+        "Chosen dates answer with their scope: how many are left this year, how many are linked to a person, the next birthday among the children, the dates of a named month, and whether a given day is muted in Stories.",
+        "And it no longer borrows answers: not a person's future, not a note she never left, not where a child was born, and not your own birthday read from someone else's date.",
+      ],
+      es: [
+        "Pregunta por el registro de personas en directo — quiénes tienen entrada de persona, si una persona nombrada tiene la suya, qué nombre trae tu propia entrada — y responde desde el registro, donde antes callaba.",
+        "Las fechas elegidas responden con su alcance: cuántas quedan este año, cuántas están ligadas a una persona, el próximo cumpleaños entre los hijos, las fechas de un mes nombrado, y si un día dado está silenciado en las Historias.",
+        "Y ya no pide respuestas prestadas: ni el futuro de una persona, ni una nota que nunca dejó, ni dónde nació un hijo, ni tu propio cumpleaños leído de la fecha de otra persona.",
+      ],
+    },
+  },
+  {
     version: "2.2.68",
     date: "2026-12-04",
     level: "minor",
