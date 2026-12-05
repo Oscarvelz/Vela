@@ -100,6 +100,40 @@ guarda tal como se midieron.
 17. **«Veces» en inglés con mes nombrado** (sellado2-l03
     #11/en): L04 en la línea, L03 en canon.
 
+## La cacería mayor — la entrada (árbol alterno de la línea)
+
+La ola de la cacería mayor de la línea curó la entrada en su
+árbol alterno (acta en `~/workspace/vela-asesor-linea/caceria-2/`)
+y avisó a canon antes de la 2.2.80. En dos puntos las series
+fallan igual y no hay divergencia: la corrección de pareja
+manda sobre la primera nombrada, también con el primer nombre
+solo, y la pareja como sujeto con un tercero queda vetada sin
+verbo en primera persona. En cuatro puntos las casas fallan
+distinto, y quedan asentados aquí para la palabra de Oscar:
+
+18. **La dueña nombrada de la prueba** («A Carmen le salió
+    positiva la prueba»): en el árbol de la línea, la dueña en
+    dativo y el sujeto con nombre que gobierna el verbo matan
+    el evento. En canon, la frase sola no extrae nada, y dentro
+    de una entrada de la misma persona el hallazgo sale suyo y
+    con su resultado: la dueña nombrada se honra en vez de
+    matar el evento.
+19. **El lugar casa en el lector de lotes**: la línea nació
+    una burbuja «Home» (en casa, su casa, at home, at her
+    place) y corrigió dos expectativas de su banco con fallo
+    escrito; su sellado de la entrada lee 24/30 con las 6
+    caídas en ese único punto. En canon el catálogo de lugares
+    no trae «Home»: «en casa» entra solo como lugar propio de
+    la usuaria, y el lector no inventa valores fuera del
+    catálogo.
+20. **La nota en palabra** («nota cuatro»): la línea la lee
+    con la escala de la casa; en canon la forma numérica oye
+    el dígito («nota 4») y la palabra queda sin oír.
+21. **La repetición fechada** («ayer y antier también»): en
+    el árbol de la línea abre su propio borrador con la pareja
+    heredada; en canon queda una sola entrada en el primer
+    día y el segundo día no abre la suya.
+
 ## El sellado de L04
 
 `sellado2-l04.json` se corrió una sola vez, el 2026-12-04, por

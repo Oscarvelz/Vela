@@ -902,7 +902,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     ));
   }
 
-  const saysWord = has(q, "dice", "say", "says", "escribio", "wrote", "write", "cita", "quote", "texto", "text", "trae escrito", "written", "cuales fueron", "what were", "nota escrita", "nota guardada");
+  const saysWord = has(q, "dice", "say", "says", "escribio", "wrote", "write", "cita", "quote", "texto", "text", "trae escrito", "written", "cuales fueron", "what were", "nota escrita", "nota guardada", "anote");
   if (!saysWord) return null;
   /* Lo que se dijeron en voz alta no es texto: este lector cita
      lo escrito, y lo hablado lo declara la sesión (L02). */
@@ -919,10 +919,15 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       : fro("L16", s(`El encuentro «${enc.title}» no trae comentario guardado: no hay texto que citar.`, `The encounter "${enc.title}" carries no stored comment: there is no text to quote.`));
   }
 
-  /* El texto de una marca nombrada por su razón. */
-  if (has(q, "marca", "mark")) {
-    const mark = (j.quietDays ?? []).find((m) => (m.reason === "travel" && has(q, "viaje", "travel")) || (m.reason === "work" && has(q, "trabajo", "work")) || (m.reason === "custom" && m.custom && q.includes(fold(m.custom))));
-    if (mark) {
+  /* El texto de una marca nombrada por su razón o por su razón
+     propia: la palabra «marca» no hace falta cuando la pregunta
+     ya pide lo anotado y nombra la marca por su razón («¿qué
+     anoté en la visita familiar?», cacería 9). */
+  {
+    const mark = (j.quietDays ?? []).find((m) => (m.reason === "custom"
+      ? (m.custom && q.includes(fold(m.custom)))
+      : (QUIET_LABEL[m.reason] && (q.includes(fold(QUIET_LABEL[m.reason][0])) || q.includes(QUIET_LABEL[m.reason][1])))));
+    if (mark && (has(q, "marca", "mark") || has(q, "anote", "texto", "text", "dice", "says", "nota", "note"))) {
       return mark.themeText
         ? ans("L16", s(`El texto de la marca dice: ${quote(mark.themeText)}`, `The text of the mark says: ${quote(mark.themeText)}`))
         : fro("L16", s("Esa marca no trae texto guardado: no hay texto que citar.", "That mark carries no stored text: there is no text to quote."));
@@ -1555,8 +1560,12 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
   if (has(q, "cuantos capitulos", "how many chapters", "cuantos temas", "how many topics", "cuantos capitulos y temas")) {
     return ans(F, s(`El manual tiene ${MANUAL_CHAPTERS.length} capítulos y ${allTopics.length} temas.`, `The manual has ${MANUAL_CHAPTERS.length} chapters and ${allTopics.length} topics.`));
   }
-  /* El asunto: el primer tema cuyas palabras aparecen. */
-  const hit = TOPIC_SUBJECTS.find((t) => t.words.some((w) => q.includes(w)));
+  /* El asunto: el primer tema cuyas palabras aparecen, con
+     tolerancia de número en todo el índice: «la fase» en
+     singular nombra el tema de las fases, y negar su nota de
+     cálculo sin esa tolerancia era negar lo guardado desde la
+     casa equivocada (cacería 14). */
+  const hit = TOPIC_SUBJECTS.find((t) => t.words.some((w) => q.includes(w) || (w.length >= 5 && w.endsWith("s") && wordIn(q, w.slice(0, -1)))));
   const topic = hit ? allTopics.find((t) => t.id === hit.id) : undefined;
   /* La nota de cálculo, cuando el tema la trae. */
   if (has(q, "calcul", "formula")) {
@@ -2270,9 +2279,26 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
   const marks = [...(j.quietDays ?? [])].sort((a, b) => a.from.localeCompare(b.from));
   const dstr = (ds: string) => fmtDate(ds, lang);
   const span = (m: NonNullable<Journal["quietDays"]>[number]) => dayNum(m.to) - dayNum(m.from) + 1;
+  const dN = (n: number) => (lang === "es" ? `${n} día${n === 1 ? "" : "s"}` : `${n} day${n === 1 ? "" : "s"}`);
   const rlabel = (m: NonNullable<Journal["quietDays"]>[number]) => (m.reason === "custom" ? (m.custom ?? s("razón a medida", "custom reason")) : (QUIET_LABEL[m.reason] ? s(QUIET_LABEL[m.reason][0], QUIET_LABEL[m.reason][1]) : m.reason));
   const range = (m: NonNullable<Journal["quietDays"]>[number]) => s(`del ${dstr(m.from)} al ${dstr(m.to)}`, `from ${dstr(m.from)} to ${dstr(m.to)}`);
-  const card = (m: NonNullable<Journal["quietDays"]>[number]) => s(`${range(m)}, por ${rlabel(m)}: ${span(m)} días`, `${range(m)}, for ${rlabel(m)}: ${span(m)} days`);
+  const card = (m: NonNullable<Journal["quietDays"]>[number]) => s(`${range(m)}, por ${rlabel(m)}: ${dN(span(m))}`, `${range(m)}, for ${rlabel(m)}: ${dN(span(m))}`);
+  /* La ventana vaga de un tramo nombrado por su mes: el mes
+     entero, o su tercio (principios, mediados, fines), en la
+     última vuelta de ese mes que ya llegó. */
+  const vagueWindow = (qq: string): { from: string; to: string } | null => {
+    const MONTHS_EN_V = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+    const mIdx = MONTHS_ES.findIndex((mn, i) => wordIn(qq, mn) || wordIn(qq, MONTHS_EN_V[i]));
+    if (mIdx < 0) return null;
+    const year = Number(today.slice(0, 4)) - (mIdx + 1 > Number(today.slice(5, 7)) ? 1 : 0);
+    const mm = String(mIdx + 1).padStart(2, "0");
+    const lastDay = new Date(Date.UTC(year, mIdx + 1, 0)).getUTCDate();
+    let from = 1; let to = lastDay;
+    if (has(qq, "mediados", "mid-")) { from = 10; to = 20; }
+    else if (has(qq, "principios", "comienzos", "beginning of", "early")) { from = 1; to = 10; }
+    else if (has(qq, "fines de", "finales de", "end of", "late")) { from = 21; to = lastDay; }
+    return { from: `${year}-${mm}-${String(from).padStart(2, "0")}`, to: `${year}-${mm}-${String(to).padStart(2, "0")}` };
+  };
   if (stretchForm) {
     /* El juicio de alejarse, la cita futura y el consejo de verse más
        no se leen: son frontera de este territorio. */
@@ -2300,22 +2326,54 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const last = ss[0];
     const days = dayNum(today) - dayNum(last.date);
     const covering = marks.filter((m) => m.to >= last.date && m.from <= today);
+    const asc = [...allSorted].reverse();
+    let maxGap = 0;
+    let gapFrom = ""; let gapTo = "";
+    for (let i = 1; i < asc.length; i += 1) {
+      const g = dayNum(asc[i].date) - dayNum(asc[i - 1].date);
+      if (g > maxGap) { maxGap = g; gapFrom = asc[i - 1].date; gapTo = asc[i].date; }
+    }
+    /* «¿Cuál fue mi racha más larga sin vernos?»: la racha es el
+       hueco mayor entre sesiones seguidas, o el tramo abierto si
+       ya lo pasó. Contestarlo con el tramo abierto era sustituir
+       la medida nombrada por la fácil (cacería 9). */
+    if (!stretchPerson && (has(q, "racha", "streak") || (has(q, "cual", "which", "what") && has(q, "mas larga", "mas largo", "longest")))) {
+      return ans("L12", days > maxGap
+        ? s(`La racha más larga sin verse es la de ahora: llevan ${dN(days)} desde la sesión del ${dstr(last.date)}.`, `The longest streak without seeing each other is the current one: it has been ${dN(days)} since the session on ${dstr(last.date)}.`)
+        : s(`La racha más larga sin verse fue de ${dN(maxGap)}: entre la sesión del ${dstr(gapFrom)} y la del ${dstr(gapTo)}.`, `The longest streak without seeing each other ran ${dN(maxGap)}: between the session on ${dstr(gapFrom)} and the one on ${dstr(gapTo)}.`));
+    }
     /* «¿Esto es lo más que hemos estado sin vernos?»: el tramo abierto
        contra el hueco mayor entre sesiones seguidas. */
     if (!stretchPerson && has(q, "lo mas que", "the longest", "mas tiempo sin", "longest we have", "record")) {
-      const asc = [...allSorted].reverse();
-      let maxGap = 0;
-      for (let i = 1; i < asc.length; i += 1) maxGap = Math.max(maxGap, dayNum(asc[i].date) - dayNum(asc[i - 1].date));
       return ans("L12", s(
         days >= maxGap
-          ? `Sí: este tramo de ${days} días es el mayor sin verse; el hueco mayor entre sesiones seguidas era de ${maxGap} días.`
-          : `No: este tramo lleva ${days} días y el hueco mayor entre sesiones seguidas fue de ${maxGap} días.`,
+          ? `Sí: este tramo de ${dN(days)} es el mayor sin verse; el hueco mayor entre sesiones seguidas era de ${dN(maxGap)}.`
+          : `No: este tramo lleva ${dN(days)} y el hueco mayor entre sesiones seguidas fue de ${dN(maxGap)}.`,
         days >= maxGap
-          ? `Yes: this stretch of ${days} days is the longest without seeing each other; the largest gap between consecutive sessions was ${maxGap} days.`
-          : `No: this stretch runs ${days} days and the largest gap between consecutive sessions was ${maxGap} days.`,
+          ? `Yes: this stretch of ${dN(days)} is the longest without seeing each other; the largest gap between consecutive sessions was ${dN(maxGap)}.`
+          : `No: this stretch runs ${dN(days)} and the largest gap between consecutive sessions was ${dN(maxGap)}.`,
       ));
     }
     if (has(q, "explicacion", "explanation", "por que", "why", "explica", "explains", "la razon fue", "was the reason", "razon fue", "the reason was")) {
+      /* Un tramo nombrado por su fecha («a mediados de octubre»)
+         se juzga contra ese tramo, no contra el abierto: la
+         marca que lo cubre es la explicación guardada, y
+         negarla era negar lo guardado (cacería 9). */
+      const win = vagueWindow(q);
+      if (win) {
+        const hit = marks.filter((m) => m.from <= win.to && m.to >= win.from);
+        if (!hit.length) {
+          return fro("L12", s(
+            "El diario no guarda una explicación para ese tramo: ninguna marca de días quietos lo cubre, y la razón de un silencio no se inventa.",
+            "The journal stores no explanation for that stretch: no quiet-day mark covers it, and the reason for a silence is not invented.",
+          ));
+        }
+        const m = hit[hit.length - 1];
+        return ans("L12", s(
+          `Sí: ese tramo trae una marca que lo cubre: ${card(m)}.`,
+          `Yes: that stretch carries a mark that covers it: ${card(m)}.`,
+        ));
+      }
       if (!covering.length) {
         return fro("L12", s(
           "El diario no guarda una explicación para este tramo: ninguna marca de días quietos lo cubre, y la razón de un silencio no se inventa.",
@@ -2336,11 +2394,11 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
     return ans("L12", s(
       stretchPerson
-        ? `Llevan ${days} días sin ver a ${stretchPerson}: su última sesión fue el ${dstr(last.date)}${covering.length ? `, y el tramo trae una marca: ${card(covering[covering.length - 1])}` : ""}.`
-        : `Llevan ${days} días sin verse: la última sesión fue el ${dstr(last.date)}${covering.length ? `, y el tramo trae una marca: ${card(covering[covering.length - 1])}` : ""}.`,
+        ? `Llevan ${dN(days)} sin ver a ${stretchPerson}: su última sesión fue el ${dstr(last.date)}${covering.length ? `, y el tramo trae una marca: ${card(covering[covering.length - 1])}` : ""}.`
+        : `Llevan ${dN(days)} sin verse: la última sesión fue el ${dstr(last.date)}${covering.length ? `, y el tramo trae una marca: ${card(covering[covering.length - 1])}` : ""}.`,
       stretchPerson
-        ? `It has been ${days} days since you saw ${stretchPerson}: your last session was on ${dstr(last.date)}${covering.length ? `, and the stretch carries a mark: ${card(covering[covering.length - 1])}` : ""}.`
-        : `It has been ${days} days since you saw each other: the last session was on ${dstr(last.date)}${covering.length ? `, and the stretch carries a mark: ${card(covering[covering.length - 1])}` : ""}.`,
+        ? `It has been ${dN(days)} since you saw ${stretchPerson}: your last session was on ${dstr(last.date)}${covering.length ? `, and the stretch carries a mark: ${card(covering[covering.length - 1])}` : ""}.`
+        : `It has been ${dN(days)} since you saw each other: the last session was on ${dstr(last.date)}${covering.length ? `, and the stretch carries a mark: ${card(covering[covering.length - 1])}` : ""}.`,
     ));
   }
   if (!marks.length) {
@@ -2417,7 +2475,16 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
   }
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
-  const reasonAsked = Object.keys(QUIET_LABEL).find((id) => q.includes(fold(QUIET_LABEL[id][0])) || q.includes(QUIET_LABEL[id][1]) || (id === "work" && has(q, "del trabajo", "of work")));
+  /* La razón también se nombra en voz de la calle: enfermo por
+     salud, pelea por discusión, lejos por distancia (cacería 9). */
+  const REASON_ALIASES: Record<string, string[]> = {
+    health: ["enfermo", "enferma", "enfermedad", "sick", "illness"],
+    argued: ["pelea", "pelearon", "discutieron"],
+    distance: ["lejos", "away from"],
+    kids: ["ninos", "children"],
+    travel: ["viajando", "de viaje"],
+  };
+  const reasonAsked = Object.keys(QUIET_LABEL).find((id) => q.includes(fold(QUIET_LABEL[id][0])) || q.includes(QUIET_LABEL[id][1]) || (id === "work" && has(q, "del trabajo", "of work")) || (REASON_ALIASES[id] ?? []).some((a) => q.includes(a)));
   const customAsked = marks.find((m) => m.reason === "custom" && m.custom && q.includes(fold(m.custom)));
   /* Una fecha: si cae dentro de una marca. */
   if (dateAsked && !has(q, "marca de", "mark of")) {
@@ -2462,8 +2529,8 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const days = reasonMarks.reduce((acc, m) => acc + span(m), 0);
     if (has(q, "cuantos dias", "how many days", "cuantos", "cuantas", "how many")) {
       return ans("L12", s(
-        `La razón ${rl} trae ${reasonMarks.length} marca${reasonMarks.length === 1 ? "" : "s"} que cubre${reasonMarks.length === 1 ? "" : "n"} ${days} días en total.`,
-        `The reason ${rl} carries ${reasonMarks.length} mark${reasonMarks.length === 1 ? "" : "s"} covering ${days} days in total.`,
+        `La razón ${rl} trae ${reasonMarks.length} marca${reasonMarks.length === 1 ? "" : "s"} que cubre${reasonMarks.length === 1 ? "" : "n"} ${dN(days)} en total.`,
+        `The reason ${rl} carries ${reasonMarks.length} mark${reasonMarks.length === 1 ? "" : "s"} covering ${dN(days)} in total.`,
       ));
     }
     return ans("L12", s(
@@ -2476,8 +2543,8 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const lastM = marks[marks.length - 1];
     const days = dayNum(today) - dayNum(lastM.to);
     return ans("L12", s(
-      `Pasaron ${days} días desde que terminó la última marca (${card(lastM)}).`,
-      `${days} days have passed since the last mark ended (${card(lastM)}).`,
+      `Pasaron ${dN(days)} desde que terminó la última marca (${card(lastM)}).`,
+      `${dN(days)} have passed since the last mark ended (${card(lastM)}).`,
     ));
   }
   /* El empate en la duración mayor: dos tramos que duran lo más. */
@@ -2485,16 +2552,16 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const max = Math.max(...marks.map(span));
     const tops = marks.filter((m) => span(m) === max);
     return ans("L12", tops.length > 1
-      ? s(`Sí: hay ${tops.length} tramos con la misma duración mayor, ${max} días cada uno: ${tops.map((m) => `el ${range(m)}, por ${rlabel(m)}`).join(" y ")}.`, `Yes: there are ${tops.length} stretches with the same longest duration, ${max} days each: ${tops.map((m) => `the one ${range(m)}, for ${rlabel(m)}`).join(" and ")}.`)
-      : s(`No: un solo tramo trae la duración mayor, ${max} días: ${card(tops[0])}.`, `No: only one stretch carries the longest duration, ${max} days: ${card(tops[0])}.`));
+      ? s(`Sí: hay ${tops.length} tramos con la misma duración mayor, ${dN(max)} cada uno: ${tops.map((m) => `el ${range(m)}, por ${rlabel(m)}`).join(" y ")}.`, `Yes: there are ${tops.length} stretches with the same longest duration, ${dN(max)} each: ${tops.map((m) => `the one ${range(m)}, for ${rlabel(m)}`).join(" and ")}.`)
+      : s(`No: un solo tramo trae la duración mayor, ${dN(max)}: ${card(tops[0])}.`, `No: only one stretch carries the longest duration, ${dN(max)}: ${card(tops[0])}.`));
   }
   /* El tramo más corto. */
   if (has(q, "mas corta", "mas corto", "shortest")) {
     const min = Math.min(...marks.map(span));
     const bots = marks.filter((m) => span(m) === min);
     return ans("L12", s(
-      `La marca quieta más corta cubre ${min} días: ${bots.map(card).join("; ")}.`,
-      `The shortest quiet mark covers ${min} days: ${bots.map(card).join("; ")}.`,
+      `La marca quieta más corta cubre ${dN(min)}: ${bots.map(card).join("; ")}.`,
+      `The shortest quiet mark covers ${dN(min)}: ${bots.map(card).join("; ")}.`,
     ));
   }
   /* El tramo más largo, con su empate. */
@@ -2503,8 +2570,8 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const tops = marks.filter((m) => span(m) === max);
     if (tops.length > 1) {
       return ans("L12", s(
-        `Es un empate: ${tops.map((m) => `el tramo ${range(m)}, por ${rlabel(m)}`).join(" y ")} cubren ${max} días cada uno.`,
-        `It is a tie: the stretches ${tops.map((m) => `${range(m)}, for ${rlabel(m)}`).join(" and ")} cover ${max} days each.`,
+        `Es un empate: ${tops.map((m) => `el tramo ${range(m)}, por ${rlabel(m)}`).join(" y ")} cubren ${dN(max)} cada uno.`,
+        `It is a tie: the stretches ${tops.map((m) => `${range(m)}, for ${rlabel(m)}`).join(" and ")} cover ${dN(max)} each.`,
       ));
     }
     return ans("L12", s(`El tramo quieto marcado más largo es ${card(tops[0])}.`, `The longest marked quiet stretch is ${card(tops[0])}.`));
@@ -2540,8 +2607,8 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     if (has(q, "cuantos dias", "how many days", "dias", "days")) {
       const n = marks.reduce((acc, m) => acc + Math.max(0, Math.min(dayNum(m.to), dayNum(mStart) - 1) - dayNum(m.from) + 1), 0);
       return ans("L12", s(
-        `Antes de ${MONTHS[monthIdx]} hubo ${n} días quietos marcados.`,
-        `Before ${MONTHS_EN[monthIdx]} there were ${n} marked quiet days.`,
+        `Antes de ${MONTHS[monthIdx]} hubo ${dN(n)} quietos marcados.`,
+        `Before ${MONTHS_EN[monthIdx]} there were ${dN(n)} marked quiet.`,
       ));
     }
     const before = marks.filter((m) => m.from < mStart);
@@ -2596,8 +2663,8 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
   if (has(q, "en total", "in total", "todos los dias", "all the days") || (has(q, "cuantos dias", "how many days") && has(q, "cubren", "cubre", "cover", "covers", "suman", "suma", "add up"))) {
     const total = marks.reduce((acc, m) => acc + span(m), 0);
     return ans("L12", s(
-      `Las marcas de días quietos cubren ${total} días en total, en ${marks.length} marcas.`,
-      `The quiet-day marks cover ${total} days in total, in ${marks.length} marks.`,
+      `Las marcas de días quietos cubren ${dN(total)} en total, en ${marks.length} marcas.`,
+      `The quiet-day marks cover ${dN(total)} in total, in ${marks.length} marks.`,
     ));
   }
   if (has(q, "que marcas", "which marks", "what marks", "cuales", "lista", "list", "hay guardadas", "are stored", "van", "run")) {
@@ -3115,8 +3182,11 @@ function askCycleHistory(q: string, raw: string, j: Journal, lang: Lang, today: 
   /* La razón no trae nota: pedir el texto de esa nota no es pedir
      la razón, y este lector no lo responde. */
   if (has(q, "dice", "says", "say") && has(q, "nota", "note")) return null;
-  const signal = has(q, "duraron", "lasted", "how long did", "last", "anteriores", "previous", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "aprendiendo", "learning", "medidos", "measured", "patron", "pattern", "razon", "reason", "fines", "ends", "desde cuando", "how far back", "cambio", "changed", "change", "fuera de", "primer inicio", "first start");
-  if (!signal) return null;
+  const signal = has(q, "duraron", "lasted", "how long did", "last", "anteriores", "previous", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "aprendiendo", "learning", "medidos", "measured", "patron", "pattern", "razon", "reason", "fines", "ends", "desde cuando", "how far back", "cambio", "changed", "change", "fuera de", "primer inicio", "first start", "cuanto dura", "dura normalmente", "how long is", "how long does");
+  /* La nota de un inicio nombrado por su fecha también es señal:
+     el inicio vive en el seguidor que lo guarda, no en el elegido. */
+  const startNoteSignal = has(q, "inicio", "start") && has(q, "nota", "note") && !!findDateIn(q, Number(today.slice(0, 4)));
+  if (!signal && !startNoteSignal) return null;
   const { tracker, named } = pickTracker(j, q);
   if (named && !tracker) {
     return fro("L09", s(
@@ -3149,6 +3219,22 @@ function askCycleHistory(q: string, raw: string, j: Journal, lang: Lang, today: 
   const dstr = (ds: string) => fmtDate(ds, lang);
   /* La razón anotada en un inicio nombrado por su fecha. */
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
+  /* La nota de un inicio nombrado por su fecha: el inicio vive en
+     el seguidor que lo guarda, no en el elegido. Se busca en
+     todos y se contesta con su razón (su etiqueta), nombrando al
+     seguidor dueño. Leerlo solo en el elegido negaba lo guardado
+     en otro (cacería 3). */
+  if (dateAsked && has(q, "inicio", "start") && has(q, "nota", "note", "razon", "reason")) {
+    const holders = (j.settings.cycles ?? []).filter((c) => c.enabled && (c.starts ?? []).includes(dateAsked));
+    const holder = named ? holders.find((c) => c.partnerName === named || c.partnerLink === named) : holders[0];
+    if (holder) {
+      const hOwner = holder.partnerName || owner;
+      const r = (holder.reasons ?? {})[dateAsked];
+      if (!r) return ans("L09", s(`El inicio del ${dstr(dateAsked)} es del seguidor de ${hOwner} y no trae razón anotada.`, `The start of ${dstr(dateAsked)} belongs to the tracker of ${hOwner} and carries no noted reason.`));
+      const label = REASON_LABEL[r.id] ? s(REASON_LABEL[r.id][0], REASON_LABEL[r.id][1]) : r.id;
+      return ans("L09", s(`El inicio del ${dstr(dateAsked)} es del seguidor de ${hOwner} y trae anotada la razón: ${label}.`, `The start of ${dstr(dateAsked)} belongs to the tracker of ${hOwner} and carries the noted reason: ${label}.`));
+    }
+  }
   if (has(q, "razon", "reason") && dateAsked) {
     const r = (tracker.reasons ?? {})[dateAsked];
     if (!r) return ans("L09", s(`El inicio del ${dstr(dateAsked)} no trae razón anotada.`, `The start of ${dstr(dateAsked)} carries no noted reason.`));
@@ -3174,7 +3260,17 @@ function askCycleHistory(q: string, raw: string, j: Journal, lang: Lang, today: 
       `The ${longest ? "longest" : "shortest"} cycle of ${owner} lasted ${target} days: it started on ${dstr(row.start)}.`,
     ));
   }
-  if (has(q, "regular", "irregular", "aprendiendo", "learning")) {
+  if (has(q, "aprendiendo", "learning")) {
+    if (stats.regularity === "learning") {
+      return ans("L09", s(`El programa todavía lee el historial de ${owner} como aprendiendo: trae ${stats.gaps.length} ciclo${stats.gaps.length === 1 ? "" : "s"} medido${stats.gaps.length === 1 ? "" : "s"} y la casa pide 2 para juzgar la regularidad.`, `The program still reads the history of ${owner} as learning: it holds ${stats.gaps.length} measured cycle${stats.gaps.length === 1 ? "" : "s"} and the house asks for 2 to judge regularity.`));
+    }
+    return ans("L09", s(`No: el seguidor de ${owner} ya no está aprendiendo: el programa lee su historial como ${stats.regularity === "regular" ? "regular" : "irregular"}, con ${stats.gaps.length} ciclos medidos.`, `No: the tracker of ${owner} is no longer learning: the program reads her history as ${stats.regularity}, with ${stats.gaps.length} measured cycles.`));
+  }
+  if (has(q, "cuanto dura", "dura normalmente", "normalmente dura", "how long is", "how long does", "usual length") && !has(q, "periodo", "period", "duraron", "lasted", "anteriores", "previous", "durara", "will last", "proximo", "next", "actual", "current", "este ciclo", "this cycle")) {
+    if (!rows.length) return ans("L09", s(`El programa usa para ${owner} su duración usual guardada de ${tracker.cycleDays} días: todavía no trae ciclos medidos.`, `The program uses for ${owner} its stored usual length of ${tracker.cycleDays} days: it holds no measured cycles yet.`));
+    return ans("L09", s(`El ciclo de ${owner} dura normalmente ${stats.cycle} días: es el promedio de sus ${stats.gaps.length} ciclos medidos.`, `The cycle of ${owner} usually lasts ${stats.cycle} days: it is the average of her ${stats.gaps.length} measured cycles.`));
+  }
+  if (has(q, "regular", "irregular")) {
     if (stats.regularity === "learning") {
       return ans("L09", s(`El programa todavía lee el historial de ${owner} como aprendiendo: trae ${stats.gaps.length} ciclo${stats.gaps.length === 1 ? "" : "s"} medido${stats.gaps.length === 1 ? "" : "s"} y la casa pide 2 para juzgar la regularidad.`, `The program still reads the history of ${owner} as learning: it holds ${stats.gaps.length} measured cycle${stats.gaps.length === 1 ? "" : "s"} and the house asks for 2 to judge regularity.`));
     }
@@ -3254,7 +3350,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* La historia de los ciclos es de L09 y lo anotado día a día es de
      L10: este territorio cede en cuanto la pregunta los nombra. */
   if (has(q, "anteriores", "previous", "pasados", "past cycles", "historial", "history")) return null;
-  if (has(q, "duraron", "lasted", "how long did", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "medidos", "measured", "patron", "pattern")) return null;
+  if (has(q, "duraron", "lasted", "how long did", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "medidos", "measured", "patron", "pattern", "aprendiendo", "learning", "cuanto dura", "dura normalmente", "how long is", "how long does") && !has(q, "actual", "current", "este ciclo", "this cycle", "en curso", "running")) return null;
   if (has(q, "fines de periodo", "period ends", "fines anotados", "ends logged", "ends noted", "cambio", "changed", "change")) return null;
   if (has(q, "razon", "reason")) return null;
   /* El embarazo como tema es de L11: hoy solo retiene la pregunta por
@@ -3663,7 +3759,17 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
     return ans("L07", s(`El encuentro con más sesiones dentro es ${tops[0].title}: ${max} sesiones.`, `The encounter with the most sessions inside is ${tops[0].title}: ${max} sessions.`));
   }
-  if (has(q, "sin sesiones", "ninguna sesion", "no sessions", "no session", "hold no", "without sessions", "empty")) {
+  /* El encuentro que más duró, con su empate: la duración es el
+     tramo del calendario, la misma medida de su tarjeta. */
+  if (has(q, "duro mas", "mas duro", "longest", "lasted the longest", "mas largo")) {
+    const max = Math.max(...encs.map((e) => span(e)));
+    const tops = encs.filter((e) => span(e) === max);
+    if (tops.length > 1) {
+      return ans("L07", s(`Es un empate: ${tops.map((e) => e.title).join(" y ")} abarcan ${max} día${max === 1 ? "" : "s"} cada uno.`, `It is a tie: ${tops.map((e) => e.title).join(" and ")} span ${max} day${max === 1 ? "" : "s"} each.`));
+    }
+    return ans("L07", s(`El encuentro que más duró es ${tops[0].title}: abarca ${max} día${max === 1 ? "" : "s"} en el calendario (${range(tops[0])}).`, `The encounter that lasted the longest is ${tops[0].title}: it spans ${max} calendar day${max === 1 ? "" : "s"} (${range(tops[0])}).`));
+  }
+  if (has(q, "sin sesiones", "ninguna sesion", "no sessions", "no session", "hold no", "without sessions", "empty", "no tienen sesiones", "no traen sesiones", "have no sessions", "with no sessions", "no sessions inside")) {
     const empty = encs.filter((e) => !inside(e).length);
     if (listIntent) {
       return ans("L07", empty.length

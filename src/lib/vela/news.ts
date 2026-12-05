@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.81",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor now reads the cycle's usual length, the longest quiet streak and what each mark holds",
+      es: "El Asesor lee ya la duración usual del ciclo, la racha quieta más larga y lo que guarda cada marca",
+    },
+    points: {
+      en: [
+        "Asking how long her cycle usually lasts, or whether her tracker is still learning, used to bring today's cycle card, which holds neither. The start noted on another tracker was denied from the selected one, the Manual's calculation note was denied when the phase was named in the singular, the longest stretch without seeing each other was answered with the stretch still open, a mark covering a stretch named by its date went unheard, the days under a reason said in plain words were not counted, and the encounters with nothing inside were listed whole. Now each question is answered from the house that holds it: her usual length and her learning state from her own tracker, a start's note from whichever tracker stores it, the calculation note by its matter, the longest streak between sessions, the mark that covers the named stretch, the days counted under their reason, and only the empty encounters.",
+      ],
+      es: [
+        "Preguntar cuánto dura normalmente su ciclo, o si su seguidor está aprendiendo, traía la tarjeta del ciclo de hoy, que no guarda ni lo uno ni lo otro. La nota de un inicio guardado en otro seguidor se negaba desde el elegido, la nota de cálculo del Manual se negaba cuando la fase se nombraba en singular, la racha más larga sin verse se contestaba con el tramo aún abierto, la marca que cubre un tramo nombrado por su fecha no se oía, los días bajo una razón dicha en voz llana no se contaban, y los encuentros sin nada dentro se listaban enteros. Ahora cada pregunta se contesta desde la casa que lo guarda: su duración usual y su estado de aprendizaje desde su propio seguidor, la nota de un inicio desde el seguidor que lo guarde, la nota de cálculo por su asunto, la racha más larga entre sesiones, la marca que cubre el tramo nombrado, los días contados bajo su razón, y solo los encuentros vacíos.",
+      ],
+    },
+  },
+  {
     version: "2.2.80",
     date: "2026-12-04",
     level: "minor",
