@@ -372,6 +372,13 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
     }
   };
   rel(/\b(?:the )?day before yesterday\b|\bantier\b|\banteayer\b|\bantes de ayer\b|\bantier en la noche\b/g, () => -2);
+  /* «El otro día» nombra un día pasado sin decir cuál, y la
+     sesión que lo trae es real: sin ancla, la entrada moría
+     entera por falta de fecha dicha (cacería 2). Se asienta en
+     el escalón que la lengua le da — ni ayer, que tiene su
+     palabra, ni hoy — y la vista previa muestra el día para
+     que la mano lo confirme, como con toda fecha relativa. */
+  rel(/\bel otro dia\b|\bthe other day\b/g, () => -2);
   rel(/\byesterday\b|\blast night\b|\blate last night\b|\bayer\b|\banoche\b/g, () => -1);
   rel(/\btoday\b|\btonight\b|\bthis (?:morning|afternoon|evening)\b|\bearlier today\b|\bhoy\b|\besta (?:manana|tarde|noche|madrugada)\b/g, () => 0);
   rel(new RegExp(`\\b(${NUM_WORD_RE}) days? ago\\b|\\bhace (${NUM_WORD_RE}) dias?\\b`, "g"), (m) => {
@@ -960,7 +967,13 @@ function findNumericRatings(folded: string): Numeric[] {
     if (/\b(?:gave|gives|given|rated|le di|le doy)\s+(?:the\s+|a\s+|el\s+|la\s+)?(?:hotel|motel|resort|restaurant|room|place|bar|movie|film|concert|concierto|flight|vuelo|meal|comida)\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 26), m.index ?? 0))) continue;
     add(m.index ?? 0, (m.index ?? 0) + m[0].length, Number(m[1].replace(",", ".")), 5);
   }
-  for (const m of matches(/\b(?:rated?(?: it)?|rating|score|le doy|le di|un|a)\s+(10|[1-9])\b(?!\s*(?:\/|de|out|times|veces|min|hours?|horas?|am|pm|:|dias?|days?))/g, folded)) {
+  /* «Nota 5» es la forma llana española de decir la nota general,
+     y no la oía ninguna regla: el número dicho se perdía y la
+     tarjeta tomaba en su lugar la palabra de veredicto que
+     anduviera cerca («todo bien» puso un 3 donde el dictado dijo
+     5, y la sesión de al lado quedó en 0 con su 3 dicho —
+     cacería 13). «Calificación» corre la misma suerte. */
+  for (const m of matches(/\b(?:rated?(?: it)?|rating|score|nota|calificacion|le doy|le di|un|a)\s+(10|[1-9])\b(?!\s*(?:\/|de|out|times|veces|min|hours?|horas?|am|pm|:|dias?|days?))/g, folded)) {
     const start = m.index ?? 0;
     if (/^(?:un|a)\b/.test(m[0]) && !/(?:fue|estuvo|es|un|was|were|mejor dicho|i mean|digo|doy|di|give it|gave it|actually)\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && !/[,;:]\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && folded.slice(0, start).trim() !== "") continue;
     // A bare digit reads on the house scale when it fits it: the app
@@ -1430,7 +1443,25 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
   // A place the text only came FROM files no place at all: falling
   // back to it put the encounter at the office after "a rough day at
   // work" (RT-V2M M22). No scene named, no scene filed.
-  const placeHit = placeHits.find((h) => !cameFrom(h));
+  let placeHit = placeHits.find((h) => !cameFrom(h));
+  /* El lugar corregido en su propia cláusula («no fue en el
+     hotel, fue en casa»): la corrección reemplaza, no compite —
+     el lugar es el que la corrección afirma, leído desde su
+     cláusula, y si esa cláusula no nombra ningún lugar del
+     catálogo, el primer lugar queda borrado, no guardado
+     (cacería 13: la sesión quedó en el hotel que el dictado
+     mismo desdijo). */
+  const placeCorr = /\bno (?:fue|era|es|estuvo) en\s+(?:el\s+|la\s+|un\s+|una\s+)?/.exec(folded);
+  if (placeCorr) {
+    const restAt = placeCorr.index + placeCorr[0].length;
+    const affirm = /\b(?:fue|era|es) en\s+(?:el\s+|la\s+|un\s+|una\s+)?/.exec(folded.slice(restAt));
+    if (affirm) {
+      const at = restAt + (affirm.index ?? 0) + affirm[0].length;
+      placeHit = placeHits.find((h) => h.start >= at - 2 && h.start <= at + 24 && !cameFrom(h));
+    } else {
+      placeHit = undefined;
+    }
+  }
   const positions = unique(positive("position").map((h) => h.rule.value));
   let contraception = unique(positive("method").map((h) => h.rule.value));
   if (contraception.length > 1) contraception = contraception.filter((id) => id !== "none");
@@ -1506,7 +1537,19 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
   for (const n of numeric) if (n.dim !== "overall") levels[n.dim] = n.level;
 
   const pick = pickPartner(text, folded, ctx.partners ?? [], bubbleHits);
-  const partner = pick.best;
+  let partner = pick.best;
+  /* La pareja corregida entre frases («Estuve con Carmen ayer.
+     No, fue con Lucía»): la corrección manda con su último
+     veredicto y no compite por puntos con el nombre que
+     corrige — el lector de conteos ya juzga así sus
+     correcciones, y la pareja quedaba fuera de esa ley
+     (cacería 2). La última corrección del texto es la que vale. */
+  const partnerCorr = [...matches(/\b(?:no|mejor dicho|bueno|en realidad|digo|actually|no wait)\b[^.;]{0,24}?\b(?:fue|era|es|it was|was)\s+(?:con|with)\s+/g, folded)].pop();
+  if (partnerCorr) {
+    const from = partnerCorr.index ?? 0;
+    const named = findPartner(text.slice(from, from + 64), folded.slice(from, from + 64), ctx.partners ?? [], []);
+    if (named) partner = { start: from + named.start, end: from + named.end, name: named.name };
+  }
   // Solo is judged inside the marker's own clause: an absent partner
   // named in another clause ("solo, Ana was out of town"), a "we" from
   // a phone call, a "her" that owns a book — none of them were there
@@ -1885,6 +1928,32 @@ export function parseBatch(text: string, now = new Date(), ctx: BatchContext = {
         join(open);
         continue;
       }
+      /* Una corrección no abre su propio encuentro: la cláusula
+         que desdice un campo («no fue en el hotel, fue en casa»)
+         vuelve al encuentro que corrige — el de su fecha, aunque
+         el dictado ya vaya por otro — y el fragmento que trae el
+         objeto de una corrección abierta («No, fue» + «con
+         Lucía») se queda con ella en vez de partir por la pareja
+         nueva (cacerías 2 y 13). Los lectores de campos de ese
+         encuentro hacen el resto. */
+      const isCorrection = /\bno,?\s+(?:fue|era|es|estuvo)\b/.test(folded) || /\b(?:mejor dicho|en realidad)\b[^.;]{0,24}\b(?:fue|era|es)\b/.test(folded) ||
+        (/^\s*(?:no|bueno|digo|actually|no wait)\b/.test(folded) && /\b(?:fue|era|es|it was|was)\s+(?:con|with)\b/.test(folded));
+      if (isCorrection && anchor && anchor.date !== open.date) {
+        const target = [...drafts].reverse().find((d) => d.date === anchor.date);
+        if (target) {
+          join(target);
+          continue;
+        }
+      }
+      if (isCorrection && !anchor) {
+        join(open);
+        continue;
+      }
+      const corrPending = /(?:\bno|\bmejor dicho|\bbueno|\ben realidad|\bdigo)\s*,?\s*(?:fue|era|es)?\s*(?:con|with)?\s*$/.test(fold(open.parts[open.parts.length - 1] ?? ""));
+      if (corrPending) {
+        join(open);
+        continue;
+      }
       if (otherPartner(open)) {
         startNew(anchor?.date ?? open.date);
         continue;
@@ -1969,6 +2038,18 @@ export function parseBatch(text: string, now = new Date(), ctx: BatchContext = {
       const thirdVerb = /\b(?:estuvo|tuvo|fue|was with|hooked up)\b/.test(src);
       const ownVerb = /\b(?:estuve|estuvimos|fuimos|hice|hicimos|i was|we were|we had|i had)\b/.test(src);
       if (thirdSubject && thirdVerb && !ownVerb) return false;
+      /* El reporte sobre la pareja con un tercero es del mismo
+         veto: «Carmen estuvo con su ex ayer» guardaba una sesión
+         sin pareja, con fecha y hotel, porque el veto solo
+         miraba a los parientes nombrados y no a la pareja con
+         su propia tercera persona (cacería 2). Sin verbo propio
+         en primera persona, lo de la pareja con otro no entra. */
+      const partnerThird = (ctx.partners ?? []).some((p) => {
+        const full = fold(p).trim();
+        const first = full.split(/\s+/)[0];
+        return [full, first].some((n) => n && new RegExp(`\\b${escapeRe(n)}\\s+(?:estuvo|tuvo|estaba|salio|fue)\\b`).test(src));
+      }) && /\bcon su (?:ex|novio|novia|esposo|esposa|marido|pareja|amante)\b|\bcon otro\b|\bcon otra\b/.test(src);
+      if (partnerThird && !ownVerb) return false;
       // Problems alone are a day's weather, not an encounter: a line
       // carrying only how the day felt ("exhausted and stressed all
       // day", "terrible back pain all day") files no session

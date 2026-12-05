@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.80",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "In the batch entry, a correction now rules across sentences, and «nota 5» is heard",
+      es: "En la entrada por lote, la corrección manda ya entre frases, y «nota 5» se oye",
+    },
+    points: {
+      en: [
+        "Dictating a batch used to lose what the text corrected: «No, it was with Lucía» left the session with the first name, «it was not at the hotel, it was at home» never reached the session it corrected, a report about your partner with someone else filed a session of nobody's, «the other day» dropped a real session, and a plainly stated «rating 5» was heard by no rule, so a nearby verdict word scored the night instead. Now the correction replaces what it corrects, the third-party report files nothing, the other day files on its stated step, and the stated number is the session's number.",
+      ],
+      es: [
+        "Dictar un lote perdía lo que el texto corregía: «No, fue con Lucía» dejaba la sesión con el primer nombre, «no fue en el hotel, fue en casa» nunca llegaba a la sesión que corregía, el reporte sobre tu pareja con otra persona guardaba una sesión de nadie, «el otro día» tumbaba una sesión real, y un «nota 5» dicho sin rodeos no lo oía ninguna regla, así que una palabra de veredicto cercana puntuaba la noche en su lugar. Ahora la corrección reemplaza lo que corrige, el reporte de terceros no guarda nada, el otro día se asienta en su escalón, y el número dicho es el número de la sesión.",
+      ],
+    },
+  },
+  {
     version: "2.2.79",
     date: "2026-12-04",
     level: "minor",
