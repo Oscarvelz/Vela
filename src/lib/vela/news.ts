@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.83",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor now hears the everyday names of its readings: the voices, the texts, the settings and the Manual",
+      es: "El Asesor oye ya los nombres de cada día de sus lecturas: las voces, los textos, los ajustes y el Manual",
+    },
+    points: {
+      en: [
+        "Many readings existed only under their technical names and fell silent under their everyday ones. Now asking whether she enjoys it more reads the two voices' satisfaction, the dial where the voices are furthest apart answers, your usual rating and your average at a place answer, an archived person missing from the history is explained by her own switch, the worst session's frontier names the worst session, a word in the stored text is counted and located in the text itself, a person who wrote nothing is answered with that measured absence, a day's note is quoted instead of withheld, the first word of a note can be read, the week start answers yes or no, losing or changing your phone opens the Manual's backups topic, your custom places and problems answer to their everyday names, a positive test from any time is remembered, and of two children, the one whose birthday comes first is named with both dates.",
+      ],
+      es: [
+        "Muchas lecturas existían solo con su nombre técnico y callaban con su nombre de cada día. Ahora preguntar si ella disfruta más lee la satisfacción de las dos voces, el dial en que las voces están más lejos contesta, tu nota usual y tu promedio en un lugar contestan, la persona archivada que no sale en el historial se explica por su propio interruptor, la frontera de la peor sesión nombra a la peor sesión, una palabra del texto guardado se cuenta y se localiza en el texto mismo, la persona que no escribió nada se contesta con esa ausencia medida, la nota de un día se cita en vez de retenerse, la primera palabra de una nota se puede leer, el inicio de semana contesta sí o no, perder o cambiar el teléfono abre el tema de las copias del Manual, tus lugares y problemas propios contestan por su nombre de cada día, una prueba positiva de cualquier época se recuerda, y de dos hijos se nombra al que cumple primero, con las dos fechas.",
+      ],
+    },
+  },
+  {
     version: "2.2.82",
     date: "2026-12-05",
     level: "minor",
