@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.77",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A named stretch of time is counted as named, not widened",
+      es: "Un tramo de tiempo nombrado se cuenta como se nombra, sin ensancharlo",
+    },
+    points: {
+      en: [
+        "Asking how many sessions there were from the 10th to the 15th of a month used to answer with the whole month; «since November» stopped at the end of the month; and «two Sundays ago» counted every Sunday there ever was. Now each named window counts what it names: the range is the range, «since» runs to today, a weekday of some weeks ago is that single day, and a stretch between two months counts united.",
+      ],
+      es: [
+        "Preguntar cuántas sesiones hubo del 10 al 15 de un mes contestaba con el mes entero; «desde noviembre» se cortaba al fin del mes; y «hace dos domingos» contaba todos los domingos que ha habido. Ahora cada ventana nombrada cuenta lo que nombra: el rango es el rango, «desde» corre hasta hoy, un día de semana de hace unas semanas es ese día solo, y un tramo entre dos meses se cuenta unido.",
+      ],
+    },
+  },
+  {
     version: "2.2.76",
     date: "2026-12-04",
     level: "major",

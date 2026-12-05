@@ -24,27 +24,31 @@ function check(name: string, ok: boolean, detail = "") {
   else { breaks += 1; console.log(`BREAK ${name}${detail ? ` — ${detail}` : ""}`); }
 }
 
+/* The pinned values are a living series, like wave38's: each new
+ * note moves the stretch's upper bound. As of 2.2.77 the unseen
+ * stretch from 2.2.67 runs to 2.2.77 (a minor), behind the 2.2.76
+ * major card. */
 const from67 = announcementsFor("2.2.67", APP_VERSION);
 check("from the last major, the series is the new major card, then the minor stretch in one card",
-  from67.map((n: { version: string }) => n.version).join(",") === "2.2.76,2.2.68–2.2.75",
+  from67.map((n: { version: string }) => n.version).join(",") === "2.2.76,2.2.68–2.2.77",
   from67.map((n: { version: string }) => n.version).join(","));
 const summary = from67[from67.length - 1];
 check("the summary card carries one point per language, naming both bounds and the fold",
   summary.points.en.length === 1 && summary.points.es.length === 1 &&
-  summary.points.es[0].startsWith("De la 2.2.68 a la 2.2.75") && summary.points.en[0].startsWith("From 2.2.68 to 2.2.75") &&
+  summary.points.es[0].startsWith("De la 2.2.68 a la 2.2.77") && summary.points.en[0].startsWith("From 2.2.68 to 2.2.77") &&
   summary.points.es[0].includes("pliegue de Novedades") && summary.points.en[0].includes("What's new fold"));
 check("the summary is synthetic: no NEWS entry carries a range for a version",
   NEWS.every((n: { version: string }) => !n.version.includes("–")));
-check("with only the new major unseen, there is no summary card",
-  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.76");
-const single = announcementsFor("2.2.74", APP_VERSION);
+check("a major and a single minor unseen: the major's card, then the minor's own plain card",
+  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.76,2.2.77");
+const single = announcementsFor("2.2.76", APP_VERSION);
 check("a single unseen minor presents as its own plain card, in the single form",
-  single.length === 2 && single[1].version === "2.2.75" &&
-  single[1].points.es[0].startsWith("La versión 2.2.75 trajo una mejora pequeña"));
+  single.length === 1 && single[0].version === "2.2.77" &&
+  single[0].points.es[0].startsWith("La versión 2.2.77 trajo una mejora pequeña"));
 check("nothing unseen, no series",
   announcementsFor(APP_VERSION, APP_VERSION).length === 0);
-check("this wave's note is born major, as Oscar's orders are",
-  NEWS[0]?.version === APP_VERSION && NEWS[0]?.level === "major");
+check("the 2.2.76 note, the one that brought the cards, was born major, as Oscar's orders are",
+  NEWS.find((n: { version: string }) => n.version === "2.2.76")?.level === "major");
 
 console.log(`wave52-novedades-tarjetas: ${holds} holds, ${breaks} breaks`);
 if (breaks > 0) process.exit(1);

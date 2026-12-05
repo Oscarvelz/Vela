@@ -4257,7 +4257,23 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     let from: string | null = null;
     let to: string | null = null;
     let scopeLabel = "";
-    if (monthIdx >= 0) {
+    /* La ventana parcial nombrada manda sobre el mes entero
+       (clase A): el tramo entre dos meses es una ventana sola,
+       el rango de días dentro del mes es el rango, y «desde el
+       mes» cierra hoy, no al fin del mes. */
+    const span = monthSpan(q);
+    const range = monthIdx >= 0 ? dayRangeInMonth(q) : null;
+    if (span) {
+      if (span.m1 > tM) {
+        return fro("L04", s(
+          "Ese mes todavía no llega: el futuro no se cuenta, las sesiones se anotan cuando pasan.",
+          "That month has not come yet: the future is not counted, sessions are logged when they happen.",
+        ));
+      }
+      const w = monthSpanWindow(span, today);
+      from = w.from; to = w.to;
+      scopeLabel = s(` entre ${MONTHS_ES[span.m1 - 1]} y ${MONTHS_ES[span.m2 - 1]}`, ` between ${MONTHS_EN[span.m1 - 1]} and ${MONTHS_EN[span.m2 - 1]}`);
+    } else if (monthIdx >= 0) {
       const mi = (monthIdx % 12) + 1;
       if (mi > tM) {
         return fro("L04", s(
@@ -4265,9 +4281,21 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
           "That month has not come yet: the future is not counted, sessions are logged when they happen.",
         ));
       }
-      from = `${tY}-${String(mi).padStart(2, "0")}-01`;
-      to = mi === tM ? today : `${tY}-${String(mi).padStart(2, "0")}-${String(new Date(Date.UTC(tY, mi, 0)).getUTCDate()).padStart(2, "0")}`;
-      scopeLabel = s(` en ${MONTHS_ES[mi - 1]}`, ` in ${MONTHS_EN[mi - 1]}`);
+      const mm = String(mi).padStart(2, "0");
+      const lastDay = `${tY}-${mm}-${String(new Date(Date.UTC(tY, mi, 0)).getUTCDate()).padStart(2, "0")}`;
+      if (range) {
+        from = `${tY}-${mm}-${String(range.d1).padStart(2, "0")}`;
+        to = `${tY}-${mm}-${String(Math.min(range.d2, Number(lastDay.slice(8, 10)))).padStart(2, "0")}`;
+        scopeLabel = s(` del ${range.d1} al ${range.d2} de ${MONTHS_ES[mi - 1]}`, ` from ${MONTHS_EN[mi - 1]} ${range.d1} to ${range.d2}`);
+      } else if (has(q, `desde ${MONTHS_ES[mi - 1]}`, `since ${MONTHS_EN[mi - 1]}`)) {
+        from = `${tY}-${mm}-01`;
+        to = today;
+        scopeLabel = s(` desde ${MONTHS_ES[mi - 1]}`, ` since ${MONTHS_EN[mi - 1]}`);
+      } else {
+        from = `${tY}-${mm}-01`;
+        to = mi === tM ? today : lastDay;
+        scopeLabel = s(` en ${MONTHS_ES[mi - 1]}`, ` in ${MONTHS_EN[mi - 1]}`);
+      }
     } else if (has(q, "este mes", "this month")) {
       from = `${today.slice(0, 8)}01`; to = today;
       scopeLabel = s(" este mes", " this month");
@@ -4318,7 +4346,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     /* Lo vago pegado a un cambio («¿cambió algo últimamente?») es de
        las comparaciones: su frontera pide la medida y los alcances. */
     if (has(q, "cambio", "cambió", "ha cambiado", "change", "changed")) return null;
-    const expr = /(últimamente|ultimamente|hace poco|últimos días|ultimos dias|últimas semanas|ultimas semanas|últimos meses|ultimos meses|hace unos días|hace unos dias|hace pocos días|hace pocas semanas|a principios de [a-záéíóúñ]+|a fin de mes|a finales de [a-záéíóúñ]+|a mediados de [a-záéíóúñ]+|el fin de semana|fin de semana|entre semana|el otro día|otro día|un mes y medio|lately|recently|a short while ago|a while ago|a few days ago|a few months ago|few days ago|few months ago|last few days)/i.exec(raw)?.[1] ?? s("últimamente", "lately");
+    const expr = /(últimamente|ultimamente|hace poco|últimos días|ultimos dias|últimas semanas|ultimas semanas|últimos meses|ultimos meses|hace unos días|hace unos dias|hace pocos días|hace pocas semanas|a principios de [a-záéíóúñ]+|a fin de mes|a finales de [a-záéíóúñ]+|a mediados de [a-záéíóúñ]+|el fin de semana|fin de semana|este finde|finde|entre semana|el otro día|otro día|un mes y medio|lately|recently|this weekend|weekend|a short while ago|a while ago|a few days ago|a few months ago|few days ago|few months ago|last few days)/i.exec(raw)?.[1] ?? s("últimamente", "lately");
     return fro("L04", s(
       `«${expr}» no nombra una ventana exacta, y ninguna ventana se adivina: dime un día, una semana o un número de días y el conteo sale de lo guardado.`,
       `"${expr}" does not name an exact window, and no window is guessed: give me a day, a week or a number of days and the count comes from what is stored.`,
@@ -5151,6 +5179,48 @@ const numTok = (tok?: string): number | null => (tok == null ? null : /^\d+$/.te
 
 type RelWin = { kind: "win"; from: string; to: string; labelEs: string; labelEn: string } | { kind: "hour" | "vague" | "future" };
 
+/* ── La ventana parcial nombrada (cacería de la línea, clase A,
+ * 2026-12-04): un rango de días dentro de un mes, un «desde el
+ * mes» que cierra hoy y un tramo entre dos meses son ventanas
+ * propias: ningún lector las sustituye por el mes entero ni por
+ * la comparación de los dos meses. ── */
+
+/** El rango de días nombrado («del 10 al 15», «from the 10th to
+ * the 15th», «November 10 to 15»): los dos días, sin el mes, que
+ * cada lector resuelve contra el mes que la pregunta nombra. */
+function dayRangeInMonth(q: string): { d1: number; d2: number } | null {
+  const ok = (d1: number, d2: number) => (d1 >= 1 && d2 >= d1 && d2 <= 31 ? { d1, d2 } : null);
+  let m = /\bdel (\d{1,2}) al (\d{1,2})\b/.exec(q) ?? /\bentre el (\d{1,2}) y el (\d{1,2})\b/.exec(q);
+  if (m) return ok(Number(m[1]), Number(m[2]));
+  m = /\bthe (\d{1,2})(?:st|nd|rd|th)? (?:to|and) the (\d{1,2})(?:st|nd|rd|th)? of\b/.exec(q);
+  if (m) return ok(Number(m[1]), Number(m[2]));
+  m = /\b[a-z]+ (\d{1,2})(?:st|nd|rd|th)? (?:to|-) (\d{1,2})(?:st|nd|rd|th)?\b/.exec(q);
+  if (m) return ok(Number(m[1]), Number(m[2]));
+  return null;
+}
+
+/** El tramo entre dos meses («entre noviembre y diciembre»,
+ * «between November and December»): una ventana sola que une
+ * los dos meses, no una comparación entre ellos. */
+function monthSpan(q: string): { m1: number; m2: number } | null {
+  const es = /\bentre (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) y (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.exec(q);
+  if (es) { const m1 = MONTHS_ES.indexOf(es[1]) + 1; const m2 = MONTHS_ES.indexOf(es[2]) + 1; return m1 <= m2 ? { m1, m2 } : null; }
+  const en = /\bbetween (january|february|march|april|may|june|july|august|september|october|november|december) and (january|february|march|april|may|june|july|august|september|october|november|december)\b/.exec(q);
+  if (en) { const m1 = MONTHS_EN.indexOf(en[1]) + 1; const m2 = MONTHS_EN.indexOf(en[2]) + 1; return m1 <= m2 ? { m1, m2 } : null; }
+  return null;
+}
+
+/** La ventana de un tramo entre meses del año en curso: abre el
+ * primer día del primer mes y cierra hoy si el segundo mes es
+ * el corriente, o en su último día si ya pasó. */
+function monthSpanWindow(span: { m1: number; m2: number }, today: string): { from: string; to: string } {
+  const y = Number(today.slice(0, 4));
+  const tM = Number(today.slice(5, 7));
+  const from = `${y}-${String(span.m1).padStart(2, "0")}-01`;
+  const to = span.m2 === tM ? today : `${y}-${String(span.m2).padStart(2, "0")}-${String(new Date(Date.UTC(y, span.m2, 0)).getUTCDate()).padStart(2, "0")}`;
+  return { from, to };
+}
+
 function relativeWindow(q0: string, today: string, weekStart: Journal["settings"]["weekStart"]): RelWin | null {
   /* El dictado pega el número a la unidad («3años», «3year»): dentro
      de esta función la copia normalizada separa dígito y letra. */
@@ -5162,7 +5232,7 @@ function relativeWindow(q0: string, today: string, weekStart: Journal["settings"
   if (has(q, "ultimamente", "hace poco", "lately", "recently", "short while", "a while ago",
           "ultimos dias", "ultimas semanas", "ultimos meses", "last few days", "a few days", "few days ago", "a few months", "few months ago",
           "hace unos dias", "hace pocos dias", "hace unas semanas", "hace unos meses", "hace unos anos",
-          "a principios de", "a fin de mes", "a finales de", "a mediados de", "fin de semana", "weekend", "entre semana", "otro dia", "the other day", "y medio", "and a half",
+          "a principios de", "a fin de mes", "a finales de", "a mediados de", "fin de semana", "finde", "weekend", "entre semana", "otro dia", "the other day", "y medio", "and a half",
           "at the beginning of", "at the end of", "in the middle of")) return { kind: "vague" };
   if (has(q, "pasado manana", "day after tomorrow", "tomorrow", "semana que viene", "mes que viene", "next week", "next month", "next year", "after today", "from now", "despues de hoy") ||
       (has(q, "manana") && !has(q, "la manana", "una manana")) || /\ben \w+ (dias|semanas|meses|anos)\b/.test(q) || /\bin \w+ (days|weeks|months|years)\b/.test(q) ||
@@ -5202,6 +5272,22 @@ function relativeWindow(q0: string, today: string, weekStart: Journal["settings"
   const twd = parseDate(today).getDay();
   const lastWd = /\b(?:el|la) (lunes|martes|miercoles|jueves|viernes|sabado|domingo) pasad[oa]\b/.exec(q) ?? /\blast (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.exec(q);
   if (lastWd) { let diff = (twd - WD_IDX[lastWd[1]] + 7) % 7; if (diff === 0) diff = 7; const d = addDays(today, -diff); return day(d, `El ${lastWd[1]} pasado`, `Last ${lastWd[1][0].toUpperCase()}${lastWd[1].slice(1)}`); }
+  /* «Hace N <día de semana>»: el día con ese nombre de hace N
+     semanas («hace dos domingos» es el domingo de la semana
+     antepasada), no la clase de todos los domingos (clase A). */
+  const agoWdEs = /hace (\w+) (lunes|martes|miercoles|jueves|viernes|sabado|domingo)s?\b/.exec(q);
+  const agoWdEn = /(\w+) (mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays) ago/.exec(q);
+  const agoWd = agoWdEs ?? agoWdEn;
+  if (agoWd) {
+    const n = numTok(agoWd[1]);
+    const wdName = agoWdEn ? agoWd[2].replace(/s$/, "") : agoWd[2];
+    if (n && WD_IDX[wdName] != null) {
+      let diff = (twd - WD_IDX[wdName] + 7) % 7; if (diff === 0) diff = 7;
+      const d = addDays(today, -(diff + 7 * (n - 1)));
+      const cap = wdName[0].toUpperCase() + wdName.slice(1);
+      return day(d, n === 1 ? `El ${wdName} pasado` : `El ${wdName} de hace ${n} semanas`, n === 1 ? `Last ${cap}` : `The ${cap} of ${n} weeks ago`);
+    }
+  }
   /* El rango entre dos días de semana de la semana pasada («entre
      viernes y domingo de la semana pasada») es el tramo de esa
      semana del calendario entre los dos días nombrados. */
@@ -5574,8 +5660,11 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   if (has(q, "que las de", "que los de", "than the", "than those")) return null;
   /* «Más de una posición» es un umbral sobre una propiedad de la
      sesión, como «more than 40 minutes»: un filtro, no una
-     comparación entre dos alcances. */
-  if (isComparison(q, raw, j) && !has(q, "mas de una posicion", "more than one position", "mas de un problema", "more than one problem")) return null;
+     comparación entre dos alcances. Y el tramo entre dos meses
+     («entre noviembre y diciembre») es una ventana sola, no una
+     comparación: este lector lo cuenta unido (clase A). */
+  const spanSet = monthSpan(q);
+  if (isComparison(q, raw, j) && !spanSet && !has(q, "mas de una posicion", "more than one position", "mas de un problema", "more than one problem")) return null;
   /* Cualquier expresión de tiempo relativo resuelta (ventana, hora,
      vaguedad o futuro) es del tiempo: el conjunto cede a L04. */
   if (relativeWindow(q, today, j.settings.weekStart) != null) return null;
@@ -5675,7 +5764,26 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     /* Un mes que todavía no llega no se cuenta como cero medido: es
        futuro, y su frontera lo nombra (se cobra tras la intención). */
     if (y > tY || (y === tY && m > tM)) futureMonth = { m, y };
-    apply((x) => x.date.startsWith(`${y}-${String(m).padStart(2, "0")}`), `en ${MONTHS_ES[m - 1]}`, `in ${MONTHS_EN[m - 1]}`);
+    /* La ventana parcial nombrada manda sobre el mes entero
+       (clase A): el tramo entre dos meses se cuenta unido, el
+       rango de días dentro del mes es el rango, y «desde el mes»
+       cierra hoy, no al fin del mes. */
+    const rangeSet = dayRangeInMonth(q);
+    if (spanSet) {
+      const w = monthSpanWindow(spanSet, today);
+      apply((x) => x.date >= w.from && x.date <= w.to, `entre ${MONTHS_ES[spanSet.m1 - 1]} y ${MONTHS_ES[spanSet.m2 - 1]}`, `between ${MONTHS_EN[spanSet.m1 - 1]} and ${MONTHS_EN[spanSet.m2 - 1]}`);
+    } else if (rangeSet) {
+      const mm = String(m).padStart(2, "0");
+      const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const from = `${y}-${mm}-${String(rangeSet.d1).padStart(2, "0")}`;
+      const to = `${y}-${mm}-${String(Math.min(rangeSet.d2, dim)).padStart(2, "0")}`;
+      apply((x) => x.date >= from && x.date <= to, `del ${rangeSet.d1} al ${rangeSet.d2} de ${MONTHS_ES[m - 1]}`, `from ${MONTHS_EN[m - 1]} ${rangeSet.d1} to ${rangeSet.d2}`);
+    } else if (has(q, `desde ${MONTHS_ES[m - 1]}`, `since ${MONTHS_EN[m - 1]}`)) {
+      const from = `${y}-${String(m).padStart(2, "0")}-01`;
+      apply((x) => x.date >= from && x.date <= today, `desde ${MONTHS_ES[m - 1]}`, `since ${MONTHS_EN[m - 1]}`);
+    } else {
+      apply((x) => x.date.startsWith(`${y}-${String(m).padStart(2, "0")}`), `en ${MONTHS_ES[m - 1]}`, `in ${MONTHS_EN[m - 1]}`);
+    }
   } else if (year !== null) {
     const y = year;
     apply((x) => x.date.startsWith(`${y}-`), `en ${y}`, `in ${y}`);
