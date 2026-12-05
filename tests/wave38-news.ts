@@ -7,8 +7,8 @@
  *
  * Also pinned: the list reads newest first with whole bilingual
  * entries; every note's door names a real Manual topic; the
- * announcement series offers every unseen major note and no
- * minor one; the fold shows the ten recent plus any note not yet
+ * announcement series offers every unseen major note, then one
+ * summary card for the unseen minor stretch (2.2.76); the fold shows the ten recent plus any note not yet
  * seen; a fresh device (no watermark) reads as silence, never as
  * unseen; and the surfaces exist — the fold in Settings with its
  * dot, the About block at Settings' foot, the announcement
@@ -41,10 +41,12 @@ check("every entry is whole, bilingual, and its door names a real topic", whole)
 check("the list reads newest first, strictly", ordered);
 check("cmpVersion compares part by part", cmpVersion("2.2.54", "2.2.54") === 0 && cmpVersion("2.2.8", "2.2.19") === -1 && cmpVersion("2.10.0", "2.9.99") === 1);
 check("newsBetween respects both bounds", newsBetween("2.2.54", "2.2.61").map((n: { version: string }) => n.version).join(",") === "2.2.61,2.2.60" && newsBetween(APP_VERSION, APP_VERSION).length === 0);
-/* The series is a living list: each new MAJOR note joins it (2.2.67
- * joined in its wave, as 2.2.64 and 2.2.62 did in theirs). */
-check("the announcement series offers every unseen major note, and no minor ones",
-  announcementsFor("2.2.27", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.67,2.2.64,2.2.62,2.2.60,2.2.54" &&
+/* The series is a living list: each new MAJOR note joins it (2.2.76
+ * joined in its wave, as 2.2.67, 2.2.64 and 2.2.62 did in theirs),
+ * and since 2.2.76 the unseen minor stretch closes it as one
+ * summary card (wave52 pins its shape). */
+check("the announcement series offers every unseen major note, then the minor stretch in one card",
+  announcementsFor("2.2.27", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.76,2.2.67,2.2.64,2.2.62,2.2.60,2.2.54,2.2.33–2.2.75" &&
   announcementsFor(APP_VERSION, APP_VERSION).length === 0);
 check("the fold shows the recent notes, plus any note not yet seen",
   visibleNews(null).length === Math.min(NEWS_KEEP, NEWS.length) &&

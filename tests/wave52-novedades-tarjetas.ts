@@ -1,0 +1,50 @@
+/* WAVE52 — 2.2.76: What's new presents itself in cards (Oscar's
+ * order, 2026-12-04, in the house form registered for every app:
+ * what he asks for is born major and announces itself on open, and
+ * a stretch without majors presents itself once, summarized in a
+ * single point, «from X to Y»). Before this wave the minor notes
+ * never reached the open: they gathered in the Settings fold, and
+ * a user who never opened the fold never saw them.
+ *
+ * Pinned: the series is every unseen major (each its own card),
+ * then ONE summary card for the unseen minor stretch — synthetic,
+ * never stored in NEWS, its version field carrying the range, its
+ * single point naming the fold where each note keeps its text.
+ * A single unseen minor gets its own plain card. Nothing unseen,
+ * no series. The 2.2.76 note itself is born major, as Oscar's
+ * orders are. */
+process.on("unhandledRejection", () => undefined);
+const { NEWS, announcementsFor } = await import("../src/lib/vela/news");
+const { APP_VERSION } = await import("../src/lib/vela/version");
+
+let breaks = 0;
+let holds = 0;
+function check(name: string, ok: boolean, detail = "") {
+  if (ok) { holds += 1; console.log(`HOLD ${name}`); }
+  else { breaks += 1; console.log(`BREAK ${name}${detail ? ` — ${detail}` : ""}`); }
+}
+
+const from67 = announcementsFor("2.2.67", APP_VERSION);
+check("from the last major, the series is the new major card, then the minor stretch in one card",
+  from67.map((n: { version: string }) => n.version).join(",") === "2.2.76,2.2.68–2.2.75",
+  from67.map((n: { version: string }) => n.version).join(","));
+const summary = from67[from67.length - 1];
+check("the summary card carries one point per language, naming both bounds and the fold",
+  summary.points.en.length === 1 && summary.points.es.length === 1 &&
+  summary.points.es[0].startsWith("De la 2.2.68 a la 2.2.75") && summary.points.en[0].startsWith("From 2.2.68 to 2.2.75") &&
+  summary.points.es[0].includes("pliegue de Novedades") && summary.points.en[0].includes("What's new fold"));
+check("the summary is synthetic: no NEWS entry carries a range for a version",
+  NEWS.every((n: { version: string }) => !n.version.includes("–")));
+check("with only the new major unseen, there is no summary card",
+  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.76");
+const single = announcementsFor("2.2.74", APP_VERSION);
+check("a single unseen minor presents as its own plain card, in the single form",
+  single.length === 2 && single[1].version === "2.2.75" &&
+  single[1].points.es[0].startsWith("La versión 2.2.75 trajo una mejora pequeña"));
+check("nothing unseen, no series",
+  announcementsFor(APP_VERSION, APP_VERSION).length === 0);
+check("this wave's note is born major, as Oscar's orders are",
+  NEWS[0]?.version === APP_VERSION && NEWS[0]?.level === "major");
+
+console.log(`wave52-novedades-tarjetas: ${holds} holds, ${breaks} breaks`);
+if (breaks > 0) process.exit(1);
