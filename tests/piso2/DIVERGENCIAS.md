@@ -71,8 +71,13 @@ guarda tal como se midieron.
    #8): las formas con y sin artículo se reparten entre L07,
    L01 y L03 de manera distinta en cada casa.
 10. **El lugar guardado como «home» en los hechos en inglés**
-    (banco2-l03 #15/en, #17/en): el motor rinde el valor
-    guardado; los hechos de la línea esperan su forma.
+    (banco2-l03 #15/en, #17/en): el motor rendía el valor
+    guardado; los hechos de la línea esperaban su forma.
+    **CERRADA en la 2.2.79**: la cura de la clase I de la
+    cacería hizo correr el alias de la casa en los dos
+    sentidos en el lector de conjuntos — «home» en la
+    pregunta alcanza el «casa» guardado — y las dos piezas
+    pasaron a contar el alcance pedido; salieron del libro.
 11. **La lista de sesiones de un mes** (banco2-l03 #16;
     sellado2-l03 #3, la forma desnuda «¿Sesiones en
     noviembre?»): la línea la rescata como lectura de L03;

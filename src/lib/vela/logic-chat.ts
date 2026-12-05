@@ -4738,7 +4738,13 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   /* El encuentro como sujeto es de L07: la sesión más larga no
      responde a «el encuentro más largo». */
   if (has(q, "encuentro", "encounter")) return null;
-  const wantsSum = (has(q, "minutos", "minutes") && has(q, "suman", "suma", "total", "add up", "cuantos", "how many")) || has(q, "cuanto tiempo", "how much time", "tiempo he pasado", "time have i spent", "tiempo pasamos", "time we spend");
+  const wantsSum = (has(q, "minutos", "minutes") && has(q, "suman", "suma", "total", "add up", "cuantos", "how many")) || has(q, "cuanto tiempo", "how much time", "tiempo he pasado", "time have i spent", "tiempo pasamos", "time we spend")
+    /* La suma de la duración dicha sin la palabra minutos
+       («¿cuánto duran en total?», «the total duration»): la
+       medida nombrada es la duración y el total es la suma;
+       contestar el número de sesiones es sustituirla por el
+       conteo (cacería, clase I). */
+    || (has(q, "duran", "duracion", "duration", "lasted") && has(q, "en total", "in total", "total", "altogether", "suman", "add up"));
   const wantsAvg = has(q, "promedio", "average", "de media", "on average");
   const wantsExtreme = has(q, "mas larga", "longest", "mas corta", "shortest", "nota mas alta", "highest", "nota mas baja", "lowest", "mejor nota", "mejores notas", "best rating", "best ratings", "peor nota", "worst rating", "mejor sesion", "best session", "peor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day", "duracion maxima", "longest duration", "duracion minima", "shortest duration");
   const wantsMode = has(q, "mas frecuente", "most frequent", "most common", "se uso mas", "used the most", "usaron mas", "se repite mas", "mas se repite", "repeats the most", "se repiten", "se repite", "repeats", "repeat", "aparece mas", "appears the most", "aparecen", "tiene mas sesiones", "tiene mas", "has the most sessions", "has the most", "caen mas", "fall the most", "mas sesiones caen", "most sessions fall");
@@ -5514,8 +5520,14 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   const cmpWords = has(q, "compar", "frente a", "versus", " vs ", " que con ", " que en ", " que el ", " que la ", " que las ", " que los ", "than with", "than in", "than the", "diferencia", "difference", "cuanto mas", "how much more", "how many more", "how much higher", "mas alta que", "mas alto que", "mas sesiones que", "more sessions than", "mejor que", "better than", " o despues ", " or after ", " o antes ", " or before ", "como en", "as many as", "mas sesiones", "most sessions", "supero", "supera", "beat", "beats");
   const changeWords = has(q, "cambio", "cambió", "ha cambiado", "change", "changed", "has changed");
 
+  /* La medida de la comparación: la nombrada, y la que la forma
+     de experiencia trae dicha («me va mejor», «me fue mejor»):
+     cómo le va a uno en un alcance se mide por su nota general
+     promedio, no por cuántas sesiones cayeron en él — contarlas
+     es sustituir la medida por la fácil (cacería, clase I). */
+  const experienceForm = has(q, "me va mejor", "me fue mejor", "nos va mejor", "nos fue mejor", "me va peor", "me fue peor", "nos va peor", "nos fue peor", "went better", "goes better", "better for me", "better for us");
   const metric: "count" | "sum" | "avgDur" | "avgOverall" =
-    has(q, "nota", "rating") || has(q, "mejor", "better", "higher") && has(q, "nota", "rating")
+    has(q, "nota", "rating") || experienceForm
       ? "avgOverall"
       : has(q, "duracion promedio", "average duration", "duraron", "last longer", "lasted longer", "duraban")
         ? "avgDur"
@@ -5717,7 +5729,14 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      Contar las sesiones DE un encuentro sí es de este lector. */
   if (has(q, "cuantos encuentros", "cuantas encuentros", "how many encounters")) return null;
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  if (!has(q, "sesion", "session", "sesiones", "sessions")) return null;
+  /* Dos formas nombran a las sesiones sin decirlas (cacería,
+     clase I): el umbral de duración contado («¿cuántas pasaron
+     de 45 minutos?») y la mayoría de un alcance («¿la mayoría
+     fueron en casa?»). Sin esas dos puertas, la primera caía en
+     silencio y la segunda también. */
+  const durThrForm = /(pasaron de|pasaban de|superaron|duraron mas de|lasted more than|lasted over|went over|were over|more than|mas de|menos de|less than|fewer than|longer than|shorter than) (\d+) (minutos|minutes)/.test(q);
+  const majorityForm = has(q, "mayoria", "mayor parte", "majority", "most of them", "la mitad de", "half of them");
+  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm)) return null;
   if (has(q, "cuantos minutos", "how many minutes")) return null;
   /* El conteo del período en curso en voz de pareja («cuántas
      sesiones llevamos este mes») es la ventana del tiempo (L04),
@@ -5793,7 +5812,10 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      («en .»). Los lugares que filtran son los nombrados. */
   const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "");
   for (const p of places) {
-    if (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))) {
+    /* El alias de la casa corre en los dos sentidos: un diario
+       guardado en español nombra «casa» y la pregunta en inglés
+       dice «home», y al revés. */
+    if (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home"))) || (fold(p) === "casa" && (wordIn(q, "home") || has(q, "at home")))) {
       apply((x) => x.place === p, `en ${p}`, `at ${p}`);
     }
   }
@@ -5890,10 +5912,10 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       `with overall ${mode === "==" ? "" : mode === ">=" ? "of " : "of "}${n}${mode === ">=" ? " or more" : mode === "<=" ? " or less" : ""}`);
   }
   const dur = /(mas de|more than|menos de|less than|fewer than) (\d+) minutos|(\d+) minutes/.exec(q);
-  const durM = /(mas de|menos de) (\d+) minutos/.exec(q) ?? /(more than|less than|fewer than|longer than|shorter than) (\d+) minutes/.exec(q);
+  const durM = /(pasaron de|pasaban de|superaron|mas de|menos de) (\d+) minutos/.exec(q) ?? /(more than|less than|fewer than|longer than|shorter than|lasted more than|lasted over|went over|were over) (\d+) minutes/.exec(q);
   if (durM) {
     const n = Number(durM[2]);
-    const more = has(durM[1], "mas", "more", "longer");
+    const more = has(durM[1], "mas", "more", "longer", "pasaron", "pasaban", "superaron", "lasted", "went", "were over");
     apply((x) => (more ? x.durationMins > n : x.durationMins < n), `de ${more ? "más" : "menos"} de ${n} minutos`, `of ${more ? "more" : "less"} than ${n} minutes`);
   }
   void dur;
@@ -5966,6 +5988,16 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     }
   }
   if (!filtered) return null;
+  /* La mayoría de un alcance no trae intención de conteo: se
+     contesta aquí, antes de la puerta de la intención (clase I). */
+  if (majorityForm) {
+    const descM = (lang === "es" ? parts : partsEn).join(" ");
+    const total = j.sessions.length;
+    const n = set.length;
+    if (n * 2 > total) return ans("L03", s(`Sí: la mayoría fueron ${descM}: ${n} de ${total} sesiones.`, `Yes: most of them were ${descM}: ${n} of ${total} sessions.`));
+    if (n * 2 === total) return ans("L03", s(`No: fueron ${n} de ${total} sesiones ${descM}, exactamente la mitad: no es la mayoría.`, `No: ${n} of ${total} sessions were ${descM}, exactly half: not a majority.`));
+    return ans("L03", s(`No: solo ${n} de ${total} sesiones fueron ${descM}, menos de la mitad.`, `No: only ${n} of ${total} sessions were ${descM}, less than half.`));
+  }
   /* La forma desnuda de filtro («¿Sesiones de más de 40 minutos?») es
      un conteo: solo cuando el filtro es de duración o de nota y no hay
      una fecha con día que la vuelva una sesión concreta. */
@@ -5982,7 +6014,6 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       `The future is not in the journal: ${MONTHS_EN[futureMonth.m - 1]} ${futureMonth.y} has not arrived yet, so there is no stored count for that month.`,
     ));
   }
-
   const desc = (lang === "es" ? parts : partsEn).join(" ");
   const n = set.length;
   const sorted = [...set].sort((a, b) => a.date.localeCompare(b.date));

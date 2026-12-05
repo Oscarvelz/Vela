@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.79",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Comparisons measure what the question names: how it goes, the total minutes, the majority",
+      es: "Las comparaciones miden lo que la pregunta nombra: cómo va, los minutos totales, la mayoría",
+    },
+    points: {
+      en: [
+        "«Does it go better for me at home or at the hotel?» used to be answered with the session count, and «how long do they last in total?» with the number of sessions: the easy measure standing in for the named one. Now the experience form compares average ratings, the total sums the minutes (510 in a full journal, not 14 sessions), «how many lasted more than 45 minutes» counts what passed the threshold, and «were most of them at home?» answers its proportion, saying plainly when it is exactly half.",
+      ],
+      es: [
+        "«¿Me va mejor en casa o en el hotel?» se contestaba con el número de sesiones, y «¿cuánto duran en total?» con el número de sesiones: la medida fácil en el lugar de la nombrada. Ahora la forma de experiencia compara las notas promedio, el total suma los minutos (510 en un diario lleno, no 14 sesiones), «¿cuántas pasaron de 45 minutos?» cuenta las que pasaron el umbral, y «¿la mayoría fueron en casa?» contesta su proporción, diciendo sin rodeos cuando es exactamente la mitad.",
+      ],
+    },
+  },
+  {
     version: "2.2.78",
     date: "2026-12-04",
     level: "minor",

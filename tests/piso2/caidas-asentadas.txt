@@ -17,10 +17,8 @@ banco2-l03   CAE #9/es familia (esperado L03/answer, llegó L01/answer) :: ¿Cu�
 banco2-l03   CAE #9/en familia (esperado L03/answer, llegó L01/answer) :: How many sessions carry her voice?
 banco2-l03   CAE #14/es familia (esperado L03/answer, llegó L07/answer) :: ¿Cuántas sesiones hubo fuera de los encuentros?
 banco2-l03   CAE #14/en familia (esperado L03/answer, llegó L01/answer) :: How many sessions were there outside the encounters?
-banco2-l03   CAE #15/en hechos (esperado L03/answer, llegó L03/answer) :: How many sessions are there with Carmen at home?
 banco2-l03   CAE #16/es familia (esperado L03/answer, llegó L20/frontier) :: ¿Qué sesiones hubo en diciembre?
 banco2-l03   CAE #16/en familia (esperado L03/answer, llegó L20/frontier) :: Which sessions were there in December?
-banco2-l03   CAE #17/en hechos (esperado L03/answer, llegó L03/answer) :: How many sessions are there with Elena at home?
 banco2-l03   CAE #20/es familia (esperado L03/answer, llegó L02/answer) :: ¿Qué sesiones hubo con Elena?
 banco2-l03   CAE #20/en familia (esperado L03/answer, llegó L02/answer) :: Which sessions were there with Elena?
 banco2-l03   CAE #24/en familia (esperado L06/answer, llegó L01/answer) :: Are there more sessions at home or at a hotel?
