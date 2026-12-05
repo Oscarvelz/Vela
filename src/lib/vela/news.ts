@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.82",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Comparisons now keep the scope they name, and the two voices answer for their own highest rating",
+      es: "Las comparaciones guardan ya el alcance que nombran, y las dos voces contestan por su nota más alta",
+    },
+    points: {
+      en: [
+        "Asking who has more sessions at a hotel, naming two people, used to compare their whole journal totals, so the scope named in the question vanished and even the winner could come out wrong. And asking which of the two voices gives the highest rating was answered with the highest rating of the sessions, which is a different measure. Now a comparison between two sides keeps any single scope the question also names as the filter of both sides, and the highest rating of the two voices is read in the paired moments, voice by voice.",
+      ],
+      es: [
+        "Preguntar quién tiene más sesiones en un hotel, nombrando a dos personas, comparaba los totales enteros de su diario, así que el alcance nombrado en la pregunta se perdía y hasta el ganador podía salir al revés. Y preguntar cuál de las dos voces pone la nota más alta se contestaba con la nota más alta de las sesiones, que es otra medida. Ahora una comparación entre dos lados guarda cualquier alcance suelto que la pregunta también nombre como filtro de los dos lados, y la nota más alta de las dos voces se lee en los momentos pareados, voz por voz.",
+      ],
+    },
+  },
+  {
     version: "2.2.81",
     date: "2026-12-05",
     level: "minor",

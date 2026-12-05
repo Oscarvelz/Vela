@@ -1607,7 +1607,8 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     || (has(q, "lee", "read", "reads") && has(q, "pareja", "partner", "de nosotros", "of us", "peor", "worse", "mejor", "better"))
     || has(q, "que nota le das", "what grade do you give", "manera de leer", "way she reads")
     || has(q, "su voz", "her voice", "cuenta menos", "counts less", "cuenta mas", "counts more")
-    || (has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall", "mas alto", "higher", "mas bajo", "lower", "igual", "the same"));
+    || (has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall", "mas alto", "higher", "mas bajo", "lower", "igual", "the same"))
+    || (has(q, "de los dos", "de las dos", "of the two") && has(q, "nota", "rating") && has(q, "pone", "puso", "gives", "gave", "puts", "mas alta", "highest"));
   if (!voiceWord) return null;
   /* El futuro de sus notas no es una lectura guardada. */
   if (has(q, "pondra", "pondran", "will give", "will she", "will he give", "dara notas", "proxima vez", "next time", "activara", "will turn", "turn itself", "se activara", "coincidiran", "next moment", "proximo momento", "seguira", "seguiran", "will keep") || (has(q, "will") && has(q, "agree", "coincid"))) return null;
@@ -1896,6 +1897,23 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
       `La ${dl(k)} más ${low ? "baja" : "alta"} que puso ${hersSide ? "ella" : "yo"} es ${v}.`,
       `The ${low ? "lowest" : "highest"} ${dl(k)} ${hersSide ? "she gave" : "I gave"} is ${v}.`,
     ));
+  }
+  /* Las dos voces frente a frente en su extremo: la nota general
+     más alta que puso cada una en los momentos pareados. Se leen
+     las dos cifras, como la distribución que son, no como una
+     competencia (residuo de la clase I). */
+  if (!has(q, "media", "average") && has(q, "de los dos", "de las dos", "of the two") && has(q, "nota", "rating") && has(q, "mas alta", "highest", "pone", "puso", "gives", "gave", "puts") && pairedList.length) {
+    const mine = Math.max(...pairedList.map((x) => hisOf(x, "overall")));
+    const hers = Math.max(...pairedList.map((x) => hersOf(x, "overall")));
+    if (mine === hers) {
+      return ans("L14", s(
+        `En los ${pairedList.length} momentos pareados, las dos voces llegan igual de alto en la nota general: la más alta que puse es ${mine} y la más alta que puso ella también es ${hers}.`,
+        `Across the ${pairedList.length} paired moments, both voices reach just as high on the overall rating: the highest I gave is ${mine} and the highest she gave is also ${hers}.`,
+      ));
+    }
+    return ans("L14", mine > hers
+      ? s(`En los momentos pareados, la nota general más alta la puse yo: ${mine}; la más alta de ella es ${hers}.`, `Across the paired moments, the highest overall rating is mine: ${mine}; her highest is ${hers}.`)
+      : s(`En los momentos pareados, la nota general más alta la puso ella: ${hers}; la más alta mía es ${mine}.`, `Across the paired moments, the highest overall rating is hers: ${hers}; my highest is ${mine}.`));
   }
   /* La media de un dial dentro de un mes nombrado. */
   if (monthIdxV >= 0 && dialKey && has(q, "media", "average")) {
@@ -4826,6 +4844,11 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   if (has(q, "quieto", "quiet", "marca", "mark") && !has(q, "sesion", "session")) return null;
   /* Las medias de las dos voces son la lectura de L14. */
   if (has(q, "dos voces", "two voices", "segunda voz", "second voice", "paired")) return null;
+  /* Las dos voces frente a frente («¿quién pone la nota más alta
+     de los dos?») también son de L14: la nota más alta de las
+     sesiones no es la nota más alta de las voces (residuo de la
+     clase I). */
+  if (has(q, "de los dos", "de las dos", "of the two") && has(q, "nota", "rating") && has(q, "pone", "puso", "gives", "gave", "puts")) return null;
   /* El texto más largo es del texto (L16): «la más larga» de un
      texto no es la sesión más larga. */
   if (has(q, "texto", "text") && has(q, "largo", "longest", "mas largo")) return null;
@@ -5719,9 +5742,10 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   };
 
   let scopes: CmpScope[] = [];
+  let primaryKind = "";
   for (const kind of ["person", "place", "relweek", "month", "method", "problem", "phase", "relday"]) {
     const got = scopesOf(kind);
-    if (got.length >= 2) { scopes = got.slice(0, 2); break; }
+    if (got.length >= 2) { scopes = got.slice(0, 2); primaryKind = kind; break; }
     if (got.length === 1 && !scopes.length) scopes = got;
   }
   /* Corte: antes de una fecha contra desde esa fecha. */
@@ -5764,6 +5788,27 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   }
 
   const [a, b] = scopes;
+  /* El alcance cruzado: cuando la pregunta nombra además UN
+     alcance de otro tipo («¿quién tiene más sesiones en hotel,
+     Carmen o Lucía?»), ese alcance no es un lado: es el filtro
+     de los dos lados, y su frase se suma a la de cada lado.
+     Contar los totales del diario era sustituir el alcance
+     nombrado por el fácil (residuo de la clase I). */
+  if (primaryKind) {
+    for (const kind of ["person", "place", "month", "method", "problem", "phase"]) {
+      if (kind === primaryKind) continue;
+      const got = scopesOf(kind);
+      if (got.length === 1) {
+        const f = got[0];
+        const inF = new Set(f.list.map((x) => x.id));
+        a.list = a.list.filter((x) => inF.has(x.id));
+        b.list = b.list.filter((x) => inF.has(x.id));
+        a.phrase = `${a.phrase} ${f.phrase}`; a.phraseEn = `${a.phraseEn} ${f.phraseEn}`;
+        b.phrase = `${b.phrase} ${f.phrase}`; b.phraseEn = `${b.phraseEn} ${f.phraseEn}`;
+        break;
+      }
+    }
+  }
   /* Un lado sin ninguna sesión no se compara: la diferencia contra la
      nada no es una diferencia medida, y la frontera lo nombra. La
      excepción son las ventanas (semanas, meses, cortes): la ventana
