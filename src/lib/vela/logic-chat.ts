@@ -3832,6 +3832,30 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
   return null;
 }
 
+/** El día desnudo, sin mes («la del 22», «algo el 22», «on the
+ * 22nd»): la sesión se nombra por su día, y el día señala la
+ * última fecha guardada con ese número; sin ninguna, el día del
+ * calendario más reciente con ese número (cacería, clase J). */
+function bareDayDate(q: string, j: Journal, today: string): string | null {
+  const m = /\bla del (\d{1,2})\b/.exec(q)
+    ?? /\bel (\d{1,2})\?\s*$/.exec(q)
+    ?? /\bel (\d{1,2})\s+$/.exec(q)
+    ?? /\bon the (\d{1,2})(?:st|nd|rd|th)?\b/.exec(q)
+    ?? /\bthe (\d{1,2})(?:st|nd|rd|th)?\?\s*$/.exec(q);
+  if (!m) return null;
+  const d = Number(m[1]);
+  if (d < 1 || d > 31) return null;
+  const dates = [...new Set(j.sessions.map((v) => v.date))].filter((ds) => Number(ds.slice(8, 10)) === d && ds <= today).sort();
+  if (dates.length) return dates[dates.length - 1];
+  const tY = Number(today.slice(0, 4));
+  const tM = Number(today.slice(5, 7));
+  const tD = Number(today.slice(8, 10));
+  if (d <= tD) return `${today.slice(0, 8)}${String(d).padStart(2, "0")}`;
+  const pm = tM === 1 ? 12 : tM - 1;
+  const py = tM === 1 ? tY - 1 : tY;
+  return `${py}-${String(pm).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
 function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   /* «¿Nos vimos ayer?»: el sí o el no de verse en un día nombrado,
      en voz de pareja, es la existencia de la sesión de ese día. */
@@ -3866,12 +3890,14 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   if (has(q, "han pasado", "have passed", "dias desde", "days since", "hace cuanto", "how long ago") && !has(q, "sesion", "session")) return null;
   const asc = [...sessionsSorted(j.sessions)].reverse();
   const fallbackYear = Number(today.slice(0, 4));
-  const date = findDateIn(q, fallbackYear);
+  /* La fecha nombrada, o el día desnudo sin mes («la del 22»): el
+     día también señala la sesión (clase J). */
+  const date = findDateIn(q, fallbackYear) ?? bareDayDate(q, j, today);
   /* El censo del centro nombra la sesión por su vez, sin la palabra
      sesión: «la última vez» y «the last time» señalan la misma sesión
      que «la última sesión», y «la primera vez» la primera. */
   const vezPointer = has(q, "ultima vez", "last time", "primera vez", "first time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
-  if (!has(q, "sesion", "session") && !vezPointer && !(date && has(q, "hora", "time"))) return null;
+  if (!has(q, "sesion", "session") && !vezPointer && !date) return null;
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]
     .find((n) => nameIn(q, n));
   const title = j.encounters.find((e) => q.includes(fold(e.title)));
@@ -3881,6 +3907,32 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const isLast = has(q, "ultima sesion", "last session", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
   const isFirstVez = has(q, "primera vez", "first time");
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
+  /* La vez señalada por un campo que FALTA («la última vez que no
+     pusimos nota», «la última sesión sin lugar»): la negación es
+     el filtro, y el conjunto que se sirve es el de las sesiones
+     sin ese campo — servir la última con el campo es servir el
+     conjunto contrario (cacería, clase J). */
+  const negField = (has(q, "sin nota", "no pusimos nota", "no le pusimos nota", "no tuvo nota", "sin valoracion", "no pusimos valoracion", "did not rate", "didn't rate", "without a rating", "no rating") && !has(q, "escrita", "written"))
+    ? { test: (v: Journal["sessions"][number]) => v.overall === 0, es: "sin nota", en: "with no rating", fullEs: "nota", fullEn: "a rating" }
+    : has(q, "sin lugar", "no pusimos lugar", "sin lugar anotado", "without a place", "no place noted")
+      ? { test: (v: Journal["sessions"][number]) => v.place === "", es: "sin lugar", en: "with no place", fullEs: "lugar guardado", fullEn: "a stored place" }
+      : has(q, "sin metodo", "no usamos metodo", "sin metodo anotado", "without a method", "no method noted")
+        ? { test: (v: Journal["sessions"][number]) => v.contraception.length === 0, es: "sin método anotado", en: "with no method noted", fullEs: "método anotado", fullEn: "a noted method" }
+        : null;
+  if (negField && (isLast || isFirstVez)) {
+    const scoped = asc.filter((v) => negField.test(v) && (!person || v.partnerName === person));
+    if (!scoped.length) {
+      return ans("L02", s(
+        `Todas las sesiones traen ${negField.fullEs}: no hay ninguna ${negField.es}.`,
+        `Every session carries ${negField.fullEn}: there is none ${negField.en}.`,
+      ));
+    }
+    const pick = isLast ? scoped[scoped.length - 1] : scoped[0];
+    return ans("L02", s(
+      `La ${isLast ? "última" : "primera"} sesión ${negField.es} fue el ${fmtDate(pick.date, lang)}, con ${pick.partnerName}.`,
+      `The ${isLast ? "last" : "first"} session ${negField.en} was on ${fmtDate(pick.date, lang)}, with ${pick.partnerName}.`,
+    ));
+  }
   /* A qué encuentro pertenece la sesión de un día: la sesión trae
      su encuentro guardado, y eso es lo que se pregunta. */
   if (date && has(q, "encuentro", "encounter") && has(q, "pertenece", "belongs", "cae", "falls", "in which", "en que", "a que")) {
@@ -4059,6 +4111,30 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   if (!x) return null;
   const when = fmtDate(x.date, lang);
 
+  /* Lo que ella dejó dicho en esa sesión: sus palabras guardadas
+     son un campo de su segunda voz, y preguntar si dijo algo se
+     contesta con ellas o con su ausencia (clase J). Va antes del
+     brazo de la segunda voz, cuyo «did she» pelado se quedaría
+     con la pregunta y contestaría su nota. */
+  if (has(q, "dijo", "did she say", "she say", "escribio ella", "did she write", "she wrote", "dejo escrito", "dejo dicho")) {
+    const words = x.partnerVoice?.ownWords?.trim();
+    if (words) {
+      return ans("L02", s(
+        `Sí: ella dejó escrito «${words}» en la sesión del ${when}.`,
+        `Yes: she left written "${words}" in the session on ${when}.`,
+      ));
+    }
+    if (x.partnerVoice) {
+      return fro("L02", s(
+        `Ella no dejó palabras escritas en la sesión del ${when}: su segunda voz trae solo sus notas.`,
+        `She left no written words in the session on ${when}: her second voice carries only her ratings.`,
+      ));
+    }
+    return fro("L02", s(
+      `La sesión del ${when} no trae segunda voz: no hay palabras suyas guardadas.`,
+      `The session on ${when} carries no second voice: there are no words of hers stored.`,
+    ));
+  }
   /* La segunda voz de esa sesión. */
   if (has(q, "segunda voz", "second voice", "puso ella", "did she", "dio ella", "her rating", "her overall")) {
     if (!x.partnerVoice) {

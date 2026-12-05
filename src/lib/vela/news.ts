@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.78",
+    date: "2026-12-04",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The session named by its day opens, and «no rating» filters by the missing rating",
+      es: "La sesión nombrada por su día se abre, y «sin nota» filtra por la nota que falta",
+    },
+    points: {
+      en: [
+        "Asking for «the one on the 22nd», «what happened on October 18» or «how did we do» on a named date used to meet the frontier, though the session card was stored; and «the last time we did not rate it» answered with the last session that did carry a rating, the opposite set. Now the day alone points at its session and opens its card, her words of that day answer with her words, and a missing field is the filter: the last session with no rating is the one that has none.",
+      ],
+      es: [
+        "Pedir «la del 22», «qué pasó el 18 de octubre» o «cómo nos fue» en una fecha nombrada topaba con la frontera, aunque la tarjeta de la sesión estaba guardada; y «la última vez que no pusimos nota» contestaba con la última sesión que sí traía nota, el conjunto contrario. Ahora el día solo señala su sesión y abre su tarjeta, lo que ella dejó dicho ese día se contesta con sus palabras, y el campo que falta es el filtro: la última sesión sin nota es la que no trae ninguna.",
+      ],
+    },
+  },
+  {
     version: "2.2.77",
     date: "2026-12-04",
     level: "minor",

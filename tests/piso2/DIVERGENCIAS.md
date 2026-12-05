@@ -48,8 +48,12 @@ guarda tal como se midieron.
    hechos con su forma. Divergencia de texto y de territorio.
 4. **La forma corta sin la palabra sesión** (banco2-l02 #26:
    «¿Duración del 22 de noviembre?»): la línea la admite en
-   L02 (fecha + nombre de campo); canon la deja en la frontera
-   general. Fallo de admisión distinto.
+   L02 (fecha + nombre de campo); canon la dejaba en la
+   frontera general. **CERRADA en la 2.2.78**: la cura de la
+   clase J de la cacería (la sesión nombrada por su fecha
+   abre su tarjeta) ensanchó la admisión de L02 a la fecha
+   nombrada, y esta forma entró con ella; la caída salió del
+   libro y las dos casas leen ya lo mismo aquí.
 5. **La parte del día junto a una fecha** (banco2-l02 #32;
    sellado2-l02 #13): la línea falló que se comprueba contra
    la hora guardada y lo lee L02; canon lo lee L04 por las

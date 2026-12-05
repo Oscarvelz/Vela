@@ -4,8 +4,6 @@ sellado2-l01   CAE #6/es hechos (esperado L01/answer, llegó L01/answer) :: List
 sellado2-l01   CAE #6/en familia (esperado L01/answer, llegó L08/answer) :: List the cycle trackers in the journal.
 sellado2-l01   CAE #7/es familia (esperado L01/answer, llegó L11/answer) :: ¿Cuántas propuestas, cuántas marcas de borrado y cuántos eventos de pruebas de e
 sellado2-l01   CAE #7/en familia (esperado L01/answer, llegó L11/answer) :: How many proposals, how many deletion markers, and how many pregnancy-test event
-banco2-l02   CAE #26/es familia (esperado L02/answer, llegó L20/frontier) :: ¿Duración del 22 de noviembre?
-banco2-l02   CAE #26/en familia (esperado L02/answer, llegó L20/frontier) :: Duration of November 22?
 banco2-l02   CAE #29/es hechos (esperado L06/answer, llegó L06/answer) :: ¿Fue mejor la sesión del 22 de noviembre o la del 3 de diciembre?
 banco2-l02   CAE #29/en hechos (esperado L06/answer, llegó L06/answer) :: Was the session on November 22 or the one on December 3 better?
 banco2-l02   CAE #32/es fabricada (esperado L02/frontier, llegó L04/answer) :: ¿Cómo fue la última sesión por la mañana?
