@@ -1558,8 +1558,11 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
     }
   }
   /* El estilo de valoración: solo cuando se pregunta por el estilo,
-     nunca por la valoración de una sesión (eso es L02). */
-  if (has(q, "estilo", "style") || has(q, "estrellas", "corazones", "llamas", "stars", "hearts", "flames") || (has(q, "valoro", "valora", "rate") && has(q, "con", "with"))) {
+     nunca por la valoración de una sesión (eso es L02). «Llamas»
+     como verbo (¿cómo te llamas?) no es el estilo de llamas: la
+     pregunta por el nombre no se contesta con la escala (cacería 4). */
+  const llamasVerb = /(?:te|se|me|nos) llamas\b/.test(q) || has(q, "como llamas", "que llamas");
+  if (has(q, "estilo", "style") || has(q, "estrellas", "corazones", "stars", "hearts", "flames") || (has(q, "llamas") && !llamasVerb) || (has(q, "valoro", "valora", "rate") && has(q, "con", "with"))) {
     const style = st.ratingStyle === "star" ? s("estrellas", "stars") : st.ratingStyle === "heart" ? s("corazones", "hearts") : s("llamas", "flames");
     parts.push(s(`Valoras con ${style}.`, `You rate with ${style}.`));
   }

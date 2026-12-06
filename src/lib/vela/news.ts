@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.84",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Asking the Advisor its name no longer answers with the rating style",
+      es: "Preguntarle el nombre al Asesor ya no contesta con el estilo de valoración",
+    },
+    points: {
+      en: [
+        "The word for flames is also the verb in «what is your name» in Spanish, and the settings reading took it for the rating style: the question fell to the wrong answer underneath the Advisor's own door. Now the verb is not the style: the name question never draws the rating scale as its answer, while asking which style you rate with still answers it.",
+      ],
+      es: [
+        "La palabra de las llamas es también el verbo de «¿cómo te llamas?», y la lectura de ajustes la tomaba por el estilo de valoración: la pregunta caía en la respuesta equivocada debajo de la puerta del propio Asesor. Ahora el verbo no es el estilo: la pregunta por el nombre nunca trae la escala de valoración como respuesta, y preguntar con qué estilo valoras sigue contestándolo.",
+      ],
+    },
+  },
+  {
     version: "2.2.83",
     date: "2026-12-05",
     level: "minor",
