@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.89",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Test counts, a misplaced note and «did it come today?»",
+      es: "El conteo de pruebas, una nota buscada y «¿me vino hoy?»",
+    },
+    points: {
+      en: [
+        "«How many times did I take the test?» was being answered with the session count (62 times on a journal with no tests at all); it now answers with the stated tests and their events. «Where did I put the calculation note?» was being taken by the Manual for the word «calculation»; locating a stored text is the text search's work, and it now answers there, with the absence measured too. And «did it come today?» had no reader on two journals; it now reads against the stored starts: whether the cycle begins today, when the current one began and when the next is estimated.",
+      ],
+      es: [
+        "«¿Cuántas veces me hice la prueba?» se contestaba con el conteo de sesiones (62 veces en un diario sin ninguna prueba); ya contesta con las pruebas dichas y sus eventos. «¿Dónde puse la nota de cálculo?» la tomaba el Manual por la palabra «cálculo»; localizar un texto guardado es trabajo de la búsqueda de texto, y ya contesta ahí, con su ausencia medida también. Y «¿me vino hoy?» no tenía lector en dos diarios; ya se lee contra los inicios guardados: si el ciclo empieza hoy, cuándo empezó el que corre y cuándo se estima el próximo.",
+      ],
+    },
+  },
+  {
     version: "2.2.88",
     date: "2026-12-05",
     level: "minor",

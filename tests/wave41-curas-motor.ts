@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("b8576b4a21dcbbe0"));
+  createHash("sha256").update(src).digest("hex").startsWith("1cc50430b3b67608"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -80,8 +80,13 @@ check("the delivered engine stands in canon, byte for byte",
  * entra por palabra y no roba «contestar», la comparación
  * cede el gobierno compartido y el cambio del programa, las
  * novedades invocan como familia, y el PIN se separa en
- * propósito, existencia y valor) a la huella de arriba; los
- * especímenes de abajo — el
+ * propósito, existencia y valor) a b8576b4a21dcbbe0, y la
+ * 2.2.89 (la cacería 6 en el chat: el conteo de veces cede
+ * las pruebas a L11 y su conteo dicho, la puerta del Manual
+ * cede la localización de un texto a L16 y su brazo nuevo de
+ * la nota por asunto, y «¿me vino hoy?» gana su lector contra
+ * los inicios) a la huella de arriba; los especímenes de
+ * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */
 

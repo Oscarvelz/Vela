@@ -973,6 +973,23 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       `${authorNamed} wrote ${hers.length} text${hers.length === 1 ? "" : "s"}: ${quote(hers[0].text)}${hers.length > 1 ? " …" : ""}`,
     ));
   }
+  /* Dónde puse la nota de un asunto: la localización de un
+     texto por su asunto, con su ausencia medida (cacería 6:
+     la nota de cálculo la robaba la puerta del Manual por la
+     palabra «cálculo» y no llegaba a esta búsqueda). */
+  const putMatch = raw.match(/\bnota\s+(?:de|sobre)\s+([a-záéíóúñü]+)/i) ?? raw.match(/\bnote\s+(?:about|on)\s+([a-z]+)/i);
+  if (putMatch && has(q, "donde", "where")) {
+    const w = fold(putMatch[1]);
+    const hits = texts.filter((t) => fold(t.text).includes(w));
+    if (!hits.length) {
+      return ans("L16", s(`No hay ninguna nota de «${w}» en el texto guardado.`, `There is no note about "${w}" in the stored text.`));
+    }
+    const spots = hits.filter((t) => t.date).map((t) => fmtDate(t.date as string, lang));
+    return ans("L16", spots.length
+      ? s(`La nota de «${w}» está en el texto guardado: ${spots.join(", ")}.`, `The note about "${w}" is in the stored text: ${spots.join(", ")}.`)
+      : s(`Hay ${hits.length} texto${hits.length === 1 ? "" : "s"} guardado${hits.length === 1 ? "" : "s"} que habla de «${w}», sin fecha propia.`, `${hits.length} stored text${hits.length === 1 ? "" : "s"} mention "${w}", with no date of its own.`));
+  }
+
   /* El texto que habla de un asunto: se busca la palabra del
      asunto en el texto guardado, y su ausencia también se mide
      (cacería 7). */
@@ -1699,6 +1716,12 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
 function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const F = "L19" as const;
+  /* Dónde puse un texto guardado es búsqueda de texto (L16),
+     no un tema del Manual: la forma de localización no invoca
+     esta puerta aunque nombre el asunto de un tema (cacería 6:
+     «¿dónde puse la nota de cálculo?» caía en la frontera de
+     temas por la palabra «cálculo»). */
+  if (has(q, "donde puse", "donde guarde", "donde anote", "donde esta la nota", "donde esta el texto", "donde esta mi nota", "where did i put", "where did i write", "where is my note", "where is the note")) return null;
   const li = lang === "es" ? 1 : 0;
   const invoked = has(q, "manual");
   const ruleForm = has(q, "dice", "says", "calcul", "como funciona", "how does", "how the program", "explica", "explain", "capitulo", "chapter");
@@ -3004,7 +3027,7 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
        persona, es inventario (L01 lo fijó en su cierre con su propio
        examen): este territorio guarda las pruebas calificadas. */
     if (!dateAsked && !person && has(q, "cuantas", "cuantos", "how many")
-      && !has(q, "positiv", "negativ", "ultima", "last", "primera", "first", "cuando", "when", "que pruebas", "which tests", "lista", "list")
+      && !has(q, "positiv", "negativ", "ultima", "last", "primera", "first", "cuando", "when", "que pruebas", "which tests", "lista", "list", "veces", "times")
       && !(has(q, "evento", "event") && !has(q, "dicha", "dichas", "stated", "conteo dicho", "stated count"))) {
       return null;
     }
@@ -3625,7 +3648,13 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const cycleWord = has(q, "ciclo", "cycle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
     || (has(q, "regla") && has(q, "cuando", "viene", "llega", "baja", "toca", "falta"));
-  if (!cycleWord) return null;
+  /* «¿Me vino hoy?» pregunta si el ciclo empieza hoy: no trae
+     la palabra ciclo y moría en la frontera genérica (cacería
+     6, residuo asentado en dos diarios). Su brazo vive abajo,
+     tras las guardas del seguidor. */
+  const cameForm = has(q, "me vino", "me llego", "me bajo", "le vino", "le llego", "le bajo", "did my period start", "did my period come", "period came today", "period start today")
+    && (has(q, "hoy", "today") || q.trim().length <= 12);
+  if (!cycleWord && !cameForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
      no pide el estado de hoy, pide qué es la cosa (cacería 4). */
@@ -3695,6 +3724,17 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   const snap = cycleSnapshot(tracker, today);
   const phaseName = PHASE_LABEL[snap.phase] ? s(PHASE_LABEL[snap.phase][0], PHASE_LABEL[snap.phase][1]) : snap.phase;
   const dstr = (ds: string | null) => (ds ? fmtDate(ds, lang) : "");
+  /* El brazo de «¿me vino hoy?»: contra los inicios guardados. */
+  if (cameForm) {
+    if ((tracker.starts ?? []).includes(today)) {
+      return ans("L08", s(
+        `Sí: hoy, ${dstr(today)}, empieza el ciclo de ${owner}.`,
+        `Yes: today, ${dstr(today)}, the cycle of ${owner} starts.`));
+    }
+    return ans("L08", s(
+      `No: hoy no empieza el ciclo de ${owner}. Su inicio en curso es el ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` y el próximo estimado es el ${dstr(snap.nextPeriod)}` : ""}.`,
+      `No: the cycle of ${owner} does not start today. Its current start is ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` and the next estimate is ${dstr(snap.nextPeriod)}` : ""}.`));
+  }
   /* La fase de una fecha nombrada, pasada o futura. */
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
   if (dateAsked && dateAsked !== today && has(q, "fase", "phase", "cae", "falls", "estaba", "was", "sera", "will be")) {
@@ -4644,6 +4684,12 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      los huecos entre sesiones, y cede las formas de pareja. */
   if (has(q, "sin vernos", "sin verla", "sin verlo", "since we saw", "since we met", "without seeing", "no nos vemos") ||
     (has(q, "ultima vez", "last time") && has(q, "han pasado", "have passed", "dias desde", "days since"))) return null;
+  /* Cuántas veces pasó una PRUEBA no es cuántas veces pasó una
+     sesión: el conteo de pruebas es de L11 y del inventario, y
+     la forma de «veces» no lo secuestra (cacería 6: «¿cuántas
+     veces me hice la prueba?» contestaba «Fueron 62 veces» con
+     las sesiones de un diario con cero pruebas). */
+  if (has(q, "prueba", "pruebas") || wordIn(q, "test") || wordIn(q, "tests")) return null;
   /* Las Historias del programa son de L15, no del tiempo de sesiones. */
   if (wordIn(q, "historia") || wordIn(q, "historias") || has(q, "story", "stories")) return null;
   /* Las fechas elegidas que vienen son de L15. */
