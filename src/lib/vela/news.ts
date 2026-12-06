@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.90",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The entry sheet hears a denial, a doubt and a misheard name",
+      es: "La hoja de entrada oye la negación, la duda y el nombre mal oído",
+    },
+    points: {
+      en: [
+        "Dictating «yesterday I wasn't with Marina, I was with Valeria» filed a session with the denied person as well; now only the affirmed one is filed. A doubt after a result («the test came out positive, well, I think so») no longer files the positive as certain. A misheard name («Mariba» for Marina) falls to the known person instead of creating a new one. A solo moment dictated with no date is no longer invented on today, and English spoken mid-dictation («overall a 5») is heard as the rating it states.",
+      ],
+      es: [
+        "Dictar «ayer no estuve con Marina, estuve con Valeria» guardaba también una sesión con la persona negada; ya se guarda solo la afirmada. Una duda tras el resultado — «me salió positiva la prueba, bueno, eso creo» — ya no guarda la positiva como cierta. Un nombre mal oído — «mariba» por Marina — cae en la persona conocida en vez de crear una nueva. Un momento en solitario dictado sin fecha ya no se inventa en hoy, y lo inglés dicho en medio del dictado — «overall a 5» — se oye como la nota que dice.",
+      ],
+    },
+  },
+  {
     version: "2.2.89",
     date: "2026-12-05",
     level: "minor",

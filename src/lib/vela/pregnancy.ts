@@ -76,7 +76,7 @@ const NEGATED = /\b(no|not|never|none|nobody|nunca|jamas|sin|ninguna?|ninguno|na
  * is where that shape lives. */
 /* Round 4 (P4-6): reported speech joins the uncertainty family —
  * "dicen que esta embarazada" is a rumor, and it filed as fact. */
-const UNCERTAIN = /\b(trying|try|hope|hopes|hoping|wish|wishes|afraid|scared|fear|fears|guess|guesses|maybe|might|perhaps|suspect|suspects|suspected|thinks|believes|doubts?|assumes?|assumed|wonders?|wondered|reckons?|feels?|supposedly|seems|appears|apparently|looks like|dicen|se dice|se rumora|they say|rumored|tratando|intentando|buscando|espero|espera|esperan|esperanza|ojala|miedo|temo|teme|temen|pregunto|preguntaba|se pregunta|quizas|tal vez|puede que|sospech\w*|piensa|cree|dudas?|dudan|asume|asumen|supuestamente|al parecer|parece|parecen)\b/;
+const UNCERTAIN = /\b(trying|try|hope|hopes|hoping|wish|wishes|afraid|scared|fear|fears|guess|guesses|maybe|might|perhaps|suspect|suspects|suspected|thinks|believes|doubts?|assumes?|assumed|wonders?|wondered|reckons?|feels?|supposedly|seems|appears|apparently|looks like|dicen|se dice|se rumora|they say|rumored|tratando|intentando|buscando|espero|espera|esperan|esperanza|ojala|miedo|temo|teme|temen|pregunto|preguntaba|se pregunta|quizas|tal vez|puede que|sospech\w*|piensa|cree|creo|dudas?|dudan|asume|asumen|supuestamente|al parecer|parece|parecen|i think|i believe|not sure|no estoy segur[oa])\b/;
 /* A test about somebody else is not the journal owner's test (P4).
  * Round 3 rebuilt the list as determiner × relation (P3-1/P3-2): the
  * enumerative phrases were the disease — "mi hermana", "my mother",
@@ -177,6 +177,10 @@ const TEST_SHAPED = /^\s*(it|that|this|they|the tests?|the results?|the second|r
 const RESULT_FRAME = /(?:was|were|is|are|it'?s|came|turned|result|showed|read|says|fue|fueron|era|eran|salio|salieron|resulto|resultaron|dio|dieron|quedo|quedaron|marco|dice|dicen|mostro|arrojo)\s+(?:back\s+|out\s+)?$|(?:one|two|three|four|five|both|all|una?|dos|tres|cuatro|cinco|ambas|ambos|todas|todos|las|los)\s+$|[:—-]\s*$/;
 const TOTALITY_FOR_RESULT = /\b(both|all|todas|todos|ambas|ambos|las dos|los dos)\s+(?:were\s+|fueron\s+|salieron\s+|eran\s+|fue\s+|was\s+|came\s+back\s+|came\s+out\s+)?(positiv|negativ)|\b(positiv|negativ)[a-z]*\s+(?:both|all|todas|todos|ambas|ambos)\b/;
 
+/* La coletilla de duda en primera persona: duda sobre lo
+ * dicho, sin afirmar nada nuevo («eso creo», «i think so»). */
+const TRAILING_DOUBT = /\b(creo|eso creo|creo que|i think|i believe|i guess|me parece|no estoy segur[oa]|not sure|quizas|tal vez|a lo mejor)\b/;
+
 /** The match's own segment: the text since the last comma or
  * scope-break word. A veto lives and dies inside it (M4). */
 function scopeBefore(folded: string, index: number) {
@@ -200,6 +204,17 @@ function vetoed(folded: string, index: number) {
   if (/\bif\b/.test(scope)) return true; // a conditional governs its segment
   if (/\bwhether\b/.test(scope)) return true; // "wonders whether she is…" — a question, not a statement (P3-5)
   if (/^\s*si\b/.test(scope)) return true; // "si esta embarazada, …" — si as the segment's first word is "if"
+  /* La duda también camina detrás del resultado: «me salió
+     positiva la prueba, bueno, eso creo» duda después de
+     decirlo, y la duda de la frase no deja el resultado
+     limpio (cacería 6: la positiva dudada se guardaba limpia
+     porque el veto solo miraba hacia atrás). Detrás solo veta
+     la coletilla de duda en primera persona, que no afirma
+     nada nuevo: el segmento que sigue con su propia
+     afirmación («…positiva, y ella tenía miedo») es otro
+     hecho y no desdice el resultado (M4e). */
+  const rest = folded.slice(index).split(/[.\n]/)[0];
+  for (const seg of rest.split(/[,;]/).slice(1)) if (TRAILING_DOUBT.test(seg)) return true;
   return false;
 }
 

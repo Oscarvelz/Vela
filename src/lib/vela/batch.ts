@@ -163,6 +163,27 @@ function clauseBefore(folded: string, index: number) {
   return clause;
 }
 
+/* La compañía desdicha en su cláusula («ayer no estuve con
+   Marina, estuve con Valeria»): la cláusula cierra en la señal
+   de compañía, trae un negador y un verbo de encuentro. Esa
+   mención no nombra a la pareja del encuentro: la nombra para
+   desnombrarla (cacería 6: la corrección por negación guardaba
+   a la persona negada, como segunda sesión del día). */
+function deniedCompanion(folded: string, start: number): boolean {
+  const clause = clauseBefore(folded, start);
+  const cue = /\b(?:con|with)\s*$/.exec(clause);
+  if (!cue) return false;
+  /* El alcance de la negación se corta en la señal de compañía
+     anterior: en «no estuve con Marina, estuve con Valeria» la
+     negación manda sobre la primera señal; la segunda abre un
+     alcance nuevo donde ya no manda. Sin señal anterior, el
+     alcance es la cláusula entera. */
+  const beforeCue = clause.slice(0, cue.index);
+  const prevCues = [...beforeCue.matchAll(/\b(?:con|with)\s+/g)];
+  const scope = prevCues.length ? beforeCue.slice((prevCues[prevCues.length - 1].index ?? 0) + prevCues[prevCues.length - 1][0].length) : beforeCue;
+  return /\b(?:no|not|never|nunca|jamas)\b/.test(scope) && /\b(?:estuve|estuvimos|estaba|estaban|fue|era|was|were|salio|sali|salimos|quede|quedamos|anduve)\b/.test(scope);
+}
+
 function negatedAt(folded: string, start: number, end: number) {
   const clause = clauseBefore(folded, start);
   if (INSTEAD.test(clause)) return true;
@@ -975,7 +996,7 @@ function findNumericRatings(folded: string): Numeric[] {
      cacería 13). «Calificación» corre la misma suerte. */
   for (const m of matches(/\b(?:rated?(?: it)?|rating|score|nota|calificacion|le doy|le di|un|a)\s+(10|[1-9])\b(?!\s*(?:\/|de|out|times|veces|min|hours?|horas?|am|pm|:|dias?|days?))/g, folded)) {
     const start = m.index ?? 0;
-    if (/^(?:un|a)\b/.test(m[0]) && !/(?:fue|estuvo|es|un|was|were|mejor dicho|i mean|digo|doy|di|give it|gave it|actually)\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && !/[,;:]\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && folded.slice(0, start).trim() !== "") continue;
+    if (/^(?:un|a)\b/.test(m[0]) && !/(?:fue|estuvo|es|un|was|were|mejor dicho|i mean|digo|doy|di|give it|gave it|actually|overall|en general|general)\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && !/[,;:]\s*$/.test(folded.slice(Math.max(0, start - 24), start)) && folded.slice(0, start).trim() !== "") continue;
     // A bare digit reads on the house scale when it fits it: the app
     // stores 1–5, so «fue un 5» is a five, not a five out of ten.
     // Digits above the house scale can only be tens («le doy un 8»).
@@ -1181,6 +1202,7 @@ function partnerCandidates(text: string, folded: string, partners: string[], bub
     const re = new RegExp(`(?<![a-z0-9])${escapeRe(f).replace(/\s+/g, "\\s+")}(?![a-z0-9])`, "g");
     for (const m of matches(re, folded)) {
       const start = m.index ?? 0;
+      if (deniedCompanion(folded, start)) continue;
       // A saved name that is also a month ("April", "May") is the
       // month when a temporal preposition governs it — "back in
       // April we laughed" is a date, not a partner (Round 2). A
@@ -1216,10 +1238,16 @@ function partnerCandidates(text: string, folded: string, partners: string[], bub
     const cued = PARTNER_CUE.test(before) || ARRIVAL_AFTER.test(after) || subject;
     const remark = PAST_REMARK_BEFORE.test(before);
     if (!cued && !remark) continue;
+    if (deniedCompanion(folded, span.start)) continue;
     // a nickname or typo of someone already saved ("Sofi" → Sofía, "Ana" ← "Anna")
+    // El error de dictado se mide también contra el primer nombre:
+    // contra el nombre entero guardado («Marina Simulada») la
+    // distancia de «mariba» nunca llega, y el dictado creaba una
+    // persona nueva en vez de caer en la conocida (cacería 6).
     const known = partners.find((name) => {
       const f = fold(name).trim();
-      return (fRaw.length >= 3 && f.startsWith(fRaw)) || (fRaw.length >= 4 && editDistance(fRaw, f) <= 1);
+      const first = f.split(/\s+/)[0];
+      return (fRaw.length >= 3 && (f.startsWith(fRaw) || first.startsWith(fRaw))) || (fRaw.length >= 4 && (editDistance(fRaw, f) <= 1 || editDistance(fRaw, first) <= 1));
     });
     offer(known ?? raw, span.start, span.end, scoreAt(span.start, span.end));
   }
@@ -1244,9 +1272,11 @@ function partnerCandidates(text: string, folded: string, partners: string[], bub
     if (anyCandidate && !/^[A-ZÁÉÍÓÚÑÜ]/.test(raw)) continue;
     const span = { start: at, end: at + raw.length };
     if (!freeOf(bubbleTaken, span)) continue;
+    if (deniedCompanion(folded, span.start)) continue;
     const known = partners.find((name) => {
       const f = fold(name).trim();
-      return (fRaw.length >= 3 && f.startsWith(fRaw)) || (fRaw.length >= 4 && editDistance(fRaw, f) <= 1);
+      const first = f.split(/\s+/)[0];
+      return (fRaw.length >= 3 && (f.startsWith(fRaw) || first.startsWith(fRaw))) || (fRaw.length >= 4 && (editDistance(fRaw, f) <= 1 || editDistance(fRaw, first) <= 1));
     });
     offer(known ?? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase(), span.start, span.end, 2);
   }
@@ -1949,6 +1979,15 @@ export function parseBatch(text: string, now = new Date(), ctx: BatchContext = {
         join(open);
         continue;
       }
+      /* Un fragmento que solo desdice una compañía («no con
+         Marina» tras el encuentro dicho) es un aparte de la
+         corrección, no un encuentro suyo: se queda con el
+         encuentro abierto en vez de partir y guardar a la
+         persona desdicha con la fecha heredada (cacería 6). */
+      if (/^\s*(?:no|not|nunca|never)\s+(?:con|with)\s+\S/.test(folded) && !anchor && !segmentSignal(piece.replace(/^\s*(?:no|not|nunca|never)\s+(?:con|with)\s+\S+/i, ""), known)) {
+        join(open);
+        continue;
+      }
       const corrPending = /(?:\bno|\bmejor dicho|\bbueno|\ben realidad|\bdigo)\s*,?\s*(?:fue|era|es)?\s*(?:con|with)?\s*$/.test(fold(open.parts[open.parts.length - 1] ?? ""));
       if (corrPending) {
         join(open);
@@ -2056,7 +2095,7 @@ export function parseBatch(text: string, now = new Date(), ctx: BatchContext = {
       // (Round 2). They keep their force as fields ON an encounter
       // that something else establishes.
       const substance =
-        entry.solo || entry.contraception.length > 0 || entry.positions.length > 0 || Boolean(entry.place) ||
+        (entry.solo && entry.dateStated) || entry.contraception.length > 0 || entry.positions.length > 0 || Boolean(entry.place) ||
         entry.durationMins > 0 || entry.overall > 0 || entry.intensity > 0 || entry.connection > 0 ||
         entry.satisfaction > 0 || entry.energy > 0 || entry.count > 1 || entry.nextDay;
       if (substance) return true;
