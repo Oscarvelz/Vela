@@ -1333,7 +1333,7 @@ input[type="range"].ag-range::-moz-range-thumb {
 .cy-center { inset: 18%; }
 .cy-center-in { max-width: 100%; padding-inline: 4px; }
 .cy-num { font-size: 3.15rem; line-height: .95; margin-top: 1px; font-weight: 500; letter-spacing: -0.01em; }
-.cy-forecast { display: flex; flex-direction: column; align-items: center; max-width: 9.6rem; margin-top: .35rem; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 13px; line-height: 1.28; }
+.cy-forecast { display: flex; flex-direction: column; align-items: center; max-width: 9.6rem; margin-top: .35rem; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 11px; line-height: 1.28; }
 .cy-forecast > span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cy-forecast.is-late > span:first-child { color: var(--cy-period); }
 .cy-legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0; row-gap: 0; margin: .7rem -8px 0; }

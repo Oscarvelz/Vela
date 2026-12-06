@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.91",
+    date: "2026-12-05",
+    level: "major",
+    topic: "el-ciclo",
+    title: {
+      en: "The dial's forecast now reads in full",
+      es: "El pronóstico del círculo ya se lee entero",
+    },
+    points: {
+      en: [
+        "The two lines in the middle of the cycle dial were being cut off with an ellipsis («her next period ~19…»). The text is now smaller, so both lines read in full: the fertility line and the next period's date, with nothing hidden behind dots.",
+      ],
+      es: [
+        "Las dos líneas del centro del círculo del ciclo se cortaban con puntos suspensivos («su próximo periodo ~19…»). El texto es ahora más pequeño, así que las dos líneas se leen enteras: la de la fertilidad y la fecha del próximo periodo, sin nada escondido tras los puntos.",
+      ],
+    },
+  },
+  {
     version: "2.2.90",
     date: "2026-12-05",
     level: "minor",
