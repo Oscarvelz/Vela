@@ -12,6 +12,7 @@ import { visibleSessions, visibleEncounters, upcomingDates } from "./anniversari
 import { findStories } from "./stories";
 import { voiceReading } from "./voices";
 import { MANUAL_CHAPTERS } from "./manual";
+import { APP_VERSION } from "./version";
 import type { Journal } from "./types";
 import type { Lang } from "./copy";
 
@@ -1432,7 +1433,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const st = j.settings;
   const F = "L18";
-  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "personalizad", "catalogo", "catalog", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana", "me empieza", "empieza en domingo", "empieza en lunes", "starts on sunday", "starts on monday", "lugar mio", "no este en la lista", "not in the list");
+  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "personalizad", "catalogo", "catalog", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana", "me empieza", "empieza en domingo", "empieza en lunes", "starts on sunday", "starts on monday", "lugar mio", "no este en la lista", "not in the list", "version");
   if (!settingsWord) return null;
   /* El modo pareja es estado de L13, que ya corrió: aquí no se toca,
      ni siquiera su futuro. La pareja por defecto sí es de L18. */
@@ -1566,6 +1567,10 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
     const style = st.ratingStyle === "star" ? s("estrellas", "stars") : st.ratingStyle === "heart" ? s("corazones", "hearts") : s("llamas", "flames");
     parts.push(s(`Valoras con ${style}.`, `You rate with ${style}.`));
   }
+  /* La versión del programa: un dato del programa, no del diario. */
+  if (has(q, "version")) {
+    parts.push(s(`Estás en la versión ${APP_VERSION}.`, `You are on version ${APP_VERSION}.`));
+  }
   /* El idioma. */
   if (has(q, "idioma", "language")) {
     parts.push(st.language === "es"
@@ -1592,18 +1597,18 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
 const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "el-ciclo-pregunta", words: ["pregunta del ciclo", "cycle question", "pregunta una vez", "asks once"] },
   { id: "fuera-del-patron", words: ["fuera del patron", "outside the pattern", "convertidas en causas", "turned into causes"] },
-  { id: "el-ciclo", words: ["fases", "phases", "ciclo y sus", "cycle and its", "dia esperado", "expected day", "expected cycle"] },
-  { id: "varios-ciclos", words: ["un ciclo por persona", "one cycle per person", "varios ciclos", "ocho personas", "eight people"] },
+  { id: "el-ciclo", words: ["fases", "phases", "ciclo y sus", "cycle and its", "dia esperado", "expected day", "expected cycle", "cuando me viene", "cuando me llega", "sabe el programa", "how does the program know"] },
+  { id: "varios-ciclos", words: ["un ciclo por persona", "one cycle per person", "varios ciclos", "ocho personas", "eight people", "seguidor", "seguidores", "follower", "followers"] },
   { id: "proyeccion", words: ["proyeccion", "projection", "projected"] },
-  { id: "dias-quietos", words: ["dias quietos", "quiet days", "tramo sin momentos", "stretch without"] },
+  { id: "dias-quietos", words: ["dias quietos", "quiet days", "tramo sin momentos", "stretch without", "para que son las marcas", "para que sirven las marcas", "what are the marks for"] },
   { id: "historias", words: ["historias", "stories"] },
   { id: "archivar", words: ["archivar", "archiv"] },
   { id: "fechas", words: ["fechas que no", "dates that must", "contador vivo", "living counter"] },
   { id: "buscar", words: ["buscar en el historial", "searching history", "buscar", "search"] },
   { id: "lector-lotes", words: ["lector de lotes", "batch reader", "lotes", "batch"] },
   { id: "propuestas-lector", words: ["propone el lector", "reader proposes", "propuestas del lector"] },
-  { id: "rondas", words: ["rondas", "rounds", "encuentros", "encounters"] },
-  { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging"] },
+  { id: "rondas", words: ["rondas", "rounds", "encuentros", "encounters", "encuentro", "encounter"] },
+  { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging", "anoto", "anotar", "apunto", "guardar textos", "save texts"] },
   { id: "como-lee", words: ["como lee", "how statistics read", "como se calcula estadisticas"] },
   { id: "pruebas", words: ["pruebas, tal", "tests, as stated", "como fueron dichas", "as stated", "tal como"] },
   { id: "el-asesor", words: ["asesor", "advisor"] },
@@ -1614,7 +1619,12 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "decisiones", words: ["decisiones", "decisions"] },
   { id: "salir", words: ["salir", "salida", "leaving", "the exit"] },
   { id: "sincronizacion", words: ["sincroniz", "sync"] },
-  { id: "copias", words: ["copias", "respaldo", "backup", "pierdo el telefono", "pierda el telefono", "perdi el telefono", "pierdo mi telefono", "cambio de telefono", "nuevo telefono", "recupero mi diario", "recuperar mi diario", "lose my phone", "lost my phone", "change my phone", "new phone", "recover my journal", "restore my journal"] },
+  { id: "copias", words: ["copias", "respaldo", "backup", "pierdo el telefono", "pierda el telefono", "perdi el telefono", "pierdo mi telefono", "cambio de telefono", "nuevo telefono", "recupero mi diario", "recuperar mi diario", "lose my phone", "lost my phone", "change my phone", "new phone", "recover my journal", "restore my journal", "exportar", "export", "hay copias", "copias de mi diario"] },
+  { id: "novedades", words: ["hay de nuevo", "que hay de nuevo", "what's new", "what is new", "novedades"] },
+  { id: "tu-frase", words: ["quien ve mi diario", "quien puede ver", "who can see", "who sees my", "a salvo", "estan a salvo", "is my journal safe"] },
+  { id: "borrar-todo", words: ["borro todo", "borrar todo", "se borra de verdad", "borro algo", "erase everything", "delete everything", "delete all"] },
+  { id: "sincronizacion", words: ["sincronizacion", "se guarda en otro lugar", "guardado en otro lugar", "synchronization", "sincroniza"] },
+  { id: "puerta-sin-conexion", words: ["sin internet", "sin conexion", "without internet", "no internet", "offline", "funciona sin"] },
   { id: "borrar-todo", words: ["borrar todo", "erase-all", "erase all", "borrar-todo"] },
   { id: "bloqueo", words: ["bloqueo", "huella", "fingerprint"] },
   { id: "tu-frase", words: ["frase es la unica", "passphrase is the only", "tu frase", "passphrase"] },
@@ -1634,7 +1644,27 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
      «manual» (cacería 8). */
   const misfortuneForm = (has(q, "telefono", "phone") && has(q, "pierdo", "perdi", "pierda", "perder", "roban", "robo", "cambio", "cambiar", "nuevo", "recuper", "lose", "lost", "change", "new", "recover", "restore"))
     || has(q, "recupero mi diario", "recuperar mi diario", "recover my journal", "restore my journal");
-  if (!invoked && !ruleForm && !misfortuneForm) return null;
+  /* El asunto de un tema, dicho en voz corriente, también invoca
+     al Manual: la pregunta real llega al chat, no al índice
+     (cacería 4). Pero nombrar el asunto no basta: la pregunta de
+     datos lo nombra sin preguntar por el tema («¿cuántos
+     encuentros trae el diario?» es inventario, no el Manual).
+     Invoca la frase-asunto que no es nombre de dato, o la palabra
+     del asunto dentro de una forma de tema: definición, propósito,
+     capacidad o cómo se hace. Las salidas de doctrina de abajo
+     siguen mandando sobre esta puerta. */
+  const hit = TOPIC_SUBJECTS.find((t) => t.words.some((w) => q.includes(w) || (w.length >= 5 && w.endsWith("s") && wordIn(q, w.slice(0, -1)))));
+  const DATA_PHRASES = new Set(["dias quietos", "quiet days", "dos voces", "two voices", "cuando me viene", "cuando me llega", "dia esperado", "expected day", "tramo sin momentos", "stretch without", "segunda voz", "second voice", "su voz", "her voice"]);
+  const HOW_IDS = new Set(["registrar", "archivar", "copias", "borrar-todo", "sincronizacion", "lector-lotes", "buscar"]);
+  const matched = hit ? hit.words.filter((w) => q.includes(w) || (w.length >= 5 && w.endsWith("s") && wordIn(q, w.slice(0, -1)))) : [];
+  const phraseHit = matched.some((w) => w.includes(" ") && !DATA_PHRASES.has(w));
+  const singleHit = matched.some((w) => !w.includes(" ") && w.length >= 5);
+  const topicForm = (has(q, "que es un", "que es una", "que es el", "que es la", "que son", "what is a", "what is an", "what are", "significa", "means", "definicion", "definition", "para que", "what for", "puedo", "can i", "se puede", "can you")
+    || (has(q, "como", "how do i", "how can i") && !!hit && HOW_IDS.has(hit.id)))
+    && !has(q, "called", "named", "se llaman", "como se llama", "nombres de", "names of");
+  const strongHit = phraseHit || (singleHit && topicForm);
+  const startForm = has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "getting started", "how do i start");
+  if (!invoked && !ruleForm && !misfortuneForm && !strongHit && !startForm) return null;
   /* Lo de otra aplicación sale: este chat lee el Manual de Vela. */
   if (has(q, "otra aplicacion", "otra app", "other app", "de faro", "of faro", "de otra", "of another", "de la otra") || (invoked && has(q, "faro"))) {
     return { family: F, status: "out", text: s("El manual de otra aplicación no es de este programa: este chat lee el Manual que Vela guarda.", "Another app's manual is not this program's: this chat reads the Manual Vela holds.") };
@@ -1663,6 +1693,15 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
       return ans(F, s(`El capítulo «${ch.title[li]}» trae ${ch.topics.length} temas: ${names}.`, `The "${ch.title[li]}" chapter holds ${ch.topics.length} topics: ${names}.`));
     }
   }
+  /* Empezar, nombrado sin decir «capítulo»: el capítulo de
+     empezar se abre con sus temas (cacería 4). */
+  if (has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "getting started", "how do i start")) {
+    const ch = MANUAL_CHAPTERS.find((c) => c.id === "empezar");
+    if (ch) {
+      const names = ch.topics.map((t) => t.title[li]).join("; ");
+      return ans(F, s(`El capítulo «${ch.title[li]}» trae ${ch.topics.length} temas: ${names}.`, `The "${ch.title[li]}" chapter holds ${ch.topics.length} topics: ${names}.`));
+    }
+  }
   /* Conteos del Manual. */
   if (has(q, "cuantos capitulos", "how many chapters", "cuantos temas", "how many topics", "cuantos capitulos y temas")) {
     return ans(F, s(`El manual tiene ${MANUAL_CHAPTERS.length} capítulos y ${allTopics.length} temas.`, `The manual has ${MANUAL_CHAPTERS.length} chapters and ${allTopics.length} topics.`));
@@ -1672,7 +1711,6 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
      singular nombra el tema de las fases, y negar su nota de
      cálculo sin esa tolerancia era negar lo guardado desde la
      casa equivocada (cacería 14). */
-  const hit = TOPIC_SUBJECTS.find((t) => t.words.some((w) => q.includes(w) || (w.length >= 5 && w.endsWith("s") && wordIn(q, w.slice(0, -1)))));
   const topic = hit ? allTopics.find((t) => t.id === hit.id) : undefined;
   /* La nota de cálculo, cuando el tema la trae. */
   if (has(q, "calcul", "formula")) {
@@ -3508,6 +3546,9 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
     || (has(q, "regla") && has(q, "cuando", "viene", "llega", "baja", "toca", "falta"));
   if (!cycleWord) return null;
   if (has(q, "sesion", "session")) return null;
+  /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
+     no pide el estado de hoy, pide qué es la cosa (cacería 4). */
+  if (has(q, "que es un", "que es una", "que son", "what is a", "what is an", "what are", "definicion", "definition") && !has(q, "hoy", "today", "en que fase", "what phase", "en que dia", "what day")) return null;
   /* Preguntar cuál seguidor está seleccionado, sin pedir su estado,
      es estado visible (L18), no la lectura de hoy. */
   if (has(q, "seleccionado", "selected") && !has(q, "fase", "phase", "dia del ciclo", "cycle day", "periodo", "period", "fertil", "fertile", "ovulac", "ovulat", "regla")) return null;

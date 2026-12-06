@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.85",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What the Manual promises can now be asked in everyday words",
+      es: "Lo que el Manual promete ya se puede preguntar con palabras de cada día",
+    },
+    points: {
+      en: [
+        "The Manual's topics only opened when they were named like an index. Now asking in plain words reaches them: what a follower is, what an encounter is, what the marks are for, whether you can archive someone, how to start, what is new, who can see your journal, how to erase everything, whether there are copies, whether the program works without internet, and which version you are on. Naming a subject inside a data question still reads the data, not the Manual.",
+      ],
+      es: [
+        "Los temas del Manual solo se abrían cuando se nombraban como un índice. Ahora preguntar en lenguaje llano los alcanza: qué es un seguidor, qué es un encuentro, para qué son las marcas, si puedes archivar a alguien, cómo empezar, qué hay de nuevo, quién ve tu diario, cómo borrarlo todo, si hay copias, si el programa funciona sin internet y qué versión tienes. Nombrar un asunto dentro de una pregunta de datos sigue leyendo el dato, no el Manual.",
+      ],
+    },
+  },
+  {
     version: "2.2.84",
     date: "2026-12-05",
     level: "minor",
