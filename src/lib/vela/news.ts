@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.87",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Purpose and capability questions no longer get the state as their answer",
+      es: "Las preguntas de propósito y de capacidad ya no reciben el estado por respuesta",
+    },
+    points: {
+      en: [
+        "«What are the marks for?» is a question about purpose and «can I archive someone?» is one about capability: on a journal with no marks and nobody archived, both were being answered with the state (the zero count, the empty archive). They now answer from the Manual, where purpose and capability live, and the state questions keep their own readings.",
+      ],
+      es: [
+        "«¿Para qué son las marcas?» pregunta el propósito y «¿puedo archivar a alguien?» pregunta la capacidad: en un diario sin marcas y sin nadie archivado, las dos se contestaban con el estado, el conteo en cero y el archivo vacío. Ya contestan desde el Manual, donde viven el propósito y la capacidad, y las preguntas de estado guardan sus lecturas.",
+      ],
+    },
+  },
+  {
     version: "2.2.86",
     date: "2026-12-05",
     level: "minor",

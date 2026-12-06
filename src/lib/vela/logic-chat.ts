@@ -2202,6 +2202,12 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
      una persona tampoco está guardado. Y la activación futura del
      modo pareja no es su estado guardado. */
   if (has(q, "activara") || (has(q, "will") && has(q, "turn", "activate") && has(q, "pareja", "couple"))) return null;
+  /* La capacidad de archivar («¿puedo archivar a alguien?») es
+     del Manual: esta casa lee el estado del archivo, no si se
+     puede (verificación de la línea sobre la 2.2.86: sin nadie
+     archivado, el brazo de estado robaba la pregunta de
+     capacidad y contestaba que no hay nadie). */
+  if (has(q, "puedo archivar", "puedes archivar", "se puede archivar", "can i archive", "can you archive")) return null;
   if (has(q, "quien archiv", "quien la archiv", "quien lo archiv", "who archived")) {
     return fro("L20", s(
       "El diario no guarda quién archivó a cada persona: guarda el archivo, sus interruptores y su fecha.",
@@ -2441,6 +2447,12 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     || (has(q, "marca", "mark", "tramo", "stretch") && !has(q, "borrado", "deletion", "deleted"));
   if (!quietWord && !stretchForm) return null;
   if (has(q, "sesion", "session")) return null;
+  /* El propósito de las marcas («¿para qué son?») es del Manual,
+     no del estado: esta casa lee días y motivos guardados, no
+     fines (verificación de la línea sobre la 2.2.86: con el
+     diario sin marcas, el brazo de ausencia robaba la pregunta
+     de propósito y contestaba el conteo cero). */
+  if (has(q, "para que son", "para que sirven", "what are the marks for", "what are quiet days for", "what are the marks", "what are quiet marks")) return null;
   /* Los aniversarios y las «fechas marcadas para no olvidar» son de
      L15: «marcada» no es una marca de días quietos. Lo que una marca
      cubre en fechas de L15 (un cumpleaños) tampoco es lectura de

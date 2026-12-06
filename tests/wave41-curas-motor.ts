@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("d64c2dd43036f929"));
+  createHash("sha256").update(src).digest("hex").startsWith("4172baa70e3fedb2"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -70,7 +70,11 @@ check("the delivered engine stands in canon, byte for byte",
  * de la cacería 4: la conjunción no mata la forma dependiente
  * con dato, «van» cuenta, y la exclusión directa se deriva
  * de lo guardado mientras la contrafactual guarda su
- * frontera) a la huella de arriba; los especímenes de abajo — el
+ * frontera) a d64c2dd43036f929, y la 2.2.87 (la capacidad y
+ * el propósito no son el estado: verificado por la línea
+ * sobre su diario sin marcas y sin archivados, donde la
+ * ausencia contestaba por el Manual) a la huella de arriba;
+ * los especímenes de abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */
 
