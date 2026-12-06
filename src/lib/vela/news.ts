@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.86",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Follow-up questions and counts with an exclusion now read whole",
+      es: "Las preguntas que siguen la conversación y los conteos con exclusión ya se leen enteros",
+    },
+    points: {
+      en: [
+        "A question that leans on the previous one but carries its own fact — «and this month?», «and in total?», «how many so far?» — is now read as the whole question it is, and a count with a stated exclusion («not counting the trip», «without the ones at home») is derived from what the journal holds instead of being refused. The hypothetical form («how many would there be if I did not count hers?») keeps its frontier, and a follow-up with no fact of its own still gets the honest frontier.",
+      ],
+      es: [
+        "La pregunta que se apoya en la anterior pero trae su dato — «¿y este mes?», «¿y en total?», «¿cuántas van?» — ya se lee como la pregunta entera que es, y un conteo con exclusión dicha — «sin contar el viaje», «sin las de casa» — se deriva de lo que el diario guarda en vez de negarse. La forma hipotética — «¿cuántas habría si no contara las de ella?» — guarda su frontera, y la pregunta que sigue sin dato propio sigue en su frontera honesta.",
+      ],
+    },
+  },
+  {
     version: "2.2.85",
     date: "2026-12-05",
     level: "minor",

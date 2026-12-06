@@ -64,7 +64,12 @@ const isComparison = (q: string, raw: string, j: Journal) => {
 
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const q = fold(` ${question.toLowerCase()} `);
+  let q = fold(` ${question.toLowerCase()} `);
+  /* La conjunción de conversación («¿y este mes?», «and in
+     total?») no lleva información de ruta: la forma dependiente
+     que trae su dato se lee como la pregunta completa que es
+     (cacería 4). */
+  q = q.replace(/^ [¿¡]?(y|and) /, " ");
   const j = journal;
   const sessions = sessionsSorted(j.sessions);
   const basis = s(
@@ -75,10 +80,13 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   const fro = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "frontier", text: `${text} ${basis}` });
   const out = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "out", text });
 
-  /* Un conteo con una exclusión pedida («si no contara las de…»)
-     no es algo que no ocurrió: es un reconteo bajo una regla que el
-     diario no guarda, y su frontera nombra la exclusión. */
-  if (has(q, "si no contara", "sin contar", "no contara", "did not count", "without counting", "excluyendo", "excluding", "if i did not count")) {
+  /* Un conteo con una exclusión pedida en modo contrafactual
+     («si no contara las de…», «habría si…») no es algo que
+     ocurrió: es un reconteo bajo una hipótesis, y su frontera
+     nombra la exclusión. La exclusión DIRECTA («sin contar el
+     viaje») no pasa por aquí: es un reconteo derivable y lo lee
+     el conjunto (L03, cacería 4). */
+  if (has(q, "si no contara", "no contara", "did not count", "if i did not count")) {
     const excluded = [...j.partners, ...(j.people ?? []).map((p) => p.name)].find((n) => nameIn(q, n));
     return fro("L20", s(
       excluded
@@ -6090,6 +6098,27 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
 
 /* ── L03 · Conjuntos y filtros ───────────────────────────────────────── */
 
+/* El alcance de una exclusión nombrada, cuando el diario lo
+   guarda: el encuentro (por su título, o «el viaje» genérico), la
+   persona, este mes o el lugar. Devuelve cuántas sesiones caen
+   dentro y cómo se nombra. Lo usan la guardia de exclusiones de
+   la entrada y el lector del conjunto (L03). */
+function exclusionScopeOf(q: string, j: Journal, today: string): { count: number; es: string; en: string } | null {
+  const enc = j.encounters.find((e) => q.includes(fold(e.title)))
+    ?? (has(q, "viaje", "trip") ? j.encounters.find((e) => /viaje|trip/.test(fold(e.title))) : undefined);
+  if (enc) return { count: j.sessions.filter((x) => x.encounterId === enc.id).length, es: `el encuentro «${enc.title}»`, en: `the encounter "${enc.title}"` };
+  const person = [...j.partners, ...(j.people ?? []).map((p) => p.name)].find((n) => nameIn(q, n));
+  if (person) return { count: j.sessions.filter((x) => x.partnerName === person).length, es: `las de ${person}`, en: `${person}'s sessions` };
+  if (has(q, "este mes", "this month")) {
+    const ym = today.slice(0, 7);
+    return { count: j.sessions.filter((x) => x.date.startsWith(ym)).length, es: "las de este mes", en: "this month's sessions" };
+  }
+  const places = [...new Set(j.sessions.map((x) => x.place).filter(Boolean))] as string[];
+  const place = places.find((p) => { const fp = fold(p); return q.includes(fp) || (fp === "home" && has(q, "casa")) || (fp === "casa" && has(q, "home")); });
+  if (place) return { count: j.sessions.filter((x) => x.place === place).length, es: `las de ${place}`, en: `the sessions at ${place}` };
+  return null;
+}
+
 function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   /* El efecto del archivo en una superficie (cuántas se ven o cuentan
      en las estadísticas) es lectura de L13, no un conjunto filtrado. */
@@ -6109,8 +6138,40 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      silencio y la segunda también. */
   const durThrForm = /(pasaron de|pasaban de|superaron|duraron mas de|lasted more than|lasted over|went over|were over|more than|mas de|menos de|less than|fewer than|longer than|shorter than) (\d+) (minutos|minutes)/.test(q);
   const majorityForm = has(q, "mayoria", "mayor parte", "majority", "most of them", "la mitad de", "half of them");
-  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm)) return null;
+  /* El conteo con exclusión dicha («¿cuántas sin contar el
+     viaje?») y el «¿cuántas van?» de la calle nombran a las
+     sesiones sin decirlas: son formas de este lector (cacería 4). */
+  const exclForm = has(q, "sin contar", "excepto", "excluyendo", "not counting", "without counting", "excluding", "except", "si no cuento", "if i don't count", "if we don't count")
+    || (has(q, "sin el", "sin la", "sin los", "sin las", "sin este", "sin esta", "without the") && has(q, "cuantas", "cuantos", "how many", "total", "cuanto"));
+  const vanForm = has(q, "cuantas", "cuantos", "how many") && wordIn(q, "van");
+  /* La forma desnuda que trae su dato («¿y este mes?», «¿y en
+     total?» tras la conjunción) es la pregunta entera: un alcance
+     solo, sin verbo (cacería 4). */
+  const bareForm = /^\s*[¿¡]?\s*(y\s+|and\s+)?(este mes|this month|en total|in total)\s*\??\s*$/i.test(raw);
+  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm || exclForm || vanForm || bareForm)) return null;
   if (has(q, "cuantos minutos", "how many minutes")) return null;
+  /* El conteo con exclusión: la exclusión nombrada se deriva de lo
+     guardado (las sesiones del encuentro, de la persona, del lugar
+     o del mes salen del total), y la frontera vieja que la daba
+     por no guardada no se sostenía (cacería 4). Si el alcance no
+     se resuelve y la pregunta no es del conjunto, se cede. */
+  if (exclForm && (has(q, "cuantas", "cuantos", "how many", "total", "cuanto") || /^(sin contar|si no cuento|excepto|excluyendo)/.test(q.trim()))) {
+    const total = j.sessions.length;
+    const scope = exclusionScopeOf(q, j, today);
+    if (scope) {
+      return ans("L03", s(
+        `Sin contar ${scope.es} (${scope.count}), quedan ${total - scope.count} de ${total} sesiones.`,
+        `Not counting ${scope.en} (${scope.count}), ${total - scope.count} of ${total} sessions remain.`,
+      ));
+    }
+    if (has(q, "sesiones", "sessions", "total")) {
+      return fro("L03", s(
+        "Esa exclusión no se puede derivar: el diario no guarda un alcance con ese nombre.",
+        "That exclusion cannot be derived: the journal holds no scope by that name.",
+      ));
+    }
+    return null;
+  }
   /* El conteo del período en curso en voz de pareja («cuántas
      sesiones llevamos este mes») es la ventana del tiempo (L04),
      no un conjunto: la forma neutra con «hay» sí es de este lector. */
@@ -6139,7 +6200,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* La semana nombrada (esta semana, la semana pasada) también es una
      lectura del tiempo, con o sin persona: cede a L04. */
   if (has(q, "semana pasada", "esta semana", "last week", "this week")) return null;
-  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") ? "count"
+  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") || vanForm ? "count"
     : has(q, "que dias", "which days", "what days", "enumera", "list the dates", "fechas de", "dates of") ? "list"
     : has(q, "hay alguna", "is there any", "alguna sesion", "any session") ? "exists"
     : has(q, "primera", "first") ? "first"
@@ -6360,7 +6421,8 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       ));
     }
   }
-  if (!filtered) return null;
+  if (!filtered && !vanForm && !bareForm) return null;
+  if (bareForm && !intent) intent = "count";
   /* La mayoría de un alcance no trae intención de conteo: se
      contesta aquí, antes de la puerta de la intención (clase I). */
   if (majorityForm) {
@@ -6391,6 +6453,12 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   const n = set.length;
   const sorted = [...set].sort((a, b) => a.date.localeCompare(b.date));
   if (intent === "count") {
+    if (!desc) {
+      return ans("L03", s(
+        `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} en total.`,
+        `There ${n === 1 ? "is 1 session" : `are ${n} sessions`} in total.`,
+      ));
+    }
     return ans("L03", s(n === 1 ? `Hay 1 sesión ${desc}.` : `Hay ${n} sesiones ${desc}.`, n === 1 ? `There is 1 session ${desc}.` : `There are ${n} sessions ${desc}.`));
   }
   if (intent === "exists") {
