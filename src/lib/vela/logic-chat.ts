@@ -62,6 +62,42 @@ const isComparison = (q: string, raw: string, j: Journal) => {
   return false;
 };
 
+/* El ruido del dictado sobre las palabras que llevan la ruta
+ * (cacería 7): la deformación observada en los dictados reales
+ * de la casa es la letra que cae, la b por la v y la s por la c
+ * ante e/i. De una lista cerrada de palabras ruta se generan
+ * sus deformaciones y cada una vuelve a su palabra; la variante
+ * que dos palabras reclaman no se toca, y la que ya es palabra
+ * (de ruta o común: «cesiones», «arca») tampoco. La reparación
+ * corre sobre la pregunta ya plegada, antes de toda guardia:
+ * ningún lector tiene que saber que la palabra llegó rota. */
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "sessions", "session", "partner", "pregnancy"];
+const DEFORMED = ((): Map<string, string> => {
+  const claimed = new Map<string, string | null>();
+  const common = new Set(["cesiones", "arca"]);
+  for (const w of ROUTE_WORDS) {
+    const variants = new Set<string>();
+    if (w.length >= 5) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
+    for (let i = 0; i < w.length; i++) {
+      if (w[i] === "b") variants.add(w.slice(0, i) + "v" + w.slice(i + 1));
+      if (w[i] === "v") variants.add(w.slice(0, i) + "b" + w.slice(i + 1));
+      if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) variants.add(w.slice(0, i) + "c" + w.slice(i + 1));
+      if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) variants.add(w.slice(0, i) + "s" + w.slice(i + 1));
+    }
+    for (const v of variants) {
+      if (v === w || v.length < 4 || ROUTE_WORDS.includes(v) || common.has(v)) continue;
+      claimed.set(v, claimed.has(v) && claimed.get(v) !== w ? null : w);
+    }
+  }
+  const out = new Map<string, string>();
+  for (const [v, w] of claimed) if (w) out.set(v, w);
+  return out;
+})();
+const DEFORMED_RE = new RegExp(`\\b(${[...DEFORMED.keys()].sort((a, b) => b.length - a.length).join("|")})\\b`, "g");
+function repairDictation(q: string): string {
+  return q.replace(DEFORMED_RE, (m) => DEFORMED.get(m) ?? m);
+}
+
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   let q = fold(` ${question.toLowerCase()} `);
@@ -70,6 +106,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      que trae su dato se lee como la pregunta completa que es
      (cacería 4). */
   q = q.replace(/^ [¿¡]?(y|and) /, " ");
+  q = repairDictation(q);
   const j = journal;
   const sessions = sessionsSorted(j.sessions);
   const basis = s(
@@ -96,6 +133,23 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         ? `That asks for a count with an exclusion the journal does not hold: sessions are counted as they are noted, without removing ${excluded}'s by hypothesis.`
         : "That asks for a count with an exclusion the journal does not hold: sessions are counted as they are noted, without removing anyone's by hypothesis.",
     ));
+  }
+
+  /* La pregunta cortada por el dictado (cacería 7): un conteo que
+     termina en el determinante desnudo («¿cuántas sesiones tuve
+     este») perdió su alcance a mitad de frase. Contestar el total
+     sería un mal confiado: se pidieron las del mes y el total no
+     las nombra. La frontera nombra el corte y pide la frase
+     entera; el total solo se sirve cuando se pide el total. */
+  {
+    const tailWord = q.replace(/[\s?¿!¡.]+$/, "").split(" ").pop() ?? "";
+    if (["este", "esta", "estos", "estas", "ese", "esa", "this", "that", "these", "those"].includes(tailWord)
+      && has(q, "cuant", "how many", "sesion", "sessions", "pruebas", "tests", "veces", "times")) {
+      return fro("L20", s(
+        `La pregunta parece cortada: tras «${tailWord}» falta el alcance, y sin alcance el total contestaría con seguridad algo que no se preguntó. Dila entera y la leo del diario.`,
+        `The question seems cut off: the scope after "${tailWord}" is missing, and without a scope the total would confidently answer something that was not asked. Say it whole and I will read it from the journal.`,
+      ));
+    }
   }
 
   /* Un conteo contrafactual (lo que no ocurrió) no está guardado en
@@ -2287,6 +2341,22 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
      archivado, el brazo de estado robaba la pregunta de
      capacidad y contestaba que no hay nadie). */
   if (has(q, "puedo archivar", "puedes archivar", "se puede archivar", "can i archive", "can you archive")) return null;
+  /* El nombre de la pareja guardada (cacería 7: las formas
+     limpias «¿cómo se llama mi pareja?» y «¿quién es mi pareja?»
+     no tenían lector): la persona con papel de pareja, o el
+     nombre por defecto, o el del seguidor elegido. */
+  if (!has(q, "por defecto", "default") && has(q, "como se llama mi pareja", "quien es mi pareja", "como se llama mi novia", "quien es mi novia", "what is my partner's name", "who is my partner", "what's my partner's name", "my partner's name")) {
+    const byRole = (j.people ?? []).find((p) => p.role === "partner")?.name?.trim();
+    const byDefault = (j.settings?.defaultPartner ?? "").trim();
+    const cycles = j.settings?.cycles ?? [];
+    const byTracker = (cycles.find((c) => c.selected) ?? cycles[0])?.partnerName?.trim();
+    const partnerName = byRole || byDefault || byTracker || "";
+    if (partnerName) return ans("L13", s(`Tu pareja guardada es ${partnerName}.`, `Your stored partner is ${partnerName}.`));
+    return fro("L13", s(
+      "El diario no trae ninguna pareja guardada con nombre.",
+      "The journal holds no stored partner with a name.",
+    ));
+  }
   if (has(q, "quien archiv", "quien la archiv", "quien lo archiv", "who archived")) {
     return fro("L20", s(
       "El diario no guarda quién archivó a cada persona: guarda el archivo, sus interruptores y su fecha.",

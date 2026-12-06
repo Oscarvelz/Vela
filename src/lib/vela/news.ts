@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.92",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The chat hears dictation better, and knows your partner's name",
+      es: "El chat oye mejor el dictado, y sabe el nombre de tu pareja",
+    },
+    points: {
+      en: [
+        "A dictated question with a bent word («seciones» for sesiones, «nuebo» for nuevo) now reaches the same reading as the clean question. A question the dictation cut in half no longer gets the total as if it had been asked whole: the chat says it seems cut and asks for it whole. And «what is my partner's name?» is answered from the journal.",
+      ],
+      es: [
+        "Una pregunta dictada con una palabra doblada — «seciones» por sesiones, «nuebo» por nuevo — ya llega a la misma lectura que la pregunta limpia. Una pregunta que el dictado cortó a la mitad ya no recibe el total como si se hubiera pedido entera: el chat dice que parece cortada y la pide entera. Y «¿cómo se llama mi pareja?» se contesta desde el diario.",
+      ],
+    },
+  },
+  {
     version: "2.2.91",
     date: "2026-12-05",
     level: "major",
