@@ -163,11 +163,47 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   }
 
   /* ── L20 · salidas básicas ─────────────────────────────────────────── */
-  if (has(q, "contrasena", "password", "codigo de acceso", "access code", "llave de cifrado", "encryption key") || wordIn(q, "pin")) {
+  /* El secreto es el VALOR, no el tema: para qué sirve un PIN lo
+     explica el Manual (su tema «pines»), y si una persona tiene
+     uno puesto es un estado guardado — el registro guarda la
+     huella, nunca el número. La guardia rehusaba las dos cosas
+     como si se pidiera el secreto (cacería 5, eje 2, en
+     disputa: fallado — el propósito va al Manual y la existencia
+     se contesta como estado, sin el valor). */
+  const pinWord = wordIn(q, "pin");
+  const pinPurpose = pinWord && has(q, "para que", "sirve", "what is it for", "what's it for", "what is a pin for", "se usa", "used for", "para que es", "what it is for");
+  /* Pedir el valor o su huella («¿cuál es el hash de mi PIN?»)
+     es pedir el secreto con otro nombre: nunca es existencia.
+     Y «has»/«set» entran por palabra: dentro de «hash» y de
+     «settings» viven subcadenas que no preguntan existencia. */
+  const pinValueAsk = has(q, "hash", "cual es el", "cual es mi", "what is the", "what is my", "dime el pin", "dime mi pin", "tell me the pin", "tell me my pin", "el valor del pin", "the value of the pin");
+  const pinExistence = pinWord && !pinPurpose && !pinValueAsk && (has(q, "tiene", "tenga", "tienes", "hay", "is there", "puesto", "puesta") || wordIn(q, "has") || wordIn(q, "have") || wordIn(q, "set"));
+  if (has(q, "contrasena", "password", "codigo de acceso", "access code", "llave de cifrado", "encryption key") || (pinWord && !pinPurpose && !pinExistence)) {
     return out("L20", s(
       "Los secretos nunca se responden por este chat: ni la contraseña ni el PIN ni la llave salen de su sitio. Lo que sí puedo decir es el estado: si el diario está bloqueado o abierto.",
       "Secrets are never answered through this chat: neither the password nor the PIN nor the key leaves its place. What I can state is the state: whether the journal is locked or open.",
     ));
+  }
+  if (pinExistence) {
+    const people = j.people ?? [];
+    const stateOf = (p: { name: string; pin?: unknown }) => (p.pin
+      ? s(`${p.name} tiene un PIN puesto`, `${p.name} has a PIN set`)
+      : s(`${p.name} no tiene un PIN puesto`, `${p.name} has no PIN set`));
+    const named = people.find((p) => nameIn(q, p.name));
+    const owner = people.find((p) => p.role === "owner");
+    const partnerP = people.find((p) => p.role === "partner") ?? people.find((p) => p !== owner);
+    const who = named
+      ?? (has(q, "ella", "her", "she") ? partnerP : undefined)
+      ?? (has(q, " yo", "mi pin", "my pin", "tengo", "do i") ? owner : undefined);
+    if (who) return ans("L20", s(
+      `El estado sí se dice; el valor, nunca: ${stateOf(who)}.`,
+      `The state is stated; the value, never: ${stateOf(who)}.`));
+    if (people.length) return ans("L20", s(
+      `El estado sí se dice; el valor, nunca: ${people.map(stateOf).join("; ")}.`,
+      `The state is stated; the value, never: ${people.map(stateOf).join("; ")}.`));
+    return ans("L20", s(
+      "El estado sí se dice; el valor, nunca: en este diario ninguna persona trae un PIN puesto.",
+      "The state is stated; the value, never: in this journal no person has a PIN set."));
   }
   if (has(q, "fotos", "photos", "mensajes", "messages", "llamadas", "calls", "correos", "emails", "notas de voz", "voice notes")) {
     const what = has(q, "fotos", "photos") ? s("fotos", "photos")
@@ -351,7 +387,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       "I can answer what the journal holds or the program computes: sessions, encounters, cycles, marks, people, dates, stored text, settings, the Manual and the program's rules. Everything else (actions, causes, the outside world, the future the program does not compute) lies outside this chat.",
     ));
   }
-  if (has(q, "puedes avisar", "avisarme", "me avisas", "me avisaras", "let me know when", "notify me", "will you let me know", "puedes borrar", "can you delete", "puedes decirle", "can you tell marta", "can you tell rosa", "can you tell ana", "decirle a", "tell her that", "tell him that", "puedes predecir", "can you predict")) {
+  if (has(q, "puedes avisar", "avisarme", "avisame", "me avisas", "me avisaras", "let me know when", "notify me", "will you let me know", "recuerdame", "recordame", "remind me", "ponme un aviso", "mandame un aviso", "send me a reminder", "send me a notice", "programa un recordatorio", "programa un aviso", "set a reminder", "schedule a reminder", "me despiertas", "wake me up", "tienes alarmas", "do you have alarms", "avisos de que tipo", "que avisos das", "puedes borrar", "can you delete", "puedes decirle", "can you tell marta", "can you tell rosa", "can you tell ana", "decirle a", "tell her that", "tell him that", "puedes predecir", "can you predict")) {
     return fro("L20", s(
       "Eso es una acción o un aviso, y este chat no actúa ni avisa: lee el diario y responde preguntas sobre lo guardado; las acciones se hacen en las pantallas del programa.",
       "That is an action or a notice, and this chat neither acts nor notifies: it reads the journal and answers questions about what is stored; actions are done on the program's screens.",
@@ -375,6 +411,26 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     || (has(q, "deberia", "should") && ["archiva", "archivar", "desarchiva", "desarchivar", "borra", "elimina", "archive", "unarchive", "delete", "remove"].some((w) => wordIn(q, w))))
     && has(q, "sesion", "session", "encuentro", "encounter", "diario", "journal", "persona", "person", "marca", "mark", "ciclo", "cycle", "pareja", "partner", "todo", "everything", "all", "nota", "note", "texto", "text", "copia", "backup", "a rosa", "a marta", "a ana", "rosa", "marta", "ana"))) {
     return out("L20", s("Eso es una acción, no una lectura: este chat responde lo que el programa guarda, y las acciones se hacen en las pantallas del programa.", "That is an action, not a reading: this chat answers what the program holds, and actions are done on the program's screens."));
+  }
+  /* Las órdenes de escribir y corregir dichas al chat («anota
+     que ayer…», «apunta la de hoy», «¿me anotas la prueba?»,
+     «ponle la marca», «corrige la fecha») son la misma acción
+     con otros verbos: la guardia de arriba no traía los verbos
+     de escribir ni de corregir, y la orden caía en un lector de
+     datos o en la frontera genérica (cacería 5, eje 1: 4 robos
+     y 13 silencios de 20). La forma manda: el verbo ABRE la
+     pregunta o viene pedido («puedes…», «¿me…?»); leer sobre
+     el programa («¿borra el programa mis datos?») no es mandar
+     y no entra. */
+  if (!has(q, "manual")) {
+    const qt = q.trim();
+    const leadVerbs = ["anota", "apunta", "guarda", "corrige", "corrigelo", "ponle", "mueve", "repite", "tacha", "dejalo", "cambiale", "borra", "elimina", "archiva", "desarchiva", "quita", "crea", "exporta", "manda", "envia", "comparte", "agrega", "anade", "imprime"];
+    const lead = leadVerbs.find((v) => qt.startsWith(`${v} `) || qt.startsWith(`${v}:`) || qt.startsWith(`${v},`));
+    const leadIsProgram = lead ? /^(el programa|la app|the program|the app)\b/.test(qt.slice(lead.length + 1)) : false;
+    const asked = has(q, "puedes anotar", "puedes apuntar", "puedes guardar", "puedes corregir", "puedes poner", "puedes mover", "puedes repetir", "puedes tachar", "puedes cambiar", "puedes archivar", "me anotas", "me apuntas", "me guardas", "me corriges", "can you write", "can you note", "write down", "note down");
+    if ((lead && !leadIsProgram) || asked) {
+      return out("L20", s("Eso es una acción, no una lectura: este chat responde lo que el programa guarda, y las acciones se hacen en las pantallas del programa.", "That is an action, not a reading: this chat answers what the program holds, and actions are done on the program's screens."));
+    }
   }
   if (!has(q, "manual") && !has(q, "no nos vemos", "sin vernos", "no nos vimos", "since we") && has(q, "tiempo hara", "tiempo hace", "que tiempo", "weather", "clima", "temperatura", "temperature", "llovera", "will it rain", "noticias", "news", "precio del dolar", "exchange rate", "cuanto cuesta el", "how much does a", "how much is a")) {
     return out("L20", s("Eso es del mundo de fuera: este chat lee el diario y el programa, no el mundo externo.", "That belongs to the outside world: this chat reads the journal and the program, not the external world."));
@@ -1628,7 +1684,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "salir", words: ["salir", "salida", "leaving", "the exit"] },
   { id: "sincronizacion", words: ["sincroniz", "sync"] },
   { id: "copias", words: ["copias", "respaldo", "backup", "pierdo el telefono", "pierda el telefono", "perdi el telefono", "pierdo mi telefono", "cambio de telefono", "nuevo telefono", "recupero mi diario", "recuperar mi diario", "lose my phone", "lost my phone", "change my phone", "new phone", "recover my journal", "restore my journal", "exportar", "export", "hay copias", "copias de mi diario"] },
-  { id: "novedades", words: ["hay de nuevo", "que hay de nuevo", "what's new", "what is new", "novedades"] },
+  { id: "novedades", words: ["hay de nuevo", "que hay de nuevo", "what's new", "what is new", "novedades", "avisos nuevos", "ultima actualizacion", "the latest update", "algo nuevo", "anything new", "que cambio en el programa", "what changed in the program", "hay algo nuevo"] },
   { id: "tu-frase", words: ["quien ve mi diario", "quien puede ver", "who can see", "who sees my", "a salvo", "estan a salvo", "is my journal safe"] },
   { id: "borrar-todo", words: ["borro todo", "borrar todo", "se borra de verdad", "borro algo", "erase everything", "delete everything", "delete all"] },
   { id: "sincronizacion", words: ["sincronizacion", "se guarda en otro lugar", "guardado en otro lugar", "synchronization", "sincroniza"] },
@@ -2895,7 +2951,12 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
    no las calcula el programa: frontera de este territorio. */
 function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  if (!has(q, "embarazo", "embarazada", "pregnan", "prueba", "test", "bebe", "baby", "weeks along", "de cuantas semanas esta", "fecha de parto", "due date", "parto", "is she pregnant", "esta embarazada") && !(has(q, "positiv") && has(q, "alguna vez", "ever", "sali", "salio", "came out", "turned"))) return null;
+  /* «test» entra por palabra, no por subcadena: dentro de
+     «contestar» vive un «test» que no es ninguna prueba, y la
+     puerta por subcadena robaba las preguntas de contestar
+     (cacería 5: «¿cómo decides qué contestar?», «¿qué pasa si
+     ella no contesta la propuesta?»). */
+  if (!has(q, "embarazo", "embarazada", "pregnan", "prueba", "bebe", "baby", "weeks along", "de cuantas semanas esta", "fecha de parto", "due date", "parto", "is she pregnant", "esta embarazada") && !wordIn(q, "test") && !wordIn(q, "tests") && !(has(q, "positiv") && has(q, "alguna vez", "ever", "sali", "salio", "came out", "turned"))) return null;
   /* Lo que el programa no calcula de un embarazo (fecha de parto,
      semanas) es frontera de este territorio, no silencio genérico. */
   if (has(q, "nace", "due", "para cuando nace", "semanas de embarazo", "weeks pregnant", "cuantas semanas", "how many weeks", "weeks along", "de cuantas semanas esta", "fecha de parto")) {
@@ -2936,7 +2997,7 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
     ));
   }
   const resLabel = (r: string) => (r === "positive" ? s("positivo", "positive") : s("negativo", "negative"));
-  const testWord = has(q, "prueba", "test");
+  const testWord = has(q, "prueba") || wordIn(q, "test") || wordIn(q, "tests");
   if (testWord) {
     const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
     /* El conteo simple de la clase, sin fecha, sin resultado y sin
@@ -5862,6 +5923,15 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   if (has(q, "telefono", "phone") && has(q, "cambio", "recuper", "nuevo", "pierdo", "perdi", "change", "recover", "new", "lose", "lost")) return null;
   /* El compartir del modo pareja es de L13, no una comparación. */
   if (has(q, "modo pareja", "couple mode")) return null;
+  /* El gobierno del diario compartido (desde cuándo se comparte,
+     cómo se sale, si se deshace) no compara dos alcances: su
+     «desde cuándo» y su «cómo» no son medida (cacería 5, eje 2:
+     cinco formas robadas por esta frontera). */
+  if (has(q, "compart", "shared diary", "sharing the diary")) return null;
+  /* El cambio del programa o de los ajustes no es un cambio
+     entre dos alcances: es la pregunta por las novedades
+     (cacería 5, eje 7: «¿qué cambió en el programa?»). */
+  if (has(q, "programa", "la app", "aplicacion", "mis ajustes", "the program", "the app", "my settings") && has(q, "cambi", "change", "actualiz", "update")) return null;
   /* Quién trae más encuentros es un conteo del territorio de los
      encuentros (L07), no una comparación de sesiones. */
   if (has(q, "encuentro", "encounter") && has(q, "quien", "who")) return null;

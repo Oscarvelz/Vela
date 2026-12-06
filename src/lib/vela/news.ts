@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.88",
+    date: "2026-12-05",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Orders, reminders and «answering» questions reach their own answers",
+      es: "Las órdenes, los avisos y las preguntas de contestar llegan a su respuesta",
+    },
+    points: {
+      en: [
+        "An order spoken to the chat («note down yesterday's», «put the quiet mark on today», «correct the date») was being read as data, or not read at all; it now reaches the answer that names it as an action. Reminders («let me know when my test is due») reach the honest «this chat neither acts nor notifies». The word «test» hiding inside «contestar» (to answer) no longer drags answering questions to the pregnancy tests. News questions answer as a family, not only in their first form, and a PIN's purpose is explained by the Manual while its existence is stated as a state — its value and its hash remain secret.",
+      ],
+      es: [
+        "Una orden dicha al chat — «anota la de ayer», «ponle la marca de día quieto a hoy», «corrige la fecha» — se leía como un dato, o no se leía; ya llega a la respuesta que la nombra como acción. Los avisos — «avísame cuando me toque la prueba» — llegan a la ninguna honesta: este chat no actúa ni avisa. La palabra «test» escondida dentro de «contestar» ya no arrastra las preguntas de contestar a las pruebas de embarazo. Las novedades contestan como familia, no solo en su primera forma, y el propósito de un PIN lo explica el Manual y su existencia se dice como estado; su valor y su huella siguen secretos.",
+      ],
+    },
+  },
+  {
     version: "2.2.87",
     date: "2026-12-05",
     level: "minor",
