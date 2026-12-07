@@ -1211,7 +1211,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
 
 function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "story", "stories", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
+  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
     || (lang === "en" && wordIn(q, "son"))
     || (has(q, "fecha", "date") && has(q, "viene", "vienen", "proxima", "proximas", "upcoming", "comes", "coming", "cae", "falls", "deberiamos", "should we", "celebr", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget"));
   if (!gate) return null;
@@ -1414,7 +1414,7 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
       ? s(`En las Historias ${ps.length === 1 ? "está silenciada" : "están silenciadas"}: ${ps.join(", ")}.`, `In Stories ${ps.length === 1 ? "is muted" : "are muted"}: ${ps.join(", ")}.`)
       : s("Ninguna persona está silenciada en las Historias.", "No person is muted in Stories."));
   }
-  if (wordIn(q, "historia") || wordIn(q, "historias") || has(q, "story", "stories")) {
+  if (wordIn(q, "historia") || wordIn(q, "historias") || wordIn(q, "istoria") || wordIn(q, "istorias") || has(q, "story", "stories", "stori", "storis")) {
     if (has(q, "hubo", "habia", "there was", "was there", "a month ago", "hace un mes", "last month", "mes pasado", "resurgira", "resurgiran", "will resurface", "mes que viene", "next month")) return null;
     const stories = findStories(j.sessions, today, j.settings.storiesMuted);
     return ans("L15", stories.length
@@ -1775,7 +1775,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "historias", words: ["historias", "stories"] },
   { id: "archivar", words: ["archivar", "archiv"] },
   { id: "fechas", words: ["fechas que no", "dates that must", "contador vivo", "living counter"] },
-  { id: "buscar", words: ["buscar en el historial", "searching history", "buscar", "search"] },
+  { id: "buscar", words: ["buscar en el historial", "searching history", "buscar", "search", "serch"] },
   { id: "lector-lotes", words: ["lector de lotes", "batch reader", "lotes", "batch"] },
   { id: "propuestas-lector", words: ["propone el lector", "reader proposes", "propuestas del lector"] },
   { id: "rondas", words: ["rondas", "rounds", "encuentros", "encounters", "encuentro", "encounter"] },

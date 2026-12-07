@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.122",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "historias",
+    title: {
+      en: "The stories and the search said deformed reach their doors again",
+      es: "Las historias y la búsqueda dichas deformadas vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "The search verb in English and the stories noun in both languages carried their doors, and said deformed they lost them: «serch» fell to the generic frontier, and «istorias» and «storis» lost the stories reading. Both doors read the deformed forms now, and each question answers like its clean twin.",
+      ],
+      es: [
+        "El verbo de la búsqueda en inglés y el sustantivo de las historias en los dos idiomas cargaban sus puertas, y dichos deformados las perdían: «serch» caía a la frontera genérica, e «istorias» y «storis» perdían la lectura de las historias. Las dos puertas ya leen las formas deformadas, y cada pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.121",
     date: "2026-12-07",
     level: "minor",
