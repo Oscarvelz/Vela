@@ -840,9 +840,14 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
   const halfDrops = (w: string) => Array.from({ length: w.length }, (_, i) => w.slice(0, i) + w.slice(i + 1));
   const HALF_ES_RE = ["media", ...halfDrops("media")].join("|");
   const HALF_EN_RE = ["half", ...halfDrops("half")].join("|");
-  for (const m of matches(new RegExp(`\\b(?:an |one |1 |una |1 )?(?:hour|our) and a (?:${HALF_EN_RE})\\b|\\b(?:una )?(?:hora|ora) y (?:${HALF_ES_RE})\\b|\\b1\\.5 ?(?:hours?|hrs?|horas?|oras?|ours?)\\b`, "g"), folded)) add(m, 90);
+  for (const m of matches(new RegExp(`\\b(?:an |one |1 |una |1 )?(?:hour|our) (?:and|an) a (?:${HALF_EN_RE})\\b|\\b(?:una )?(?:hora|ora) y (?:${HALF_ES_RE})\\b|\\b1\\.5 ?(?:hours?|hrs?|horas?|oras?|ours?)\\b`, "g"), folded)) add(m, 90);
   for (const m of matches(new RegExp(`\\b(?:${HALF_EN_RE}) an (?:hour|our)\\b|\\b(?:${HALF_EN_RE}) (?:hour|our)\\b|\\b(?:${HALF_ES_RE}) (?:hora|ora)\\b`, "g"), folded)) add(m, 30);
   for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:horas?|oras?) y (?:${HALF_ES_RE})\\b`, "g"), folded)) {
+    const n = numberValue(m[1]);
+    if (n === null) continue;
+    add(m, Math.round(n * 60 + 30));
+  }
+  for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:hours?|ours?) (?:and|an) a (?:${HALF_EN_RE})\\b`, "g"), folded)) {
     const n = numberValue(m[1]);
     if (n === null) continue;
     add(m, Math.round(n * 60 + 30));
@@ -853,7 +858,7 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
     if (/\b(?:a|las)\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 4), m.index ?? 0)) && /h\b/.test(m[0])) continue;
     add(m, Math.round(n * 60 + Number(m[2] || 0)));
   }
-  for (const m of matches(new RegExp(`\\b(${DUR_NUM})(?:\\s*(?:-|to|a|o)\\s*(\\d+))?\\s*(?:min|mins|minutes?|minutos?)\\b`, "g"), folded)) {
+  for (const m of matches(new RegExp(`\\b(${DUR_NUM})(?:\\s*(?:-|to|a|o)\\s*(\\d+))?\\s*(?:min|mins|minutes?|minutos?|minuts?)\\b`, "g"), folded)) {
     const a = numberValue(m[1]);
     if (a === null) continue;
     const b = m[2] ? Number(m[2]) : a;

@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.142",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "The minutes said with their unit deformed file again, the spoken article of the half counts, and the English plural compound reads its half",
+      es: "Los minutos dichos con su unidad deformada vuelven a archivar, el artículo hablado de la mitad cuenta, y el compuesto plural inglés ya lee su mitad",
+    },
+    points: {
+      en: [
+        "Dictated with its unit's o dropped, a duration in minutes filed nothing; the minutes pass reads the deformed unit now. The half said with its spoken article filed only the hour; the compound frame takes that article now. And the English compound of two hours never read its half, not even clean; its frame covers the plural sizes now, and durations file whole.",
+      ],
+      es: [
+        "Dictada con la o de su unidad caída, una duración en minutos no archivaba nada; el pase de minutos ya lee la unidad deformada. La mitad dicha con su artículo hablado archivaba solo la hora; el marco compuesto ya toma ese artículo. Y el compuesto inglés de dos horas no leía su mitad en ninguna forma, ni limpio; su marco ya cubre los tamaños en plural, y las duraciones se archivan enteras.",
+      ],
+    },
+  },
+  {
     version: "2.2.141",
     date: "2026-12-07",
     level: "minor",
