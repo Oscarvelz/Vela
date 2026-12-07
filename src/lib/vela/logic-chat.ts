@@ -2350,7 +2350,7 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
      limpias «¿cómo se llama mi pareja?» y «¿quién es mi pareja?»
      no tenían lector): la persona con papel de pareja, o el
      nombre por defecto, o el del seguidor elegido. */
-  if (!has(q, "por defecto", "default") && has(q, "como se llama mi pareja", "quien es mi pareja", "como se llama mi novia", "quien es mi novia", "what is my partner's name", "who is my partner", "what's my partner's name", "my partner's name")) {
+  if (!has(q, "por defecto", "default") && has(q, "como se llama mi pareja", "quien es mi pareja", "como se llama mi novia", "quien es mi novia", "what is my partner's name", "who is my partner", "what's my partner's name", "my partner's name", "what is my partner called", "what's my partner called", "whats my partners name", "what is my partners name", "my partners name")) {
     const byRole = (j.people ?? []).find((p) => p.role === "partner")?.name?.trim();
     const byDefault = (j.settings?.defaultPartner ?? "").trim();
     const cycles = j.settings?.cycles ?? [];
@@ -6652,6 +6652,21 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
         return fro("L03", s(
           `El diario no trae un alcance llamado «${scopeTok[1]}»: no es un mes, un día ni un lugar guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
           `The journal holds no scope called "${scopeTok[1]}": it is not a stored month, day or place, so there is no set to count, and the total does not answer for it.`,
+        ));
+      }
+      /* La misma clase con el marco puesto (cacería 10): el
+         alcance de lugar viaja tras el artículo o el posesivo
+         («en un otel», «en su caza»), y la guardia del «en»
+         desnudo no lo veía: el conjunto salía sin filtro y el
+         total contestaba por el lugar. El marco nombra la
+         misma frontera. */
+      const framedTok = /\b(?:en|in) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
+      const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "journal", "place", "lugar", "casa", "home", "hotel", "total", "general",
+        "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app"];
+      if (framedTok && month === null && !FRAME_STOP.includes(framedTok[1])) {
+        return fro("L03", s(
+          `El diario no trae un alcance llamado «${framedTok[1]}»: no es un mes, un día ni un lugar guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
+          `The journal holds no scope called "${framedTok[1]}": it is not a stored month, day or place, so there is no set to count, and the total does not answer for it.`,
         ));
       }
     }

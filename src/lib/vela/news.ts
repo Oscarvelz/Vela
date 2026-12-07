@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.95",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The scope guard covers the framed place, and the name door hears plain English dictation",
+      es: "La guardia del alcance cubre el lugar con marco, y la puerta del nombre oye el dictado inglés llano",
+    },
+    points: {
+      en: [
+        "A count naming its place inside a frame — «en un otel», «en su caza» — still widened silently into the total; the scope guard now reads the framed token too and names its frontier. And the partner's name door in English now answers the way dictation actually arrives, without apostrophes («whats my partners name?») and in its «called» form.",
+      ],
+      es: [
+        "Un conteo que nombraba su lugar dentro de un marco — «en un otel», «en su caza» — todavía se ensanchaba en silencio hasta el total; la guardia del alcance ya lee también la palabra enmarcada y nombra su frontera. Y la puerta del nombre de tu pareja en inglés ya contesta como llega el dictado, sin apóstrofos — «whats my partners name?» — y en su forma «called».",
+      ],
+    },
+  },
+  {
     version: "2.2.94",
     date: "2026-12-06",
     level: "minor",
