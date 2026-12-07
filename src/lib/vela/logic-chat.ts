@@ -108,7 +108,13 @@ const DEFORMED = ((): Map<string, string> => {
 })();
 const DEFORMED_RE = new RegExp(`\\b(${[...DEFORMED.keys()].sort((a, b) => b.length - a.length).join("|")})\\b`, "g");
 function repairDictation(q: string): string {
-  return q.replace(DEFORMED_RE, (m) => DEFORMED.get(m) ?? m);
+  /* El dictado también parte una palabra en dos (cacería
+   * 14): el «ago» del marco inglés llega como «a go» tras la
+   * unidad de tiempo, y partido no abre ninguna ventana. La
+   * reparación lo junta antes de reparar las deformadas: tras
+   * día, semana, mes o año, «a go» no lee de otra manera. */
+  const joined = q.replace(/\b(days?|weeks?|months?|years?) a go\b/g, "$1 ago");
+  return joined.replace(DEFORMED_RE, (m) => DEFORMED.get(m) ?? m);
 }
 
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {

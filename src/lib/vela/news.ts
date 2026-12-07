@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.99",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A split «ago» is heard whole",
+      es: "El «ago» partido se oye entero",
+    },
+    points: {
+      en: [
+        "Dictation sometimes splits a word in two: «a month a go» widened silently into the total, because the split frame opened no window. The repair now joins «a go» back into «ago» after a time unit — day, week, month, year — and the window answers as asked.",
+      ],
+      es: [
+        "El dictado a veces parte una palabra en dos: «a month a go» se ensanchaba en silencio hasta el total, porque el marco partido no abría ninguna ventana. La reparación ya junta el «a go» en «ago» tras la unidad de tiempo — día, semana, mes, año — y la ventana contesta como se pidió.",
+      ],
+    },
+  },
+  {
     version: "2.2.98",
     date: "2026-12-06",
     level: "minor",
