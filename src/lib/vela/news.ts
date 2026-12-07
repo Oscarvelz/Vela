@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.117",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "The average and the best session keep their answers with their words deformed",
+      es: "El promedio y la mejor sesión guardan sus respuestas con sus palabras deformadas",
+    },
+    points: {
+      en: [
+        "The statistics door lost its two most ordinary words when dictation deformed them: «promdio» and «avrage» fell at the generic frontier where their twins answer their number, and «mehor» and «bst» lost their door's own frontier, the one that asks for the dial. Both words are route words now, and their deformations reach the same answers.",
+      ],
+      es: [
+        "La puerta de las estadísticas perdía sus dos palabras más corrientes cuando el dictado las deformaba: «promdio» y «avrage» caían en la frontera genérica donde sus gemelas contestan su número, y «mehor» y «bst» perdían la frontera de su puerta, la que pide el medidor. Las dos palabras ya son de ruta, y sus deformaciones llegan a las mismas respuestas.",
+      ],
+    },
+  },
+  {
     version: "2.2.116",
     date: "2026-12-07",
     level: "minor",
