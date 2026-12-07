@@ -401,7 +401,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     ));
   }
   if (has(q, "segun las notas", "segun la nota", "according to the notes", "according to her notes")
-    || (!textIdentified && has(q, "dice la nota", "dice su nota", "dice el comentario", "dice el texto", "what does the note", "what does the comment", "what does the text", "que escribi", "what did i write", "que escribio", "what did she write", "what she wrote", "que anoto", "what did she note", "what she noted", "notas de su segunda voz", "notes of her second voice", "texto de la nota", "text of the note", "texto de la marca", "text of the mark"))) {
+    || (!textIdentified && has(q, "dice la nota", "dise la nota", "dice su nota", "dise su nota", "dice el comentario", "dice el texto", "what does the note", "what does the comment", "what does the text", "que escribi", "what did i write", "que escribio", "what did she write", "what she wrote", "que anoto", "what did she note", "what she noted", "notas de su segunda voz", "notes of her second voice", "texto de la nota", "text of the note", "texto de la marca", "text of the mark"))) {
     return out("L20", s(
       "En este chat no se interpreta el texto de las notas: aquí se responden los campos y las cuentas del diario, y el texto guardado se localiza y se cita en su propio territorio.",
       "In this chat the text of the notes is not interpreted: here the journal's fields and counts are answered, and saved text is located and quoted in its own territory.",
@@ -4832,7 +4832,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     (has(q, "nos vemos", "vernos", "see each other", "seeing each other") && has(q, "cada", "cuanto", "cuantos", "frecuencia", "frequency", "often", "ritmo", "rhythm", "siempre", "usual"));
   const wantsGap0 = has(q, "hueco", "gap", "entre una sesion y la otra", "between one session and the other", "entre sesiones", "between sessions", "entre las dos ultimas", "entre la ultima y la anterior", "between the last two");
   const weekdayDateAsk0 = has(q, "dia de la semana", "day of the week");
-  const wantsRelative0 = has(q, "ayer", "antier", "anteayer", "yesterday", "ultimos", "ultimamente", "lately", "tomorrow", "pasado manana", "day before yesterday", "cuantas veces", "how many times", "este mes", "esta semana", "this month", "this week") ||
+  const wantsRelative0 = has(q, "ayer", "antier", "anteayer", "yesterday", "ultimos", "ultimamente", "lately", "tomorrow", "pasado manana", "day before yesterday", "cuantas veces", "cuantas beses", "how many times", "how many tims", "este mes", "esta semana", "this month", "this week") ||
     /hace \w+ (dias?|semanas?|mes(es)?|anos?|horas?|minutos?)\b/.test(q) || /\w+ (days?|weeks?|months?|years?|hours?|minutes?) ago\b/.test(q) ||
     wordIn(q, "hoy") || wordIn(q, "today");
   if (!has(q, "sesion", "session", "sesiones", "sessions") && !wantsStreak0 && !wantsCadence0 && !wantsGap0 && !weekdayDateAsk0 && !wantsRelative0) return null;
@@ -4881,7 +4881,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      sesiones llevamos este mes?»). Una tasa no es un conteo, un
      alcance futuro no se cuenta y un año pelado no es una ventana
      de este lector: esas tres formas son su frontera. */
-  if ((has(q, "cuantas veces", "how many times") || (has(q, "cuantas", "how many") && has(q, "llevamos", "tenemos", "hemos", "we have", "have we"))) && !relativeWindow(q, today, j.settings.weekStart) && !has(q, "coincid", "agree") && !has(q, "problema", "problem")) {
+  if ((has(q, "cuantas veces", "cuantas beses", "how many times", "how many tims") || (has(q, "cuantas", "how many") && has(q, "llevamos", "tenemos", "hemos", "we have", "have we"))) && !relativeWindow(q, today, j.settings.weekStart) && !has(q, "coincid", "agree") && !has(q, "problema", "problem")) {
     if (has(q, "a la semana", "por semana", "per week", "a week", "al mes", "per month")) {
       return fro("L04", s(
         "Eso pide una tasa, y una tasa proyecta el ritmo: este lector cuenta las veces dentro de una ventana, no las reparte por semana.",

@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.132",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "The times count and the note's guard said deformed reach their doors again",
+      es: "El conteo de veces y la guarda de la nota dichos deformados vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "The count of times lost its door when its word came deformed in both languages, and the note question, with its verb deformed, slipped past the guard that keeps note text uninterpreted and was answered with a rating instead. Both doors read the deformed forms now: the count answers like its clean twin, and the note question leaves by the same frontier as its clean twin.",
+      ],
+      es: [
+        "El conteo de veces perdía su puerta cuando su palabra venía deformada en los dos idiomas, y la pregunta por la nota, con su verbo deformado, se colaba por la guarda que guarda el texto de las notas sin interpretar y se contestaba con una valoración en su lugar. Las dos puertas ya leen las formas deformadas: el conteo contesta como su gemela limpia, y la pregunta por la nota sale por la misma frontera que su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.131",
     date: "2026-12-07",
     level: "minor",
