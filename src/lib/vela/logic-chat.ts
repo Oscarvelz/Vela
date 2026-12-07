@@ -65,13 +65,16 @@ const isComparison = (q: string, raw: string, j: Journal) => {
 /* El ruido del dictado sobre las palabras que llevan la ruta
  * (cacería 7): la deformación observada en los dictados reales
  * de la casa es la letra que cae, la b por la v y la s por la c
- * ante e/i. De una lista cerrada de palabras ruta se generan
+ * ante e/i; la cacería 8 añadió dos familias oídas en la puerta
+ * del nombre: la ll caída en y («yama») y la j en h («pareha»),
+ * y el verbo de esa puerta («llama») entró en la lista. De una
+ * lista cerrada de palabras ruta se generan
  * sus deformaciones y cada una vuelve a su palabra; la variante
  * que dos palabras reclaman no se toca, y la que ya es palabra
  * (de ruta o común: «cesiones», «arca») tampoco. La reparación
  * corre sobre la pregunta ya plegada, antes de toda guardia:
  * ningún lector tiene que saber que la palabra llegó rota. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "sessions", "session", "partner", "pregnancy"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "sessions", "session", "partner", "pregnancy"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
   const common = new Set(["cesiones", "arca"]);
@@ -83,6 +86,8 @@ const DEFORMED = ((): Map<string, string> => {
       if (w[i] === "v") variants.add(w.slice(0, i) + "b" + w.slice(i + 1));
       if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) variants.add(w.slice(0, i) + "c" + w.slice(i + 1));
       if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) variants.add(w.slice(0, i) + "s" + w.slice(i + 1));
+      if (w[i] === "j") variants.add(w.slice(0, i) + "h" + w.slice(i + 1));
+      if (w.slice(i, i + 2) === "ll") variants.add(w.slice(0, i) + "y" + w.slice(i + 2));
     }
     for (const v of variants) {
       if (v === w || v.length < 4 || ROUTE_WORDS.includes(v) || common.has(v)) continue;

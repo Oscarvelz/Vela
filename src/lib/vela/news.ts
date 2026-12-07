@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.93",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Your partner's name is also heard through dictation noise",
+      es: "El nombre de tu pareja también se oye con ruido de dictado",
+    },
+    points: {
+      en: [
+        "The newest door was the only one that listened only in clean spelling: «¿cómo se yama mi pareja?» or «¿quién es mi pareha?» went unanswered where the clean question names your stored partner. The dictation repair now knows those two bends too (ll heard as y, j heard as h), and the name door answers through the noise like the older readings do.",
+      ],
+      es: [
+        "La puerta más nueva era la única que oía solo en limpio: «¿cómo se yama mi pareja?» o «¿quién es mi pareha?» quedaban sin respuesta donde la pregunta limpia nombra a tu pareja guardada. La reparación del dictado ya conoce también esos dos dobleces — la ll oída como y, la j oída como h — y la puerta del nombre contesta con ruido como contestan las lecturas viejas.",
+      ],
+    },
+  },
+  {
     version: "2.2.92",
     date: "2026-12-05",
     level: "minor",
