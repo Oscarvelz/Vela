@@ -4725,7 +4725,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   /* La pregunta por la hora es «what time» o «hora» suelta; la
      forma central inglesa «when was the last time» trae la palabra
      «time» sin preguntar la hora, y sigue a la forma larga. */
-  if (wordIn(q, "hora") || has(q, "what time", "at what time") || (has(q, "time") && !has(q, "last time", "ultima vez"))) {
+  if (wordIn(q, "hora") || wordIn(q, "ora") || has(q, "what time", "at what time") || (has(q, "time") && !has(q, "last time", "ultima vez"))) {
     if (!x.time) return fro("L02", s(`La sesión del ${when} no trae hora guardada.`, `The session on ${when} has no time stored.`));
     return ans("L02", s(`La sesión del ${when} fue a las ${x.time}.`, `The session on ${when} was at ${x.time}.`));
   }
@@ -6457,7 +6457,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     : has(q, "ultima", "last") ? "last" : null;
   /* Pedir un campo de la primera o la última sesión es L02, no el
      conjunto: aquí solo se responde cuándo fue. */
-  if ((intent === "first" || intent === "last") && has(q, "nota general", "que nota", "la nota", "su nota", "rating", "overall", "duro", "duration", "lasted", "how long", "donde", "where", "hora", "time", "problema", "problem", "metodo", "method", "posicion", "position", "intensidad", "intensity", "conexion", "connection", "satisfaccion", "satisfaction", "energia", "energy")) return null;
+  if ((intent === "first" || intent === "last") && has(q, "nota general", "que nota", "la nota", "su nota", "rating", "overall", "duro", "duration", "lasted", "how long", "donde", "where", "hora", "ora", "time", "problema", "problem", "metodo", "method", "posicion", "position", "intensidad", "intensity", "conexion", "connection", "satisfaccion", "satisfaction", "energia", "energy")) return null;
 
   const parts: string[] = [];
   const partsEn: string[] = [];

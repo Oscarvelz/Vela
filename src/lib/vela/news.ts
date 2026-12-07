@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.145",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "The hour question said without its h is answered as the hour again",
+      es: "La pregunta por la hora dicha sin su h vuelve a contestarse como la hora",
+    },
+    points: {
+      en: [
+        "Asked with the word for hour missing its h, the question for a session's time was answered with the whole summary, or with its date when a person scoped it: the time arm and its cession guard read only the whole word. They read its spoken form now, and the hour answers in every scope.",
+      ],
+      es: [
+        "Preguntada con la palabra de la hora sin su h, la pregunta por la hora de una sesión se contestaba con el resumen entero, o con su fecha cuando una persona la acotaba: el brazo de la hora y su guardia de cesión solo leían la palabra entera. Ya leen su forma hablada, y la hora contesta en todo alcance.",
+      ],
+    },
+  },
+  {
     version: "2.2.144",
     date: "2026-12-07",
     level: "minor",
