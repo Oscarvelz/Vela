@@ -184,6 +184,12 @@ const REPAIR_GROUPS: string[][] = [
   ["positive"],
   ["negative"],
   ["prueba", "pruebas"],
+  /* La cacería 17 midió la pieza que quedaba fuera: el
+   * sustantivo del evento en inglés («pregnacy», con la n
+   * caída, no archivaba nada). Entra en su propio grupo;
+   * «test» no puede entrar: sus deformadas caen bajo el
+   * piso de la reparación, y su forma limpia ya se oye. */
+  ["pregnancy"],
 ];
 const REPAIR_WORDS = REPAIR_GROUPS.flat();
 const RESULT_REPAIR: ReadonlyMap<string, string> = (() => {

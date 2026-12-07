@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.102",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "«Pregnancy» is heard through its noise too",
+      es: "«Pregnancy» también se oye con su ruido",
+    },
+    points: {
+      en: [
+        "«I took a pregnacy test» filed nothing: the repair heard the Spanish event word and the results in both languages, but not the English event word itself. «Pregnancy» now travels through the same repair, and the dictated test files whole in English too.",
+      ],
+      es: [
+        "«I took a pregnacy test» no archivaba nada: la reparación oía la palabra del evento en español y los resultados en los dos idiomas, pero no la palabra del evento en inglés. «Pregnancy» ya viaja por la misma reparación, y la prueba dictada se archiva entera también en inglés.",
+      ],
+    },
+  },
+  {
     version: "2.2.101",
     date: "2026-12-06",
     level: "minor",
