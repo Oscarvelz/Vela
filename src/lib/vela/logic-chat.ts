@@ -3085,7 +3085,7 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
      puerta por subcadena robaba las preguntas de contestar
      (cacería 5: «¿cómo decides qué contestar?», «¿qué pasa si
      ella no contesta la propuesta?»). */
-  if (!has(q, "embarazo", "embarazada", "pregnan", "prueba", "bebe", "baby", "weeks along", "de cuantas semanas esta", "fecha de parto", "due date", "parto", "is she pregnant", "esta embarazada") && !wordIn(q, "test") && !wordIn(q, "tests") && !(has(q, "positiv") && has(q, "alguna vez", "ever", "sali", "salio", "came out", "turned"))) return null;
+  if (!has(q, "embarazo", "embarazada", "pregnan", "prueba", "bebe", "baby", "weeks along", "de cuantas semanas esta", "fecha de parto", "due date", "parto", "is she pregnant", "esta embarazada") && !wordIn(q, "test") && !wordIn(q, "tests") && !(has(q, "positiv", "positib", "positv") && has(q, "alguna vez", "ever", "sali", "salio", "came out", "turned"))) return null;
   /* Lo que el programa no calcula de un embarazo (fecha de parto,
      semanas) es frontera de este territorio, no silencio genérico. */
   if (has(q, "nace", "due", "para cuando nace", "semanas de embarazo", "weeks pregnant", "cuantas semanas", "how many weeks", "weeks along", "de cuantas semanas esta", "fecha de parto")) {
@@ -3117,7 +3117,7 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
   /* La positiva de alguna vez, en voz de la calle («¿salí
      positiva alguna vez?»): la pregunta no nombra la prueba y
      aun así es de este territorio (cacería 11). */
-  if (has(q, "alguna vez", "ever") && has(q, "positiv")) {
+  if (has(q, "alguna vez", "ever") && has(q, "positiv", "positib", "positv")) {
     const pos = tests.filter((t) => t.result === "positive");
     if (!pos.length) return ans("L11", s("No: ninguna prueba guardada salió positiva.", "No: no stored test came out positive."));
     return ans("L11", s(
@@ -3133,7 +3133,7 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
        persona, es inventario (L01 lo fijó en su cierre con su propio
        examen): este territorio guarda las pruebas calificadas. */
     if (!dateAsked && !person && has(q, "cuantas", "cuantos", "how many")
-      && !has(q, "positiv", "negativ", "ultima", "last", "primera", "first", "cuando", "when", "que pruebas", "which tests", "lista", "list", "veces", "times")
+      && !has(q, "positiv", "positib", "positv", "negativ", "negatib", "negatv", "ultima", "last", "primera", "first", "cuando", "when", "que pruebas", "which tests", "lista", "list", "veces", "times")
       && !(has(q, "evento", "event") && !has(q, "dicha", "dichas", "stated", "conteo dicho", "stated count"))) {
       return null;
     }
@@ -3145,13 +3145,13 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
         `The stated test of ${dstr(dateAsked)} came out ${resLabel(ev.result)}: ${ev.count} test${ev.count === 1 ? " was" : "s were"} stated that day.`,
       ));
     }
-    if (has(q, "positiv")) {
+    if (has(q, "positiv", "positib", "positv")) {
       const pos = tests.filter((t) => t.result === "positive");
       const posCount = pos.reduce((acc, t) => acc + (t.count || 1), 0);
       if (!pos.length) return ans("L11", s(`Ninguna: 0 salieron positivas; de las ${totalStated} pruebas dichas, todas salieron negativas.`, `None: 0 came out positive; of the ${totalStated} stated tests, all came out negative.`));
       return ans("L11", s(`Salieron positivas ${posCount} pruebas dichas, en ${pos.length} evento${pos.length === 1 ? "" : "s"}.`, `${posCount} stated tests came out positive, in ${pos.length} event${pos.length === 1 ? "" : "s"}.`));
     }
-    if (has(q, "negativ")) {
+    if (has(q, "negativ", "negatib", "negatv")) {
       const neg = tests.filter((t) => t.result === "negative");
       const negCount = neg.reduce((acc, t) => acc + (t.count || 1), 0);
       return ans("L11", s(`Hay ${negCount} pruebas negativas dichas, en ${neg.length} evento${neg.length === 1 ? "" : "s"}.`, `There are ${negCount} stated negative tests, in ${neg.length} event${neg.length === 1 ? "" : "s"}.`));

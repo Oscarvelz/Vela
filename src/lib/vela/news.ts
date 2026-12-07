@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.137",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The test count by result said deformed keeps its filter again",
+      es: "El conteo de pruebas por resultado dicho deformado vuelve a guardar su filtro",
+    },
+    points: {
+      en: [
+        "Asked with the result word deformed, the count of tests by result lost its filter and the count of test events answered in its place, in both results and both languages. The pregnancy reader reads the deformed stems of its result words now, and the filtered count answers like its clean twin.",
+      ],
+      es: [
+        "Preguntado con la palabra del resultado deformada, el conteo de pruebas por resultado perdía su filtro y el conteo de eventos de pruebas contestaba en su lugar, en los dos resultados y en los dos idiomas. El lector de embarazo ya lee los tallos deformados de sus palabras del resultado, y el conteo con filtro contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.136",
     date: "2026-12-07",
     level: "minor",
