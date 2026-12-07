@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.127",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "fuera-del-patron",
+    title: {
+      en: "Off pattern said deformed answers from its topic again",
+      es: "Fuera del patrón dicho deformado vuelve a contestar desde su tema",
+    },
+    points: {
+      en: [
+        "The off-pattern noun carries its Manual topic in the what-is-it question, and said deformed it lost it: «patrn» fell to the generic frontier, which placed a real topic outside the readable space. The topic reads the deformed phrase now, and the question answers like its clean twin.",
+      ],
+      es: [
+        "El sustantivo de fuera del patrón carga su tema del Manual en la pregunta del qué es, y dicho deformado lo perdía: «patrn» caía a la frontera genérica, que ponía un tema real fuera del espacio legible. El tema ya lee la frase deformada, y la pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.126",
     date: "2026-12-07",
     level: "minor",

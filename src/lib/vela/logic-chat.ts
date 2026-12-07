@@ -1767,7 +1767,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
    Manual y sale. */
 const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "el-ciclo-pregunta", words: ["pregunta del ciclo", "cycle question", "pregunta una vez", "asks once"] },
-  { id: "fuera-del-patron", words: ["fuera del patron", "outside the pattern", "convertidas en causas", "turned into causes"] },
+  { id: "fuera-del-patron", words: ["fuera del patron", "fuera del patrn", "patrn", "outside the pattern", "convertidas en causas", "turned into causes"] },
   { id: "el-ciclo", words: ["fases", "phases", "ciclo y sus", "cycle and its", "dia esperado", "expected day", "expected cycle", "cuando me viene", "cuando me llega", "sabe el programa", "how does the program know"] },
   { id: "varios-ciclos", words: ["un ciclo por persona", "one cycle per person", "varios ciclos", "ocho personas", "eight people", "seguidor", "seguidores", "follower", "followers"] },
   { id: "proyeccion", words: ["proyeccion", "projection", "projected"] },
