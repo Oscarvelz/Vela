@@ -6699,7 +6699,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
           `There are no sessions with ${lowName[1]}: that name is not in the journal.`,
         ));
       }
-      const scopeTok = /\b(?:en|in) ([a-záéíóúñ]{4,})\b/.exec(q);
+      const scopeTok = /\b(?:en|in|at) ([a-záéíóúñ]{4,})\b/.exec(q);
       const SCOPE_STOP = ["total", "general", "casa", "home", "hotel", "este", "esta", "esto", "this",
         "cuantas", "cuantos", "cuanta", "cuanto", "todas", "todos", "cada", "primera", "ultima", "primeras", "ultimas", "how", "many", "much", "each", "every", "first", "last"];
       if (scopeTok && month === null && !SCOPE_STOP.includes(scopeTok[1])) {
@@ -6727,7 +6727,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
           `I do not recognize "${sinTok[1]}" as a filter of the journal: it is not a stored method, problem or field, so there is no set to count, and the total does not answer for it.`,
         ));
       }
-      const framedTok = /\b(?:en|in) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
+      const framedTok = /\b(?:en|in|at) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
       const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "journal", "place", "lugar", "casa", "home", "hotel", "total", "general",
         "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app"];
       if (framedTok && month === null && !FRAME_STOP.includes(framedTok[1])) {

@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.119",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "An English place said deformed no longer inherits the diary's total",
+      es: "Un lugar en inglés dicho deformado ya no hereda el total del diario",
+    },
+    points: {
+      en: [
+        "Asked «how many sessions at a hotl?», the count served the diary's whole total and named nothing: the scope guards read the Spanish frames and the English «in», but not the English place frame «at». Both guards read it now, and a deformed place names its frontier instead of inheriting the total, in either language.",
+      ],
+      es: [
+        "Preguntado «how many sessions at a hotl?», el conteo servía el total entero del diario y no nombraba nada: las guardias del alcance leían los marcos del español y el «in» inglés, pero no el marco inglés del lugar, «at». Las dos guardias ya lo leen, y un lugar deformado nombra su frontera en vez de heredar el total, en los dos idiomas.",
+      ],
+    },
+  },
+  {
     version: "2.2.118",
     date: "2026-12-07",
     level: "minor",
