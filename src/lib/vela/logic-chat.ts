@@ -3752,7 +3752,7 @@ function pickTracker(j: Journal, q: string) {
 
 function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const cycleWord = has(q, "ciclo", "cycle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
+  const cycleWord = has(q, "ciclo", "cycle", "cicle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
     || (has(q, "regla") && has(q, "cuando", "viene", "llega", "baja", "toca", "falta"));
   /* «¿Me vino hoy?» pregunta si el ciclo empieza hoy: no trae
      la palabra ciclo y moría en la frontera genérica (cacería

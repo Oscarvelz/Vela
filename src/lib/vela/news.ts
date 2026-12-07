@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.138",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "el-ciclo",
+    title: {
+      en: "The cycle day asked in English with its word deformed reaches its door again",
+      es: "El día del ciclo preguntado en inglés con su palabra deformada vuelve a alcanzar su puerta",
+    },
+    points: {
+      en: [
+        "Asked in English with the y of its central word said as i, the cycle-day question lost its door: that word is not a route word and no repair family makes that change. The cycle door knows the deformed word now, and the question answers like its clean twin.",
+      ],
+      es: [
+        "Preguntada en inglés con la y de su palabra central dicha i, la pregunta por el día del ciclo perdía su puerta: esa palabra no es de ruta y ninguna familia de la reparación hace ese cambio. La puerta del ciclo ya conoce la palabra deformada, y la pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.137",
     date: "2026-12-07",
     level: "minor",
