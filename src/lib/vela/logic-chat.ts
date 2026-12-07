@@ -892,7 +892,14 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      cae en ningún territorio queda fuera del espacio, y la frontera
      lo nombra sin prometer una sección futura. Las preguntas sobre
      el propio chat se contestan nombrando el espacio que lee. ── */
-  if (has(q, "que puedes responder", "que puedes contestar", "que sabes hacer", "quien eres", "what can you answer", "what can you do", "who are you", "para que sirves", "what are you for")) {
+  /* La forma nombrada de la misma pregunta (cacería 24):
+     «¿para qué sirve Vela?» y «¿cuál es el propósito de
+     Vela?» caían a la frontera genérica, que declara el
+     tema fuera del espacio que este chat lee, y no es
+     verdad: su gemela de segunda persona se sirve aquí.
+     El brazo aprende la forma con el nombre, con su verbo
+     deformado y con el nombre deformado. */
+  if (has(q, "que puedes responder", "que puedes contestar", "que sabes hacer", "quien eres", "what can you answer", "what can you do", "who are you", "para que sirves", "what are you for", "para que sirve vela", "para que es vela", "para que sirve bela", "para que es bela", "para que sirbe", "cual es el proposito", "proposito de vela", "proposito de bela", "what is vela for", "what is bela for", "purpose of vela")) {
     return ans("L20", s(
       "Puedo responder lo que el diario guarda o el programa calcula: sesiones, encuentros, ciclos, marcas, personas, fechas, texto guardado, ajustes, el Manual y las reglas del programa. Lo demás (acciones, causas, el mundo de fuera, el futuro que el programa no calcula) queda fuera de este chat.",
       "I can answer what the journal holds or the program computes: sessions, encounters, cycles, marks, people, dates, stored text, settings, the Manual and the program's rules. Everything else (actions, causes, the outside world, the future the program does not compute) lies outside this chat.",

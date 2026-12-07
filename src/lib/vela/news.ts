@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.109",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "«Hace» said with noise files its day, and the purpose answers to its name",
+      es: "«Hace» dicho con ruido archiva su día, y el propósito contesta a su nombre",
+    },
+    points: {
+      en: [
+        "The spoken frame files its computed day through its noise: «hase dos días» and «two days a go» no longer lose the whole entry. And in the chat, the purpose question in its named form — «¿para qué sirve Vela?», «¿cuál es el propósito de Bela?» — now gets the same answer its second-person form always had, instead of a frontier that wrongly placed it outside what the chat can read.",
+      ],
+      es: [
+        "El marco dicho archiva su día calculado con su ruido: «hase dos días» y «two days a go» ya no pierden la entrada entera. Y en el chat, la pregunta del propósito en su forma nombrada — «¿para qué sirve Vela?», «¿cuál es el propósito de Bela?» — ya recibe la misma respuesta que su forma de segunda persona siempre tuvo, en vez de una frontera que la ponía fuera de lo que el chat puede leer.",
+      ],
+    },
+  },
+  {
     version: "2.2.108",
     date: "2026-12-07",
     level: "minor",

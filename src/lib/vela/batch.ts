@@ -537,7 +537,13 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
   rel(/\bel otro dia\b|\bthe other day\b/g, () => -2);
   rel(new RegExp(`\\b${relAlt("yesterday")}\\b|\\blast night\\b|\\blate last night\\b|\\b${relAlt("ayer")}\\b|\\b${relAlt("anoche")}\\b`, "g"), () => -1);
   rel(/\btoday\b|\btonight\b|\bthis (?:morning|afternoon|evening)\b|\bearlier today\b|\bhoy\b|\besta (?:manana|tarde|noche|madrugada)\b/g, () => 0);
-  rel(new RegExp(`\\b(${NUM_WORD_RE}) days? ago\\b|\\bhace (${NUM_WORD_RE}) dias?\\b`, "g"), (m) => {
+  /* El marco deformado (cacería 24): «hase» con la c dicha
+   * s y el «ago» partido en dos perdían la entrada entera;
+   * la junta y la reparación viven en el chat y no alcanzan
+   * a este lector. El verbo del marco trae sus formas
+   * (sin «ace», que ya es palabra corriente) y el «ago» se
+   * lee entero o partido, como en la cura del chat. */
+  rel(new RegExp(`\\b(${NUM_WORD_RE}) days? (?:ago|a go)\\b|\\b(?:hace|hase|hae|hce) (${NUM_WORD_RE}) dias?\\b`, "g"), (m) => {
     const word = m[1] || m[2];
     const n = /^\d+$/.test(word) ? Number(word) : NUMBER_WORDS[word] ?? null;
     return n && n < 400 ? -n : null;
@@ -550,10 +556,10 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
     if (back === 0 && /(?:last|past)\s+$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 6), m.index ?? 0))) back = 7;
     return -back;
   });
-  rel(/\b(?:a|one) week ago\b|\bhace una semana\b/g, () => -7);
+  rel(/\b(?:a|one) week (?:ago|a go)\b|\b(?:hace|hase|hae|hce) una semana\b/g, () => -7);
   // Plural weeks are dates too: "two weeks ago" is a fortnight back,
   // not today (RT-V2M M29).
-  rel(new RegExp(`\\b(${NUM_WORD_RE}) weeks? ago\\b|\\bhace (${NUM_WORD_RE}) semanas?\\b`, "g"), (m) => {
+  rel(new RegExp(`\\b(${NUM_WORD_RE}) weeks? (?:ago|a go)\\b|\\b(?:hace|hase|hae|hce) (${NUM_WORD_RE}) semanas?\\b`, "g"), (m) => {
     const word = m[1] || m[2];
     const n = /^\d+$/.test(word) ? Number(word) : NUMBER_WORDS[word] ?? null;
     return n && n < 60 ? -7 * n : null;
