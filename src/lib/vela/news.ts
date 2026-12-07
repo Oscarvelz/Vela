@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.133",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "el-ciclo",
+    title: {
+      en: "The period's arrival said deformed reaches its answer again",
+      es: "La llegada de la regla dicha deformada vuelve a alcanzar su respuesta",
+    },
+    points: {
+      en: [
+        "The arrival question lost its answer when its verb came deformed, and in English a deformed day word left the question at the neighboring phase answer instead of the arrival one. The arrival door reads both forms now, in both languages.",
+      ],
+      es: [
+        "La pregunta por la llegada perdía su respuesta cuando su verbo venía deformado, y en inglés la palabra del día deformada dejaba la pregunta en la respuesta vecina de la fase en vez de la de la llegada. La puerta de la llegada ya lee las dos formas, en los dos idiomas.",
+      ],
+    },
+  },
+  {
     version: "2.2.132",
     date: "2026-12-07",
     level: "minor",

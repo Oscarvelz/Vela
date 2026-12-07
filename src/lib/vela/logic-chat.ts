@@ -3758,8 +3758,8 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
      la palabra ciclo y moría en la frontera genérica (cacería
      6, residuo asentado en dos diarios). Su brazo vive abajo,
      tras las guardas del seguidor. */
-  const cameForm = has(q, "me vino", "me llego", "me bajo", "le vino", "le llego", "le bajo", "did my period start", "did my period come", "period came today", "period start today")
-    && (has(q, "hoy", "today") || q.trim().length <= 12);
+  const cameForm = has(q, "me vino", "me bino", "me llego", "me bajo", "le vino", "le bino", "le llego", "le bajo", "did my period start", "did my period come", "period came today", "period start today")
+    && (has(q, "hoy", "today", "tday") || q.trim().length <= 12);
   if (!cycleWord && !cameForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
