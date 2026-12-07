@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.116",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Satisfaction and energy said with their dictation spellings file their levels",
+      es: "La satisfacción y la energía dichas con sus grafías del dictado archivan sus niveles",
+    },
+    points: {
+      en: [
+        "The last two rating fields lost their dictated forms: «quedé muy satisfcha» and «tenía mucha enerjia» filed their fields at 0 against their twins' 4. Their stems now read both spellings, and the rating family is measured whole.",
+      ],
+      es: [
+        "Los dos últimos campos de valoración perdían sus formas dictadas: «quedé muy satisfcha» y «tenía mucha enerjia» archivaban sus campos en 0 contra el 4 de sus gemelas. Sus tallos ya leen las dos grafías, y la familia de las valoraciones queda medida entera.",
+      ],
+    },
+  },
+  {
     version: "2.2.115",
     date: "2026-12-07",
     level: "minor",
