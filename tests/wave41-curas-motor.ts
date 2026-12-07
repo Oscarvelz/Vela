@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("2b238234f065c74d"));
+  createHash("sha256").update(src).digest("hex").startsWith("39f44f6615c98c51"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -120,7 +120,10 @@ check("the delivered engine stands in canon, byte for byte",
  * nombre deformados) a 3bb1074e96785078, y la 2.2.111 (la
  * cacería 27: «day» y «days» entran en las palabras de
  * ruta de la reparación, que traía la semana y no el día)
- * a la huella de arriba; los especímenes de
+ * a 2b238234f065c74d, y la 2.2.112 (la cacería 28: las
+ * grafías de la calle de los días quietos como agujas de
+ * su puerta, y «encounter/encounters» como palabras de
+ * ruta) a la huella de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */

@@ -87,7 +87,7 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * gemela. El generador ya protege la forma limpia: la
  * caída de la s de «days» es la propia «day», palabra de
  * ruta, y no entra en el mapa. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
   const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace"]);
@@ -639,7 +639,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     ["propuestas", "proposals", "propuesta", "proposal"],
     ["hijos", "children"],
     ["aniversarios", "anniversaries"],
-    ["marcas de dias quietos", "quiet-day marks", "dias quietos", "quiet days"],
+    ["marcas de dias quietos", "quiet-day marks", "dias quietos", "quiet days", "dias kietos", "dias quietoz"],
     ["marcas de borrado", "deletion markers"],
     ["lista de personas", "people list", "registro de personas", "people register"],
     ["inicios de ciclo", "cycle starts"],
@@ -850,7 +850,11 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       [["encuentros", "encounters"], "encuentros", "encounters", counts.encounters],
       [["parejas", "partners"], "parejas", "partners", counts.partners],
       [["lista de personas", "people list", "registro de personas", "people register"], "personas de la lista", "people on the list", counts.people],
-      [["marcas de dias quietos", "quiet-day marks", "quiet marks", "marcas quietas", "dias quietos", "quiet days", "rangos de dias quietos", "quiet-day ranges", "rangos quietos", "quiet ranges"], "marcas de días quietos", "marks for quiet days", counts.quiet],
+      /* Las grafías de la calle de la misma frase (cacería
+       * 28): «kietos» con k y «quietoz» con la s dicha z no
+       * las genera ninguna familia de la reparación, y la
+       * puerta las aprende como agujas propias. */
+      [["marcas de dias quietos", "quiet-day marks", "quiet marks", "marcas quietas", "dias quietos", "quiet days", "dias kietos", "dias quietoz", "rangos de dias quietos", "quiet-day ranges", "rangos quietos", "quiet ranges"], "marcas de días quietos", "marks for quiet days", counts.quiet],
       [["se dijeron en total", "stated in total", "conteo dicho", "stated count"], "pruebas dichas", "stated tests", counts.testStated],
       [["pruebas", "tests", "pregnancy-test", "pregnancy test", "prueba de embarazo"], "eventos de pruebas", "test events", counts.testEvents],
       [["fechas elegidas", "chosen dates", "aniversarios", "anniversaries"], "aniversarios", "anniversaries", counts.anniversaries],

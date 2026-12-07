@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.112",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The street spellings of the quiet days, and the English encounter, now reach their doors",
+      es: "Las grafías de la calle de los días quietos, y el encuentro en inglés, ya llegan a sus puertas",
+    },
+    points: {
+      en: [
+        "Two count questions died at the frontier in their dictated spelling: «¿cuántos días kietos llevo?» and «how many encouters have I had?». The quiet-days door now knows its phrase's street spellings, and the English encounter words are repair route words like their Spanish twins, so both forms get their count.",
+      ],
+      es: [
+        "Dos preguntas de conteo morían en la frontera con su grafía dictada: «¿cuántos días kietos llevo?» y «how many encouters have I had?». La puerta de los días quietos ya conoce las grafías de la calle de su frase, y las palabras inglesas del encuentro ya son de ruta de la reparación como sus gemelas españolas, así que las dos formas reciben su conteo.",
+      ],
+    },
+  },
+  {
     version: "2.2.111",
     date: "2026-12-07",
     level: "minor",
