@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.144",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "The word for ten said with its z as s keeps its stated hour again",
+      es: "La palabra de las diez dicha con su z en s vuelve a guardar su hora dicha",
+    },
+    points: {
+      en: [
+        "Dictated with the z of its ten said as s, an entry lost its stated hour in the morning frame: the deformed-number map carried no family for the z. The map carries the date map's z families now, and the hour files stated, at its true value, beside its deformed band.",
+      ],
+      es: [
+        "Dictada con la z de su diez dicha s, una entrada perdía su hora dicha en el marco de la mañana: el mapa de números deformados no traía familia para la z. El mapa ya trae las familias de la z del mapa de fechas, y la hora se archiva dicha, en su valor verdadero, junto a su banda deformada.",
+      ],
+    },
+  },
+  {
     version: "2.2.143",
     date: "2026-12-07",
     level: "minor",

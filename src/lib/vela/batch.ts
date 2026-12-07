@@ -795,7 +795,9 @@ function findTimes(folded: string, blocked: Span[]): TimeHit[] {
 /* El dictado deforma también los números dichos (cacería
  * 18): «treita» archivaba duración cero con la frase viva en
  * la nota. Las variantes salen de las familias de la casa
- * (la letra que cae, la b por la v, la s por la c ante e/i)
+ * (la letra que cae, la b por la v, la s por la c ante e/i,
+ * la c por la z ante e/i y la z por la s, como en el mapa
+ * de fechas; la cacería 71 dejó «dies» fuera por su z)
  * sobre las palabras del léxico de números; la variante que
  * dos palabras reclaman se borra, y «fourty» entra como el
  * error asentado que el dictado hace con «forty». La
@@ -819,6 +821,8 @@ const DEFORMED_NUMBER: ReadonlyMap<string, string> = (() => {
       if (w[i] === "v") claim(w.slice(0, i) + "b" + w.slice(i + 1), w);
       if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "s" + w.slice(i + 1), w);
       if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "c" + w.slice(i + 1), w);
+      if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "z" + w.slice(i + 1), w);
+      if (w[i] === "z") claim(w.slice(0, i) + "s" + w.slice(i + 1), w);
     }
   }
   return out;
