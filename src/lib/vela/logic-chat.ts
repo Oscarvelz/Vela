@@ -4446,7 +4446,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const numMatch = /numero (\d+)|number (\d+)/.exec(q);
   const ordWords: [string, number][] = [["primera", 1], ["segunda", 2], ["tercera", 3], ["cuarta", 4], ["quinta", 5], ["first", 1], ["second", 2], ["third", 3], ["fourth", 4], ["fifth", 5]];
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
-  const isLast = has(q, "ultima sesion", "last session", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
+  const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
   const isFirstVez = has(q, "primera vez", "first time");
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
   /* La vez señalada por un campo que FALTA («la última vez que no

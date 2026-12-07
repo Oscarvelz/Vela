@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.134",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The last session asked in English with its word split reaches its door again",
+      es: "La última sesión preguntada en inglés con su palabra partida vuelve a alcanzar su puerta",
+    },
+    points: {
+      en: [
+        "Asked in English with the double s of its central word split, the last session and its duration lost their door: the split form is the clean Spanish word, so the dictation repair cannot claim it as a variant. The last-session door reads the split phrase now.",
+      ],
+      es: [
+        "Preguntada en inglés con la doble s de su palabra central partida, la última sesión y su duración perdían su puerta: la forma partida es la palabra española limpia, así que la reparación del dictado no puede reclamarla como variante. La puerta de la última ya lee la frase partida.",
+      ],
+    },
+  },
+  {
     version: "2.2.133",
     date: "2026-12-07",
     level: "minor",
