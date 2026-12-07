@@ -310,6 +310,54 @@ function relAlt(word: string): string {
   return vs.length ? `(?:${[word, ...vs].join("|")})` : word;
 }
 
+/* La palabra del lugar (cacería 23, la repesada): las
+ * palabras cortas del catálogo no están en la lista difusa
+ * y su deformada perdía el lugar de la sesión archivada
+ * («en el otel» sin lugar, y con ella cohe, cma, duha,
+ * cuato, soa, plalla). Las palabras del catálogo generan
+ * sus variantes por las familias de la casa y se leen solo
+ * dentro de su marco («en el…», «at the…»): fuera del
+ * marco la variante no reclama nada, y el catálogo sigue
+ * cerrado — no se inventa ningún lugar. */
+const PLACE_WORDS: [string, string][] = [
+  ["hotel", "Hotel"], ["motel", "Hotel"], ["hostal", "Hotel"],
+  ["cama", "Bedroom"], ["cuarto", "Bedroom"], ["habitacion", "Bedroom"], ["recamara", "Bedroom"], ["dormitorio", "Bedroom"], ["bedroom", "Bedroom"],
+  ["sofa", "Living room"],
+  ["ducha", "Shower"], ["banera", "Shower"], ["regadera", "Shower"], ["shower", "Shower"],
+  ["carro", "Car"], ["coche", "Car"], ["camioneta", "Car"], ["truck", "Car"],
+  ["oficina", "Office"], ["office", "Office"],
+  ["playa", "Outdoors"], ["parque", "Outdoors"], ["bosque", "Outdoors"], ["piscina", "Outdoors"], ["alberca", "Outdoors"], ["lago", "Outdoors"], ["beach", "Outdoors"],
+];
+const DEFORMED_PLACE: ReadonlyMap<string, string> = (() => {
+  const out = new Map<string, string>();
+  const words = new Set(PLACE_WORDS.map(([w]) => w));
+  /* El marco es la guardia, así que la variante puede
+   * bajar a tres letras («cma», «soa»); las que ya son
+   * palabra corriente con otro sentido quedan fuera. */
+  const PLACE_STOP = new Set(["ama", "ago"]);
+  const claim = (v: string, value: string) => {
+    if (v.length < 3 || words.has(v) || PLACE_STOP.has(v)) return;
+    const prev = out.get(v);
+    if (prev === undefined) out.set(v, value);
+    else if (prev !== value) out.delete(v);
+  };
+  for (const [w, value] of PLACE_WORDS) {
+    for (let i = 0; i < w.length; i += 1) claim(w.slice(0, i) + w.slice(i + 1), value);
+    for (let i = 0; i < w.length; i += 1) {
+      if (w[i] === "b") claim(w.slice(0, i) + "v" + w.slice(i + 1), value);
+      if (w[i] === "v") claim(w.slice(0, i) + "b" + w.slice(i + 1), value);
+      if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "s" + w.slice(i + 1), value);
+      if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "c" + w.slice(i + 1), value);
+      if (w[i] === "h") claim(w.slice(0, i) + "j" + w.slice(i + 1), value);
+      if (w[i] === "j") claim(w.slice(0, i) + "h" + w.slice(i + 1), value);
+      if (w[i] === "y") claim(w.slice(0, i) + "ll" + w.slice(i + 1), value);
+      if (w[i] === "l" && w[i + 1] === "l") claim(w.slice(0, i) + "y" + w.slice(i + 2), value);
+    }
+  }
+  return out;
+})();
+const PLACE_VARIANT_RE = new RegExp(`\\b(?:en|at)\\s+(?:(?:el|la|los|las|un|una|the|a|an|my|her|his|our|their)\\s+)?(${[...DEFORMED_PLACE.keys()].sort((a, b) => b.length - a.length).join("|")})\\b`, "g");
+
 const MONTH_RE = [...Object.keys(MONTHS), ...MONTH_VARIANTS].sort((a, b) => b.length - a.length).join("|");
 const WEEKDAY_ABBR = "mon|monday|tue|tues|tuesday|wed|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday|lun|lunes|mar|martes|mie|miercoles|jue|jueves|vie|viernes|sab|sabado|dom|domingo|" + WEEKDAY_VARIANTS.join("|");
 const WEEKDAY_FULL = [...Object.keys(WEEKDAYS), ...WEEKDAY_VARIANTS].join("|");
@@ -1609,6 +1657,21 @@ function readEntry(text: string, title: string, now: Date, ctx: BatchContext, st
 
   const bubbleHits = runRules(rules.bubble, folded, taken);
   const fuzzy = fuzzyHits(folded, rules.fuzzy, [...taken, ...bubbleHits]);
+  /* El lugar deformado dentro de su marco (cacería 23):
+   * solo cuando ningún lector encontró lugar, la variante
+   * del catálogo en su marco reclama el suyo, y entra como
+   * un golpe más para que el «vine de» la juzgue igual. */
+  if (![...bubbleHits, ...fuzzy].some((h) => h.rule.kind === "place" && !h.negated)) {
+    for (const m of matches(PLACE_VARIANT_RE, folded)) {
+      const value = DEFORMED_PLACE.get(m[1]);
+      if (!value) continue;
+      const end = (m.index ?? 0) + m[0].length;
+      const span = { start: end - m[1].length, end };
+      if (!freeOf(taken, span) || !freeOf(bubbleHits, span)) continue;
+      fuzzy.push({ ...span, rule: { kind: "place", value, re: /$^/ }, negated: negatedAt(folded, span.start, span.end) });
+      break;
+    }
+  }
   const feelingHits = runRules(rules.feeling, folded, [...taken, ...bubbleHits.filter((h) => h.rule.kind !== "multi")]);
   const multi = bubbleHits.filter((h) => h.rule.kind === "multi");
   const count = findCount(folded, [...taken, ...multi]);

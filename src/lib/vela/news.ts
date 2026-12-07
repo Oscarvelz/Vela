@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.108",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The place, said with noise, is filed too",
+      es: "El lugar, dicho con ruido, también se archiva",
+    },
+    points: {
+      en: [
+        "The short place words now travel through the repair inside their frame: «en el otel», «en el cohe», «en la cma» and «en la plalla» file the place they name, instead of a session with no place at all. The catalog stays closed — no place is invented, only its spoken forms are heard.",
+      ],
+      es: [
+        "Las palabras cortas del lugar ya viajan por la reparación dentro de su marco: «en el otel», «en el cohe», «en la cma» y «en la plalla» archivan el lugar que nombran, en vez de una sesión sin ningún lugar. El catálogo sigue cerrado: no se inventa ningún lugar, solo se oyen sus formas dichas.",
+      ],
+    },
+  },
+  {
     version: "2.2.107",
     date: "2026-12-07",
     level: "minor",
