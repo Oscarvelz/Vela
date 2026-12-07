@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.111",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "«Quiet dys» reaches the quiet days like its clean twin",
+      es: "«Quiet dys» llega a los días quietos como su gemela limpia",
+    },
+    points: {
+      en: [
+        "The chat's dictation repair knew the week and not the day: «how many quiet dys do I have?» fell at the frontier while its clean twin answered. «Day» and «days» are repair route words now, and the deformed form gets the same answer in every door that reads by days.",
+      ],
+      es: [
+        "La reparación del dictado del chat sabía la semana y no el día: «how many quiet dys do I have?» caía en la frontera mientras su gemela limpia contestaba. «Day» y «days» ya son palabras de ruta de la reparación, y la forma deformada recibe la misma respuesta en toda puerta que lee por días.",
+      ],
+    },
+  },
+  {
     version: "2.2.110",
     date: "2026-12-07",
     level: "minor",

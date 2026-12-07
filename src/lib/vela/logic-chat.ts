@@ -81,7 +81,13 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * (de ruta o común: «cesiones», «arca») tampoco. La reparación
  * corre sobre la pregunta ya plegada, antes de toda guardia:
  * ningún lector tiene que saber que la palabra llegó rota. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "sessions", "session", "partner", "pregnancy"];
+/* «day» y «days» entran con la 2.2.111 (cacería 27): la
+ * reparación traía «week» y «weeks» y no el día, y «quiet
+ * dys» caía en la frontera contra la respuesta de su
+ * gemela. El generador ya protege la forma limpia: la
+ * caída de la s de «days» es la propia «day», palabra de
+ * ruta, y no entra en el mapa. */
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
   const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace"]);
