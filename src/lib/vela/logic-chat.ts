@@ -1782,7 +1782,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging", "anoto", "anotar", "apunto", "guardar textos", "save texts"] },
   { id: "como-lee", words: ["como lee", "como le", "how statistics read", "como se calcula estadisticas"] },
   { id: "pruebas", words: ["pruebas, tal", "tests, as stated", "como fueron dichas", "as stated", "tal como"] },
-  { id: "el-asesor", words: ["asesor", "advisor"] },
+  { id: "el-asesor", words: ["asesor", "acesor", "advisor"] },
   { id: "las-dos-voces", words: ["dos voces", "two voces", "two voices"] },
   { id: "activar-pareja", words: ["activar el modo pareja", "activar pareja", "activar-pareja", "turn on couple"] },
   { id: "pines", words: ["pines", "pins", "pin "] },
@@ -2424,7 +2424,7 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
   const yn = (b: boolean) => (b ? s("sí", "yes") : s("no", "no"));
 
   /* Modo pareja. */
-  if (has(q, "modo pareja", "couple mode", "pareja") && (has(q, "activ", "enabled", "compart", "shared", "desde", "since") || wordIn(q, "on") || wordIn(q, "modo") || wordIn(q, "mode"))) {
+  if (has(q, "modo pareja", "couple mode", "pareja") && (has(q, "activ", "actib", "enabled", "compart", "shared", "desde", "since") || wordIn(q, "on") || wordIn(q, "modo") || wordIn(q, "mode"))) {
     const cm = j.settings.coupleMode;
     if (has(q, "desde", "since", "cuando", "when")) {
       return ans("L13", cm?.sharedFrom

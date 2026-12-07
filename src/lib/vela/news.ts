@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.130",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The advisor's name and turning on couple mode said deformed reach their doors again",
+      es: "El nombre del asesor y el activar el modo pareja dichos deformados vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "The advisor's name carries its Manual topic in the what-is-it question, and said deformed it lost it; and the verb for turning on couple mode, with its v said b, lost the door that answers the mode's state. Both doors read the deformed forms now, and each question answers like its clean twin.",
+      ],
+      es: [
+        "El nombre del asesor carga su tema del Manual en la pregunta del qué es, y dicho deformado lo perdía; y el verbo de activar el modo pareja, con su v dicha b, perdía la puerta que contesta el estado del modo. Las dos puertas ya leen las formas deformadas, y cada pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.129",
     date: "2026-12-07",
     level: "minor",
