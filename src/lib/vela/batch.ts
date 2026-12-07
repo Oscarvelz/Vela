@@ -223,9 +223,59 @@ type Anchor = Span & { date: string; stated: "explicit" | "relative"; year?: num
 /** Longest stated range read as one encounter (days). */
 const MAX_RANGE_DAYS = 14;
 
-const MONTH_RE = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join("|");
-const WEEKDAY_ABBR = "mon|monday|tue|tues|tuesday|wed|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday|lun|lunes|mar|martes|mie|miercoles|jue|jueves|vie|viernes|sab|sabado|dom|domingo";
-const WEEKDAY_FULL = Object.keys(WEEKDAYS).join("|");
+/* La fecha dicha y deformada (cacería 21): el mes o el día
+ * deformado dejaba la entrada sin ancla, y sin ancla no
+ * quedaba ni la sesión: pérdida total, la mayor de la
+ * corrida en la entrada. Las palabras de la fecha generan
+ * sus deformadas por las familias de la casa, con la c
+ * dicha z ante e/i, que es como el dictado escribe el
+ * sonido de «diciembre»; la variante que dos palabras
+ * reclaman se borra, y la lectura pasa por monthOf y
+ * weekdayOf, nunca sobre el texto. */
+const DEFORMED_DATE: ReadonlyMap<string, string> = (() => {
+  const out = new Map<string, string>();
+  const claim = (v: string, w: string) => {
+    if (v.length < 4 || v === w) return;
+    if (Object.prototype.hasOwnProperty.call(MONTHS, v) || Object.prototype.hasOwnProperty.call(WEEKDAYS, v)) return;
+    const prev = out.get(v);
+    if (prev === undefined) out.set(v, w);
+    else if (prev !== w) out.delete(v);
+  };
+  const sources = [...Object.keys(MONTHS), ...Object.keys(WEEKDAYS)].filter((w) => w.length >= 5 && !w.includes(" "));
+  for (const w of sources) {
+    for (let i = 0; i < w.length; i += 1) claim(w.slice(0, i) + w.slice(i + 1), w);
+    for (let i = 0; i < w.length; i += 1) {
+      if (w[i] === "b") claim(w.slice(0, i) + "v" + w.slice(i + 1), w);
+      if (w[i] === "v") claim(w.slice(0, i) + "b" + w.slice(i + 1), w);
+      if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) {
+        claim(w.slice(0, i) + "s" + w.slice(i + 1), w);
+        claim(w.slice(0, i) + "z" + w.slice(i + 1), w);
+      }
+      if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "c" + w.slice(i + 1), w);
+      if (w[i] === "j") claim(w.slice(0, i) + "h" + w.slice(i + 1), w);
+      /* Las nasales se dicen la una por la otra: «Novenber»
+       * trae la m dicha n, sustitución y no caída. */
+      if (w[i] === "m") claim(w.slice(0, i) + "n" + w.slice(i + 1), w);
+      if (w[i] === "n") claim(w.slice(0, i) + "m" + w.slice(i + 1), w);
+    }
+  }
+  return out;
+})();
+/* Cada variante va solo a su propio patrón: una variante
+ * de mes en el patrón del día de semana dejaba que «on
+ * Novenber» se leyera como día y la fecha salía en NaN. */
+const MONTH_VARIANTS = [...DEFORMED_DATE.entries()].filter(([, w]) => MONTHS[w] !== undefined).map(([v]) => v).sort((a, b) => b.length - a.length);
+const WEEKDAY_VARIANTS = [...DEFORMED_DATE.entries()].filter(([, w]) => WEEKDAYS[w] !== undefined).map(([v]) => v).sort((a, b) => b.length - a.length);
+function monthOf(word: string): number | undefined {
+  return MONTHS[word] ?? MONTHS[DEFORMED_DATE.get(word) ?? ""];
+}
+function weekdayOf(word: string): number | undefined {
+  return WEEKDAYS[word] ?? WEEKDAYS[DEFORMED_DATE.get(word) ?? ""];
+}
+
+const MONTH_RE = [...Object.keys(MONTHS), ...MONTH_VARIANTS].sort((a, b) => b.length - a.length).join("|");
+const WEEKDAY_ABBR = "mon|monday|tue|tues|tuesday|wed|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday|lun|lunes|mar|martes|mie|miercoles|jue|jueves|vie|viernes|sab|sabado|dom|domingo|" + WEEKDAY_VARIANTS.join("|");
+const WEEKDAY_FULL = [...Object.keys(WEEKDAYS), ...WEEKDAY_VARIANTS].join("|");
 const NUM_WORD_RE = "\\d+|one|two|three|four|five|six|seven|eight|nine|ten|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|a couple of|a couple|couple of|un par de";
 
 function fullYear(value: string) {
@@ -306,13 +356,13 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
     "g",
   );
   for (const m of matches(monthFirst, folded)) {
-    const month = MONTHS[m[1]];
+    const month = monthOf(m[1]);
     const day = Number(m[2]);
     if (/^(?:mar|may|sat|sun)$/.test(m[1]) && !/\d/.test(m[0])) continue;
     push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, date: "", stated: "explicit", month, day, givenYear: m[3] ? Number(m[3]) : null });
   }
   for (const m of matches(dayFirst, folded)) {
-    const month = MONTHS[m[2]];
+    const month = monthOf(m[2]);
     const day = Number(m[1]);
     push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, date: "", stated: "explicit", month, day, givenYear: m[3] ? Number(m[3]) : null });
   }
@@ -359,16 +409,16 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
   const DASH = "\\s*(?:-|–|—|to|thru|through|until|till|hasta|al)\\s*";
   const ranges: [RegExp, (m: RegExpExecArray) => [number, number, number, number]][] = [
     [new RegExp(`\\b(${MONTH_RE})\\b\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?${DASH}(?:(${MONTH_RE})\\b\\.?\\s*)?(\\d{1,2})(?:st|nd|rd|th)?\\b${NOT_COUNT}`, "g"),
-      (m) => [MONTHS[m[1]], Number(m[2]), m[3] ? MONTHS[m[3]] : MONTHS[m[1]], Number(m[4])]],
+      (m) => [monthOf(m[1]), Number(m[2]), m[3] ? monthOf(m[3]) : monthOf(m[1]), Number(m[4])]],
     [new RegExp(`\\b(?:del?\\s+|from\\s+(?:the\\s+)?)?(\\d{1,2})(?:st|nd|rd|th)?${DASH}(?:el\\s+|the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:de\\s+|of\\s+)?(${MONTH_RE})\\b`, "g"),
-      (m) => [MONTHS[m[3]], Number(m[1]), MONTHS[m[3]], Number(m[2])]],
+      (m) => [monthOf(m[3]), Number(m[1]), monthOf(m[3]), Number(m[2])]],
     [/\bdel\s+(\d{1,2})\s+al\s+(\d{1,2})\b(?!\s*(?:de|of)\b)/g,
       (m) => { const b = recentDay(Number(m[2]), now); return [b.month, Number(m[1]), b.month, Number(m[2])]; }],
     // "between Oct 25 and Oct 27" / "entre el 25 y el 27 de octubre" (RT-V2M M30).
     [new RegExp(`\\bbetween\\s+(${MONTH_RE})\\b\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?\\s+and\\s+(?:(${MONTH_RE})\\b\\.?\\s*)?(\\d{1,2})(?:st|nd|rd|th)?\\b`, "g"),
-      (m) => [MONTHS[m[1]], Number(m[2]), m[3] ? MONTHS[m[3]] : MONTHS[m[1]], Number(m[4])]],
+      (m) => [monthOf(m[1]), Number(m[2]), m[3] ? monthOf(m[3]) : monthOf(m[1]), Number(m[4])]],
     [new RegExp(`\\bentre\\s+el\\s+(\\d{1,2})\\s+y\\s+el\\s+(\\d{1,2})\\s+de\\s+(${MONTH_RE})\\b`, "g"),
-      (m) => [MONTHS[m[3]], Number(m[1]), MONTHS[m[3]], Number(m[2])]],
+      (m) => [monthOf(m[3]), Number(m[1]), monthOf(m[3]), Number(m[2])]],
   ];
   for (const [re, read] of ranges) {
     for (const m of matches(re, folded)) {
@@ -424,7 +474,7 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
     return n && n < 60 ? -7 * n : null;
   });
   rel(new RegExp(`\\b(?:(?:last|this past|past|on|el|este)\\s+)?(${WEEKDAY_FULL})(?:\\s+pasado)?\\b`, "g"), (m) => {
-    const target = WEEKDAYS[m[1]];
+    const target = weekdayOf(m[1]);
     let back = (now.getDay() - target + 7) % 7;
     // Same rule: "Monday" written on a Monday is today; "last Monday" / "el lunes
     // pasado" names the earlier week on purpose and keeps the full step back.

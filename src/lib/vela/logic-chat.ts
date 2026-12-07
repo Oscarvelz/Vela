@@ -4734,6 +4734,22 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
       return ans("L02", s(`La ${esName} de la sesión del ${when} fue ${v}.`, `The ${enName} of the session on ${when} was ${v}.`));
     }
   }
+  /* La guardia del campo no leído (cacería 21): la pregunta
+     con forma de campo y una palabra que ningún brazo conoce
+     («qué métido usamos») caía al resumen entero, que contesta
+     otra pregunta. Como en las guardias de L03, el campo que
+     no se reconoce se nombra en la frontera y el resumen no
+     secuestra la pregunta. */
+  {
+    const FIELD_KNOWN = new Set(["metodo", "method", "anticoncepcion", "contraception", "posicion", "position", "problemas", "problems", "problema", "problem", "lugar", "place", "duracion", "duration", "hora", "time", "encuentro", "encounter", "nota", "rating", "intensidad", "intensity", "conexion", "connection", "satisfaccion", "satisfaction", "energia", "energy"]);
+    const fm = /\b(?:que|what)\s+([a-z]{3,})\s+(?:usamos|use|utilizamos|utilizo|used|wore|pusimos|puse|did\s+(?:we|i|you)\s+use)\b/.exec(q) ?? /\bwhat\s+([a-z]{3,})\s+did\s+(?:we|i|you)\s+use\b/.exec(q);
+    if (fm && !FIELD_KNOWN.has(fm[1])) {
+      return fro("L02", s(
+        `No reconozco «${fm[1]}» como un campo de la sesión del ${when}: prefiero no contestarte con el resumen entero.`,
+        `I don't recognize "${fm[1]}" as a field of the session on ${when}: I'd rather not answer you with the whole summary.`,
+      ));
+    }
+  }
   /* La forma larga nombra solo lo guardado: el lugar es opcional,
      la duración y la nota pueden venir en blanco, y un hueco vacío
      en la frase es una fabricación de forma. */

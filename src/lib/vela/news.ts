@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.106",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "A spoken date is no longer lost to its noise",
+      es: "La fecha dicha ya no se pierde por su ruido",
+    },
+    points: {
+      en: [
+        "A date spoken with dictation noise — «el 3 de nobiembre», «el biernes», «on Novenber 3» — used to lose the whole entry: without its anchor read, nothing was saved at all. The date words now travel through the repair like the rest of the entry, and the session lands on its day. And in the chat, a field word the Advisor cannot read no longer gets the whole summary as its answer.",
+      ],
+      es: [
+        "Una fecha dicha con ruido de dictado — «el 3 de nobiembre», «el biernes», «on Novenber 3» — perdía la entrada entera: sin su ancla leída, no se guardaba nada. Las palabras de la fecha ya viajan por la reparación como el resto de la entrada, y la sesión cae en su día. Y en el chat, la palabra de un campo que el Asesor no sabe leer ya no recibe el resumen entero por respuesta.",
+      ],
+    },
+  },
+  {
     version: "2.2.105",
     date: "2026-12-06",
     level: "minor",
