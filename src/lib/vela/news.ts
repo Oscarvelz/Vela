@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.105",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The method and the count are heard through their noise",
+      es: "El método y el conteo se oyen con su ruido",
+    },
+    points: {
+      en: [
+        "The long word for the method and the spoken absence used to get lost in dictation noise: «preserbatibo» filed no method, and the deformed absence filed nothing where its clean twin files «none». Both now file as spoken, and a deformed count word («dos veses») files its two rounds again.",
+      ],
+      es: [
+        "La palabra larga del método y la ausencia dicha se perdían con el ruido del dictado: «preserbatibo» no archivaba método, y la ausencia deformada no archivaba nada donde su gemela limpia archiva «ninguno». Las dos ya se archivan como se dijeron, y el conteo deformado («dos veses») vuelve a archivar sus dos veces.",
+      ],
+    },
+  },
+  {
     version: "2.2.104",
     date: "2026-12-06",
     level: "minor",

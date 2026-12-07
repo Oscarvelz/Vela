@@ -978,6 +978,21 @@ function findCount(folded: string, blocked: Span[]): { n: number; spans: Span[];
       n = Math.max(n, value);
     }
   }
+  /* El espejo del camino difuso (cacería 20): el número
+   * corto y exacto con la unidad deformada («dos veses»)
+   * no lo miraba nadie, porque el camino difuso parte de
+   * la palabra larga y aquí la larga es la unidad. El par
+   * se lee anclado en el número, con la unidad a distancia
+   * uno de la suya. */
+  for (const m of matches(/\b([a-z]+)\s+([a-z]{4,})\b/g, folded)) {
+    const value = NUMBER_WORDS[m[1]] ?? 0;
+    if (!value) continue;
+    if (editDistance(m[2], "veces") !== 1 && editDistance(m[2], "times") !== 1) continue;
+    const span = { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
+    if (!freeOf(blocked, span) || !freeOf(spans, span) || !usable(span) || foreignRound(span)) continue;
+    spans.push(span);
+    n = Math.max(n, value);
+  }
   // An ordinal only raises the count when no count was stated ("twice … the second time was…" stays 2).
   const ordinal = ordinalRounds(folded, [...blocked, ...spans]);
   if (ordinal.n) {

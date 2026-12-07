@@ -75,7 +75,7 @@ export const METHOD_RULES: Rule[] = [
     value: "none",
     prio: 3,
     selfNeg: true,
-    re: r("no protection|unprotected|without protection|used nothing|no birth control|no contraception|no method|nothing at all|sin proteccion|sin cuidarnos|sin nada(?! de (?:ropa|puesto))|no usamos nada|nada de proteccion|ningun metodo|no nos cuidamos"),
+    re: r("no protection|unprotected|without protection|used nothing|no birth control|no contraception|no method|nothing at all|sin (?:proteccion|protecion|protccion|proeccion|poteccion|roteccion|proteccon|proteccio|protecsion)|sin cuidarnos|sin nada(?! de (?:ropa|puesto))|no usamos nada|nada de (?:proteccion|protecion|protccion|proeccion|poteccion|roteccion|proteccon|proteccio|protecsion)|ningun metodo|no nos cuidamos"),
   },
   // "We had eaten nothing at all" is about dinner, not contraception (RT-V2M M20).
   { kind: "block", value: "", prio: 4, re: r("(?:eaten|ate|had|have|comido|comi|comimos) nothing") },
@@ -252,6 +252,12 @@ export const FUZZY_WORDS: { word: string; kind: Rule["kind"]; value: string; dim
   { word: "condom", kind: "method", value: "condom" },
   { word: "condoms", kind: "method", value: "condom" },
   { word: "condones", kind: "method", value: "condom" },
+  /* La palabra larga del método faltaba en la lista difusa
+   * (cacería 20): «preserbatibo», con la v dicha b en sus
+   * dos sitios, quedaba fuera del archivo. Con sus doce
+   * letras la lista admite su distancia. */
+  { word: "preservativo", kind: "method", value: "condom" },
+  { word: "preservativos", kind: "method", value: "condom" },
   { word: "bedroom", kind: "place", value: "Bedroom" },
   { word: "shower", kind: "place", value: "Shower" },
   { word: "office", kind: "place", value: "Office" },
