@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.96",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Ordinals are heard through dictation noise, and a bent field names its frontier",
+      es: "Los ordinales se oyen con ruido de dictado, y un campo doblado nombra su frontera",
+    },
+    points: {
+      en: [
+        "«¿Cuándo fue mi prmera sesión?» went unanswered where the clean question names the session: the ordinals now travel through the same dictation repair as the route words, in both languages. And the scope guard covers its third frame: a count whose field arrives bent («sin métido») names the unrecognized filter instead of silently widening into the total.",
+      ],
+      es: [
+        "«¿Cuándo fue mi prmera sesión?» quedaba sin respuesta donde la pregunta limpia nombra la sesión: los ordinales ya viajan por la misma reparación del dictado que las palabras ruta, en los dos idiomas. Y la guardia del alcance cubre su tercer marco: un conteo cuyo campo llega doblado — «sin métido» — nombra el filtro no reconocido en vez de ensancharse en silencio hasta el total.",
+      ],
+    },
+  },
+  {
     version: "2.2.95",
     date: "2026-12-06",
     level: "minor",

@@ -67,14 +67,16 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * de la casa es la letra que cae, la b por la v y la s por la c
  * ante e/i; la cacería 8 añadió dos familias oídas en la puerta
  * del nombre: la ll caída en y («yama») y la j en h («pareha»),
- * y el verbo de esa puerta («llama») entró en la lista. De una
- * lista cerrada de palabras ruta se generan
+ * y el verbo de esa puerta («llama») entró en la lista. La
+ * cacería 11 sumó los ordinales («primera», «segunda»,
+ * «second»), que nombran la sesión sin nombrarla por su
+ * fecha. De una lista cerrada de palabras ruta se generan
  * sus deformaciones y cada una vuelve a su palabra; la variante
  * que dos palabras reclaman no se toca, y la que ya es palabra
  * (de ruta o común: «cesiones», «arca») tampoco. La reparación
  * corre sobre la pregunta ya plegada, antes de toda guardia:
  * ningún lector tiene que saber que la palabra llegó rota. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "sessions", "session", "partner", "pregnancy"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "sessions", "session", "partner", "pregnancy"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
   const common = new Set(["cesiones", "arca"]);
@@ -6660,6 +6662,19 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
          desnudo no lo veía: el conjunto salía sin filtro y el
          total contestaba por el lugar. El marco nombra la
          misma frontera. */
+      /* El tercer marco del ensanche (cacería 11): la cara de
+         campo. «Sin método» trae su filtro; «sin métido» lo
+         pierde en silencio y el total contesta por el campo.
+         La palabra tras «sin» que no es ningún campo del
+         diario nombra su frontera, como el alcance. */
+      const sinTok = /\b(?:sin|without)(?: un| una| a| an)? ([a-záéíóúñ]{3,})\b/.exec(q);
+      const SIN_STOP = ["metodo", "method", "metodos", "methods", "problema", "problem", "problemas", "problems", "posicion", "position", "posiciones", "positions", "nota", "note", "notas", "notes", "rating", "overall", "valoracion", "valuation", "duracion", "duration", "segunda", "segundo", "voz", "voice", "voces", "voices", "marca", "mark", "marcas", "marks", "prueba", "pruebas", "test", "tests", "lugar", "place", "nombre", "name", "pareja", "partner", "encuentro", "encuentros", "encounter", "encounters", "dia", "day", "mes", "month", "ano", "year", "semana", "week", "nadie", "nobody", "alguien", "someone", "nada", "nothing"];
+      if (sinTok && !SIN_STOP.includes(sinTok[1])) {
+        return fro("L03", s(
+          `No reconozco «${sinTok[1]}» como un filtro del diario: no es un método, un problema ni un campo guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
+          `I do not recognize "${sinTok[1]}" as a filter of the journal: it is not a stored method, problem or field, so there is no set to count, and the total does not answer for it.`,
+        ));
+      }
       const framedTok = /\b(?:en|in) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
       const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "journal", "place", "lugar", "casa", "home", "hotel", "total", "general",
         "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app"];
