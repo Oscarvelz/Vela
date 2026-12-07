@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.141",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "The English hour said without its h files its duration again, and the Spanish plural compound reads its half",
+      es: "La hora inglesa dicha sin su h vuelve a archivar su duración, y el compuesto plural español ya lee su mitad",
+    },
+    points: {
+      en: [
+        "Dictated in English with its unit's h dropped, an entry lost its whole duration in every form: its frames read only the clean unit. The frames read the deformed unit now. And the Spanish compound of two or three hours never read its half, not even clean; its frame covers the plural sizes now, and the duration files whole in both languages.",
+      ],
+      es: [
+        "Dictada en inglés con la h de su unidad caída, una entrada perdía su duración entera en todas sus formas: sus marcos se leían solo con la unidad limpia. Los marcos ya leen la unidad deformada. Y el compuesto español de dos o tres horas no leía su mitad en ninguna forma, ni limpio; su marco ya cubre los tamaños en plural, y la duración se archiva entera en los dos idiomas.",
+      ],
+    },
+  },
+  {
     version: "2.2.140",
     date: "2026-12-07",
     level: "minor",
