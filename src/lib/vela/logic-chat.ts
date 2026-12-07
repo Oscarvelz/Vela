@@ -1776,7 +1776,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "archivar", words: ["archivar", "archiv"] },
   { id: "fechas", words: ["fechas que no", "dates that must", "contador vivo", "living counter"] },
   { id: "buscar", words: ["buscar en el historial", "searching history", "buscar", "search", "serch"] },
-  { id: "lector-lotes", words: ["lector de lotes", "batch reader", "lotes", "batch"] },
+  { id: "lector-lotes", words: ["lector de lotes", "batch reader", "lotes", "batch", "bach", "bach reader"] },
   { id: "propuestas-lector", words: ["propone el lector", "reader proposes", "propuestas del lector"] },
   { id: "rondas", words: ["rondas", "rounds", "rondaz", "runds", "encuentros", "encounters", "encuentro", "encounter"] },
   { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging", "anoto", "anotar", "apunto", "guardar textos", "save texts"] },
@@ -1840,7 +1840,7 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
     || (has(q, "como", "how do i", "how can i") && !!hit && HOW_IDS.has(hit.id)))
     && !has(q, "called", "named", "se llaman", "como se llama", "nombres de", "names of");
   const strongHit = phraseHit || (singleHit && topicForm);
-  const startForm = has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "getting started", "how do i start");
+  const startForm = has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "como empieso", "por donde empieso", "getting started", "how do i start", "how do i sart");
   if (!invoked && !ruleForm && !misfortuneForm && !strongHit && !startForm) return null;
   /* Lo de otra aplicación sale: este chat lee el Manual de Vela. */
   if (has(q, "otra aplicacion", "otra app", "other app", "de faro", "of faro", "de otra", "of another", "de la otra") || (invoked && has(q, "faro"))) {
@@ -1872,7 +1872,7 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
   }
   /* Empezar, nombrado sin decir «capítulo»: el capítulo de
      empezar se abre con sus temas (cacería 4). */
-  if (has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "getting started", "how do i start")) {
+  if (has(q, "como empiezo", "por donde empiezo", "como empezar", "quiero empezar", "como empieso", "por donde empieso", "getting started", "how do i start", "how do i sart")) {
     const ch = MANUAL_CHAPTERS.find((c) => c.id === "empezar");
     if (ch) {
       const names = ch.topics.map((t) => t.title[li]).join("; ");

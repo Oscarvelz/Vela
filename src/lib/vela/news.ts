@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.125",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "Getting started and the batch reader said deformed open their pages again",
+      es: "El empezar y el lector de lotes dichos deformados vuelven a abrir sus páginas",
+    },
+    points: {
+      en: [
+        "The start verb lost its chapter said deformed in both languages, and the batch reader's first word lost its topic in English: «empieso», «sart» and «bach reader» fell to the generic frontier. Both doors read the deformed forms now, at the gate and at the arm, and each question opens the same page as its clean twin.",
+      ],
+      es: [
+        "El verbo de empezar perdía su capítulo dicho deformado en los dos idiomas, y la primera palabra del lector de lotes perdía su tema en inglés: «empieso», «sart» y «bach reader» caían a la frontera genérica. Las dos puertas ya leen las formas deformadas, en la puerta y en el brazo, y cada pregunta abre la misma página que su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.124",
     date: "2026-12-07",
     level: "minor",
