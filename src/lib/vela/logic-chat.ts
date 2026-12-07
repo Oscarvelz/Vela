@@ -1769,7 +1769,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "el-ciclo-pregunta", words: ["pregunta del ciclo", "cycle question", "pregunta una vez", "asks once"] },
   { id: "fuera-del-patron", words: ["fuera del patron", "fuera del patrn", "patrn", "outside the pattern", "convertidas en causas", "turned into causes"] },
   { id: "el-ciclo", words: ["fases", "phases", "ciclo y sus", "cycle and its", "dia esperado", "expected day", "expected cycle", "cuando me viene", "cuando me llega", "sabe el programa", "how does the program know"] },
-  { id: "varios-ciclos", words: ["un ciclo por persona", "one cycle per person", "varios ciclos", "ocho personas", "eight people", "seguidor", "seguidores", "follower", "followers"] },
+  { id: "varios-ciclos", words: ["un ciclo por persona", "one cycle per person", "varios ciclos", "barios ciclos", "barios", "ocho personas", "eight people", "seguidor", "seguidores", "follower", "followers"] },
   { id: "proyeccion", words: ["proyeccion", "projection", "projected"] },
   { id: "dias-quietos", words: ["dias quietos", "quiet days", "tramo sin momentos", "stretch without", "para que son las marcas", "para que sirven las marcas", "what are the marks for"] },
   { id: "historias", words: ["historias", "stories"] },
@@ -1928,7 +1928,7 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
     || (has(q, "siente", "feels", "feel", "feeling") && has(q, "ella", "she", "pareja", "partner"))
     || (has(q, "lee", "read", "reads") && has(q, "pareja", "partner", "de nosotros", "of us", "peor", "worse", "mejor", "better"))
     || has(q, "que nota le das", "what grade do you give", "manera de leer", "way she reads")
-    || has(q, "su voz", "her voice", "cuenta menos", "counts less", "cuenta mas", "counts more")
+    || has(q, "su voz", "su bos", "her voice", "her voise", "cuenta menos", "counts less", "cuenta mas", "counts more")
     || (has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall", "mas alto", "higher", "mas bajo", "lower", "igual", "the same"))
     || (has(q, "de los dos", "de las dos", "of the two") && has(q, "nota", "rating") && has(q, "pone", "puso", "gives", "gave", "puts", "mas alta", "highest"))
     || (has(q, "disfruta", "disfruto", "disfrutan", "enjoys", "enjoy") && has(q, "mas que", "more than", "que yo", "que mi", "than me", "than i"))

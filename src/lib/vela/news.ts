@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.131",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Her voice and several cycles said deformed reach their doors again",
+      es: "Su voz y varios ciclos dichos deformados vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "Her voice is read by its short noun, and said deformed the noun lost its door in both languages; and several cycles lost its topic in the what-are-they form when its adjective came deformed. Both doors read the deformed forms now, and each question answers like its clean twin.",
+      ],
+      es: [
+        "Su voz se lee por su sustantivo corto, y dicho deformado el sustantivo perdía su puerta en los dos idiomas; y varios ciclos perdía su tema en la forma del qué son cuando su adjetivo venía deformado. Las dos puertas ya leen las formas deformadas, y cada pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.130",
     date: "2026-12-07",
     level: "minor",
