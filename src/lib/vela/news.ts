@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.98",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The «hace» frame is heard through dictation noise too",
+      es: "El marco «hace» también se oye con ruido de dictado",
+    },
+    points: {
+      en: [
+        "«¿Cuántas sesiones tuve hase dos semanas?» widened silently into the total: the repair carried the time words but not the frame that opens them. «Hace» and the plural windows («semanas», «weeks») now travel through the repair too, so the bent frame answers its own window, in both languages.",
+      ],
+      es: [
+        "«¿Cuántas sesiones tuve hase dos semanas?» se ensanchaba en silencio hasta el total: la reparación llevaba las palabras de tiempo, pero no el marco que las abre. «Hace» y las ventanas en plural — «semanas», «weeks» — ya viajan también por la reparación, y el marco doblado contesta su propia ventana, en los dos idiomas.",
+      ],
+    },
+  },
+  {
     version: "2.2.97",
     date: "2026-12-06",
     level: "minor",

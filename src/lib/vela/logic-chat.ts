@@ -72,17 +72,19 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * «second»), que nombran la sesión sin nombrarla por su
  * fecha, y la cacería 12 las portadoras de tiempo («ayer»,
  * «pasada», «semana», «yesterday», «week») con la dirección
- * inversa de la ll: la y dicha ll («aller»). De una lista
- * cerrada de palabras ruta se generan
+ * inversa de la ll: la y dicha ll («aller»), y la cacería
+ * 13 el marco que abre esas ventanas («hace» y los plurales
+ * de la ventana). De una lista cerrada de palabras ruta se
+ * generan
  * sus deformaciones y cada una vuelve a su palabra; la variante
  * que dos palabras reclaman no se toca, y la que ya es palabra
  * (de ruta o común: «cesiones», «arca») tampoco. La reparación
  * corre sobre la pregunta ya plegada, antes de toda guardia:
  * ningún lector tiene que saber que la palabra llegó rota. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "yesterday", "week", "sessions", "session", "partner", "pregnancy"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "sessions", "session", "partner", "pregnancy"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
