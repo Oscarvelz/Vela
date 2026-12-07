@@ -6736,6 +6736,20 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
           `The journal holds no scope called "${framedTok[1]}": it is not a stored month, day or place, so there is no set to count, and the total does not answer for it.`,
         ));
       }
+      /* La cara afirmativa de la misma clase (cacería 36): la
+         guardia de campo leía tras «sin» y tras «without», y
+         no tras «con un» ni «with a»: «with a condm» salía
+         sin filtro y el total contestaba por el método. La
+         palabra tras el artículo que no es ningún campo del
+         diario nombra la misma frontera de campo. */
+      const withTok = /\b(?:con|with) (?:un|una|a|an) ([a-záéíóúñ]{3,})\b/.exec(q);
+      const WITH_STOP = ["metodo", "method", "metodos", "methods", "problema", "problem", "problemas", "problems", "posicion", "position", "posiciones", "positions", "nota", "note", "notas", "notes", "rating", "valoracion", "duracion", "duration", "voz", "voice", "voces", "voices", "marca", "mark", "marcas", "marks", "prueba", "pruebas", "test", "tests", "lugar", "place", "nombre", "name", "pareja", "partner", "encuentro", "encuentros", "encounter", "encounters", "dia", "day", "mes", "month", "ano", "year", "semana", "week", "texto", "text", "written", "escrita", "escrito", "escritas", "escritos"];
+      if (withTok && !WITH_STOP.includes(withTok[1])) {
+        return fro("L03", s(
+          `No reconozco «${withTok[1]}» como un filtro del diario: no es un método, un problema ni un campo guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
+          `I do not recognize "${withTok[1]}" as a filter of the journal: it is not a stored method, problem or field, so there is no set to count, and the total does not answer for it.`,
+        ));
+      }
     }
   }
   if (!filtered && !vanForm && !bareForm) return null;

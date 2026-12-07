@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.120",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "A method said deformed after «with a» no longer inherits the total either",
+      es: "Un método dicho deformado tras «with a» ya no hereda el total tampoco",
+    },
+    points: {
+      en: [
+        "The field guard read after «without» and «sin», but not after «with a»: asked «how many sessions with a condm?», the count served the diary's total in silence. The guard reads the affirmative frame now, in both languages, and an unrecognized word there names its field frontier instead of inheriting the total.",
+      ],
+      es: [
+        "La guardia de campo leía tras «without» y tras «sin», pero no tras «with a»: preguntado «how many sessions with a condm?», el conteo servía el total del diario en silencio. La guardia ya lee el marco afirmativo, en los dos idiomas, y una palabra no reconocida ahí nombra su frontera de campo en vez de heredar el total.",
+      ],
+    },
+  },
+  {
     version: "2.2.119",
     date: "2026-12-07",
     level: "minor",
