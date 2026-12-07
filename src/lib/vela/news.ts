@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.101",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The word «prueba» is heard through its noise too",
+      es: "La palabra «prueba» también se oye con su ruido",
+    },
+    points: {
+      en: [
+        "«Me hice una prueva y salió positiva» filed nothing: the repair heard the result but not the word for the test itself. The event words now travel through the same repair, so a dictated test files whole — and a doubted one still files nothing.",
+      ],
+      es: [
+        "«Me hice una prueva y salió positiva» no archivaba nada: la reparación oía el resultado, pero no la palabra de la prueba. Las palabras del evento ya viajan por la misma reparación, y la prueba dictada se archiva entera; la que trae duda sigue sin archivar nada.",
+      ],
+    },
+  },
+  {
     version: "2.2.100",
     date: "2026-12-06",
     level: "minor",

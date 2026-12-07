@@ -173,21 +173,34 @@ const RESULT_OF = (word: string): "positive" | "negative" => (word.startsWith("p
  * nota cruda, antes de partirla en cláusulas, y así alcanza
  * a todos los patrones del lector. */
 const RESULT_WORDS = ["positiva", "positivo", "positivas", "positivos", "negativa", "negativo", "negativas", "negativos", "positive", "negative"];
+/* La cacería 16 midió la pieza que quedaba: el sustantivo.
+ * «Me hice una prueva y salió positiva» no archivaba nada:
+ * la reparación oía el resultado y no la palabra de la
+ * prueba. Las palabras del evento viajan por la misma
+ * reparación, en su propio grupo. */
+const REPAIR_GROUPS: string[][] = [
+  ["positiva", "positivo", "positivas", "positivos"],
+  ["negativa", "negativo", "negativas", "negativos"],
+  ["positive"],
+  ["negative"],
+  ["prueba", "pruebas"],
+];
+const REPAIR_WORDS = REPAIR_GROUPS.flat();
 const RESULT_REPAIR: ReadonlyMap<string, string> = (() => {
   /* Cada variante recuerda la palabra que la generó; si dos
-   * palabras de resultados contrarios la reclaman, se borra
-   * (ninguna puede: los tallos difieren desde la primera
-   * letra). Si la reclaman dos del mismo resultado («positiv»
-   * sale de positiva y de positivo), vale cualquiera: todos
-   * los patrones del lector leen el tallo, no el género. */
+   * palabras de grupos distintos la reclaman, se borra. Si
+   * la reclaman dos del mismo grupo («positiv» sale de
+   * positiva y de positivo), vale cualquiera: todos los
+   * patrones del lector leen el tallo, no el género. */
+  const groupOf = new Map(REPAIR_GROUPS.flatMap((g, i) => g.map((w) => [w, i] as const)));
   const out = new Map<string, string>();
   const claim = (v: string, w: string) => {
-    if (v.length < 4 || RESULT_WORDS.includes(v)) return;
+    if (v.length < 4 || REPAIR_WORDS.includes(v)) return;
     const prev = out.get(v);
     if (prev === undefined) out.set(v, w);
-    else if (RESULT_OF(prev) !== RESULT_OF(w)) out.delete(v);
+    else if (groupOf.get(prev) !== groupOf.get(w)) out.delete(v);
   };
-  for (const w of RESULT_WORDS) {
+  for (const w of REPAIR_WORDS) {
     for (let i = 0; i < w.length; i += 1) claim(w.slice(0, i) + w.slice(i + 1), w);
     for (let i = 0; i < w.length; i += 1) {
       if (w[i] === "b") claim(w.slice(0, i) + "v" + w.slice(i + 1), w);
