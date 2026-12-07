@@ -1778,7 +1778,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "buscar", words: ["buscar en el historial", "searching history", "buscar", "search", "serch"] },
   { id: "lector-lotes", words: ["lector de lotes", "batch reader", "lotes", "batch"] },
   { id: "propuestas-lector", words: ["propone el lector", "reader proposes", "propuestas del lector"] },
-  { id: "rondas", words: ["rondas", "rounds", "encuentros", "encounters", "encuentro", "encounter"] },
+  { id: "rondas", words: ["rondas", "rounds", "rondaz", "runds", "encuentros", "encounters", "encuentro", "encounter"] },
   { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging", "anoto", "anotar", "apunto", "guardar textos", "save texts"] },
   { id: "como-lee", words: ["como lee", "how statistics read", "como se calcula estadisticas"] },
   { id: "pruebas", words: ["pruebas, tal", "tests, as stated", "como fueron dichas", "as stated", "tal como"] },
