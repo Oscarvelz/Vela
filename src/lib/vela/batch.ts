@@ -652,6 +652,33 @@ const SLOTS: { re: RegExp; time: string; part: "night" | "morning" | "afternoon"
   { re: /\bevening\b|\bnight\b|\btonight\b|\banoche\b|\b(?:en|por|de|esta) (?:la )?noche\b|\bla noche\b|\bafter dinner\b|\bdespues de (?:cenar|la cena)\b/g, time: "21:00", part: "night" },
 ];
 
+/* La banda del día también se deforma al dictado
+ * (cacería 70): «mañna» y «mornin» no eran banda para
+ * ningún lector, y la hora caía por la convención en
+ * la tarde marcada como dicha: un dato falso con la
+ * marca de la confianza. Las variantes de una letra
+ * caída de las palabras de la banda viajan por este
+ * mapa, como los números deformados; la banda solo
+ * cuenta dentro de sus marcos (tras la hora y su
+ * preposición), que la cercan. */
+const BAND_WORDS = ["noche", "night", "evening", "tarde", "afternoon", "manana", "morning", "madrugada"];
+const BAND_STOP = new Set(["arde"]);
+const DEFORMED_BAND: Map<string, string> = (() => {
+  const claims = new Map<string, string[]>();
+  for (const w of BAND_WORDS) {
+    for (let i = 0; i < w.length; i++) {
+      const v = w.slice(0, i) + w.slice(i + 1);
+      if (v.length < 4 || BAND_WORDS.includes(v) || BAND_STOP.has(v)) continue;
+      claims.set(v, [...(claims.get(v) ?? []), w]);
+    }
+  }
+  const out = new Map<string, string>();
+  for (const [v, ws] of claims) if (ws.length === 1) out.set(v, ws[0]);
+  return out;
+})();
+const BAND_ALT = [...BAND_WORDS, ...DEFORMED_BAND.keys()].sort((a, b) => b.length - a.length).join("|");
+const bandCanon = (w: string) => DEFORMED_BAND.get(w) ?? w;
+
 function partOfDay(folded: string): "night" | "morning" | "afternoon" | "late" | null {
   let best: { index: number; part: "night" | "morning" | "afternoon" | "late" } | null = null;
   for (const slot of SLOTS) {
@@ -672,8 +699,8 @@ function resolveHour(hour: number, minute: number, mer: string | null, context: 
     return `${pad(h)}:${pad(minute)}`;
   }
   if (h >= 13 || h === 0) return `${pad(h % 24)}:${pad(minute)}`;
-  const local = /^\s*(?:de la |en la |por la |in the |at |la )?(noche|night|evening|tarde|afternoon|manana|morning|madrugada)\b/.exec(context);
-  const part = local ? local[1] : wholeContext;
+  const local = new RegExp(`^\\s*(?:de la |en la |por la |in the |at |la )?(${BAND_ALT})\\b`).exec(context);
+  const part = local ? bandCanon(local[1]) : wholeContext;
   if (part === "manana" || part === "morning") return `${pad(h === 12 ? 12 : h)}:${pad(minute)}`;
   if (part === "madrugada" || part === "late") return `${pad(h === 12 ? 0 : h)}:${pad(minute)}`;
   if (part === "noche" || part === "night" || part === "evening") {
@@ -707,7 +734,7 @@ function findTimes(folded: string, blocked: Span[]): TimeHit[] {
     add({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, time: resolveHour(h, min, null, after, whole), exact: true });
   }
   // 9 de la noche, 9.16 de la mañana, 10 at night, 7 in the morning (either language, any mix)
-  for (const m of matches(/(?<![\d/.:])\b(\d{1,2})(?:[.h](\d{2}))?\s+(?=(?:de la|en la|por la|in the|at)\s+(?:noche|manana|tarde|madrugada|night|morning|afternoon|evening)\b)/g, folded)) {
+  for (const m of matches(new RegExp(`(?<![\\d/.:])\\b(\\d{1,2})(?:[.h](\\d{2}))?\\s+(?=(?:de la|en la|por la|in the|at)\\s+(?:${BAND_ALT})\\b)`, "g"), folded)) {
     const h = Number(m[1]);
     const min = Number(m[2] || 0);
     if (h > 12 || min > 59) continue;
@@ -748,7 +775,7 @@ function findTimes(folded: string, blocked: Span[]): TimeHit[] {
     const end = (m.index ?? 0) + m[0].length;
     add({ start: m.index ?? 0, end, time: resolveHour(v, min, null, folded.slice(end, end + 20), whole), exact: true });
   }
-  for (const m of matches(new RegExp(`\\b(${HOUR_WORD_RE})\\s+(?=(?:de la|en la|por la|in the|at)\\s+(?:noche|manana|tarde|madrugada|night|morning|afternoon|evening)\\b)`, "g"), folded)) {
+  for (const m of matches(new RegExp(`\\b(${HOUR_WORD_RE})\\s+(?=(?:de la|en la|por la|in the|at)\\s+(?:${BAND_ALT})\\b)`, "g"), folded)) {
     const v = numberValue(m[1]);
     if (v === null) continue;
     const end = (m.index ?? 0) + m[0].length;

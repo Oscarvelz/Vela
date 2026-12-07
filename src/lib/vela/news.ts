@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.143",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "A morning said with its band deformed files its morning hour again",
+      es: "Una mañana dicha con su banda deformada vuelve a archivar su hora de la mañana",
+    },
+    points: {
+      en: [
+        "Dictated with the word for its part of day deformed, an entry filed the afternoon hour marked as stated, in both languages: the band had no deformed reader, and the bare-hour convention filled the gap with a false hour carrying the stated mark. The band's words travel with their one-letter-dropped variants now, inside their frames, and the morning files its morning.",
+      ],
+      es: [
+        "Dictada con la palabra de su banda deformada, una entrada archivaba la hora de la tarde marcada como dicha, en los dos idiomas: la banda no tenía lector deformado, y la convención de la hora sin banda llenaba el hueco con una hora falsa con la marca de dicha. Las palabras de la banda ya viajan con sus variantes de una letra caída, dentro de sus marcos, y la mañana archiva su mañana.",
+      ],
+    },
+  },
+  {
     version: "2.2.142",
     date: "2026-12-07",
     level: "minor",
