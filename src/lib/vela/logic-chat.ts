@@ -1787,7 +1787,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "activar-pareja", words: ["activar el modo pareja", "activar pareja", "activar-pareja", "turn on couple"] },
   { id: "pines", words: ["pines", "pins", "pin "] },
   { id: "su-voz", words: ["su voz", "her voice", "segunda voz", "second voice"] },
-  { id: "decisiones", words: ["decisiones", "decisions"] },
+  { id: "decisiones", words: ["decisiones", "decisions", "desiciones", "decitions"] },
   { id: "salir", words: ["salir", "salida", "leaving", "the exit"] },
   { id: "sincronizacion", words: ["sincroniz", "sync"] },
   { id: "copias", words: ["copias", "respaldo", "backup", "pierdo el telefono", "pierda el telefono", "perdi el telefono", "pierdo mi telefono", "cambio de telefono", "nuevo telefono", "recupero mi diario", "recuperar mi diario", "lose my phone", "lost my phone", "change my phone", "new phone", "recover my journal", "restore my journal", "exportar", "export", "espor", "expor", "hay copias", "copias de mi diario"] },

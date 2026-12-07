@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.124",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "decisiones",
+    title: {
+      en: "The decisions said deformed answer from their topic again",
+      es: "Las decisiones dichas deformadas vuelven a contestar desde su tema",
+    },
+    points: {
+      en: [
+        "The decisions noun carries its Manual topic, and said deformed it lost it in both languages: «desiciones» and «decitions» fell to the generic frontier, which placed a real topic outside the readable space. The topic reads the deformed forms now, and each question answers like its clean twin.",
+      ],
+      es: [
+        "El sustantivo de las decisiones carga su tema del Manual, y dicho deformado lo perdía en los dos idiomas: «desiciones» y «decitions» caían a la frontera genérica, que ponía un tema real fuera del espacio legible. El tema ya lee las formas deformadas, y cada pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.123",
     date: "2026-12-07",
     level: "minor",
