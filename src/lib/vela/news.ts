@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.118",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "archivar",
+    title: {
+      en: "The worst session and the archive keep their doors with their words deformed",
+      es: "La peor sesión y el archivo guardan sus puertas con sus palabras deformadas",
+    },
+    points: {
+      en: [
+        "Asked with «archibadas», the count answered only the diary's total and silently left out the archived count it was asked for. The archive's word is a route word now, and the count answers what was asked. «Pehor» reaches its door's frontier like its clean twin, and «wrst» and «archved» reach theirs.",
+      ],
+      es: [
+        "Preguntado con «archibadas», el conteo contestaba solo el total del diario y omitía en silencio el conteo archivado que se le pedía. La palabra del archivo ya es de ruta, y el conteo contesta lo pedido. «Pehor» llega a la frontera de su puerta como su gemela limpia, y «wrst» y «archved» llegan a las suyas.",
+      ],
+    },
+  },
+  {
     version: "2.2.117",
     date: "2026-12-07",
     level: "minor",

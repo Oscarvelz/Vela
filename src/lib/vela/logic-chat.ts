@@ -87,10 +87,10 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * gemela. El generador ya protege la forma limpia: la
  * caída de la s de «days» es la propia «day», palabra de
  * ruta, y no entra en el mapa. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
@@ -5319,7 +5319,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
        conteo (cacería, clase I). */
     || (has(q, "duran", "duracion", "duration", "lasted") && has(q, "en total", "in total", "total", "altogether", "suman", "add up"));
   const wantsAvg = has(q, "promedio", "average", "de media", "on average", "normalmente", "usually", "typically", "le pongo", "suelo poner");
-  const wantsExtreme = has(q, "mas larga", "longest", "mas corta", "shortest", "nota mas alta", "highest", "nota mas baja", "lowest", "mejor nota", "mejores notas", "best rating", "best ratings", "peor nota", "worst rating", "mejor sesion", "best session", "peor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day", "duracion maxima", "longest duration", "duracion minima", "shortest duration");
+  const wantsExtreme = has(q, "mas larga", "longest", "mas corta", "shortest", "nota mas alta", "highest", "nota mas baja", "lowest", "mejor nota", "mejores notas", "best rating", "best ratings", "peor nota", "worst rating", "mejor sesion", "best session", "peor sesion", "pehor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day", "duracion maxima", "longest duration", "duracion minima", "shortest duration");
   const wantsMode = has(q, "mas frecuente", "most frequent", "most common", "se uso mas", "used the most", "usaron mas", "se repite mas", "mas se repite", "repeats the most", "se repiten", "se repite", "repeats", "repeat", "aparece mas", "appears the most", "aparecen", "tiene mas sesiones", "tiene mas", "has the most sessions", "has the most", "caen mas", "fall the most", "mas sesiones caen", "most sessions fall");
   const wantsSpread = has(q, "como se reparten", "how are they spread", "how are the sessions spread", "reparto", "distribution");
   /* Las formas del censo del centro: con quién se ha estado más o
@@ -5721,10 +5721,10 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
   if (wantsExtreme) {
     /* «La mejor sesión» sin medidor ni nota nombrados no se puede
        señalar: mejor ¿en qué? es la frontera de esta lectura. */
-    if (has(q, "mejor sesion", "best session", "peor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day") && !has(q, "nota", "rating") && !DIALS.some(([k, es, en]) => q.includes(fold(es)) || q.includes(en))) {
+    if (has(q, "mejor sesion", "best session", "peor sesion", "pehor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day") && !has(q, "nota", "rating") && !DIALS.some(([k, es, en]) => q.includes(fold(es)) || q.includes(en))) {
       /* El rótulo citado es el de la pregunta: la frontera de la
          peor sesión dice «la peor sesión», no «la mejor». */
-      const worst = has(q, "peor", "worst");
+      const worst = has(q, "peor", "pehor", "worst");
       const dayWord = has(q, "dia", "day");
       const label = s(
         worst ? (dayWord ? "«El peor día»" : "«La peor sesión»") : (dayWord ? "«El mejor día»" : "«La mejor sesión»"),
