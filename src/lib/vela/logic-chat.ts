@@ -1780,7 +1780,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "propuestas-lector", words: ["propone el lector", "reader proposes", "propuestas del lector"] },
   { id: "rondas", words: ["rondas", "rounds", "rondaz", "runds", "encuentros", "encounters", "encuentro", "encounter"] },
   { id: "registrar", words: ["registrar un momento", "logging a moment", "registrar", "logging", "anoto", "anotar", "apunto", "guardar textos", "save texts"] },
-  { id: "como-lee", words: ["como lee", "how statistics read", "como se calcula estadisticas"] },
+  { id: "como-lee", words: ["como lee", "como le", "how statistics read", "como se calcula estadisticas"] },
   { id: "pruebas", words: ["pruebas, tal", "tests, as stated", "como fueron dichas", "as stated", "tal como"] },
   { id: "el-asesor", words: ["asesor", "advisor"] },
   { id: "las-dos-voces", words: ["dos voces", "two voces", "two voices"] },

@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.128",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "como-lee",
+    title: {
+      en: "How it reads said deformed answers from its topic again",
+      es: "Cómo lee dicho deformado vuelve a contestar desde su tema",
+    },
+    points: {
+      en: [
+        "The how-it-reads topic is invoked by its verb phrase, and said deformed the verb lost its final letter and its topic with it: «le» fell to the generic frontier, which placed a real topic outside the readable space. The topic reads the deformed phrase now, and the question answers like its clean twin.",
+      ],
+      es: [
+        "El tema de cómo lee se invoca por su frase con el verbo, y dicho deformado el verbo perdía su letra final y su tema con él: «le» caía a la frontera genérica, que ponía un tema real fuera del espacio legible. El tema ya lee la frase deformada, y la pregunta contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.127",
     date: "2026-12-07",
     level: "minor",
