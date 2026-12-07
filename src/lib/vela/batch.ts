@@ -592,13 +592,46 @@ function findTimes(folded: string, blocked: Span[]): TimeHit[] {
 
 // ------------------------------------------------------------------ duration, count, ratings
 
+/* El dictado deforma también los números dichos (cacería
+ * 18): «treita» archivaba duración cero con la frase viva en
+ * la nota. Las variantes salen de las familias de la casa
+ * (la letra que cae, la b por la v, la s por la c ante e/i)
+ * sobre las palabras del léxico de números; la variante que
+ * dos palabras reclaman se borra, y «fourty» entra como el
+ * error asentado que el dictado hace con «forty». La
+ * reparación vive en la lectura del número (numberValue y la
+ * alternancia de la duración), nunca sobre el texto: las
+ * palabras de la diarista quedan como las dijo. */
+const DEFORMED_NUMBER: ReadonlyMap<string, string> = (() => {
+  const out = new Map<string, string>([["fourty", "forty"]]);
+  const claim = (v: string, w: string) => {
+    if (v.length < 3 || v === w) return;
+    if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, v)) return;
+    const prev = out.get(v);
+    if (prev === undefined) out.set(v, w);
+    else if (prev !== w) out.delete(v);
+  };
+  for (const w of Object.keys(NUMBER_WORDS)) {
+    if (w.includes(" ") || w.length < 4) continue;
+    for (let i = 0; i < w.length; i += 1) claim(w.slice(0, i) + w.slice(i + 1), w);
+    for (let i = 0; i < w.length; i += 1) {
+      if (w[i] === "b") claim(w.slice(0, i) + "v" + w.slice(i + 1), w);
+      if (w[i] === "v") claim(w.slice(0, i) + "b" + w.slice(i + 1), w);
+      if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "s" + w.slice(i + 1), w);
+      if (w[i] === "s" && (w[i + 1] === "e" || w[i + 1] === "i")) claim(w.slice(0, i) + "c" + w.slice(i + 1), w);
+    }
+  }
+  return out;
+})();
+const DEFORMED_NUMBER_RE = [...DEFORMED_NUMBER.keys()].sort((a, b) => b.length - a.length).join("|");
+
 function numberValue(word: string) {
   const w = word.trim().replace(",", ".");
   if (/^\d+(?:\.\d+)?$/.test(w)) return Number(w);
-  return NUMBER_WORDS[w] ?? null;
+  return NUMBER_WORDS[w] ?? NUMBER_WORDS[DEFORMED_NUMBER.get(w) ?? ""] ?? null;
 }
 
-const DUR_NUM = "\\d+(?:[.,]\\d+)?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty[- ]five|forty|sixty|ninety|un|una|uno|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta y cinco|cuarenta|sesenta|noventa|a couple of|a couple|couple of|un par de|an|a";
+const DUR_NUM = "\\d+(?:[.,]\\d+)?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty[- ]five|forty|sixty|ninety|un|una|uno|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta y cinco|cuarenta|sesenta|noventa|a couple of|a couple|couple of|un par de|an|a|" + DEFORMED_NUMBER_RE;
 const NOT_DURATION_AFTER = /^\s*(?:later|after|afterwards|before|ago|earlier|late|early|of fame|despues|antes|mas tarde|tarde|from now|de distancia|away|a day|per day|each day|al dia|por dia|drive|flight|trip|meeting|commute|walk|hike|ride|movie|film|pelicula|class|clase|lesson|lecture|concert|concierto|show|nap|siesta|shift|turno|call|llamada|exam|examen|interview|entrevista)\b/;
 const SLEPT_BEFORE = /\b(?:slept|sleeping|sleep|napped|napping|durmio|dormi|durmiendo)\s*$/;
 /* A thing that "lasted N hours" lends its length only when the thing
@@ -628,7 +661,7 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
   };
   for (const m of matches(/\b(?:an |one |1 |una |1 )?hour and a half\b|\b(?:una )?hora y media\b|\b1\.5 ?(?:hours?|hrs?|horas?)\b/g, folded)) add(m, 90);
   for (const m of matches(/\bhalf an hour\b|\bhalf hour\b|\bmedia hora\b/g, folded)) add(m, 30);
-  for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:hours?|hrs?|horas?|h)\\b(?:\\s*(?:and\\s*|y\\s*)?(\\d+)\\s*(?:min|mins|minutes|minutos)\\b)?`, "g"), folded)) {
+  for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:hours?|hrs?|horas?|oras?|h)\\b(?:\\s*(?:and\\s*|y\\s*)?(\\d+)\\s*(?:min|mins|minutes|minutos)\\b)?`, "g"), folded)) {
     const n = numberValue(m[1]);
     if (n === null) continue;
     if (/\b(?:a|las)\s*$/.test(folded.slice(Math.max(0, (m.index ?? 0) - 4), m.index ?? 0)) && /h\b/.test(m[0])) continue;

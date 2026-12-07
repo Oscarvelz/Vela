@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.103",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Spoken numbers are heard through their noise",
+      es: "Los números dichos se oyen con su ruido",
+    },
+    points: {
+      en: [
+        "A duration spoken with dictation noise — «duró treita minutos», «una ora», «fourty minutes» — used to file as zero, with the phrase left sitting in the note. The number words now travel through the same repair families as the rest of the entry, in both languages, and the duration files as spoken. Your own words in the note are never rewritten.",
+      ],
+      es: [
+        "Una duración dicha con ruido de dictado — «duró treita minutos», «una ora», «fourty minutes» — se archivaba en cero, con la frase viva en la nota. Las palabras de los números ya viajan por las mismas familias de reparación que el resto de la entrada, en los dos idiomas, y la duración se archiva como se dijo. Tus palabras en la nota no se reescriben nunca.",
+      ],
+    },
+  },
+  {
     version: "2.2.102",
     date: "2026-12-06",
     level: "minor",
