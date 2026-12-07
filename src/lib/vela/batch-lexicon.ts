@@ -160,7 +160,11 @@ const dim = (d: Rule["dim"], level: number, source: string, prio = 1): Rule => (
 export const RATING_RULES: Rule[] = [
   // intensity: 1 Gentle · 2 Warm · 3 Passionate · 4 Electric · 5 Consuming
   dim("intensity", 5, "full (?:in |of )?intensity|full intensity|(?:max|maximum|top|pure|total) intensity|intensidad (?:maxima|total|plena|pura)|llen[oa] de intensidad|con toda la intensidad|consuming|lost track of time|perdimos (?:la nocion|la cuenta) del tiempo|absorbente|overwhelming|intensisimo|intensisima|insanely intense", 2),
-  dim("intensity", 4, `${INTENSIFIER}? ?intens[oa]s?|${INTENSIFIER}? ?intense|electric|electrico|electrica|rough(?! (?:day|week|patch|period|time|shift|draft|drafts|sketch|copy|notes?|seas?|ocean|waters?|surf|neighborhood|neighbourhood|barrio|vecindario))|urgent|aggressive|rudo|ruda`),
+  /* La n caída y la s dicha c (cacería 30): la palabra
+   * sola carga el campo y su deformación lo perdía entero;
+   * el tallo lee la n como opcional y la s en sus dos
+   * grafías. */
+  dim("intensity", 4, `${INTENSIFIER}? ?inten?s[oa]s?|${INTENSIFIER}? ?inten[sc]e|electric|electrico|electrica|rough(?! (?:day|week|patch|period|time|shift|draft|drafts|sketch|copy|notes?|seas?|ocean|waters?|surf|neighborhood|neighbourhood|barrio|vecindario))|urgent|aggressive|rudo|ruda`),
   dim("intensity", 4, "burning (?:desire|passion|lust)|deseo ardiente|ardiente deseo|pasion ardiente|(?:full of|so much|lots of|a lot of|strong|huge|intense|high|raw) (?:desire|lust|passion)|(?:mucho|tanto|un gran|gran|puro|intenso) deseo|llen[oa] de (?:deseo|pasion|ganas)|(?:con )?(?:muchas|tantas) ganas|so horny|super horny|really horny|muy cachond[oa]s?|bien cachond[oa]s?|bien arrech[oa]s?|muy arrech[oa]s?", 2),
   dim("intensity", 3, "horny|cachond[oa]s?|arrech[oa]s?|aroused|turned on|excitad[oa]s?|desire|deseo|lust|ganas|passionate|passion|steamy|heated|hot and heavy|hot(?! (?:shower|tub|water|bath|day|weather|chocolate|coffee|tea|soup|pizza|food|sauce|wings|springs?|yoga))|apasionad[oa]s?|con pasion|pasional|(?<!chocolate )caliente(?!s? (?:la ducha|el agua))|(?<!chocolate )calientes"),
   dim("intensity", 2, "warm(?! (?:evening|night|morning|afternoon|day|weather|breeze|air|sun|water|shower|bath))|steady|(?<!noche |noche muy |manana |manana muy |tarde |tarde muy |dia |clima )calid[oa](?! (?:noche|manana|tarde|dia|clima|brisa|aire|sol|agua|ducha|bano))|constante"),

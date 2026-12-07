@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.114",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Intensity said with a letter missing still files its level",
+      es: "La intensidad dicha con una letra de menos archiva su nivel",
+    },
+    points: {
+      en: [
+        "The intensity word carries its field alone, and its dictated forms lost it whole: «inteso» without the n and «intence» with the s said c filed the session's intensity at 0 against their twins' 4. The stem now reads the n as optional and the s in both its spellings.",
+      ],
+      es: [
+        "La palabra de la intensidad carga su campo sola, y sus formas dictadas lo perdían entero: «inteso» sin la n e «intence» con la s dicha c archivaban la intensidad de la sesión en 0 contra el 4 de sus gemelas. El tallo ya lee la n como opcional y la s en sus dos grafías.",
+      ],
+    },
+  },
+  {
     version: "2.2.113",
     date: "2026-12-07",
     level: "minor",
