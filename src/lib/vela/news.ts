@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.113",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The cycle answers to its name said with a letter missing",
+      es: "El ciclo contesta a su nombre dicho con una letra de menos",
+    },
+    points: {
+      en: [
+        "The cycle door is read by its name, and the name was not a repair word: «¿cuándo me viene la rega?» and «when is my perid due?» lost the whole cycle answer. «Regla» and «period», with their plurals, are repair route words now, and the deformed name gets the same answer as the clean one.",
+      ],
+      es: [
+        "La puerta del ciclo se lee por su nombre, y el nombre no era palabra de la reparación: «¿cuándo me viene la rega?» y «when is my perid due?» perdían la respuesta entera del ciclo. «Regla» y «period», con sus plurales, ya son palabras de ruta de la reparación, y el nombre deformado recibe la misma respuesta que el limpio.",
+      ],
+    },
+  },
+  {
     version: "2.2.112",
     date: "2026-12-07",
     level: "minor",
