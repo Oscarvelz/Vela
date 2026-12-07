@@ -161,6 +161,43 @@ function bareSubjectIsThird(folded: string, rawClause: string, index: number): b
 const NAMED_DECLARATION = /\b(?!it\b|this\b|that\b|test\b|result\b|she\b|he\b|what\b)([a-z]+) (?:is|got|became) pregnant\b/;
 
 const RESULT_OF = (word: string): "positive" | "negative" => (word.startsWith("pos") ? "positive" : "negative");
+/* El dictado deforma también la palabra del resultado
+ * (cacería 15): «positiba», «negtiva» y «positve» perdían la
+ * prueba entera en silencio, sin escribir nada falso. Las
+ * variantes salen de las familias de la casa (la letra que
+ * cae, la b por la v) sobre las palabras del resultado; una
+ * deformada de un resultado nunca cae dentro de la distancia
+ * del contrario (los tallos difieren desde la primera
+ * letra), y la variante que dos palabras del mismo resultado
+ * reclaman vale para las dos. La reparación corre sobre la
+ * nota cruda, antes de partirla en cláusulas, y así alcanza
+ * a todos los patrones del lector. */
+const RESULT_WORDS = ["positiva", "positivo", "positivas", "positivos", "negativa", "negativo", "negativas", "negativos", "positive", "negative"];
+const RESULT_REPAIR: ReadonlyMap<string, string> = (() => {
+  /* Cada variante recuerda la palabra que la generó; si dos
+   * palabras de resultados contrarios la reclaman, se borra
+   * (ninguna puede: los tallos difieren desde la primera
+   * letra). Si la reclaman dos del mismo resultado («positiv»
+   * sale de positiva y de positivo), vale cualquiera: todos
+   * los patrones del lector leen el tallo, no el género. */
+  const out = new Map<string, string>();
+  const claim = (v: string, w: string) => {
+    if (v.length < 4 || RESULT_WORDS.includes(v)) return;
+    const prev = out.get(v);
+    if (prev === undefined) out.set(v, w);
+    else if (RESULT_OF(prev) !== RESULT_OF(w)) out.delete(v);
+  };
+  for (const w of RESULT_WORDS) {
+    for (let i = 0; i < w.length; i += 1) claim(w.slice(0, i) + w.slice(i + 1), w);
+    for (let i = 0; i < w.length; i += 1) {
+      if (w[i] === "b") claim(w.slice(0, i) + "v" + w.slice(i + 1), w);
+      if (w[i] === "v") claim(w.slice(0, i) + "b" + w.slice(i + 1), w);
+    }
+  }
+  return out;
+})();
+const RESULT_REPAIR_RE = new RegExp(`\\b(${[...RESULT_REPAIR.keys()].sort((a, b) => b.length - a.length).join("|")})\\b`, "gi");
+const repairResultWords = (raw: string): string => raw.replace(RESULT_REPAIR_RE, (m) => RESULT_REPAIR.get(m.toLowerCase()) ?? m);
 /* A result clause that may attach to a test event across a sentence
  * break must be ABOUT a test: it opens with a pronoun standing for the
  * test, the test/result noun, a count, or — in Spanish — the bare
@@ -513,7 +550,7 @@ export function readPregnancy(entries: { date: string; source: string; notes: st
     if (!reason || date < reason.date) reason = { date, evidence, clean };
   };
   for (const entry of entries) {
-    const raw = entry.source || entry.notes || "";
+    const raw = repairResultWords(entry.source || entry.notes || "");
     if (!raw) continue;
     const clauses = raw.split(/[.;\n]+/).map((c) => c.trim()).filter(Boolean);
     // Test events: a noun clause plus the result clauses that belong to

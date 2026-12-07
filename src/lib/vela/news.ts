@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.100",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "A dictated test result is heard through its noise",
+      es: "El resultado de una prueba dictada se oye con su ruido",
+    },
+    points: {
+      en: [
+        "A test result spoken with dictation noise — «positiba» for positiva, «negtiva», «positve» — used to lose the whole test in silence. The result words now travel through the same repair families as the rest of the journal, in both languages, and file their true result; a doubted result still files nothing, exactly as before.",
+      ],
+      es: [
+        "Un resultado de prueba dicho con ruido de dictado — «positiba» por positiva, «negtiva», «positve» — perdía la prueba entera en silencio. Las palabras del resultado ya viajan por las mismas familias de reparación que el resto del diario, en los dos idiomas, y archivan su resultado verdadero; un resultado con duda sigue sin archivar nada, igual que antes.",
+      ],
+    },
+  },
+  {
     version: "2.2.99",
     date: "2026-12-06",
     level: "minor",
