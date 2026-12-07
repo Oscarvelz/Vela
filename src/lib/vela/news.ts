@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.104",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The spoken hour is filed as spoken",
+      es: "La hora dicha se archiva como se dijo",
+    },
+    points: {
+      en: [
+        "A time spoken in words was not being read: «at nine» filed nothing, and «ten at night» filed nine o'clock marked as the time you said. Spoken hours now file as spoken, in both languages and through dictation noise, and a dropped letter in the half no longer costs you half an hour: «an hour and a haf» is ninety minutes again.",
+      ],
+      es: [
+        "La hora dicha en palabras no se estaba leyendo: «a las nueve» no archivaba hora, y «diez de la noche» archivaba las nueve marcadas como la hora que dijiste. La hora dicha ya se archiva como se dijo, en los dos idiomas y con el ruido del dictado, y la letra caída de la mitad ya no te cuesta media hora: «una hora y meda» vuelve a ser noventa minutos.",
+      ],
+    },
+  },
+  {
     version: "2.2.103",
     date: "2026-12-06",
     level: "minor",

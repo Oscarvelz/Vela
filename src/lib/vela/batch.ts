@@ -581,6 +581,38 @@ function findTimes(folded: string, blocked: Span[]): TimeHit[] {
     const after = folded.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 20);
     add({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, time: resolveHour(h, min, null, after, whole), exact: true });
   }
+  /* La hora dicha en palabras (cacería 19): findTimes solo
+   * leía cifras, así que «a las nueve» no archivaba hora
+   * alguna y «diez de la noche» archivaba la hora fija de la
+   * franja, 21:00, marcada como dicha: la palabra de la hora
+   * no tenía lector en ninguna de sus formas. La hora en
+   * palabra se lee aquí con el mismo convenio de
+   * resolveHour, y sus deformadas viajan por el mapa del
+   * número dicho («nuebe» entra; «nien», trasposición, queda
+   * fuera como en toda la casa). */
+  const hourWords = Object.keys(NUMBER_WORDS).filter((w) => !w.includes(" ") && NUMBER_WORDS[w] >= 1 && NUMBER_WORDS[w] <= 12);
+  const hourVariants = [...DEFORMED_NUMBER.entries()].filter(([, t]) => hourWords.includes(t)).map(([v]) => v);
+  const HOUR_WORD_RE = [...hourWords, ...hourVariants].sort((a, b) => b.length - a.length).join("|");
+  const NOT_TIME_AFTER = `\\s*(?:\\/|de (?:\\d|octubre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|noviembre|diciembre)|times|veces|rounds|rondas|x\\b|min|mins|minutes|minutos|hours?|horas?|hrs?|days?|dias?|people|personas|stars?|estrellas?|out of|%)`;
+  for (const m of matches(new RegExp(`\\b(?:at|around|about|a las|a la|las|la)\\s+(${HOUR_WORD_RE})(?:\\s+y media|\\s+y cuarto)?\\s*([ap])\\.?\\s?m\\b\\.?`, "g"), folded)) {
+    const v = numberValue(m[1]);
+    if (v === null) continue;
+    const min = /y media/.test(m[0]) ? 30 : /y cuarto/.test(m[0]) ? 15 : 0;
+    add({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, time: resolveHour(v, min, m[2], "", null), exact: true });
+  }
+  for (const m of matches(new RegExp(`\\b(?:at|around|about|by|como a las|a eso de las|eso de las|alrededor de las|cerca de las|a las|a la|las|la)\\s+(${HOUR_WORD_RE})(?:\\s*(?:o'?clock|en punto|y media|y cuarto))?\\b(?!${NOT_TIME_AFTER})`, "g"), folded)) {
+    const v = numberValue(m[1]);
+    if (v === null) continue;
+    const min = /y media/.test(m[0]) ? 30 : /y cuarto/.test(m[0]) ? 15 : 0;
+    const end = (m.index ?? 0) + m[0].length;
+    add({ start: m.index ?? 0, end, time: resolveHour(v, min, null, folded.slice(end, end + 20), whole), exact: true });
+  }
+  for (const m of matches(new RegExp(`\\b(${HOUR_WORD_RE})\\s+(?=(?:de la|en la|por la|in the|at)\\s+(?:noche|manana|tarde|madrugada|night|morning|afternoon|evening)\\b)`, "g"), folded)) {
+    const v = numberValue(m[1]);
+    if (v === null) continue;
+    const end = (m.index ?? 0) + m[0].length;
+    add({ start: m.index ?? 0, end, time: resolveHour(v, 0, null, folded.slice(end, end + 20), whole), exact: true });
+  }
   // part-of-day words
   for (const slot of SLOTS) {
     for (const m of matches(slot.re, folded)) {
@@ -659,8 +691,16 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
     if (LASTED_SUBJECT_BEFORE.test(folded.slice(Math.max(0, start - 30), start))) return;
     candidates.push({ start, end, mins });
   };
-  for (const m of matches(/\b(?:an |one |1 |una |1 )?hour and a half\b|\b(?:una )?hora y media\b|\b1\.5 ?(?:hours?|hrs?|horas?)\b/g, folded)) add(m, 90);
-  for (const m of matches(/\bhalf an hour\b|\bhalf hour\b|\bmedia hora\b/g, folded)) add(m, 30);
+  /* La palabra de la mitad tampoco es palabra del léxico
+   * de números (cacería 19): «meda» y «haf» archivaban 60
+   * contra los 90 de sus gemelas. Sus letras caídas entran
+   * en los marcos fijos de la compuesta, donde el marco las
+   * protege. */
+  const halfDrops = (w: string) => Array.from({ length: w.length }, (_, i) => w.slice(0, i) + w.slice(i + 1));
+  const HALF_ES_RE = ["media", ...halfDrops("media")].join("|");
+  const HALF_EN_RE = ["half", ...halfDrops("half")].join("|");
+  for (const m of matches(new RegExp(`\\b(?:an |one |1 |una |1 )?hour and a (?:${HALF_EN_RE})\\b|\\b(?:una )?hora y (?:${HALF_ES_RE})\\b|\\b1\\.5 ?(?:hours?|hrs?|horas?)\\b`, "g"), folded)) add(m, 90);
+  for (const m of matches(new RegExp(`\\b(?:${HALF_EN_RE}) an hour\\b|\\b(?:${HALF_EN_RE}) hour\\b|\\b(?:${HALF_ES_RE}) hora\\b`, "g"), folded)) add(m, 30);
   for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:hours?|hrs?|horas?|oras?|h)\\b(?:\\s*(?:and\\s*|y\\s*)?(\\d+)\\s*(?:min|mins|minutes|minutos)\\b)?`, "g"), folded)) {
     const n = numberValue(m[1]);
     if (n === null) continue;
