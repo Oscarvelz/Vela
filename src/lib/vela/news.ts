@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.146",
+    date: "2026-12-07",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "The small compass in the top bar takes you straight to your Advisor",
+      es: "La brújula pequeña de la barra de arriba te lleva derecho a tu Asesor",
+    },
+    points: {
+      en: [
+        "The Advisor lived inside Statistics, and finding it took the whole road. It has the direct access Faro has: a small compass in the top bar, on every screen. Tap it and the Advisor's card opens with the asking bar ready, so the question you came with is the only step left.",
+      ],
+      es: [
+        "El Asesor vivía dentro de Estadísticas, y encontrarlo pedía el camino entero. Ya tiene el acceso directo que Faro tiene: una brújula pequeña en la barra de arriba, en toda pantalla. Tócala y la tarjeta del Asesor se abre con la barra de preguntas lista, para que la pregunta que traías sea el único paso que quede.",
+      ],
+    },
+  },
+  {
     version: "2.2.145",
     date: "2026-12-07",
     level: "minor",

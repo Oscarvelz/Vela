@@ -291,7 +291,7 @@ export function AdvisorCard() {
   const lastSession = last?.session;
 
   return (
-    <Card className="ag-aurora min-w-0 overflow-hidden" data-testid="advisor-card" data-spot="advisor-card">
+    <Card className="ag-aurora min-w-0 overflow-hidden" data-testid="advisor-card" data-spot="advisor-card" data-anchor="advisor-ask">
       <div className="flex items-center gap-2">
         <Sparkle className="size-5 shrink-0 text-accent" />
         <h2 className="min-w-0 flex-1 truncate font-display text-2xl">{myName}</h2>
@@ -489,6 +489,7 @@ export function AdvisorCard() {
           placeholder={t("askPlaceholder")}
           aria-label={t("askHead")}
           data-testid="advisor-ask"
+          data-anchor="ask-input"
           className="max-h-[132px] min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl bg-surface-2 px-3.5 py-3 text-[15px] leading-snug text-fg placeholder:text-dim focus:outline-none"
         />
         <button

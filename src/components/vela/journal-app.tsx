@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, CalendarDays, List, Moon, Settings, Sun } from "lucide-react";
+import { BarChart3, CalendarDays, Compass, List, Moon, Settings, Sun } from "lucide-react";
 import { useT } from "@/lib/vela/i18n";
 import { sessionToDraft, useJournal } from "@/lib/vela/store";
 import { PLACES } from "@/lib/vela/catalog";
@@ -212,6 +212,22 @@ function Shell() {
   useBackLayer(settingsOpen, () => setSettingsOpen(false), { tier: 3, name: "settings" });
   useBackLayer(Boolean(editingId), () => closeEdit(), { name: "edit" });
 
+  /* El acceso directo al Asesor es la brújula pequeña de la
+     barra de arriba (orden de Oscar, 2026-12-07), tal como
+     Faro la tiene desde su 1.3.372: su marca es la brújula,
+     porque nada aquí debe leerse como «IA». Tocar la brújula
+     lleva a Estadísticas, donde vive la tarjeta, la trae a
+     la vista y deja la barra de preguntas con el foco. */
+  function goAsk() {
+    goTab("insights", TABS.findIndex((tabItem) => tabItem.id === "insights") - TABS.findIndex((tabItem) => tabItem.id === tab));
+    window.setTimeout(() => {
+      const box = document.querySelector<HTMLElement>('[data-anchor="advisor-ask"]');
+      const el = document.querySelector<HTMLElement>('[data-anchor="ask-input"]');
+      box?.scrollIntoView({ block: "start" });
+      el?.focus({ preventScroll: true });
+    }, 450);
+  }
+
   function goTab(next: TabId, direction: number) {
     shift.current = direction >= 0 ? 18 : -18;
     const state = useJournal.getState();
@@ -259,6 +275,9 @@ function Shell() {
           </div>
           <div className="ml-auto flex items-center gap-0.5">
             <CyclePill />
+            <IconButton className="ag-hdr-btn" label={t("askAdvisor")} data-anchor="top-ask" onClick={goAsk}>
+              <Compass className="size-5" />
+            </IconButton>
             <IconButton className="ag-hdr-btn" label={mode === "night" ? t("switchToDay") : t("switchToNight")} onClick={toggleMode}>
               {mode === "night" ? <Sun className="size-[19px]" /> : <Moon className="size-[19px]" />}
             </IconButton>
