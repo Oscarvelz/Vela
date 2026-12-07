@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.121",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "copias",
+    title: {
+      en: "The export said deformed answers from its topic again",
+      es: "La exportación dicha deformada vuelve a contestar desde su tema",
+    },
+    points: {
+      en: [
+        "The export verb carries its Manual topic, and said deformed it lost it: «esporo» and «esportar» fell to the generic frontier, and «expor» lost even the action answer its clean twin gives. The topic and the action guard read the deformed stems now, and each form reaches its twin's fate.",
+      ],
+      es: [
+        "El verbo de la exportación carga su tema del Manual, y dicho deformado lo perdía: «esporo» y «esportar» caían a la frontera genérica, y «expor» perdía hasta la respuesta de acción que su gemela limpia da. El tema y la guardia de acciones ya leen los tallos deformados, y cada forma alcanza el destino de su gemela.",
+      ],
+    },
+  },
+  {
     version: "2.2.120",
     date: "2026-12-07",
     level: "minor",
