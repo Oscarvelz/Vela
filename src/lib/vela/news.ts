@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.110",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Pain said with a letter missing still files as pain",
+      es: "El dolor dicho con una letra de menos se archiva como dolor",
+    },
+    points: {
+      en: [
+        "The short named health classes had no deformed map at the entry — the long ones are read fuzzily, this one was not: «dolr» now files the session's pain like its clean twin, and «dlor» with it. The falls that are already words («dolo», «olor») stay outside.",
+      ],
+      es: [
+        "Las clases cortas de salud no tenían mapa deformado en la entrada — las largas se leen por la vía difusa y esta no: «dolr» ya archiva el dolor de la sesión como su gemela limpia, y «dlor» con ella. Las caídas que ya son palabra («dolo», «olor») quedan fuera.",
+      ],
+    },
+  },
+  {
     version: "2.2.109",
     date: "2026-12-07",
     level: "minor",

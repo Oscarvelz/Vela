@@ -121,7 +121,12 @@ export const PROBLEM_RULES: Rule[] = [
   { kind: "problem", value: "erection", re: r("(?:difficult(?:y)?|trouble|problems?|issues?|struggl\\w+|a hard time|hard to)(?: (?:to|get|getting|keep|keeping|have|having|stay|staying|maintain|maintaining|with|for|was))* (?:an? |my |the |his )?(?:erections?|it up|hard)|(?:the |my |his |la )?erections? (?:was|felt|got|became|stayed|seemed|went) (?:really |very |so |too |nearly |almost )?(?:difficult|slow|weak|soft|limp|brief|impossible(?! to (?:ignore|miss|hide|conceal)))|(?:la )?ereccion (?:fue|estuvo|se puso|quedo|salio) (?:dificil|complicada|lenta|debil|floja|blanda|corta|imposible)") },
   { kind: "problem", value: "climax", re: r("hard to (?:finish|climax|come)|cuesta terminar|(?:me|le) costo (?:terminar|acabar|venirme|venirse|llegar)") },
   { kind: "problem", value: "timing", re: r("(?:came|finished|cum|acabe|termine|me vine|se vino) (?:way |too |really |muy |super |demasiado )?(?:fast|quick(?:ly)?|early(?! to (?:help|work|set up|prepare|cook|clean|assist|babysit|volunteer|dinner|lunch|breakfast|wedding|boda|the (?:party|movie|show|meeting|game|class|wedding|ceremony|funeral|interview)))|soon|rapido|pronto)|too (?:soon|fast|quick)|premature(?:ly)?|eyaculacion precoz|precoz|muy pronto|demasiado rapido") },
-  { kind: "problem", value: "pain", re: r("pain|painful|hurt|hurts|hurting|sore(?!\\s+throat)|soreness|discomfort|ouch|dolor(?:oso|osa)?|dolio|duele|dolia|molestias?|me molesto") },
+  /* «dolr» y «dlor» (cacería 26): la clase corta del dolor
+   * no tenía mapa deformado — las largas viven en la lista
+   * difusa y esta, de cinco letras con la caída dentro, no.
+   * Entran las caídas que no son palabra corriente; «dolo»
+   * y «olor» ya son palabras y quedan fuera. */
+  { kind: "problem", value: "pain", re: r("pain|painful|hurt|hurts|hurting|sore(?!\\s+throat)|soreness|discomfort|ouch|dolor(?:oso|osa)?|dolr|dlor|dolio|duele|dolia|molestias?|me molesto") },
   { kind: "problem", value: "dryness", prio: 2, selfNeg: true, re: r("not wet(?: enough)?|wasn'?t wet(?: enough)?|needed (?:more |some |extra )?lube|no estaba (?:mojada|lubricada)|poca lubricacion|falta de lubricacion") },
   { kind: "problem", value: "dryness", re: r("dryness|too dry|dry(?! (?:humor|hump|wine|martini|shampoo|january|wit|cleaning|cleaners|cough|season|run|runs))|sequedad|resequedad|reseca|seca") },
   { kind: "problem", value: "fatigue", re: r("fatigue|tired|exhausted|worn out|drained(?! (?:the )?(?:pasta|water|sink|tank|pool|swamp|batteries))|sleep deprived|cansancio|cansad[oa]s?|agotad[oa]s?|rendid[oa]s?") },
