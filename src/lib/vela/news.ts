@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.135",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The journal's own name said deformed is no longer read as an unknown scope",
+      es: "El nombre del diario dicho deformado ya no se lee como un alcance desconocido",
+    },
+    points: {
+      en: [
+        "Asked with the journal's name deformed, the session count was captured by the scope guard and answered with its unknown-scope frontier in both languages, as if the journal itself were a place or a month. The guard knows the deformed names now, and the count answers like its clean twin.",
+      ],
+      es: [
+        "Preguntado con el nombre del diario deformado, el conteo de sesiones lo capturaba la guardia del alcance y lo contestaba con su frontera del alcance desconocido en los dos idiomas, como si el diario mismo fuera un lugar o un mes. La guardia ya conoce los nombres deformados, y el conteo contesta como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.134",
     date: "2026-12-07",
     level: "minor",

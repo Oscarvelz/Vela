@@ -6728,7 +6728,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
         ));
       }
       const framedTok = /\b(?:en|in|at) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
-      const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "journal", "place", "lugar", "casa", "home", "hotel", "total", "general",
+      const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "diaro", "journal", "jurnal", "place", "lugar", "casa", "home", "hotel", "total", "general",
         "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app"];
       if (framedTok && month === null && !FRAME_STOP.includes(framedTok[1])) {
         return fro("L03", s(
