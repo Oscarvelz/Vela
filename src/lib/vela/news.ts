@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.139",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "The English plural of the bleeding class said deformed files its field again",
+      es: "El plural inglés de la clase de sangrado dicho deformado vuelve a archivar su campo",
+    },
+    points: {
+      en: [
+        "Dictated in English with its plural deformed, an entry lost its bleeding field: its settled stem did not cover the split form. The batch reader's bleeding rule reads the deformed stem now, and the entry files its problem like its clean twin.",
+      ],
+      es: [
+        "Dictada en inglés con su plural deformado, una entrada perdía su campo de sangrado: su tallo asentado no cubría la forma partida. La regla de sangrado del lector de lotes ya lee el tallo deformado, y la entrada archiva su problema como su gemela limpia.",
+      ],
+    },
+  },
+  {
     version: "2.2.138",
     date: "2026-12-07",
     level: "minor",
