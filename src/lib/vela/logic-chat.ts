@@ -70,19 +70,22 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * y el verbo de esa puerta («llama») entró en la lista. La
  * cacería 11 sumó los ordinales («primera», «segunda»,
  * «second»), que nombran la sesión sin nombrarla por su
- * fecha. De una lista cerrada de palabras ruta se generan
+ * fecha, y la cacería 12 las portadoras de tiempo («ayer»,
+ * «pasada», «semana», «yesterday», «week») con la dirección
+ * inversa de la ll: la y dicha ll («aller»). De una lista
+ * cerrada de palabras ruta se generan
  * sus deformaciones y cada una vuelve a su palabra; la variante
  * que dos palabras reclaman no se toca, y la que ya es palabra
  * (de ruta o común: «cesiones», «arca») tampoco. La reparación
  * corre sobre la pregunta ya plegada, antes de toda guardia:
  * ningún lector tiene que saber que la palabra llegó rota. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "sessions", "session", "partner", "pregnancy"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "yesterday", "week", "sessions", "session", "partner", "pregnancy"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
-    if (w.length >= 5) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
+    if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
     for (let i = 0; i < w.length; i++) {
       if (w[i] === "b") variants.add(w.slice(0, i) + "v" + w.slice(i + 1));
       if (w[i] === "v") variants.add(w.slice(0, i) + "b" + w.slice(i + 1));
@@ -90,9 +93,10 @@ const DEFORMED = ((): Map<string, string> => {
       if (w[i] === "c" && (w[i + 1] === "e" || w[i + 1] === "i")) variants.add(w.slice(0, i) + "s" + w.slice(i + 1));
       if (w[i] === "j") variants.add(w.slice(0, i) + "h" + w.slice(i + 1));
       if (w.slice(i, i + 2) === "ll") variants.add(w.slice(0, i) + "y" + w.slice(i + 2));
+      if (w[i] === "y") variants.add(w.slice(0, i) + "ll" + w.slice(i + 1));
     }
     for (const v of variants) {
-      if (v === w || v.length < 4 || ROUTE_WORDS.includes(v) || common.has(v)) continue;
+      if (v === w || v.length < 3 || ROUTE_WORDS.includes(v) || common.has(v)) continue;
       claimed.set(v, claimed.has(v) && claimed.get(v) !== w ? null : w);
     }
   }
@@ -6581,6 +6585,13 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   }
   if (has(q, "no traen metodo", "no noted method", "carry no noted method", "no method noted", "without a method")) {
     apply((x) => !x.contraception.length, "sin método anotado", "with no noted method");
+  }
+  /* La misma ausencia en la palabra del usuario: la protección
+     es el método en su palabra, y su conteo no tenía lector en
+     este lector del conjunto (cacería 12, medido en su gemela
+     limpia). */
+  if (has(q, "sin proteccion", "without protection", "no protection", "sin anticoncepcion", "without contraception", "no contraception")) {
+    apply((x) => !x.contraception.length, "sin protección", "without protection");
   }
   if (has(q, "dos problemas", "two problems", "two noted problems")) {
     apply((x) => x.problems.length === 2, "con dos problemas anotados", "with two noted problems");

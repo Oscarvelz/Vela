@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.97",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Time windows are heard through dictation noise, and protection has its count",
+      es: "Las ventanas de tiempo se oyen con ruido de dictado, y la protección tiene su conteo",
+    },
+    points: {
+      en: [
+        "A count whose window arrived bent — «aller» for yesterday, «last wek» — silently widened into the total of everything; the time carriers now travel through the dictation repair too, in both languages, so the bent window answers its own window. And «how many sessions without protection» has its own reader now, in the user's own word for the method.",
+      ],
+      es: [
+        "Un conteo cuya ventana llegaba doblada — «aller» por ayer, «last wek» — se ensanchaba en silencio hasta el total de todo; las portadoras de tiempo ya viajan también por la reparación del dictado, en los dos idiomas, y la ventana doblada contesta su propia ventana. Y «¿cuántas sesiones sin protección?» ya tiene su lector, en la palabra del usuario para el método.",
+      ],
+    },
+  },
+  {
     version: "2.2.96",
     date: "2026-12-06",
     level: "minor",
