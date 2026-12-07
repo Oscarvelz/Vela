@@ -1799,7 +1799,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "borrar-todo", words: ["borrar todo", "erase-all", "erase all", "borrar-todo"] },
   { id: "bloqueo", words: ["bloqueo", "blokeo", "huella", "fingerprint"] },
   { id: "tu-frase", words: ["frase es la unica", "passphrase is the only", "tu frase", "passphrase"] },
-  { id: "puerta-sin-conexion", words: ["sin conexion", "without a connection", "entrar sin"] },
+  { id: "puerta-sin-conexion", words: ["sin conexion", "without a connection", "without a conection", "conection", "entrar sin"] },
   { id: "el-manual", words: ["burbujas", "bubbles", "este manual", "this manual"] },
 ];
 
@@ -1813,7 +1813,7 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
      temas por la palabra «cálculo»). */
   if (has(q, "donde puse", "donde guarde", "donde anote", "donde esta la nota", "donde esta el texto", "donde esta mi nota", "where did i put", "where did i write", "where is my note", "where is the note")) return null;
   const li = lang === "es" ? 1 : 0;
-  const invoked = has(q, "manual");
+  const invoked = has(q, "manual", "manul");
   const ruleForm = has(q, "dice", "says", "calcul", "como funciona", "how does", "how the program", "explica", "explain", "capitulo", "chapter");
   /* La desgracia cotidiana también invoca al Manual cuando su
      asunto es un tema: perder el teléfono, cambiarlo o querer

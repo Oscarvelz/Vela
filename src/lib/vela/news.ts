@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.126",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "el-manual",
+    title: {
+      en: "The connection word and the Manual's own name said deformed reach their doors again",
+      es: "La palabra de la conexión y el nombre del Manual dichos deformados vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "Signing in without a connection lost its topic when its word came deformed in English, and the Manual's own name, with its a dropped, lost even the frontier that names its absence, in both languages. Both doors read the deformed forms now: «conection» answers from its topic, and «manul» reaches the same frontier as «manual».",
+      ],
+      es: [
+        "Entrar sin conexión perdía su tema cuando su palabra venía deformada en inglés, y el nombre del Manual, con su a caída, perdía hasta la frontera que nombra su ausencia, en los dos idiomas. Las dos puertas ya leen las formas deformadas: «conection» contesta desde su tema, y «manul» alcanza la misma frontera que «manual».",
+      ],
+    },
+  },
+  {
     version: "2.2.125",
     date: "2026-12-07",
     level: "minor",
