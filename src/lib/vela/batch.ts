@@ -840,8 +840,8 @@ function findDuration(folded: string, blocked: Span[]): (Span & { mins: number }
   const halfDrops = (w: string) => Array.from({ length: w.length }, (_, i) => w.slice(0, i) + w.slice(i + 1));
   const HALF_ES_RE = ["media", ...halfDrops("media")].join("|");
   const HALF_EN_RE = ["half", ...halfDrops("half")].join("|");
-  for (const m of matches(new RegExp(`\\b(?:an |one |1 |una |1 )?hour and a (?:${HALF_EN_RE})\\b|\\b(?:una )?hora y (?:${HALF_ES_RE})\\b|\\b1\\.5 ?(?:hours?|hrs?|horas?)\\b`, "g"), folded)) add(m, 90);
-  for (const m of matches(new RegExp(`\\b(?:${HALF_EN_RE}) an hour\\b|\\b(?:${HALF_EN_RE}) hour\\b|\\b(?:${HALF_ES_RE}) hora\\b`, "g"), folded)) add(m, 30);
+  for (const m of matches(new RegExp(`\\b(?:an |one |1 |una |1 )?hour and a (?:${HALF_EN_RE})\\b|\\b(?:una )?(?:hora|ora) y (?:${HALF_ES_RE})\\b|\\b1\\.5 ?(?:hours?|hrs?|horas?|oras?)\\b`, "g"), folded)) add(m, 90);
+  for (const m of matches(new RegExp(`\\b(?:${HALF_EN_RE}) an hour\\b|\\b(?:${HALF_EN_RE}) hour\\b|\\b(?:${HALF_ES_RE}) (?:hora|ora)\\b`, "g"), folded)) add(m, 30);
   for (const m of matches(new RegExp(`\\b(${DUR_NUM})\\s*(?:hours?|hrs?|horas?|oras?|h)\\b(?:\\s*(?:and\\s*|y\\s*)?(\\d+)\\s*(?:min|mins|minutes|minutos)\\b)?`, "g"), folded)) {
     const n = numberValue(m[1]);
     if (n === null) continue;

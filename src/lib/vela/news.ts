@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.140",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "lector-lotes",
+    title: {
+      en: "The Spanish compound duration said with both halves deformed keeps its half hour again",
+      es: "La duración compuesta española dicha con sus dos mitades deformadas vuelve a guardar su media hora",
+    },
+    points: {
+      en: [
+        "Dictated with its unit and its half both deformed, an entry filed an hour where an hour and a half was said: the compound frame read only with the clean unit. The frame reads the deformed unit now, in the compound and in the half-first form, and the duration files whole.",
+      ],
+      es: [
+        "Dictada con su unidad y su mitad deformadas, una entrada archivaba una hora donde se dijo una hora y media: el marco compuesto se leía solo con la unidad limpia. El marco ya lee la unidad deformada, en el compuesto y en la forma de la mitad primero, y la duración se archiva entera.",
+      ],
+    },
+  },
+  {
     version: "2.2.139",
     date: "2026-12-07",
     level: "minor",
