@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.94",
+    date: "2026-12-06",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "An unread scope no longer widens into the total",
+      es: "Un alcance no leído ya no se ensancha hasta el total",
+    },
+    points: {
+      en: [
+        "If a count named a scope the chat could not read — a name dictated in lowercase, a bent month like «nobiembre» — it silently answered the total of everything, as if that were the scope asked. Now the unread scope names its frontier instead, in both languages, and «setiembre» is read as the month it is.",
+      ],
+      es: [
+        "Si un conteo nombraba un alcance que el chat no sabía leer — un nombre dictado en minúscula, un mes doblado como «nobiembre» — contestaba en silencio el total de todo, como si ese fuera el alcance pedido. Ahora el alcance no leído nombra su frontera, en los dos idiomas, y «setiembre» se lee como el mes que es.",
+      ],
+    },
+  },
+  {
     version: "2.2.93",
     date: "2026-12-06",
     level: "minor",

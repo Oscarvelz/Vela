@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("1f7e7febc56efe56"));
+  createHash("sha256").update(src).digest("hex").startsWith("9a855930aee812a2"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -92,8 +92,13 @@ check("the delivered engine stands in canon, byte for byte",
  * pareja guardada gana su lector en L13) a e0df963074c08b5f,
  * y la 2.2.93 (la cacería 8: la reparación aprende la ll en
  * y y la j en h, y el verbo «llama» entra en su lista, para
- * que la puerta del nombre oiga también con ruido) a la
- * huella de arriba; los especímenes de
+ * que la puerta del nombre oiga también con ruido) a
+ * 1f7e7febc56efe56, y la 2.2.94 (la cacería 9: el alcance
+ * nombrado que no se lee ya no se ensancha en silencio: el
+ * nombre en minúscula recibe la frontera del nombre y la
+ * palabra de alcance no leída nombra la suya, y «setiembre»
+ * entra en el lector del calendario) a la huella de arriba;
+ * los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */

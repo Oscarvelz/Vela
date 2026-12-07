@@ -6486,7 +6486,10 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   else if (has(q, "mes pasado", "last month")) { month = tM === 1 ? 12 : tM - 1; year = tM === 1 ? tY - 1 : tY; }
   else {
     for (let i = 0; i < 12; i += 1) {
-      if (wordIn(q, MONTHS_ES[i]) || wordIn(q, MONTHS_EN[i])) { month = i + 1; break; }
+      /* «Setiembre» es la variante aceptada de septiembre y el
+         lector del calendario la toma como el mes (cacería 9):
+         no es ruido de dictado, es una palabra que faltaba. */
+      if (wordIn(q, MONTHS_ES[i]) || wordIn(q, MONTHS_EN[i]) || (i === 8 && wordIn(q, "setiembre"))) { month = i + 1; break; }
     }
     const ym = /\b(20\d{2})\b/.exec(q);
     if (ym) year = Number(ym[1]);
@@ -6622,6 +6625,35 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
         `El diario no trae el método ${outMethodM[1]} en su catálogo: no hay sesiones con ese método que contar.`,
         `The journal does not hold the method ${outMethodM[1]} in its catalog: there are no sessions with that method to count.`,
       ));
+    }
+    /* El alcance nombrado que no se lee no se ensancha en
+       silencio (cacería 9): la captura del nombre desconocido
+       solo veía la mayúscula, y el mes o el día deformados no
+       eran captura de nadie, así que la pregunta salía sin
+       filtro y el inventario servía el total como si fuera el
+       alcance pedido. Un nombre en minúscula tras «con» recibe
+       la misma frontera que su forma en mayúscula, y una
+       palabra tras «en» que no es mes, día ni lugar guardado
+       nombra su frontera en vez de heredar el total. */
+    if (!filtered && !person) {
+      const lowName = /\b(?:con|with) ([a-záéíóúñ]{3,})\b/.exec(q);
+      const NAME_STOP = ["ella", "ello", "el", "la", "los", "las", "les", "eso", "esto", "esta", "este", "alguien", "nadie", "todos", "todas", "una", "uno", "segunda", "segundo", "her", "him", "them", "someone", "anyone", "nobody",
+        "nota", "note", "rating", "overall", "metodo", "method", "problema", "problem", "posicion", "position", "duracion", "duration", "lugar", "place", "voz", "voice", "texto", "text", "marca", "mark", "prueba", "pruebas", "test", "tests"];
+      if (lowName && !NAME_STOP.includes(lowName[1])) {
+        return fro("L03", s(
+          `No hay sesiones con ${lowName[1]}: ese nombre no está en el diario.`,
+          `There are no sessions with ${lowName[1]}: that name is not in the journal.`,
+        ));
+      }
+      const scopeTok = /\b(?:en|in) ([a-záéíóúñ]{4,})\b/.exec(q);
+      const SCOPE_STOP = ["total", "general", "casa", "home", "hotel", "este", "esta", "esto", "this",
+        "cuantas", "cuantos", "cuanta", "cuanto", "todas", "todos", "cada", "primera", "ultima", "primeras", "ultimas", "how", "many", "much", "each", "every", "first", "last"];
+      if (scopeTok && month === null && !SCOPE_STOP.includes(scopeTok[1])) {
+        return fro("L03", s(
+          `El diario no trae un alcance llamado «${scopeTok[1]}»: no es un mes, un día ni un lugar guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
+          `The journal holds no scope called "${scopeTok[1]}": it is not a stored month, day or place, so there is no set to count, and the total does not answer for it.`,
+        ));
+      }
     }
   }
   if (!filtered && !vanForm && !bareForm) return null;
