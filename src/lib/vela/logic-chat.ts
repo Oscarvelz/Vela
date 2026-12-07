@@ -846,7 +846,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const classes: Cls[] = [
       [["inicios de ciclo", "cycle starts"], "inicios de ciclo", "cycle starts", counts.starts],
       [["seguidores", "trackers", "ciclos hay", "cycles are there"], "seguidores de ciclo", "cycle trackers", counts.trackers],
-      [["sesiones", "sessions"], "sesiones", "sessions", counts.sessions],
+      [["sesiones", "sessions", "sesions"], "sesiones", "sessions", counts.sessions],
       [["encuentros", "encounters"], "encuentros", "encounters", counts.encounters],
       [["parejas", "partners"], "parejas", "partners", counts.partners],
       [["lista de personas", "people list", "registro de personas", "people register"], "personas de la lista", "people on the list", counts.people],

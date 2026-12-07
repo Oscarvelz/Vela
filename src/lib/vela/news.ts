@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.136",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The session count in English with its word split reaches its door again",
+      es: "El conteo de sesiones en inglés con su palabra partida vuelve a alcanzar su puerta",
+    },
+    points: {
+      en: [
+        "The count of sessions asked in English with the double s split lost its door: the split form is also a variant of the Spanish plural, so the dictation repair excludes it as ambiguous. The count's own class reads the split form now.",
+      ],
+      es: [
+        "El conteo de sesiones preguntado en inglés con la doble s partida perdía su puerta: la forma partida es también variante del plural español, así que la reparación del dictado la excluye por ambigua. La clase misma del conteo ya lee la forma partida.",
+      ],
+    },
+  },
+  {
     version: "2.2.135",
     date: "2026-12-07",
     level: "minor",
