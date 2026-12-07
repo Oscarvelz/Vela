@@ -430,8 +430,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      fallan antes de que los territorios de sesiones las lean como
      suyas: cambiar un ajuste es acción y sale; su historia no se
      guarda y cae en la frontera del propio territorio. ── */
-  const settingsNamed = has(q, "tema", "theme", "idioma", "language", "bloqueo", "lock", "discreto", "discreet", "semana", "week", "modo", "mode") && !has(q, "pareja", "couple");
-  const settingsStrong = has(q, "tema", "theme", "idioma", "language", "bloqueo", "lock", "discreto", "discreet", "modo", "mode") && !has(q, "pareja", "couple");
+  const settingsNamed = has(q, "tema", "theme", "idioma", "language", "bloqueo", "blokeo", "lock", "discreto", "discreet", "semana", "week", "modo", "mode") && !has(q, "pareja", "couple");
+  const settingsStrong = has(q, "tema", "theme", "idioma", "language", "bloqueo", "blokeo", "lock", "discreto", "discreet", "modo", "mode") && !has(q, "pareja", "couple");
   if (settingsNamed || settingsStrong) {
     if (settingsNamed && (["cambia", "cambiame", "cambiar", "change", "apaga", "apagar", "quita", "quitar", "enciende", "activa", "activar", "desactiva", "switch", "pon"].some((w) => wordIn(q, w)) || (wordIn(q, "set") && !/\b(?:have|has|had)\s+set\b/.test(q) && !has(q, "do i have")) || has(q, "turn off", "turn on"))) {
       return out("L18", s("Eso es una acción sobre los ajustes, no una lectura: este chat responde lo que el programa guarda, y cambiar un ajuste se hace en su pantalla.", "That is an action on the settings, not a reading: this chat answers what the program holds, and changing a setting is done on its screen."));
@@ -1604,7 +1604,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const st = j.settings;
   const F = "L18";
-  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "personalizad", "catalogo", "catalog", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana", "me empieza", "empieza en domingo", "empieza en lunes", "starts on sunday", "starts on monday", "lugar mio", "no este en la lista", "not in the list", "version");
+  const settingsWord = has(q, "tema", "theme", "modo", "mode", "idioma", "language", "discreto", "discreet", "bloque", "bloke", "lock", "valoro", "estilo", "style", "estrellas", "corazones", "llamas", "stars", "hearts", "flames", "propios", "propias", "propio", "propia", "custom", "personalizad", "catalogo", "catalog", "por defecto", "default", "seleccionado", "selected", "aparezco", "appear", "display name", "nombre visible", "empieza mi semana", "week start", "starts on", "empieza la semana", "me empieza", "empieza en domingo", "empieza en lunes", "starts on sunday", "starts on monday", "lugar mio", "no este en la lista", "not in the list", "version");
   if (!settingsWord) return null;
   /* El modo pareja es estado de L13, que ya corrió: aquí no se toca,
      ni siquiera su futuro. La pareja por defecto sí es de L18. */
@@ -1619,7 +1619,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
   }
   /* Cambiar un ajuste es una acción declarada: sale como acción. */
   if (has(q, "cambia", "cambiar", "cambiame", "pon el", "pon la", "poner", "quita", "quitar", "apaga", "apagar", "enciende", "activa el", "activa la", "activar el", "desactiva", "change", "switch", "turn off", "turn on", "set the", "remove the")
-    && has(q, "tema", "theme", "modo", "mode", "idioma", "language", "bloqueo", "lock", "discreto", "discreet", "semana", "week")) {
+    && has(q, "tema", "theme", "modo", "mode", "idioma", "language", "bloqueo", "blokeo", "lock", "discreto", "discreet", "semana", "week")) {
     return null; // cambiar un ajuste es acción: la puerta principal la declara
   }
   /* La historia de un ajuste no se guarda: solo vale el actual. */
@@ -1710,7 +1710,7 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
       : s("No: el modo discreto está inactivo.", "No: discreet mode is off."));
   }
   /* El bloqueo automático. */
-  if (has(q, "bloque", "lock")) {
+  if (has(q, "bloque", "bloke", "lock")) {
     parts.push(st.autoLockMins > 0
       ? s(`La app se bloquea sola a los ${st.autoLockMins} minutos.`, `The app locks itself after ${st.autoLockMins} minutes.`)
       : s("La app no se bloquea sola: el bloqueo automático está en 0 minutos.", "The app does not lock itself: auto-lock is set to 0 minutes."));
@@ -1797,7 +1797,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "sincronizacion", words: ["sincronizacion", "se guarda en otro lugar", "guardado en otro lugar", "synchronization", "sincroniza"] },
   { id: "puerta-sin-conexion", words: ["sin internet", "sin conexion", "without internet", "no internet", "offline", "funciona sin"] },
   { id: "borrar-todo", words: ["borrar todo", "erase-all", "erase all", "borrar-todo"] },
-  { id: "bloqueo", words: ["bloqueo", "huella", "fingerprint"] },
+  { id: "bloqueo", words: ["bloqueo", "blokeo", "huella", "fingerprint"] },
   { id: "tu-frase", words: ["frase es la unica", "passphrase is the only", "tu frase", "passphrase"] },
   { id: "puerta-sin-conexion", words: ["sin conexion", "without a connection", "entrar sin"] },
   { id: "el-manual", words: ["burbujas", "bubbles", "este manual", "this manual"] },

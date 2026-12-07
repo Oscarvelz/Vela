@@ -130,7 +130,7 @@ export const PROBLEM_RULES: Rule[] = [
   { kind: "problem", value: "dryness", prio: 2, selfNeg: true, re: r("not wet(?: enough)?|wasn'?t wet(?: enough)?|needed (?:more |some |extra )?lube|no estaba (?:mojada|lubricada)|poca lubricacion|falta de lubricacion") },
   { kind: "problem", value: "dryness", re: r("dryness|too dry|dry(?! (?:humor|hump|wine|martini|shampoo|january|wit|cleaning|cleaners|cough|season|run|runs))|sequedad|resequedad|reseca|seca") },
   { kind: "problem", value: "fatigue", re: r("fatigue|tired|exhausted|worn out|drained(?! (?:the )?(?:pasta|water|sink|tank|pool|swamp|batteries))|sleep deprived|cansancio|cansad[oa]s?|agotad[oa]s?|rendid[oa]s?") },
-  { kind: "problem", value: "connection", prio: 2, selfNeg: true, re: r("weak connection|no connection(?! (?:problems?|issues?))|disconnected|felt distant|poca conexion|sin conexion|desconectad[oa]s?") },
+  { kind: "problem", value: "connection", prio: 2, selfNeg: true, re: r("weak connection|no connection(?! (?:problems?|issues?))|disconnected|felt distant|poca cone(?:x|cc)ion|sin cone(?:x|cc)ion|desconectad[oa]s?") },
   { kind: "problem", value: "connection", re: r("distant(?! (?:cousin|relative|relatives|uncle|aunt|family|primo|prima|parientes|thunder|storms?|horizon|future|past|memory|memories|sounds?))|distantes?(?! (?:primos?|parientes|familiares))") },
   { kind: "problem", value: "mood", re: r("bad mood|low mood|in a mood|grumpy|sad(?! (?:movie|film|song|story|book|ending|news))|upset(?!\\s+stomach)|depressed|feeling down|felt down|was down|mal humor|de malas|mal animo|tristes?|bajon|deprimid[oa]s?|enojad[oa]s?") },
   { kind: "problem", value: "stress", re: r("stress(?!\\s+(?:test|tests|testing|fracture|ball|balls))|stressed|stressful|estres|estresad[oa]s?|estresante") },
@@ -170,9 +170,9 @@ export const RATING_RULES: Rule[] = [
   dim("intensity", 2, "warm(?! (?:evening|night|morning|afternoon|day|weather|breeze|air|sun|water|shower|bath))|steady|(?<!noche |noche muy |manana |manana muy |tarde |tarde muy |dia |clima )calid[oa](?! (?:noche|manana|tarde|dia|clima|brisa|aire|sol|agua|ducha|bano))|constante"),
   dim("intensity", 1, "gentle|soft|slow(?!\\s+(?:traffic|internet|wifi|service|connection|cooker|cooking))|tender|suave|lento|lenta|despacio|despacito|tiern[oa]s?|delicad[oa]s?"),
   // connection: 1 Distant · 2 Sweet · 3 Close · 4 Soulful · 5 Profound
-  dim("connection", 5, "profound|profoundly|felt like one|como uno solo|nothing else existed|no existia nada mas|soul connection|(?:amazing|incredible|insane|unreal) connection|conexion (?:increible|brutal|unica)|profundamente conectad[oa]s?", 3),
-  dim("connection", 4, `deeply connected|${INTENSIFIER} (?:connected|close|conectad[oa]s?|cercan[oa]s?|unid[oa]s?)|soulful|intimate|intim[oa]s?|tuned in|great connection|mucha conexion`, 2),
-  dim("connection", 3, "connected|conectad[oa]s?|close(?! to (?:(?:(?:her|his|my|the|our) )?(?:office|house|home|work|school|apartment|place|flat|beach)|midnight|noon|dawn))|cercan[oa]s?|eye contact|in sync|en sintonia|good connection|buena conexion"),
+  dim("connection", 5, "profound|profoundly|felt like one|como uno solo|nothing else existed|no existia nada mas|soul connection|(?:amazing|incredible|insane|unreal) connection|cone(?:x|cc)ion (?:increible|brutal|unica)|profundamente conectad[oa]s?", 3),
+  dim("connection", 4, `deeply connected|${INTENSIFIER} (?:connected|close|conectad[oa]s?|cercan[oa]s?|unid[oa]s?)|soulful|intimate|intim[oa]s?|tuned in|great connection|mucha cone(?:x|cc)ion`, 2),
+  dim("connection", 3, "connected|conectad[oa]s?|close(?! to (?:(?:(?:her|his|my|the|our) )?(?:office|house|home|work|school|apartment|place|flat|beach)|midnight|noon|dawn))|cercan[oa]s?|eye contact|in sync|en sintonia|good connection|buena cone(?:x|cc)ion"),
   dim("connection", 2, "sweet(?!\\s+(?:tea|coffee|wine|potato|potatoes|corn|peas|sixteen|fifteen|dreams?|suenos))|cute|dulce|dulces"),
   dim("connection", 1, "distant(?! (?:cousin|relative|relatives|uncle|aunt|family|primo|prima|parientes))|disconnected|felt far|distantes?(?! (?:primos?|parientes|familiares))|desconectad[oa]s?"),
   // satisfaction: 1 Light · 2 Pleasant · 3 Great · 4 Deep · 5 Unforgettable

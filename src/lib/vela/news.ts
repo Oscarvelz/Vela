@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.115",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "«Blokeo» reaches its topic and its setting, and «coneccion» files its connection",
+      es: "«Blokeo» llega a su tema y a su ajuste, y «coneccion» archiva su conexión",
+    },
+    points: {
+      en: [
+        "The lock topic's street spelling lost two doors at once — the Manual topic and the auto-lock reading in Settings — and the frontier wrongly said the topic does not exist. «Blokeo» now reaches both, like its clean twin. And at the entry, «coneccion» in its seseo spelling files the session's connection in the frame that carries it.",
+      ],
+      es: [
+        "La grafía de la calle del tema del bloqueo perdía dos puertas a la vez — el tema del Manual y la lectura del bloqueo automático en los ajustes — y la frontera decía que el tema no existe, y no es verdad. «Blokeo» ya llega a las dos, como su gemela limpia. Y en la entrada, «coneccion» con su grafía del seseo archiva la conexión de la sesión en el marco que la carga.",
+      ],
+    },
+  },
+  {
     version: "2.2.114",
     date: "2026-12-07",
     level: "minor",
