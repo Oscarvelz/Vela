@@ -1792,7 +1792,7 @@ const TOPIC_SUBJECTS: { id: string; words: string[] }[] = [
   { id: "sincronizacion", words: ["sincroniz", "sync"] },
   { id: "copias", words: ["copias", "respaldo", "backup", "pierdo el telefono", "pierda el telefono", "perdi el telefono", "pierdo mi telefono", "cambio de telefono", "nuevo telefono", "recupero mi diario", "recuperar mi diario", "lose my phone", "lost my phone", "change my phone", "new phone", "recover my journal", "restore my journal", "exportar", "export", "espor", "expor", "hay copias", "copias de mi diario"] },
   { id: "novedades", words: ["hay de nuevo", "que hay de nuevo", "what's new", "what is new", "novedades", "avisos nuevos", "ultima actualizacion", "the latest update", "algo nuevo", "anything new", "que cambio en el programa", "what changed in the program", "hay algo nuevo"] },
-  { id: "tu-frase", words: ["quien ve mi diario", "quien puede ver", "who can see", "who sees my", "a salvo", "estan a salvo", "is my journal safe"] },
+  { id: "tu-frase", words: ["quien ve mi diario", "quien puede ver", "who can see", "who sees my", "a salvo", "a salbo", "estan a salvo", "estan a salbo", "is my journal safe"] },
   { id: "borrar-todo", words: ["borro todo", "borrar todo", "se borra de verdad", "borro algo", "erase everything", "delete everything", "delete all"] },
   { id: "sincronizacion", words: ["sincronizacion", "se guarda en otro lugar", "guardado en otro lugar", "synchronization", "sincroniza"] },
   { id: "puerta-sin-conexion", words: ["sin internet", "sin conexion", "without internet", "no internet", "offline", "funciona sin"] },
@@ -1910,7 +1910,7 @@ function askManual(q: string, raw: string, j: Journal, lang: Lang, today: string
 
 function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const voiceWord = has(q, "dos voces", "two voices", "segunda voz", "second voice", "las dos voces", "both voices", "paired", "pareados", "pareado")
+  const voiceWord = has(q, "dos voces", "two voices", "dos boses", "two voises", "segunda voz", "second voice", "las dos voces", "las dos boses", "both voices", "paired", "pareados", "pareado")
     || (has(q, "voz", "voice") && has(q, "ella", "she", "suya", "hers", "coincid", "agree", "brecha", "gap"))
     || (has(q, "coincid", "agree") && has(q, "lectura", "reading", "lecturas", "readings"))
     || (has(q, "which of us", "which one of us", "quien de los dos") && has(q, "razon", "right", "generoso", "generous"))

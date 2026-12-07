@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.129",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "tu-frase",
+    title: {
+      en: "The two voices and being safe said deformed reach their doors again",
+      es: "Las dos voces y el a salvo dichos deformados vuelven a alcanzar sus puertas",
+    },
+    points: {
+      en: [
+        "The two voices are read by their noun, and said deformed the noun lost its door in both languages; and being safe, with its v said b, lost its topic in Spanish. Both doors read the deformed forms now: «boses» and «voises» answer like their clean twins, and «salbo» answers from its topic.",
+      ],
+      es: [
+        "Las dos voces se leen por su sustantivo, y dicho deformado el sustantivo perdía su puerta en los dos idiomas; y el a salvo, con su v dicha b, perdía su tema en español. Las dos puertas ya leen las formas deformadas: «boses» y «voises» contestan como sus gemelas limpias, y «salbo» contesta desde su tema.",
+      ],
+    },
+  },
+  {
     version: "2.2.128",
     date: "2026-12-07",
     level: "minor",
