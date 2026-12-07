@@ -257,6 +257,9 @@ const DEFORMED_DATE: ReadonlyMap<string, string> = (() => {
        * trae la m dicha n, sustitución y no caída. */
       if (w[i] === "m") claim(w.slice(0, i) + "n" + w.slice(i + 1), w);
       if (w[i] === "n") claim(w.slice(0, i) + "m" + w.slice(i + 1), w);
+      /* La i dicha y, la cara inglesa de la familia
+       * (cacería 22: «Fryday» perdía la entrada). */
+      if (w[i] === "i") claim(w.slice(0, i) + "y" + w.slice(i + 1), w);
     }
   }
   return out;
@@ -271,6 +274,40 @@ function monthOf(word: string): number | undefined {
 }
 function weekdayOf(word: string): number | undefined {
   return WEEKDAYS[word] ?? WEEKDAYS[DEFORMED_DATE.get(word) ?? ""];
+}
+
+/* Las portadoras relativas (cacería 22): «ayer»,
+ * «anteayer» y «yesterday» anclan la entrada y sus
+ * deformadas la perdían entera, porque el lector de
+ * anclas no tenía familias para ellas y la reparación
+ * del chat no lo alcanza. Generan sus variantes por las
+ * familias de la casa (la caída y la y dicha ll) y los
+ * patrones de ancla las leen por la alternación. */
+const REL_VARIANTS: ReadonlyMap<string, string[]> = (() => {
+  const byWord = new Map<string, Set<string>>();
+  /* Una variante que ya es palabra corriente no ancla:
+   * la caída de la primera letra de «anoche» deja «noche»,
+   * y «la noche» pasaría a leerse como ayer (lo cazó
+   * batch-mixed: tres especímenes caían a la fecha de
+   * ayer y la hora dicha perdía su palabra). */
+  const REL_STOP = new Set(["noche"]);
+  const claim = (w: string, v: string) => {
+    if (v.length < 4 || v === w || REL_STOP.has(v)) return;
+    if (!byWord.has(w)) byWord.set(w, new Set());
+    byWord.get(w)!.add(v);
+  };
+  for (const w of ["ayer", "anteayer", "antier", "anoche", "yesterday"]) {
+    for (let i = 0; i < w.length; i += 1) claim(w, w.slice(0, i) + w.slice(i + 1));
+    for (let i = 0; i < w.length; i += 1) {
+      if (w[i] === "y") claim(w, w.slice(0, i) + "ll" + w.slice(i + 1));
+      if (w[i] === "l" && w[i + 1] === "l") claim(w, w.slice(0, i) + "y" + w.slice(i + 2));
+    }
+  }
+  return new Map([...byWord].map(([w, set]) => [w, [...set].sort((a, b) => b.length - a.length)] as [string, string[]]));
+})();
+function relAlt(word: string): string {
+  const vs = REL_VARIANTS.get(word) ?? [];
+  return vs.length ? `(?:${[word, ...vs].join("|")})` : word;
 }
 
 const MONTH_RE = [...Object.keys(MONTHS), ...MONTH_VARIANTS].sort((a, b) => b.length - a.length).join("|");
@@ -442,7 +479,7 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
       push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, date: isoOf(shift(now, n)), stated: "relative" });
     }
   };
-  rel(/\b(?:the )?day before yesterday\b|\bantier\b|\banteayer\b|\bantes de ayer\b|\bantier en la noche\b/g, () => -2);
+  rel(new RegExp(`\\b(?:the )?day before yesterday\\b|\\b${relAlt("antier")}\\b|\\b${relAlt("anteayer")}\\b|\\bantes de ayer\\b|\\bantier en la noche\\b`, "g"), () => -2);
   /* «El otro día» nombra un día pasado sin decir cuál, y la
      sesión que lo trae es real: sin ancla, la entrada moría
      entera por falta de fecha dicha (cacería 2). Se asienta en
@@ -450,7 +487,7 @@ function findAnchors(folded: string, now: Date, state: YearState, blocked: Span[
      palabra, ni hoy — y la vista previa muestra el día para
      que la mano lo confirme, como con toda fecha relativa. */
   rel(/\bel otro dia\b|\bthe other day\b/g, () => -2);
-  rel(/\byesterday\b|\blast night\b|\blate last night\b|\bayer\b|\banoche\b/g, () => -1);
+  rel(new RegExp(`\\b${relAlt("yesterday")}\\b|\\blast night\\b|\\blate last night\\b|\\b${relAlt("ayer")}\\b|\\b${relAlt("anoche")}\\b`, "g"), () => -1);
   rel(/\btoday\b|\btonight\b|\bthis (?:morning|afternoon|evening)\b|\bearlier today\b|\bhoy\b|\besta (?:manana|tarde|noche|madrugada)\b/g, () => 0);
   rel(new RegExp(`\\b(${NUM_WORD_RE}) days? ago\\b|\\bhace (${NUM_WORD_RE}) dias?\\b`, "g"), (m) => {
     const word = m[1] || m[2];

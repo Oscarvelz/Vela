@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.107",
+    date: "2026-12-07",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "«Yesterday», said with noise, keeps its day too",
+      es: "«Ayer», dicho con ruido, también guarda su día",
+    },
+    points: {
+      en: [
+        "The relative date words now travel through the same repair as the named dates: «aller», «antealler», «yestrday» and «on Fryday» file their session on the day they name, instead of losing the whole entry.",
+      ],
+      es: [
+        "Las palabras de la fecha relativa ya viajan por la misma reparación que las fechas nombradas: «aller», «antealler», «yestrday» y «on Fryday» archivan su sesión en el día que nombran, en vez de perder la entrada entera.",
+      ],
+    },
+  },
+  {
     version: "2.2.106",
     date: "2026-12-07",
     level: "minor",
