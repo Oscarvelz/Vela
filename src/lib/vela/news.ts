@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.151",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Her voice count survives the dictated form too",
+      es: "El conteo de su voz aguanta también la forma dictada",
+    },
+    points: {
+      en: [
+        "Dictate the count of her writings the way it sounds, with the dropped letter, and the answer still counts her voice: her sessions with words are not confused with every session you had with her.",
+      ],
+      es: [
+        "Dicta el conteo de sus escrituras tal como suena, con la letra caída, y la respuesta sigue contando su voz: sus sesiones con palabras no se confunden con todas las sesiones que tuviste con ella.",
+      ],
+    },
+  },
+  {
     version: "2.2.150",
     date: "2026-12-08",
     level: "minor",

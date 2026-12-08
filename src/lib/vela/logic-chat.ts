@@ -1057,7 +1057,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
      como sus escritos, servir su único texto como si
      fuera el de su última vez, y negar los textos del
      dueño era la clase. */
-  const writeVerbA = has(q, "escribio", "escribi", "ha escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
+  const writeVerbA = has(q, "escribio", "escribi", "ha escrito", "a escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
     || (has(q, "write") && has(q, "did", "what", "who"));
   /* Sus notas son la otra mitad de su voz: cómo valoró cada
      sesión vive en su marca, y ninguna puerta lo leía
@@ -5131,7 +5131,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      no de las veces con ella: «¿cuántas veces ha escrito
      Marta?» contaba sus sesiones como si fueran sus escritos
      (cacería 77). */
-  if (has(q, "ha escrito", "han escrito", "he escrito", "escrito yo", "escribio", "written", "wrote") && has(q, "cuantas veces", "cuantas beses", "how many")) return null;
+  if (has(q, "ha escrito", "a escrito", "han escrito", "he escrito", "escrito yo", "escribio", "written", "wrote") && has(q, "cuantas veces", "cuantas beses", "how many")) return null;
   /* Cuántas veces pasó una PRUEBA no es cuántas veces pasó una
      sesión: el conteo de pruebas es de L11 y del inventario, y
      la forma de «veces» no lo secuestra (cacería 6: «¿cuántas
@@ -6409,7 +6409,7 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   /* Quién escribió un texto no compara dos alcances: es la
      autoría (L16), y la forma «yo o Marta» no la secuestra
      (cacería 77). */
-  if (has(q, "quien escribio", "who wrote", "quien ha escrito", "who has written", "ha escrito mas", "escribio mas", "written more", "wrote more")) return null;
+  if (has(q, "quien escribio", "who wrote", "quien ha escrito", "who has written", "ha escrito mas", "a escrito mas", "escribio mas", "written more", "wrote more")) return null;
   /* El consejo no es una comparación: «¿debería anotar más
      sesiones?» trae «más» pero no compara dos alcances; pide un
      consejo, y el consejo cae en la frontera genérica. */
