@@ -39,6 +39,46 @@ const nameIn = (q: string, name: string) => {
 /* Palabra entera: «mayo» no está dentro de «mayor». */
 const wordIn = (q: string, w: string) => new RegExp(`\\b${w}\\b`).test(q);
 
+/* El nombre dictado llega deformado a un paso (una letra caída,
+   dicha de otra manera o metida): se resuelve contra la lista
+   solo cuando la reclamación es única, como en la entrada
+   (cacería 82). A dos pasos no reclama a nadie: «Mariba» y
+   «Mario» quedan a la misma distancia de «Marta», y la puerta
+   no elige entre dos nombres posibles. */
+const edit1Name = (a: string, b: string): boolean => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let d = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+    return d === 1;
+  }
+  const [sN, lN] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0, j = 0, skipped = false;
+  while (i < sN.length && j < lN.length) {
+    if (sN[i] === lN[j]) { i++; j++; }
+    else if (!skipped) { skipped = true; j++; }
+    else return false;
+  }
+  return true;
+};
+const rosterNameIn = (q: string, names: string[]): string | undefined => {
+  const exact = names.find((n) => nameIn(q, n));
+  if (exact) return exact;
+  const toks = q.split(/[^a-záéíóúñ]+/).filter((w) => w.length >= 4);
+  const claims = new Map<string, string>();
+  for (const tok of toks) {
+    for (const n of names) {
+      const first = fold(n).split(/\s+/)[0];
+      if (tok !== first && edit1Name(tok, first)) {
+        if (!claims.has(tok)) claims.set(tok, n);
+        else if (claims.get(tok) !== n) claims.set(tok, "");
+      }
+    }
+  }
+  const claimed = [...claims.values()].filter((v) => v);
+  return claimed.length === 1 ? claimed[0] : undefined;
+};
+
 /* Una pregunta es comparación cuando nombra dos alcances del mismo
    tipo o trae la forma de comparar. Los territorios de un solo
    alcance ceden ante ella: la comparación es de L06. Los umbrales con
@@ -388,7 +428,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     || has(q, "ultima vez", "last time")
     || j.encounters.some((e) => q.includes(fold(e.title)))
     || has(q, "marca de viaje", "marca del viaje", "travel mark", "marca de trabajo", "work mark", "marca del trabajo")
-    || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))].some((n) => nameIn(q, n))))
+    || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && rosterNameIn(q, [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]) !== undefined))
     && !(has(q, "razon", "reason") && has(q, "nota", "note"));
   /* Interpretar un texto (qué significa, de qué trata) sale siempre:
      el texto guardado se cita, no se interpreta. */
@@ -1057,7 +1097,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
      como sus escritos, servir su único texto como si
      fuera el de su última vez, y negar los textos del
      dueño era la clase. */
-  const writeVerbA = has(q, "escribio", "escribi", "ha escrito", "a escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
+  const writeVerbA = has(q, "escribio", "escribi", "escriv", "ha escrito", "a escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
     || (has(q, "write") && has(q, "did", "what", "who"));
   /* Sus notas son la otra mitad de su voz: cómo valoró cada
      sesión vive en su marca, y ninguna puerta lo leía
@@ -1079,8 +1119,9 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     && !has(q, "escribio", "escribi", "wrote", "written", "texto", "text", "palabras", "words");
   if ((writeVerbA || ratingsA || ownerPutA || herNoteA) && !dialCedeA) {
     const ownerA = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
-    const namedA = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...j.sessions.map((x) => x.partnerName)])]
-      .filter((n) => n && fold(n) !== fold(ownerA)).find((n) => nameIn(q, n));
+    const rosterA = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...j.sessions.map((x) => x.partnerName)])]
+      .filter((n) => n && fold(n) !== fold(ownerA));
+    const namedA = rosterNameIn(q, rosterA);
     const partnerRoleA = (j.people ?? []).find((p) => p.role === "partner")?.name;
     const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she"))
       ? (partnerRoleA ?? (j.settings.defaultPartner || undefined)
@@ -1202,7 +1243,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
          diario): la lectura sigue a los textos de la persona
          nombrada, que son la sustancia de la respuesta. */
     }
-    const countA = has(q, "cuantas veces", "cuantas beses", "cuantos textos", "how many times", "how many texts", "how many tims");
+    const countA = has(q, "cuantas veces", "cuantas beses", "cuantas veses", "cuantos textos", "how many times", "how many texts", "how many tims");
     const lastA = has(q, "ultima vez", "last time");
     if (partnerA && has(q, "ha escrito mas", "escribio mas", "written more", "wrote more")) {
       /* La comparación de las dos manos pone las dos
@@ -5131,7 +5172,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      no de las veces con ella: «¿cuántas veces ha escrito
      Marta?» contaba sus sesiones como si fueran sus escritos
      (cacería 77). */
-  if (has(q, "ha escrito", "a escrito", "han escrito", "he escrito", "escrito yo", "escribio", "written", "wrote") && has(q, "cuantas veces", "cuantas beses", "how many")) return null;
+  if (has(q, "ha escrito", "a escrito", "han escrito", "he escrito", "escrito yo", "escribio", "written", "wrote") && has(q, "cuantas veces", "cuantas beses", "cuantas veses", "how many")) return null;
   /* Cuántas veces pasó una PRUEBA no es cuántas veces pasó una
      sesión: el conteo de pruebas es de L11 y del inventario, y
      la forma de «veces» no lo secuestra (cacería 6: «¿cuántas

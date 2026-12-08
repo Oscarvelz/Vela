@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.152",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Her name and her verb survive dictation's deeper bends",
+      es: "Su nombre y su verbo aguantan las vueltas hondas del dictado",
+    },
+    points: {
+      en: [
+        "Dictate her name with a letter dropped, swapped or slipped in, and the authorship readings still find her: what she wrote, how many times, her notes. The count word and the verb in their dictated shapes reach the same door.",
+      ],
+      es: [
+        "Dicta su nombre con una letra caída, cambiada o metida, y las lecturas de la autoría la siguen encontrando: lo que escribió, cuántas veces, sus notas. La palabra del conteo y el verbo en su forma dictada llegan a la misma puerta.",
+      ],
+    },
+  },
+  {
     version: "2.2.151",
     date: "2026-12-08",
     level: "minor",
