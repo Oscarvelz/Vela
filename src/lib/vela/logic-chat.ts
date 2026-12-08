@@ -430,7 +430,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     || has(q, "marca de viaje", "marca del viaje", "travel mark", "marca de trabajo", "work mark", "marca del trabajo")
     || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && rosterNameIn(q, [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]) !== undefined)
     || /\bque escribi(?!o)\b/.test(q) || has(q, "what did i write")
-    || (has(q, "escribio", "escribi", "wrote") && has(q, "el dueno", "del dueno", "the owner")))
+    || (has(q, "escribio", "escribi", "wrote") && has(q, "el dueno", "del dueno", "the owner"))
+    || (has(q, "escribio", "escribi", "wrote", "written") && has(q, "mi pareja", "my partner", "mi novia", "my girlfriend")))
     && !(has(q, "razon", "reason") && has(q, "nota", "note"));
   /* Interpretar un texto (qué significa, de qué trata) sale siempre:
      el texto guardado se cita, no se interpreta. */
@@ -649,6 +650,23 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   if (l02) return l02;
 
   /* ── L01 · Inventario del diario ───────────────────────────────────── */
+  /* Lo guardado del dueño como datos: «¿qué hay
+     guardado de mí?», «¿qué sabe el diario de mí?» y
+     «¿qué datos míos se guardan?» piden la huella que
+     el diario guarda de su dueño, y se contesta desde
+     lo guardado: su nombre asentado, sus sesiones,
+     sus escritos, sus encuentros y sus seguidores
+     (cacería 92). */
+  if (has(q, "guardado de mi", "guardados de mi", "sabe el diario de mi", "datos mios", "datos de mi", "stored about me", "know about me", "saved about me", "hay guardado de mi", "guarda de mi")) {
+    const ownerRec = (j.people ?? []).find((p) => p.role === "owner");
+    const sortedMine = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
+    const myWritings = sortedMine.filter((x) => x.ownWords.trim() || x.notes.trim());
+    const lastW = myWritings[myWritings.length - 1];
+    return ans("L01", s(
+      `De ti el diario guarda esto: tu nombre guardado, «${ownerRec?.name ?? j.profile?.displayName ?? "Yo"}»; ${sortedMine.length} sesiones, del ${fmtDate(sortedMine[0].date, lang)} al ${fmtDate(sortedMine[sortedMine.length - 1].date, lang)}; ${myWritings.length} ${myWritings.length === 1 ? "sesión" : "sesiones"} con escrito tuyo${lastW ? ` (la última, el ${fmtDate(lastW.date, lang)})` : ""}; ${j.encounters.length} encuentros y ${j.settings.cycles.length} seguidores.`,
+      `This is what the journal stores about you: your stored name, "${ownerRec?.name ?? j.profile?.displayName ?? "Me"}"; ${sortedMine.length} sessions, from ${fmtDate(sortedMine[0].date, lang)} to ${fmtDate(sortedMine[sortedMine.length - 1].date, lang)}; ${myWritings.length} ${myWritings.length === 1 ? "session" : "sessions"} with writing of yours${lastW ? ` (the latest, on ${fmtDate(lastW.date, lang)})` : ""}; ${j.encounters.length} encounters and ${j.settings.cycles.length} trackers.`,
+    ));
+  }
   const counts = {
     sessions: j.sessions.length,
     encounters: j.encounters.length,
@@ -1133,7 +1151,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       .filter((n) => n && fold(n) !== fold(ownerA));
     const namedA = rosterNameIn(q, rosterA);
     const partnerRoleA = (j.people ?? []).find((p) => p.role === "partner")?.name;
-    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she") || has(q, "su comentario", "her comment", "su voz", "her voice"))
+    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she") || has(q, "su comentario", "her comment", "su voz", "her voice", "mi pareja", "my partner", "mi novia", "my girlfriend"))
       ? (partnerRoleA ?? (j.settings.defaultPartner || undefined)
         ?? [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
@@ -7122,7 +7140,12 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   };
 
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name)]
-    .find((n) => nameIn(q, n));
+    .find((n) => nameIn(q, n))
+    ?? (has(q, "mi pareja", "my partner", "mi novia", "my girlfriend", "mi esposa", "my wife")
+      ? ((j.people ?? []).find((p) => p.role === "partner")?.name ?? (j.settings.defaultPartner || undefined)
+        ?? [...new Set(j.sessions.map((x) => x.partnerName))]
+          .sort((a, b) => j.sessions.filter((x) => x.partnerName === b).length - j.sessions.filter((x) => x.partnerName === a).length)[0])
+      : undefined);
   if (person) apply((x) => x.partnerName === person, `con ${person}`, `with ${person}`);
   else {
     const cand = /(?:con|with)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)/.exec(raw);

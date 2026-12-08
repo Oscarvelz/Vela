@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.163",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Your partner counts as your partner, and the journal says what it stores about you",
+      es: "Tu pareja cuenta como tu pareja, y el diario dice lo que guarda de ti",
+    },
+    points: {
+      en: [
+        "Ask how many sessions you have with your partner, or what your partner wrote, and the answer is hers, not the whole diary's. And ask what is stored about you, what the journal knows about you or what data of yours is kept, and the journal answers from what it stores: your name, your sessions, your writings, your encounters and your trackers.",
+      ],
+      es: [
+        "Pregunta cuántas sesiones tienes con tu pareja, o qué escribió tu pareja, y la respuesta es la suya, no la de todo el diario. Y pregunta qué hay guardado de ti, qué sabe el diario de ti o qué datos tuyos se guardan, y el diario responde desde lo que guarda: tu nombre, tus sesiones, tus escritos, tus encuentros y tus seguidores.",
+      ],
+    },
+  },
+  {
     version: "2.2.162",
     date: "2026-12-08",
     level: "minor",

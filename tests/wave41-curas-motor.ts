@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("6c89c1e9c5306b1c"));
+  createHash("sha256").update(src).digest("hex").startsWith("e61bcb816fb2ee47"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -259,14 +259,15 @@ check("the delivered engine stands in canon, byte for byte",
  * su par inglés, su semana la lee su propio
  * lector y su última nombra la que resurgió;
  * el atraso se contesta contra el ciclo
- * guardado) a 173255a5fcbb2c20, y la 2.2.162
- * (la cacería 91: el libro contesta por
- * «registro» y «notes» sin que la guardia del
- * alcance los tome por alcances, lo último
- * del libro se nombra por el libro, y el
- * archivo se lee con «escondidas»,
- * «apartadas» y «hidden») a la huella de
- * arriba; los especímenes de
+ * guardado) a 173255a5fcbb2c20, la 2.2.162
+ * (la cacería 91: el libro por sus otros
+ * nombres y el archivo por los suyos) a
+ * 6c89c1e9c5306b1c, y la 2.2.163 (la cacería
+ * 92: «mi pareja» resuelve a la persona con
+ * ese rol en el conteo del conjunto y en la
+ * autoría, y lo guardado del dueño se
+ * contesta como datos desde lo guardado) a
+ * la huella de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */
