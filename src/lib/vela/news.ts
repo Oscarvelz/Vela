@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.161",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "historias",
+    title: {
+      en: "Stories answer to memories, and being late has its answer",
+      es: "Las historias responden por recuerdos, y el atraso tiene su respuesta",
+    },
+    points: {
+      en: [
+        "Ask what memories came back today, what resurfaces this week, or which story came back last, in the words you would use, and the Stories answer from their own reader. And whether you are late is now answered against the stored cycle: no delay, or its days.",
+      ],
+      es: [
+        "Pregunta qué recuerdos resurgieron hoy, qué resurge esta semana o cuál fue la última historia que resurgió, con las palabras que usarías, y las Historias responden desde su propio lector. Y si tienes algún atraso se contesta ya contra el ciclo guardado: que no hay, o sus días.",
+      ],
+    },
+  },
+  {
     version: "2.2.160",
     date: "2026-12-08",
     level: "minor",

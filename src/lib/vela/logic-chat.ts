@@ -1679,7 +1679,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
 
 function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
+  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "recuerdo", "recuerdos", "memories", "came back", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
     || (lang === "en" && wordIn(q, "son"))
     || (has(q, "fecha", "date") && has(q, "viene", "vienen", "proxima", "proximas", "upcoming", "comes", "coming", "cae", "falls", "deberiamos", "should we", "celebr", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget"));
   if (!gate) return null;
@@ -1882,9 +1882,42 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
       ? s(`En las Historias ${ps.length === 1 ? "está silenciada" : "están silenciadas"}: ${ps.join(", ")}.`, `In Stories ${ps.length === 1 ? "is muted" : "are muted"}: ${ps.join(", ")}.`)
       : s("Ninguna persona está silenciada en las Historias.", "No person is muted in Stories."));
   }
-  if (wordIn(q, "historia") || wordIn(q, "historias") || wordIn(q, "istoria") || wordIn(q, "istorias") || has(q, "story", "stories", "stori", "storis")) {
+  if (wordIn(q, "historia") || wordIn(q, "historias") || wordIn(q, "istoria") || wordIn(q, "istorias") || has(q, "story", "stories", "stori", "storis")
+    || (has(q, "recuerdo", "recuerdos", "memoria", "memorias", "memories", "memory", "momento", "momentos") && has(q, "resurg", "resurfac", "came back", "come back", "hoy", "today", "semana", "week", "ultima", "ultimo", "last"))
+    || (has(q, "resurg", "resurfac") && has(q, "hoy", "today", "semana", "week", "ultima", "ultimo", "last"))) {
     if (has(q, "hubo", "habia", "there was", "was there", "a month ago", "hace un mes", "last month", "mes pasado", "resurgira", "resurgiran", "will resurface", "mes que viene", "next month")) return null;
-    const stories = findStories(j.sessions, today, j.settings.storiesMuted);
+    const muted = j.settings.storiesMuted;
+    /* La semana de lo que resurge: el mismo lector,
+       día a día sobre la semana en curso (cacería 90). */
+    if (has(q, "semana", "week")) {
+      const wkStart = startOfWeek(today, j.settings.weekStart === "sunday" ? "sunday" : "monday");
+      const found: { day: string; story: (ReturnType<typeof findStories>)[number] }[] = [];
+      for (let i = 0; i < 7; i += 1) {
+        const day = addDays(wkStart, i);
+        for (const story of findStories(j.sessions, day, muted)) found.push({ day, story });
+      }
+      return ans("L15", found.length
+        ? s(`Esta semana resurge ${found.length === 1 ? "una Historia" : `${found.length} Historias`}: ${found.map((f) => `el ${fmtDate(f.day, lang)} vuelve la sesión del ${fmtDate(f.story.date, lang)}`).join("; ")}.`, `This week ${found.length === 1 ? "one Story resurfaces" : `${found.length} Stories resurface`}: ${found.map((f) => `on ${fmtDate(f.day, lang)} the session of ${fmtDate(f.story.date, lang)} comes back`).join("; ")}.`)
+        : s("Esta semana no resurge ninguna Historia.", "This week no Story resurfaces."));
+    }
+    /* La última que resurgió: el lector camina hacia
+       atrás hasta la sesión más vieja; si ninguna
+       volvió nunca, la ausencia se nombra entera, no
+       con la de hoy (cacería 90). */
+    if (has(q, "ultima", "ultimo", "last") && has(q, "resurg", "resurfac", "historia", "historias", "story", "stories", "recuerdo", "recuerdos", "memor")) {
+      const oldest = j.sessions.reduce((a, x) => (x.date < a ? x.date : a), today);
+      let hit: { day: string; story: (ReturnType<typeof findStories>)[number] } | null = null;
+      for (let back = 1; back <= 1500 && !hit; back += 1) {
+        const day = addDays(today, -back);
+        if (day < oldest) break;
+        const st = findStories(j.sessions, day, muted);
+        if (st.length) hit = { day, story: st[0] };
+      }
+      return ans("L15", hit
+        ? s(`La última Historia resurgió el ${fmtDate(hit.day, lang)}: volvió la sesión del ${fmtDate(hit.story.date, lang)}${hit.story.partners.length ? `, con ${hit.story.partners.join(", ")}` : ""}.`, `The last Story resurfaced on ${fmtDate(hit.day, lang)}: the session of ${fmtDate(hit.story.date, lang)} came back${hit.story.partners.length ? `, with ${hit.story.partners.join(", ")}` : ""}.`)
+        : s("Ninguna Historia ha resurgido todavía: ninguna sesión de este diario ha vuelto en su fecha.", "No Story has resurfaced yet: no session in this journal has come back on its date."));
+    }
+    const stories = findStories(j.sessions, today, muted);
     return ans("L15", stories.length
       ? s(`Hoy resurge ${stories.length === 1 ? "una Historia" : `${stories.length} Historias`}.`, `Today ${stories.length === 1 ? "one Story resurfaces" : `${stories.length} Stories resurface`}.`)
       : s("Hoy no hay ninguna Historia: ninguna sesión resurge hoy.", "Today there is no Story: no session resurfaces today."));
@@ -4250,7 +4283,11 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
      tras las guardas del seguidor. */
   const cameForm = has(q, "me vino", "me bino", "me llego", "me bajo", "le vino", "le bino", "le llego", "le bajo", "did my period start", "did my period come", "period came today", "period start today")
     && (has(q, "hoy", "today", "tday", "este mes", "this month") || q.trim().length <= 12);
-  if (!cycleWord && !cameForm) return null;
+  /* El atraso es la pregunta con que este territorio
+     se pregunta de verdad: se contesta contra el ciclo
+     guardado, con su espera o con sus días (cacería 90). */
+  const lateForm = has(q, "atraso", "retraso", "atrasada", "retrasada", "am i late", "is it late", "period is late", "my period is late", "estoy atrasada", "voy atrasada");
+  if (!cycleWord && !cameForm && !lateForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
      no pide el estado de hoy, pide qué es la cosa (cacería 4). */
@@ -4318,6 +4355,13 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
     ));
   }
   const snap = cycleSnapshot(tracker, today);
+  const dstr0 = (ds: string | null) => (ds ? fmtDate(ds, lang) : "");
+  if (lateForm) {
+    const d = snap.daysToPeriod;
+    return ans("L08", d !== null && d > 0
+      ? s(`No hay atraso: el ciclo de ${owner} empezó el ${dstr0(snap.cycleStart)} y la próxima regla se espera el ${dstr0(snap.nextPeriod)}, en ${d} día${d === 1 ? "" : "s"}; llevas 0 días de retraso.`, `You are not late: ${owner}'s cycle started on ${dstr0(snap.cycleStart)} and the next period is expected on ${dstr0(snap.nextPeriod)}, in ${d} day${d === 1 ? "" : "s"}; you are 0 days late.`)
+      : s(`Llevas ${d !== null ? -d : 0} días de retraso: la regla de ${owner} se esperaba el ${dstr0(snap.nextPeriod)}.`, `You are ${d !== null ? -d : 0} days late: ${owner}'s period was expected on ${dstr0(snap.nextPeriod)}.`));
+  }
   const phaseName = PHASE_LABEL[snap.phase] ? s(PHASE_LABEL[snap.phase][0], PHASE_LABEL[snap.phase][1]) : snap.phase;
   const dstr = (ds: string | null) => (ds ? fmtDate(ds, lang) : "");
   /* El brazo de «¿me vino hoy?»: contra los inicios guardados. */
@@ -5352,6 +5396,10 @@ function dayNum(ds: string): number {
 
 function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
+  /* Lo que resurge es de las Historias (L15): la semana
+     de lo que resurge no es la semana de las sesiones
+     (cacería 90). */
+  if (has(q, "resurg", "resurfac", "came back", "come back")) return null;
   /* La brecha de las dos voces no es el hueco entre sesiones (L14):
      la brecha de un dial nombrado tampoco lo es. */
   if (has(q, "dos voces", "two voices", "segunda voz", "second voice")) return null;
