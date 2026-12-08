@@ -1119,19 +1119,20 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
   const dialCedeA = !!scopedDateA
     && has(q, "nota general", "valoraciones", "ratings", "conexion", "energia", "intensidad", "satisfaccion", "overall", "connection", "energy", "intensity", "satisfaction", "que nota", "what rating")
     && !has(q, "escribio", "escribi", "wrote", "written", "texto", "text", "palabras", "words");
-  if ((writeVerbA || ratingsA || ownerPutA || herNoteA || has(q, "de quien es", "whose is", "whose was")) && !dialCedeA) {
+  if ((writeVerbA || ratingsA || ownerPutA || herNoteA || has(q, "de quien es", "whose is", "whose was", "puso ella", "she put", "did she put", "what did she put", "su comentario", "her comment", "donde vive su voz", "where does her voice live", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words") || (wordIn(q, "my") && has(q, "comment", "words"))) && !dialCedeA) {
     const ownerA = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
     const rosterA = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...j.sessions.map((x) => x.partnerName)])]
       .filter((n) => n && fold(n) !== fold(ownerA));
     const namedA = rosterNameIn(q, rosterA);
     const partnerRoleA = (j.people ?? []).find((p) => p.role === "partner")?.name;
-    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she"))
+    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she") || has(q, "su comentario", "her comment", "su voz", "her voice"))
       ? (partnerRoleA ?? (j.settings.defaultPartner || undefined)
         ?? [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
       : undefined);
-    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write")
+    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words")
       || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje"))
+      || (wordIn(q, "my") && has(q, "comment", "words"))
       || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA));
     const byDateA = (a: { date: string }, b: { date: string }) => (a.date < b.date ? -1 : 1);
     const voicesA = partnerA ? j.sessions.filter((x) => x.partnerName === partnerA && x.partnerVoice)
@@ -1409,6 +1410,21 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       if (!herTextsA.length) {
         return ans("L16", s(`La voz de ${partnerA} vive en ${voicesA.length} ${voicesA.length === 1 ? "sesión" : "sesiones"}, con valoraciones, y no escribió palabras en ninguna.`, `${partnerA}'s voice lives in ${voicesA.length} stored ${voicesA.length === 1 ? "session" : "sessions"}, with ratings, and she wrote words in none.`));
       }
+      if (has(q, "dice", "say", "says") && has(q, "comentario", "comment")) {
+        /* Su comentario es el texto de su voz, y se cita
+           como se guarda (cacería 84). */
+        if (!herTextsA.length) {
+          return ans("L16", s(`${partnerA} no dejó comentario con palabras: su voz trae valoraciones sin texto.`, `${partnerA} left no comment with words: her voice carries ratings with no text.`));
+        }
+        return ans("L16", s(
+          `El comentario de ${partnerA} dice: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${partnerA}'s comment says: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+      }
+      if (has(q, "donde vive", "donde esta su voz", "where does her voice live", "where her voice lives")) {
+        return ans("L16", s(
+          `La voz de ${partnerA} vive en ${voicesA.length} ${voicesA.length === 1 ? "sesión" : "sesiones"} (${voicesA.map((v) => fmtDate(v.date, lang)).join(", ")}); escribió palabras en ${herTextsA.length}.`,
+          `${partnerA}'s voice lives in ${voicesA.length} ${voicesA.length === 1 ? "session" : "sessions"} (${voicesA.map((v) => fmtDate(v.date, lang)).join(", ")}); she wrote words in ${herTextsA.length}.`));
+      }
       if (topicWordsA.length) {
         /* La pregunta trae su asunto: solo los textos que
            lo tocan responden, y si ninguno lo toca, la
@@ -1455,6 +1471,18 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
         return ans("L16", s(
           `${labHisA}, ${ownerA} escribió: ${hisWA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
           `${labHisA}, ${ownerA} wrote: ${hisWA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+      }
+      if (has(q, "mas viejo", "mas vieja", "mas antiguo", "mas antigua", "oldest")) {
+        const firstHisA = hisTextsA[0];
+        if (firstHisA) {
+          return ans("L16", s(`Tu escritura más vieja es del ${fmtDate(firstHisA.date, lang)}: ${quote(firstHisA.text)}`, `Your oldest writing is from ${fmtDate(firstHisA.date, lang)}: ${quote(firstHisA.text)}`));
+        }
+      }
+      if (has(q, "mas reciente", "most recent", "latest", "mas nueva", "newest")) {
+        const lastHisA = hisTextsA[hisTextsA.length - 1];
+        if (lastHisA) {
+          return ans("L16", s(`Tu escritura más reciente es del ${fmtDate(lastHisA.date, lang)}: ${quote(lastHisA.text)}`, `Your most recent writing is from ${fmtDate(lastHisA.date, lang)}: ${quote(lastHisA.text)}`));
+        }
       }
       if (countA) {
         return ans("L16", s(`${ownerA} escribió ${hisTextsA.length} texto${hisTextsA.length === 1 ? "" : "s"} guardado${hisTextsA.length === 1 ? "" : "s"}.`, `${ownerA} wrote ${hisTextsA.length} stored text${hisTextsA.length === 1 ? "" : "s"}.`));
@@ -2372,6 +2400,11 @@ function askVoices(q: string, raw: string, j: Journal, lang: Lang, today: string
   /* Los encuentros no traen segunda voz: si ella puso notas en un
      encuentro es pregunta del territorio de los encuentros. */
   if (has(q, "encuentro", "encounter")) return null;
+  /* Lo que ella puso como texto, lo que dice su comentario y
+     dónde vive su voz son la lectura de su autoría (L16), no
+     la coincidencia de las dos voces (cacería 84). */
+  if (has(q, "su comentario", "her comment", "donde vive su voz", "where does her voice live", "where her voice lives")) return null;
+  if (has(q, "puso ella", "she put", "did she put") && has(q, "diario", "diary", "ultima vez", "last time", "texto", "text") && !has(q, "nota", "rating", "diales", "dials", "valoracion")) return null;
   /* Cambiar una nota después de guardarla es historia de edición,
      que el diario no guarda: no es una lectura de las dos voces. */
   if (has(q, "despues de guardar", "after saving", "cambio una nota", "changed a rating", "change a rating")) return null;

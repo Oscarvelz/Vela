@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.154",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Her voice and your words answer to all their names",
+      es: "Su voz y tus palabras responden a todos sus nombres",
+    },
+    points: {
+      en: [
+        "Name the writings the way people name them: what she put, her comment, where her voice lives, your words, your oldest or most recent comment. Each name now reaches the same reading, in both languages.",
+      ],
+      es: [
+        "Nombra las escrituras como la gente las nombra: lo que puso ella, su comentario, dónde vive su voz, mis palabras, mi comentario más viejo o el más reciente. Cada nombre llega ya a la misma lectura, en los dos idiomas.",
+      ],
+    },
+  },
+  {
     version: "2.2.153",
     date: "2026-12-08",
     level: "minor",
