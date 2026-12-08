@@ -1146,6 +1146,35 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           `In the session on ${fmtDate(scopedDateA, lang)}: ${herPartA}; ${hisPartA}.`));
       }
     }
+    /* Los encuentros se leen por su autoría: su voz no
+       vive en ellos; lo escrito en un encuentro es el
+       comentario de su dueño (cacería 80). */
+    const ENC_KIND_EN: Record<string, string> = { trip: "viaje", dinner: "cena", getaway: "escapada", vacation: "vacaciones", birthday: "cumpleanos", anniversary: "aniversario" };
+    const encMatchA = (j.encounters ?? []).find((e) => {
+      const words = fold(e.title).split(/\s+/).filter((w) => w.length >= 4 && w !== "falso" && w !== "falsa" && w !== "fake");
+      if (!words.length) return false;
+      if (words.every((w) => q.includes(w))) return true;
+      return words.some((w) => Object.entries(ENC_KIND_EN).some(([en, es]) => es === w && wordIn(q, en)));
+    });
+    if (encMatchA) {
+      const encCommentA = encMatchA.comment || "";
+      if (has(q, "quien escribio", "quien ha escrito", "who wrote", "who has written") && has(q, "comentario", "comment")) {
+        return encCommentA
+          ? ans("L16", s(`El comentario del encuentro «${encMatchA.title}» lo escribió ${ownerA}, su dueño: ${quote(encCommentA)}`, `The comment of the encounter "${encMatchA.title}" was written by ${ownerA}, its owner: ${quote(encCommentA)}`))
+          : ans("L16", s(`El encuentro «${encMatchA.title}» no trae comentario guardado.`, `The encounter "${encMatchA.title}" carries no stored comment.`));
+      }
+      if (partnerA || namedA) {
+        const whoE = partnerA ?? namedA;
+        return ans("L16", s(
+          `La voz de ${whoE} no vive en los encuentros: en el «${encMatchA.title}» lo escrito es ${encCommentA ? `el comentario de ${ownerA}: ${quote(encCommentA)}` : "ningún comentario guardado"}. Sus textos viven en las sesiones.`,
+          `${whoE}'s voice does not live in encounters: in "${encMatchA.title}" what is written is ${encCommentA ? `${ownerA}'s comment: ${quote(encCommentA)}` : "no stored comment"}. Her texts live in the sessions.`));
+      }
+      if (has(q, "quedo escrito", "queda escrito", "was written", "quedo", "written")) {
+        return encCommentA
+          ? ans("L16", s(`En el encuentro «${encMatchA.title}» quedó escrito, de ${ownerA}: ${quote(encCommentA)}`, `In the encounter "${encMatchA.title}", what was written, by ${ownerA}, is: ${quote(encCommentA)}`))
+          : ans("L16", s(`En el encuentro «${encMatchA.title}» no quedó comentario guardado.`, `In the encounter "${encMatchA.title}" no comment was stored.`));
+      }
+    }
     /* La atribución: quién escribió el texto que trae la
        palabra del asunto, buscada en las dos autorías. */
     if (has(q, "quien escribio", "who wrote")) {
@@ -1175,6 +1204,15 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     }
     const countA = has(q, "cuantas veces", "cuantas beses", "cuantos textos", "how many times", "how many texts", "how many tims");
     const lastA = has(q, "ultima vez", "last time");
+    if (partnerA && has(q, "ha escrito mas", "escribio mas", "written more", "wrote more")) {
+      /* La comparación de las dos manos pone las dos
+         medidas una contra otra y decide con su
+         distinción dicha: textos contra textos, y su
+         voz contada aparte (cacería 80). */
+      return ans("L16", s(
+        `Por textos, ${ownerA} escribió más: ${hisTextsA.length} contra ${herTextsA.length} de ${partnerA}. La voz de ${partnerA} vive en ${voicesA.length} ${voicesA.length === 1 ? "sesión" : "sesiones"}, con palabras en ${herTextsA.length}: son dos medidas distintas.`,
+        `By texts, ${ownerA} wrote more: ${hisTextsA.length} against ${partnerA}'s ${herTextsA.length}. ${partnerA}'s voice lives in ${voicesA.length} ${voicesA.length === 1 ? "session" : "sessions"}, with words in ${herTextsA.length}: they are two different measures.`));
+    }
     if (partnerA) {
       const voicesW = winOnA ? voicesA.filter((v) => inWinA(v.date)) : voicesA;
       const textsW = winOnA ? herTextsA.filter((t) => inWinA(t.date)) : herTextsA;
@@ -6371,7 +6409,7 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
   /* Quién escribió un texto no compara dos alcances: es la
      autoría (L16), y la forma «yo o Marta» no la secuestra
      (cacería 77). */
-  if (has(q, "quien escribio", "who wrote")) return null;
+  if (has(q, "quien escribio", "who wrote", "quien ha escrito", "who has written", "ha escrito mas", "escribio mas", "written more", "wrote more")) return null;
   /* El consejo no es una comparación: «¿debería anotar más
      sesiones?» trae «más» pero no compara dos alcances; pide un
      consejo, y el consejo cae en la frontera genérica. */

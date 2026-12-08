@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.150",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "The two hands can be compared, and encounters keep their author",
+      es: "Las dos manos ya se comparan, y los encuentros guardan su autor",
+    },
+    points: {
+      en: [
+        "Ask who has written more, you or her, and the answer sets the two measures side by side: texts against texts, and her voice counted on its own. What is written in an encounter is read as its author's: her voice does not live there, and the encounter's comment is yours.",
+      ],
+      es: [
+        "Pregunta quién ha escrito más, tú o ella, y la respuesta pone las dos medidas una junto a otra: textos contra textos, y su voz contada aparte. Lo escrito en un encuentro se lee como de su autor: su voz no vive ahí, y el comentario del encuentro es tuyo.",
+      ],
+    },
+  },
+  {
     version: "2.2.149",
     date: "2026-12-08",
     level: "minor",
