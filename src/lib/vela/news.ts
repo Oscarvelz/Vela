@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.149",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "A shared session now reads with both its voices",
+      es: "Una sesión compartida ya se lee con sus dos voces",
+    },
+    points: {
+      en: [
+        "Ask what the two of you wrote in one session and the answer reads both voices, hers and yours, each with what it holds. What she wrote about you is read in her words, never assumed, and her first session is told apart from her first words.",
+      ],
+      es: [
+        "Pregunta qué escribieron los dos en una sesión y la respuesta lee las dos voces, la de ella y la tuya, cada una con lo suyo. Lo que ella escribió sobre ti se lee en sus palabras, nunca se supone, y su primera sesión se distingue de sus primeras palabras.",
+      ],
+    },
+  },
+  {
     version: "2.2.148",
     date: "2026-12-08",
     level: "minor",

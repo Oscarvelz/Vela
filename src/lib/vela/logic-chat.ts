@@ -1057,13 +1057,16 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
      como sus escritos, servir su único texto como si
      fuera el de su última vez, y negar los textos del
      dueño era la clase. */
-  const writeVerbA = has(q, "escribio", "escribi", "ha escrito", "han escrito", "he escrito", "wrote", "written")
+  const writeVerbA = has(q, "escribio", "escribi", "ha escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
     || (has(q, "write") && has(q, "did", "what", "who"));
   /* Sus notas son la otra mitad de su voz: cómo valoró cada
      sesión vive en su marca, y ninguna puerta lo leía
      (cacería 78). */
   const ratingsA = has(q, "que notas", "notas puso", "notas dejo", "what ratings", "ratings did", "como valoro", "how did she rate", "how did she value");
-  const ownerPutA = has(q, "puse yo", "what did i put");
+  const ownerPutA = has(q, "puse yo", "what did i put", "deje yo", "did i leave");
+  /* Su nota escrita, nombrada como suya, es su voz y no el
+     dial del dueño (cacería 79). */
+  const herNoteA = has(q, "su nota de la", "su nota en la", "in her note", "her note of");
   const monthIdxA = Math.max(MONTHS_ES.findIndex((m) => wordIn(q, m)), MONTHS_EN.findIndex((m) => wordIn(q, fold(m))));
   const dayA = /(\d{1,2})/.exec(q.replace(/\d{4}/g, ""))?.[1];
   const scopedDateA = monthIdxA >= 0 && dayA ? `${today.slice(0, 4)}-${String(monthIdxA + 1).padStart(2, "0")}-${dayA.padStart(2, "0")}` : undefined;
@@ -1074,7 +1077,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
   const dialCedeA = !!scopedDateA
     && has(q, "nota general", "valoraciones", "ratings", "conexion", "energia", "intensidad", "satisfaccion", "overall", "connection", "energy", "intensity", "satisfaction", "que nota", "what rating")
     && !has(q, "escribio", "escribi", "wrote", "written", "texto", "text", "palabras", "words");
-  if ((writeVerbA || ratingsA || ownerPutA) && !dialCedeA) {
+  if ((writeVerbA || ratingsA || ownerPutA || herNoteA) && !dialCedeA) {
     const ownerA = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
     const namedA = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...j.sessions.map((x) => x.partnerName)])]
       .filter((n) => n && fold(n) !== fold(ownerA)).find((n) => nameIn(q, n));
@@ -1084,8 +1087,8 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
         ?? [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
       : undefined);
-    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "did i write", "what did i write", "what did i put", "i wrote", "have i written", "cuando escribi", "when did i write")
-      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse")));
+    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write")
+      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje")));
     const byDateA = (a: { date: string }, b: { date: string }) => (a.date < b.date ? -1 : 1);
     const voicesA = partnerA ? j.sessions.filter((x) => x.partnerName === partnerA && x.partnerVoice)
       .map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "", voice: x.partnerVoice })).sort(byDateA) : [];
@@ -1120,6 +1123,29 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       ...(x.ownWords ? [{ date: x.date, text: x.ownWords }] : []),
       ...(x.notes ? [{ date: x.date, text: x.notes }] : []),
     ]).sort(byDateA);
+    /* La sesión compartida se lee entera: las dos voces
+       de una misma sesión, la de ella y la del dueño,
+       cada una con lo suyo (cacería 79). Leer solo la
+       mitad del dueño negaba el texto de ella. */
+    const jointA = has(q, "escribimos", "quedo escrito", "queda escrito", "did we write", "we wrote", "was written");
+    if (jointA && scopedDateA) {
+      const sesA = j.sessions.find((x) => x.date === scopedDateA);
+      if (sesA) {
+        const herVA = sesA.partnerVoice ? (sesA.partnerVoice.ownWords || sesA.partnerVoice.notes || "") : null;
+        const hisDayA = hisTextsA.filter((t) => t.date === scopedDateA);
+        const herPartA = herVA === null
+          ? s(`la voz de ${sesA.partnerName} no vive en esa sesión`, `${sesA.partnerName}'s voice does not live in that session`)
+          : herVA
+            ? s(`${sesA.partnerName} escribió: ${quote(herVA)}`, `${sesA.partnerName} wrote: ${quote(herVA)}`)
+            : s(`la voz de ${sesA.partnerName} trae valoraciones sin palabras`, `${sesA.partnerName}'s voice carries ratings with no words`);
+        const hisPartA = hisDayA.length
+          ? s(`${ownerA} escribió: ${hisDayA.map((t) => quote(t.text)).join("; ")}`, `${ownerA} wrote: ${hisDayA.map((t) => quote(t.text)).join("; ")}`)
+          : s(`${ownerA} no escribió palabras ese día`, `${ownerA} wrote no words that day`);
+        return ans("L16", s(
+          `En la sesión del ${fmtDate(scopedDateA, lang)}: ${herPartA}; ${hisPartA}.`,
+          `In the session on ${fmtDate(scopedDateA, lang)}: ${herPartA}; ${hisPartA}.`));
+      }
+    }
     /* La atribución: quién escribió el texto que trae la
        palabra del asunto, buscada en las dos autorías. */
     if (has(q, "quien escribio", "who wrote")) {
@@ -1167,6 +1193,57 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
         return ans("L16", s(
           `Las notas de ${partnerA} viven en ${voicesA.length} ${voicesA.length === 1 ? "sesión" : "sesiones"}: ${voicesA.map((v) => `el ${fmtDate(v.date, lang)}: ${dialLineA(v)}`).join("; ")}.`,
           `${partnerA}'s ratings live in ${voicesA.length} ${voicesA.length === 1 ? "session" : "sessions"}: ${voicesA.map((v) => `on ${fmtDate(v.date, lang)}: ${dialLineA(v)}`).join("; ")}.`));
+      }
+      if (herNoteA) {
+        const noteOfA = (v: (typeof voicesA)[number]) => v.voice?.notes || "";
+        if (has(q, "ultima sesion", "last session")) {
+          const lvA = voicesA[voicesA.length - 1];
+          if (!lvA) {
+            return ans("L16", s(`${partnerA} no ha dejado su voz en ninguna sesión guardada: no puso notas.`, `${partnerA} left her voice in no stored session: she left no notes.`));
+          }
+          return ans("L16", noteOfA(lvA)
+            ? s(`La nota de ${partnerA} en su última sesión, la del ${fmtDate(lvA.date, lang)}, dice: ${quote(noteOfA(lvA))}`, `${partnerA}'s note in her last session, on ${fmtDate(lvA.date, lang)}, says: ${quote(noteOfA(lvA))}`)
+            : s(`En su última sesión, la del ${fmtDate(lvA.date, lang)}, la voz de ${partnerA} no trae nota escrita: trae sus valoraciones sin palabras.`, `In her last session, on ${fmtDate(lvA.date, lang)}, ${partnerA}'s voice carries no written note: it carries her ratings with no words.`));
+        }
+        const withNotesA = voicesA.filter((v) => noteOfA(v));
+        if (!withNotesA.length) {
+          return ans("L16", s(`La voz de ${partnerA} no trae notas escritas en ninguna de sus ${voicesA.length} sesiones: sus palabras viven en su texto, no en notas.`, `${partnerA}'s voice carries written notes in none of its ${voicesA.length} sessions: her words live in her text, not in notes.`));
+        }
+        return ans("L16", s(
+          `Las notas de ${partnerA}: ${withNotesA.map((v) => `${quote(noteOfA(v))} (${fmtDate(v.date, lang)})`).join("; ")}`,
+          `${partnerA}'s notes: ${withNotesA.map((v) => `${quote(noteOfA(v))} (${fmtDate(v.date, lang)})`).join("; ")}`));
+      }
+      if (has(q, "sobre mi", "about me", "acerca de mi")) {
+        /* Lo que ella escribió SOBRE el dueño se lee en
+           sus textos, no se sirve por cercanía: si sus
+           palabras no lo nombran, la respuesta lo dice
+           (cacería 79). */
+        const ownerToksA = fold(ownerA).split(/\s+/).filter((w) => w.length >= 3);
+        const aboutHitsA = herTextsA.filter((t) => ownerToksA.some((w) => fold(t.text).includes(w)));
+        if (aboutHitsA.length) {
+          return ans("L16", s(
+            `${partnerA} escribió sobre ${ownerA} en ${aboutHitsA.length} texto${aboutHitsA.length === 1 ? "" : "s"}: ${aboutHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+            `${partnerA} wrote about ${ownerA} in ${aboutHitsA.length} text${aboutHitsA.length === 1 ? "" : "s"}: ${aboutHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+        }
+        return ans("L16", s(
+          `${partnerA} no escribió sobre ${ownerA}: sus palabras guardadas no lo nombran${herTextsA.length ? `; su texto dice: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}` : ""}.`,
+          `${partnerA} did not write about ${ownerA}: her stored words never name him${herTextsA.length ? `; her text says: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}` : ""}.`));
+      }
+      if (has(q, "primera sesion", "first session")) {
+        const firstSesA = [...j.sessions].filter((x) => x.partnerName === partnerA).sort(byDateA)[0];
+        if (firstSesA) {
+          const fvA = voicesA.find((v) => v.date === firstSesA.date);
+          if (fvA?.text) {
+            return ans("L16", s(`En su primera sesión, la del ${fmtDate(firstSesA.date, lang)}, ${partnerA} escribió: ${quote(fvA.text)}`, `In her first session, on ${fmtDate(firstSesA.date, lang)}, ${partnerA} wrote: ${quote(fvA.text)}`));
+          }
+          if (fvA) {
+            return ans("L16", s(`En su primera sesión, la del ${fmtDate(firstSesA.date, lang)}, la voz de ${partnerA} trae valoraciones sin palabras: no escribió texto.`, `In her first session, on ${fmtDate(firstSesA.date, lang)}, ${partnerA}'s voice carries ratings with no words: she wrote no text.`));
+          }
+          const ftA = herTextsA[0];
+          return ans("L16", s(
+            `La primera sesión de ${partnerA} es la del ${fmtDate(firstSesA.date, lang)}, y su voz no vivía todavía en ella: no escribió nada ese día.${ftA ? ` Sus primeras palabras son del ${fmtDate(ftA.date, lang)}: ${quote(ftA.text)}` : ""}`,
+            `${partnerA}'s first session is the one on ${fmtDate(firstSesA.date, lang)}, and her voice did not live in it yet: she wrote nothing that day.${ftA ? ` Her first words are from ${fmtDate(ftA.date, lang)}: ${quote(ftA.text)}` : ""}`));
+        }
       }
       if (countA) {
         if (!voicesW.length) {
@@ -6585,6 +6662,10 @@ function exclusionScopeOf(q: string, j: Journal, today: string): { count: number
 }
 
 function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
+  /* Qué escribió ella en su primera sesión es su voz (la
+     autoría, L16): este lector servía la fecha de esa
+     sesión sin su voz (cacería 79). */
+  if (has(q, "escribio", "escribi", "wrote", "written", "write") && has(q, "primera sesion", "first session")) return null;
   /* Cómo valoró ELLA una sesión es su voz (la autoría, L16):
      este lector servía la fecha de la sesión sin sus notas
      (cacería 78). */
