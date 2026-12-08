@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("e1c5c573b1bd6bd0"));
+  createHash("sha256").update(src).digest("hex").startsWith("47c0b54c4a235df3"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -209,8 +209,14 @@ check("the delivered engine stands in canon, byte for byte",
  * la h de «ha» caída llega a su puerta) a
  * 7ed1f3bac04de2ec, y la 2.2.152 (la cacería 82: el
  * verbo y el conteo deformados y el nombre a un
- * paso, con su guarda de reclamación única) a la
- * huella de arriba; los especímenes de
+ * paso, con su guarda de reclamación única) a
+ * e1c5c573b1bd6bd0, y la 2.2.153 (la cacería 83: la
+ * ventana sobre lo propio con su mes nombrado, la
+ * atribución en su forma «de quién es», el dueño en
+ * tercera persona y la ausencia por asunto, con
+ * su guarda de lo propio ceñida a su forma sin la
+ * o de tercera persona) a la huella de arriba; los
+ * especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */

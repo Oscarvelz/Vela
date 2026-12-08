@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.153",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "Your own window is read, and a topic decides its hand",
+      es: "Tu propia ventana se lee, y un asunto decide su mano",
+    },
+    points: {
+      en: [
+        "Ask what you wrote in a month or last week and only that stretch answers: an empty week reads empty. Ask whose a word is, or what either of you wrote about a topic, and the answer names its author or says honestly that no stored text touches that word.",
+      ],
+      es: [
+        "Pregunta qué escribiste en un mes o la semana pasada y solo ese tramo responde: una semana vacía se lee vacía. Pregunta de quién es una palabra, o qué escribió cada uno sobre un asunto, y la respuesta nombra a su autor o dice con honestidad que ningún texto guardado toca esa palabra.",
+      ],
+    },
+  },
+  {
     version: "2.2.152",
     date: "2026-12-08",
     level: "minor",

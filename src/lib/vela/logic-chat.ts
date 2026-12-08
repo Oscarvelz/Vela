@@ -428,7 +428,9 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     || has(q, "ultima vez", "last time")
     || j.encounters.some((e) => q.includes(fold(e.title)))
     || has(q, "marca de viaje", "marca del viaje", "travel mark", "marca de trabajo", "work mark", "marca del trabajo")
-    || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && rosterNameIn(q, [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]) !== undefined))
+    || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && rosterNameIn(q, [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]) !== undefined)
+    || /\bque escribi(?!o)\b/.test(q) || has(q, "what did i write")
+    || (has(q, "escribio", "escribi", "wrote") && has(q, "el dueno", "del dueno", "the owner")))
     && !(has(q, "razon", "reason") && has(q, "nota", "note"));
   /* Interpretar un texto (qué significa, de qué trata) sale siempre:
      el texto guardado se cita, no se interpreta. */
@@ -1117,7 +1119,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
   const dialCedeA = !!scopedDateA
     && has(q, "nota general", "valoraciones", "ratings", "conexion", "energia", "intensidad", "satisfaccion", "overall", "connection", "energy", "intensity", "satisfaction", "que nota", "what rating")
     && !has(q, "escribio", "escribi", "wrote", "written", "texto", "text", "palabras", "words");
-  if ((writeVerbA || ratingsA || ownerPutA || herNoteA) && !dialCedeA) {
+  if ((writeVerbA || ratingsA || ownerPutA || herNoteA || has(q, "de quien es", "whose is", "whose was")) && !dialCedeA) {
     const ownerA = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
     const rosterA = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...j.sessions.map((x) => x.partnerName)])]
       .filter((n) => n && fold(n) !== fold(ownerA));
@@ -1129,7 +1131,8 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
       : undefined);
     const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write")
-      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje")));
+      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje"))
+      || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA));
     const byDateA = (a: { date: string }, b: { date: string }) => (a.date < b.date ? -1 : 1);
     const voicesA = partnerA ? j.sessions.filter((x) => x.partnerName === partnerA && x.partnerVoice)
       .map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "", voice: x.partnerVoice })).sort(byDateA) : [];
@@ -1156,6 +1159,19 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       winOnA = { from: `${prevToA.slice(0, 8)}01`, to: prevToA, labelEs: "El mes pasado", labelEn: "Last month" };
     }
     const inWinA = (d: string) => !winOnA || (d >= winOnA.from && d <= winOnA.to);
+    /* El mes nombrado también es ventana: «en
+       septiembre» separa las piezas como la semana
+       (cacería 83). */
+    const MONTHS_A: [number, string, string][] = [[1, "enero", "january"], [2, "febrero", "february"], [3, "marzo", "march"], [4, "abril", "april"], [5, "mayo", "may"], [6, "junio", "june"], [7, "julio", "july"], [8, "agosto", "august"], [9, "septiembre", "september"], [10, "octubre", "october"], [11, "noviembre", "november"], [12, "diciembre", "december"]];
+    let monthWinA: { from: string; to: string; labelEs: string; labelEn: string } | null = null;
+    for (const [mmA, esMesA, enMesA] of MONTHS_A) {
+      if (wordIn(q, esMesA) || wordIn(q, enMesA)) {
+        const yA = mmA > Number(today.slice(5, 7)) ? Number(today.slice(0, 4)) - 1 : Number(today.slice(0, 4));
+        const nextA = mmA === 12 ? `${yA + 1}-01-01` : `${yA}-${String(mmA + 1).padStart(2, "0")}-01`;
+        monthWinA = { from: `${yA}-${String(mmA).padStart(2, "0")}-01`, to: addDays(nextA, -1), labelEs: `En ${esMesA}`, labelEn: `In ${enMesA}` };
+        break;
+      }
+    }
     /* Las escrituras del dueño son sus palabras propias y
        sus notas de sesión: leer una sola pieza servía la
        de agosto como su última, con la fecha equivocada
@@ -1216,32 +1232,50 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           : ans("L16", s(`En el encuentro «${encMatchA.title}» no quedó comentario guardado.`, `In the encounter "${encMatchA.title}" no comment was stored.`));
       }
     }
+    /* La palabra del asunto y su búsqueda en las dos
+       autorías: la comparten la atribución y las
+       lecturas por asunto de las dos manos. */
+    const stopA = new Set(["quien", "escribio", "escribi", "escriv", "wrote", "write", "palabra", "clave", "keyword", "word", "sobre", "about", "diario", "diary", "texto", "text", "nota", "note", "sesion", "session", "ella", "para", "with", "that", "this", "una", "del", "las", "los", "que", "who", "did", "cosa", "thing", "dueno", "owner", "algo", "anything", "puse", "puso", "put", "menciona", "mentions", "veces", "times"]);
+    const nameWordsA = new Set([...(partnerA ? fold(partnerA).split(" ") : []), ...(ownerA ? fold(ownerA).split(" ") : []), ...(namedA ? fold(namedA).split(" ") : [])]);
+    const topicOfA = (src: string) => [...new Set(src.replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/))].filter((w) => w.length >= 4 && !stopA.has(w) && !nameWordsA.has(w));
+    /* La palabra del asunto puede venir en el otro idioma
+       del diario («port» por «puerto»): el acierto vale
+       también por raíz compartida entre los dos textos. */
+    const carriesA = (text: string, w: string) => fold(text).includes(w)
+      || fold(text).replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/).some((t) => t.length >= 4 && (t.startsWith(w) || w.startsWith(t)));
+    const topicFormA = has(q, "sobre", "about", "lo del", "lo de la", "thing about");
+    const topicWordsA = topicFormA ? topicOfA(q) : [];
     /* La atribución: quién escribió el texto que trae la
-       palabra del asunto, buscada en las dos autorías. */
-    if (has(q, "quien escribio", "who wrote")) {
-      const stopA = new Set(["quien", "escribio", "escribi", "wrote", "write", "palabra", "clave", "keyword", "word", "sobre", "about", "diario", "diary", "texto", "text", "nota", "note", "sesion", "session", "ella", "para", "with", "that", "this", "una", "del", "las", "los", "que", "who", "did"]);
-      const nameWordsA = new Set([...(partnerA ? fold(partnerA).split(" ") : []), ...(ownerA ? fold(ownerA).split(" ") : [])]);
-      const contentA = [...new Set(q.replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/))].filter((w) => w.length >= 4 && !stopA.has(w) && !nameWordsA.has(w));
-      /* La palabra del asunto puede venir en el otro idioma
-         del diario («port» por «puerto»): el acierto vale
-         también por raíz compartida entre los dos textos. */
-      const carriesA = (text: string, w: string) => fold(text).includes(w)
-        || fold(text).replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/).some((t) => t.length >= 4 && (t.startsWith(w) || w.startsWith(t)));
-      const hitHisA = contentA.map((w) => hisTextsA.find((t) => carriesA(t.text, w))).find(Boolean);
-      const hitHerA = contentA.map((w) => herTextsA.find((t) => carriesA(t.text, w))).find(Boolean);
-      if (hitHisA && !hitHerA) {
-        return ans("L16", s(`La escribió ${ownerA}: ${quote(hitHisA.text)} (${fmtDate(hitHisA.date, lang)}).`, `${ownerA} wrote it: ${quote(hitHisA.text)} (${fmtDate(hitHisA.date, lang)}).`));
+       palabra del asunto, buscada en las dos autorías.
+       Sus formas corrientes entran también: «de quién
+       es» decide la misma mano (cacería 83). */
+    if (has(q, "quien escribio", "who wrote", "de quien es", "whose is", "whose was")) {
+      const contentA = topicOfA(q);
+      const hisHitsA = hisTextsA.filter((t) => contentA.some((w) => carriesA(t.text, w)));
+      const herHitsA = herTextsA.filter((t) => contentA.some((w) => carriesA(t.text, w)));
+      if (hisHitsA.length && !herHitsA.length) {
+        return ans("L16", s(
+          `La escribió ${ownerA}: ${hisHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${ownerA} wrote it: ${hisHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
       }
-      if (hitHerA && !hitHisA && partnerA) {
-        return ans("L16", s(`La escribió ${partnerA}: ${quote(hitHerA.text)} (${fmtDate(hitHerA.date, lang)}).`, `${partnerA} wrote it: ${quote(hitHerA.text)} (${fmtDate(hitHerA.date, lang)}).`));
+      if (herHitsA.length && !hisHitsA.length && partnerA) {
+        return ans("L16", s(
+          `La escribió ${partnerA}: ${herHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${partnerA} wrote it: ${herHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
       }
-      if (hitHisA && hitHerA) {
+      if (hisHitsA.length && herHitsA.length) {
         return fro("L16", s("Esa palabra vive en textos de los dos: la autoría no se decide con esa palabra sola.", "That word lives in texts of both: authorship is not decided by that word alone."));
       }
-      /* Sin acierto en ninguna autoría, la palabra del asunto
-         no se resolvió (puede venir en el otro idioma del
-         diario): la lectura sigue a los textos de la persona
-         nombrada, que son la sustancia de la respuesta. */
+      if (contentA.length) {
+        /* Sin acierto en ninguna autoría, la respuesta es
+           esa ausencia: servir el texto de alguien por
+           cercanía de asunto es el mal confiado de la
+           cacería 83. La palabra puede vivir en el diario
+           con otra palabra, y eso se dice. */
+        return ans("L16", s(
+          `Ningún texto guardado toca la palabra «${contentA[0]}»: ni de ${ownerA} ni de ${partnerA ?? "la otra mano"}. Puede vivir en el diario con otra palabra.`,
+          `No stored text touches the word "${contentA[0]}": neither ${ownerA}'s nor ${partnerA ?? "the other hand"}'s. It may live in the journal under another word.`));
+      }
     }
     const countA = has(q, "cuantas veces", "cuantas beses", "cuantas veses", "cuantos textos", "how many times", "how many texts", "how many tims");
     const lastA = has(q, "ultima vez", "last time");
@@ -1375,6 +1409,19 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       if (!herTextsA.length) {
         return ans("L16", s(`La voz de ${partnerA} vive en ${voicesA.length} ${voicesA.length === 1 ? "sesión" : "sesiones"}, con valoraciones, y no escribió palabras en ninguna.`, `${partnerA}'s voice lives in ${voicesA.length} stored ${voicesA.length === 1 ? "session" : "sessions"}, with ratings, and she wrote words in none.`));
       }
+      if (topicWordsA.length) {
+        /* La pregunta trae su asunto: solo los textos que
+           lo tocan responden, y si ninguno lo toca, la
+           respuesta es su ausencia en ese asunto, no su
+           texto más cercano (cacería 83). */
+        const herTopicA = herTextsA.filter((t) => topicWordsA.some((w) => carriesA(t.text, w)));
+        if (!herTopicA.length) {
+          return ans("L16", s(`${partnerA} no escribió nada sobre eso: ningún texto suyo toca esa palabra.`, `${partnerA} wrote nothing about that: no text of hers touches that word.`));
+        }
+        return ans("L16", s(
+          `${partnerA} escribió sobre eso: ${herTopicA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${partnerA} wrote about that: ${herTopicA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+      }
       return ans("L16", s(
         `${partnerA} escribió ${herTextsA.length} texto${herTextsA.length === 1 ? "" : "s"}: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
         `${partnerA} wrote ${herTextsA.length} text${herTextsA.length === 1 ? "" : "s"}: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
@@ -1390,6 +1437,25 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           `En la sesión del ${fmtDate(scopedDateA, lang)}, ${ownerA} puso: ${dayHisA.map((t) => quote(t.text)).join("; ")}`,
           `In the session on ${fmtDate(scopedDateA, lang)}, ${ownerA} put: ${dayHisA.map((t) => quote(t.text)).join("; ")}`));
       }
+      const winHisA = winOnA ?? monthWinA;
+      if (winHisA) {
+        /* La ventana manda sobre lo propio como manda
+           sobre lo de ella: fuera de la ventana no se
+           sirve, y la ventana vacía se sirve vacía
+           (cacería 83). */
+        const hisWA = hisTextsA.filter((t) => t.date >= winHisA.from && t.date <= winHisA.to);
+        const labHisA = s(winHisA.labelEs, winHisA.labelEn);
+        if (!hisWA.length) {
+          return ans("L16", s(`${labHisA} no escribiste ningún texto guardado.`, `${labHisA} you wrote no stored text.`));
+        }
+        if (has(q, "cuando", "when")) {
+          const lastWA = hisWA[hisWA.length - 1];
+          return ans("L16", s(`${labHisA} escribiste el ${fmtDate(lastWA.date, lang)}: ${quote(lastWA.text)}`, `${labHisA} you wrote on ${fmtDate(lastWA.date, lang)}: ${quote(lastWA.text)}`));
+        }
+        return ans("L16", s(
+          `${labHisA}, ${ownerA} escribió: ${hisWA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${labHisA}, ${ownerA} wrote: ${hisWA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+      }
       if (countA) {
         return ans("L16", s(`${ownerA} escribió ${hisTextsA.length} texto${hisTextsA.length === 1 ? "" : "s"} guardado${hisTextsA.length === 1 ? "" : "s"}.`, `${ownerA} wrote ${hisTextsA.length} stored text${hisTextsA.length === 1 ? "" : "s"}.`));
       }
@@ -1399,6 +1465,15 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       if (lastA) {
         const ltHisA = hisTextsA[hisTextsA.length - 1];
         return ans("L16", s(`La última escritura de ${ownerA} es del ${fmtDate(ltHisA.date, lang)}: ${quote(ltHisA.text)}`, `${ownerA}'s last writing is from ${fmtDate(ltHisA.date, lang)}: ${quote(ltHisA.text)}`));
+      }
+      if (topicWordsA.length) {
+        const hisTopicA = hisTextsA.filter((t) => topicWordsA.some((w) => carriesA(t.text, w)));
+        if (!hisTopicA.length) {
+          return ans("L16", s(`${ownerA} no escribió nada sobre eso: ningún texto suyo toca esa palabra.`, `${ownerA} wrote nothing about that: no text of his touches that word.`));
+        }
+        return ans("L16", s(
+          `${ownerA} escribió sobre eso: ${hisTopicA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
+          `${ownerA} wrote about that: ${hisTopicA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
       }
       return ans("L16", s(
         `${ownerA} escribió ${hisTextsA.length} texto${hisTextsA.length === 1 ? "" : "s"}: ${hisTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
