@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.147",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "The Advisor now reads the shared book by its authorship",
+      es: "El Asesor ya lee el libro compartido por su autoría",
+    },
+    points: {
+      en: [
+        "Ask who wrote what, and the answer keeps the two hands apart: her voice lives in her sessions, and her words are only the ones that voice carries — her sessions are no longer counted as her writings, her only text is no longer served as her last one, and your own texts are read as yours.",
+      ],
+      es: [
+        "Pregunta quién escribió qué, y la respuesta mantiene las dos manos separadas: su voz vive en sus sesiones, y sus palabras son solo las que esa voz trae; sus sesiones ya no se cuentan como sus escritos, su único texto ya no se sirve como el de su última vez, y tus textos se leen como tuyos.",
+      ],
+    },
+  },
+  {
     version: "2.2.146",
     date: "2026-12-07",
     level: "major",
