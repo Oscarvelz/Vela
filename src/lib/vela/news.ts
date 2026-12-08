@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.162",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "archivar",
+    title: {
+      en: "The book answers to its other names, and the archive to hidden and set aside",
+      es: "El libro responde por sus otros nombres, y el archivo por escondidas y apartadas",
+    },
+    points: {
+      en: [
+        "Ask how many sessions are in your register or your notes, or what the latest thing in your notes is, and the book answers with its count and its last session. And the people you have hidden or set aside count and name as the archived they are.",
+      ],
+      es: [
+        "Pregunta cuántas sesiones hay en tu registro o en tus notas, o qué es lo último que hay en tus apuntes, y el libro responde con su conteo y con su última sesión. Y las personas que tienes escondidas o apartadas cuentan y se nombran como las archivadas que son.",
+      ],
+    },
+  },
+  {
     version: "2.2.161",
     date: "2026-12-08",
     level: "minor",

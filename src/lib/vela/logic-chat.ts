@@ -666,7 +666,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     proposalsPending: (j.proposals ?? []).filter((p) => p.state === "pending").length,
     deleted: Object.keys(j.deleted ?? {}).length,
   };
-  const inventoryWord = has(q, "cuant", "how many", " is there", " are there", "trae", "holds", "guarda", "keep", "vacio", "empty", "primera", "ultima", "first", "last", "con nota", "with a note", "sin ", "without", "pendientes", "pending", "borrado", "deleted", "borre", "clases", "classes", "lista de personas", "people list", "personas hay", "people are", "inventario", "inventory", "archivad", "archived", "desde que fecha", "from what date", "enumera", "list the", "cuenta ", "count ", "falta", "missing", "contenian", "contained", "contain", "what encounters", "which encounters", "que encuentros", "cuales son", "lista ", "alguna", "algun", "any", "does", "tiene", "van", "cuando", "when", "campos", "fields", "are all", "nombres", "names") || wordIn(q, "hay");
+  const inventoryWord = has(q, "cuant", "how many", " is there", " are there", "trae", "holds", "guarda", "keep", "vacio", "empty", "primera", "ultima", "first", "last", "con nota", "with a note", "sin ", "without", "pendientes", "pending", "borrado", "deleted", "borre", "clases", "classes", "lista de personas", "people list", "personas hay", "people are", "inventario", "inventory", "archivad", "archived", "escondid", "apartad", "hidden", "ocult", "desde que fecha", "from what date", "enumera", "list the", "cuenta ", "count ", "falta", "missing", "contenian", "contained", "contain", "what encounters", "which encounters", "que encuentros", "cuales son", "lista ", "alguna", "algun", "any", "does", "tiene", "van", "cuando", "when", "campos", "fields", "are all", "nombres", "names") || wordIn(q, "hay");
   /* Los aciertos de clase cuentan CLASES distintas, no formas: el
      singular y el plural de una misma clase son un solo acierto.
      Contar formas abría esta puerta a cualquier pregunta que
@@ -685,7 +685,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     ["marcas de borrado", "deletion markers"],
     ["lista de personas", "people list", "registro de personas", "people register"],
     ["inicios de ciclo", "cycle starts"],
-    ["archivadas", "archived"],
+    ["archivadas", "archived", "escondidas", "apartadas", "hidden"],
     ["fechas elegidas", "chosen dates"],
   ].filter((group) => group.some((w) => q.includes(w))).length;
   /* El futuro no se cuenta con cifras de hoy: una clase preguntada en
@@ -767,7 +767,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
        pueden enumerar por su nombre guardado. Si la pregunta nombra
        a una persona, es sobre ella, no sobre la clase: su nombre no
        puede abrir este listado por llevar «archivada» dentro. */
-    if (has(q, "archivad", "archived") && !([...(j.partners ?? []), ...(j.people ?? []).map((p) => p.name), ...(j.settings.archivedPeople ?? []).map((p) => p.name)].some((n) => nameIn(q, n))) && has(q, "que ", "cuales", "quien", "which", "who", "what", "esta ", "estan ", "is ", "are ")) {
+    if (has(q, "archivad", "archived", "escondid", "apartad", "hidden", "ocult") && !([...(j.partners ?? []), ...(j.people ?? []).map((p) => p.name), ...(j.settings.archivedPeople ?? []).map((p) => p.name)].some((n) => nameIn(q, n))) && has(q, "que ", "cuales", "quien", "which", "who", "what", "esta ", "estan ", "is ", "are ")) {
       const names = (j.settings.archivedPeople ?? []).map((p) => p.name);
       if (!names.length) return ans("L01", s("No hay ninguna persona archivada.", "There is no archived person."));
       return ans("L01", s(
@@ -831,7 +831,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       return ans("L01", s(`Hay ${n} seguidores sin registro diario.`, `There are ${n} trackers with no day log.`));
     }
     /* La ambigüedad de «personas»: dos listas podrían responder. */
-    if (has(q, "personas hay", "people are", "how many people") && !has(q, "lista de personas", "people list", "registro de personas", "people register", "lista de parejas", "partners list", "de parejas", "of partners", "archivadas", "archived")) {
+    if (has(q, "personas hay", "people are", "how many people") && !has(q, "lista de personas", "people list", "registro de personas", "people register", "lista de parejas", "partners list", "de parejas", "of partners", "archivadas", "archived", "escondidas", "escondidos", "apartadas", "apartados", "hidden", "ocultas", "ocultos")) {
       return fro("L01", s(
         `Hay dos listas que podrían responder eso: la de parejas, con ${counts.partners} nombres, y la de personas del diario, con ${counts.people}. Dime cuál de las dos quieres contar.`,
         `Two lists could answer that: the partners list, with ${counts.partners} names, and the journal's people list, with ${counts.people}. Tell me which of the two you want counted.`,
@@ -873,7 +873,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           [["prueba", "test"], "pruebas", "tests", counts.testEvents],
           [["hijo", "hija", "child"], "hijos", "children", counts.children],
           [["aniversario", "anniversary", "cumpleanos", "birthday"], "aniversarios", "anniversaries", counts.anniversaries],
-          [["archivada", "archived"], "personas archivadas", "archived people", counts.archived],
+          [["archivada", "archived", "escondida", "escondido", "apartada", "apartado", "hidden", "oculta", "oculto"], "personas archivadas", "archived people", counts.archived],
           [["dias quietos", "quiet days", "quiet-day"], "marcas de días quietos", "quiet-day marks", counts.quiet],
         ];
         const matched = exClasses.filter(([words]) => has(q, ...words));
@@ -901,7 +901,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       [["pruebas", "tests", "pregnancy-test", "pregnancy test", "prueba de embarazo"], "eventos de pruebas", "test events", counts.testEvents],
       [["fechas elegidas", "chosen dates", "aniversarios", "anniversaries"], "aniversarios", "anniversaries", counts.anniversaries],
       [["hijos", "children"], "hijos", "children", counts.children],
-      [["archivadas", "archived"], "personas archivadas", "archived people", counts.archived],
+      [["archivadas", "archived", "escondidas", "escondidos", "apartadas", "apartados", "hidden", "ocultas", "ocultos"], "personas archivadas", "archived people", counts.archived],
       [["pendientes", "pending"], "propuestas pendientes", "pending proposals", counts.proposalsPending],
       [["propuestas", "proposals"], "propuestas", "proposals", counts.proposals],
       [["marcas de borrado", "deletion markers", "registros de borrado", "deletion records"], "marcas de borrado", "markers of deletion", counts.deleted],
@@ -5030,14 +5030,20 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
      (cacería 85). */
   const familyPointer = has(q, "polvo", "polvos", "cogimos", "follamos", "hicimos el amor", "hook up", "hooked up", "slept together", "sleep together", "estuvimos juntos", "me acoste", "nos acostamos", "last with", "was i with")
     && has(q, "ultima", "ultimo", "last", "primera", "first", "cuando", "when", "quien", "who");
-  if (!has(q, "sesion", "session") && !vezPointer && !familyPointer && !date) return null;
+  /* Lo último que hay en el libro, nombrado por el
+     libro y no por la sesión: «lo último que hay en
+     mis apuntes» señala la última sesión como «la
+     última sesión» (cacería 91). */
+  const bookPointer = has(q, "lo ultimo", "ultima entrada", "ultimo apunte", "the latest", "the last entry")
+    && has(q, "diario", "journal", "apuntes", "registro", "notes", "bitacora");
+  if (!has(q, "sesion", "session") && !vezPointer && !familyPointer && !bookPointer && !date) return null;
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]
     .find((n) => nameIn(q, n));
   const title = j.encounters.find((e) => q.includes(fold(e.title)));
   const numMatch = /numero (\d+)|number (\d+)/.exec(q);
   const ordWords: [string, number][] = [["primera", 1], ["segunda", 2], ["tercera", 3], ["cuarta", 4], ["quinta", 5], ["first", 1], ["second", 2], ["third", 3], ["fourth", 4], ["fifth", 5]];
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
-  const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last"));
+  const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last")) || bookPointer;
   const isFirstVez = has(q, "primera vez", "first time");
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
   /* La vez señalada por un campo que FALTA («la última vez que no
@@ -7349,7 +7355,8 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       }
       const scopeTok = /\b(?:en|in|at) ([a-záéíóúñ]{4,})\b/.exec(q);
       const SCOPE_STOP = ["total", "general", "casa", "home", "hotel", "este", "esta", "esto", "this",
-        "cuantas", "cuantos", "cuanta", "cuanto", "todas", "todos", "cada", "primera", "ultima", "primeras", "ultimas", "how", "many", "much", "each", "every", "first", "last"];
+        "cuantas", "cuantos", "cuanta", "cuanto", "todas", "todos", "cada", "primera", "ultima", "primeras", "ultimas", "how", "many", "much", "each", "every", "first", "last",
+        "diario", "journal", "registro", "apuntes", "notes", "bitacora"];
       if (scopeTok && month === null && !SCOPE_STOP.includes(scopeTok[1])) {
         return fro("L03", s(
           `El diario no trae un alcance llamado «${scopeTok[1]}»: no es un mes, un día ni un lugar guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
@@ -7377,7 +7384,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       }
       const framedTok = /\b(?:en|in|at) (?:un|una|el|la|mi|su|tu|a|the|my|her|his) ([a-záéíóúñ]{3,})\b/.exec(q);
       const FRAME_STOP = ["semana", "week", "mes", "month", "ano", "year", "dia", "day", "manana", "tarde", "noche", "morning", "afternoon", "evening", "night", "diario", "diaro", "journal", "jurnal", "place", "lugar", "casa", "home", "hotel", "total", "general",
-        "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app"];
+        "historial", "history", "estadisticas", "statistics", "archivo", "archive", "pantalla", "screen", "calendario", "calendar", "programa", "program", "app", "registro", "apuntes", "apunte", "notes", "bitacora"];
       if (framedTok && month === null && !FRAME_STOP.includes(framedTok[1])) {
         return fro("L03", s(
           `El diario no trae un alcance llamado «${framedTok[1]}»: no es un mes, un día ni un lugar guardado, así que no hay un conjunto que contar, y el total no contesta por él.`,
