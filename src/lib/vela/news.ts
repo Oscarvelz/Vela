@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.148",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "su-voz",
+    title: {
+      en: "The authorship reading learned its window and her ratings",
+      es: "La lectura de autoría aprendió su ventana y las notas de ella",
+    },
+    points: {
+      en: [
+        "Ask what she wrote last week or this month, and the answer stays inside the window you named: her voices there are counted as voices, with no words where she left none. Her ratings have a door now, session by session, and your own writings are read whole — your words and your session notes together, with your last one dated right.",
+      ],
+      es: [
+        "Pregunta qué escribió la semana pasada o este mes, y la respuesta se queda dentro de la ventana que nombraste: sus voces de ahí se cuentan como voces, sin palabras donde no dejó ninguna. Sus notas ya tienen puerta, sesión por sesión, y tus escrituras se leen enteras: tus palabras y tus notas de sesión juntas, con tu última fechada bien.",
+      ],
+    },
+  },
+  {
     version: "2.2.147",
     date: "2026-12-08",
     level: "minor",
