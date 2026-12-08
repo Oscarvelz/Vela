@@ -2194,7 +2194,12 @@ function askSettings(q: string, raw: string, j: Journal, lang: Lang, today: stri
      como verbo (¿cómo te llamas?) no es el estilo de llamas: la
      pregunta por el nombre no se contesta con la escala (cacería 4). */
   const llamasVerb = /(?:te|se|me|nos) llamas\b/.test(q) || has(q, "como llamas", "que llamas");
-  if (has(q, "estilo", "style") || has(q, "estrellas", "corazones", "stars", "hearts", "flames") || (has(q, "llamas") && !llamasVerb) || (has(q, "valoro", "valora", "rate") && has(q, "con", "with"))) {
+  /* Cuántas estrellas le dio a una sesión es la valoración
+     guardada de esa sesión (L02), no el estilo: el brazo
+     cede cuando la pregunta trae su sesión y su dar
+     (cacería 86). */
+  const sessionRatingAsk = has(q, "estrellas", "stars", "corazones", "hearts") && has(q, "sesion", "session", "ultima vez", "last time") && has(q, "cuantas", "cuantos", "how many", "le doy", "le di", "did i give", "i gave", "gave");
+  if (!sessionRatingAsk && (has(q, "estilo", "style") || has(q, "estrellas", "corazones", "stars", "hearts", "flames") || (has(q, "llamas") && !llamasVerb) || (has(q, "valoro", "valora", "rate") && has(q, "con", "with")))) {
     const style = st.ratingStyle === "star" ? s("estrellas", "stars") : st.ratingStyle === "heart" ? s("corazones", "hearts") : s("llamas", "flames");
     parts.push(s(`Valoras con ${style}.`, `You rate with ${style}.`));
   }
@@ -5209,6 +5214,17 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   if (has(q, "con quien", "with whom", "who was", "con quien fue")) {
     return ans("L02", s(`La sesión del ${when} fue con ${x.partnerName}.`, `The session on ${when} was with ${x.partnerName}.`));
   }
+  /* El método de la sesión señalada es su campo, también
+     con su palabra de la calle («a pelo»): se nombra el
+     guardado, y su ausencia se nombra también, no se
+     calla dentro del resumen (cacería 86). */
+  if (has(q, "metodo", "method", "anticoncepcion", "contraception", "proteccion", "protection", "condon", "condom", "preservativo", "a pelo", "unprotected", "cuidamos", "cuidaron", "cuidarse", "use a condom")) {
+    if (!x.contraception.length) {
+      return ans("L02", s(`La sesión del ${when} no trae método guardado: no quedó anotado si se cuidaron.`, `The session on ${when} holds no stored method: whether protection was used was not noted.`));
+    }
+    const methodNames = x.contraception.map((id) => METHOD_LABEL[id]?.[lang === "es" ? 0 : 1] ?? id).join(", ");
+    return ans("L02", s(`En la sesión del ${when} el método guardado es: ${methodNames}.`, `In the session on ${when} the stored method is: ${methodNames}.`));
+  }
   const dials: [string[], "intensity" | "connection" | "satisfaction" | "energy" | "overall", string, string][] = [
     [["intensidad", "intensity"], "intensity", "intensidad", "intensity"],
     [["conexion", "connection"], "connection", "conexión", "connection"],
@@ -6894,7 +6910,13 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      total?» tras la conjunción) es la pregunta entera: un alcance
      solo, sin verbo (cacería 4). */
   const bareForm = /^\s*[¿¡]?\s*(y\s+|and\s+)?(este mes|this month|en total|in total)\s*\??\s*$/i.test(raw);
-  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm || exclForm || vanForm || bareForm)) return null;
+  /* El conteo de la protección nombra a las sesiones sin
+     decirlas, como el umbral de duración: con su palabra
+     limpia, con la de la calle y con la de todos los
+     días. Sin esta puerta, el total del diario se servía
+     como el conteo del campo (cacería 86). */
+  const protectionForm = has(q, "cuantas", "cuantos", "how many") && has(q, "proteccion", "protection", "anticoncepcion", "contraception", "condon", "condom", "preservativo", "a pelo", "sin cuidarnos", "no nos cuidamos", "sin cuidarse", "unprotected", "pastilla", "the pill");
+  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm || exclForm || vanForm || bareForm || protectionForm)) return null;
   if (has(q, "cuantos minutos", "how many minutes")) return null;
   /* El conteo con exclusión: la exclusión nombrada se deriva de lo
      guardado (las sesiones del encuentro, de la persona, del lugar
@@ -6946,7 +6968,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* La semana nombrada (esta semana, la semana pasada) también es una
      lectura del tiempo, con o sin persona: cede a L04. */
   if (has(q, "semana pasada", "esta semana", "last week", "this week")) return null;
-  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") || vanForm ? "count"
+  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") || vanForm || protectionForm ? "count"
     : has(q, "que dias", "which days", "what days", "enumera", "list the dates", "fechas de", "dates of") ? "list"
     : has(q, "hay alguna", "is there any", "alguna sesion", "any session") ? "exists"
     : has(q, "primera", "first") ? "first"
@@ -7127,7 +7149,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      es el método en su palabra, y su conteo no tenía lector en
      este lector del conjunto (cacería 12, medido en su gemela
      limpia). */
-  if (has(q, "sin proteccion", "without protection", "no protection", "sin anticoncepcion", "without contraception", "no contraception")) {
+  if (has(q, "sin proteccion", "without protection", "no protection", "sin anticoncepcion", "without contraception", "no contraception", "a pelo", "sin cuidarnos", "no nos cuidamos", "sin cuidarse", "unprotected")) {
     apply((x) => !x.contraception.length, "sin protección", "without protection");
   }
   if (has(q, "dos problemas", "two problems", "two noted problems")) {

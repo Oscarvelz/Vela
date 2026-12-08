@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("d0b286a0a5e825de"));
+  createHash("sha256").update(src).digest("hex").startsWith("fc4f6bd31e18a8a3"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -223,8 +223,13 @@ check("the delivered engine stands in canon, byte for byte",
  * 2af048912509ab8e, y la 2.2.155 (la cacería 85:
  * el sustantivo «polvo» cuenta y señala la sesión,
  * y la última sesión en inglés se lee con las
- * formas de su familia) a la huella de arriba; los
- * especímenes de
+ * formas de su familia) a d0b286a0a5e825de, y la
+ * 2.2.156 (la cacería 86: el conteo de la
+ * protección con sus palabras de la calle cuenta
+ * su campo y no el diario, la última nombra su
+ * método o su ausencia, y las estrellas de una
+ * sesión son su nota guardada y no el estilo) a
+ * la huella de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */

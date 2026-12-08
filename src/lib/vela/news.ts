@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.156",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Protection counts its own sessions, and stars are the stored rating",
+      es: "La protección cuenta sus sesiones, y las estrellas son la nota guardada",
+    },
+    points: {
+      en: [
+        "Ask how many times you went unprotected or used a condom, in the words you would use, and the count is that field's own, not the whole diary. The last time now names its stored method, or says honestly that none was noted, and how many stars you gave a session answers with its stored rating.",
+      ],
+      es: [
+        "Pregunta cuántas veces lo hicieron a pelo o usaron condón, con las palabras que usarías, y el conteo es el de ese campo, no el del diario entero. La última vez nombra ya su método guardado, o dice con honestidad que no quedó anotado, y cuántas estrellas le diste a una sesión responde con su nota guardada.",
+      ],
+    },
+  },
+  {
     version: "2.2.155",
     date: "2026-12-08",
     level: "minor",
