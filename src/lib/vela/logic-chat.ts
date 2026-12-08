@@ -986,6 +986,14 @@ function findDateIn(q: string, fallbackYear: number): string | null {
 
 const PROBLEM_LABEL: Record<string, [string, string]> = {
   fatigue: ["cansancio", "fatigue"], pain: ["dolor", "pain"], stress: ["estrés", "stress"],
+  bleeding: ["sangrado", "bleeding"],
+};
+/* Las demás palabras de cada problema: la fatiga nombra
+   al cansancio y el manchado al sangrado, en la entrada
+   y en la calle (cacería 88). */
+const PROBLEM_ALIASES: Record<string, string[]> = {
+  fatigue: ["fatiga"],
+  bleeding: ["manchado", "spotting"],
 };
 const METHOD_LABEL: Record<string, [string, string]> = {
   condom: ["condón", "condom"], pill: ["píldora", "pill"],
@@ -3098,7 +3106,7 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
      Es este territorio dicho sin su vocabulario. */
   const stretchForm = has(q, "sin vernos", "sin verla", "sin verlo", "sin ver a", "since we saw", "since we last saw", "since we met", "without seeing", "no nos vemos", "no nos vimos", "not see each other", "not seen each other", "did we not see", "la razon fue", "was the reason", "the reason was", "alejando", "growing apart", "volveremos a ver", "see each other again", "vernos mas seguido", "see each other more") ||
     (has(q, "ultima vez", "last time") && has(q, "han pasado", "have passed", "dias desde", "days since", "hace cuanto", "how long"));
-  const quietWord = has(q, "quieto", "quiet", "quiet day", "quiet days")
+  const quietWord = has(q, "quieto", "quiet", "quiet day", "quiet days", "en blanco", "sin nada", "blank day", "blank days", "tranquilo", "tranquila")
     || (has(q, "marca", "mark", "tramo", "stretch") && !has(q, "borrado", "deletion", "deleted"));
   if (!quietWord && !stretchForm) return null;
   if (has(q, "sesion", "session")) return null;
@@ -3276,6 +3284,18 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
       && !has(q, "hoy", "today", "cubren", "cubre", "cover", "razon", "reason", "cuando", "when", "fecha", "date", "tramo", "stretch", "desde", "since", "ultima", "last")
       && !findDateIn(q, Number(today.slice(0, 4)))) return null;
     return ans("L12", s("El diario no trae ninguna marca de días quietos.", "The journal carries no quiet-day mark: none is stored."));
+  }
+  /* Las palabras de todos los días de este territorio
+     («en blanco», «sin nada», «tranquilo», «blank»):
+     su conteo y su última marca se leen con la misma
+     cuenta que la palabra de la app (cacería 88). */
+  const everydayQuiet = has(q, "en blanco", "sin nada", "blank", "tranquilo", "tranquila");
+  if (everydayQuiet && has(q, "dia", "day") && has(q, "ultimo", "ultima", "last")) {
+    const lastM = marks[marks.length - 1];
+    return ans("L12", s(`Tu último día tranquilo es la marca ${card(lastM)}.`, `Your last quiet day is the mark ${card(lastM)}.`));
+  }
+  if (everydayQuiet && has(q, "dias", "days") && has(q, "cuantos", "cuantas", "how many")) {
+    return ans("L12", s(`El diario trae ${marks.length} marcas de días quietos.`, `The journal holds ${marks.length} marks for quiet days.`));
   }
   /* El cruce entre marcas: si algún par se solapa en días. */
   if (has(q, "cruza", "cruzan", "solapa", "solapan", "se pisan", "overlap", "overlaps")) {
@@ -6958,8 +6978,18 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      días. Sin esta puerta, el total del diario se servía
      como el conteo del campo (cacería 86). */
   const protectionForm = has(q, "cuantas", "cuantos", "how many") && has(q, "proteccion", "protection", "anticoncepcion", "contraception", "condon", "condom", "preservativo", "a pelo", "sin cuidarnos", "no nos cuidamos", "sin cuidarse", "unprotected", "pastilla", "the pill");
-  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm || exclForm || vanForm || bareForm || protectionForm)) return null;
+  /* El conteo por problema tampoco dice «sesiones»:
+     dice lo que hubo. Sin esta puerta, el total se
+     servía por cada clase, y por la ausente también
+     (cacería 88). */
+  const problemForm = has(q, "cuantas", "cuantos", "how many") && has(q, "dolor", "pain", "fatiga", "cansancio", "fatigue", "estres", "stress", "problema", "problemas", "problem", "problems", "manchado", "sangrado", "bleeding", "spotting");
+  if (!has(q, "sesion", "session", "sesiones", "sessions") && !((has(q, "cuantas", "cuantos", "how many") && durThrForm) || majorityForm || exclForm || vanForm || bareForm || protectionForm || problemForm)) return null;
   if (has(q, "cuantos minutos", "how many minutes")) return null;
+  /* Los días del ciclo con su síntoma anotado son el
+     registro diario (L10), no un conjunto de sesiones:
+     la puerta del problema no los roba (cacería 88,
+     caída interna de su cura). */
+  if (has(q, "en el ciclo", "in the cycle") && has(q, "dias", "days", "anotado", "anotada", "noted")) return null;
   /* El conteo con exclusión: la exclusión nombrada se deriva de lo
      guardado (las sesiones del encuentro, de la persona, del lugar
      o del mes salen del total), y la frontera vieja que la daba
@@ -7010,7 +7040,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* La semana nombrada (esta semana, la semana pasada) también es una
      lectura del tiempo, con o sin persona: cede a L04. */
   if (has(q, "semana pasada", "esta semana", "last week", "this week")) return null;
-  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") || vanForm || protectionForm ? "count"
+  let intent = (has(q, "cuantas", "cuantos") && has(q, "sesiones", "sessions", "encuentros", "encounters", "hay", "are there", "fueron", "were", "traen", "carry", "usaron", "used", "tienen", "have")) || has(q, "how many", "cuenta ", "count ") || vanForm || protectionForm || problemForm ? "count"
     : has(q, "que dias", "which days", "what days", "enumera", "list the dates", "fechas de", "dates of") ? "list"
     : has(q, "hay alguna", "is there any", "alguna sesion", "any session") ? "exists"
     : has(q, "primera", "first") ? "first"
@@ -7134,7 +7164,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     apply((x) => x.date.startsWith(`${y}-`), `en ${y}`, `in ${y}`);
   }
   for (const [id, labels] of Object.entries(PROBLEM_LABEL)) {
-    if (q.includes(fold(labels[0])) || q.includes(id)) {
+    if (q.includes(fold(labels[0])) || q.includes(id) || (PROBLEM_ALIASES[id] ?? []).some((a) => q.includes(a))) {
       apply((x) => x.problems.includes(id), `con el problema ${labels[0]}`, `with the problem ${labels[1]}`);
     }
   }

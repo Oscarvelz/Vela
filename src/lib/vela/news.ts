@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.159",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Problems count what there was, and quiet days answer to their everyday names",
+      es: "Los problemas cuentan lo que hubo, y los días quietos responden a sus nombres de todos los días",
+    },
+    points: {
+      en: [
+        "Ask how many times there was pain, fatigue or spotting, in the words you would use, and each count is its own problem's, never the whole diary; the times with no problem count too. Quiet days now answer to blank days and days with nothing as well, and your last quiet day names its mark.",
+      ],
+      es: [
+        "Pregunta cuántas veces hubo dolor, fatiga o manchado, con las palabras que usarías, y cada conteo es el de su problema, nunca el del diario entero; las veces sin ningún problema también cuentan. Los días quietos responden ya por días en blanco y días sin nada también, y tu último día tranquilo nombra su marca.",
+      ],
+    },
+  },
+  {
     version: "2.2.158",
     date: "2026-12-08",
     level: "minor",
