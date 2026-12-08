@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.157",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "el-ciclo",
+    title: {
+      en: "Home answers to its room and its bed, and the cycle answers its yes or no",
+      es: "La casa responde por su cuarto y su cama, y el ciclo contesta su sí o su no",
+    },
+    points: {
+      en: [
+        "Ask how many times it was in the room or in bed and the count is the home's own, and the hotel counts the same in English. The cycle now answers whether your period already came this month and which day your last one started, and whether you are in your fertile window today is answered with its yes or no first.",
+      ],
+      es: [
+        "Pregunta cuántas veces fue en el cuarto o en la cama y el conteo es el de la casa, y el hotel cuenta igual en inglés. El ciclo contesta ya si tu regla ya bajó este mes y qué día empezó la última, y si hoy estás en tu ventana fértil se contesta primero con su sí o su no.",
+      ],
+    },
+  },
+  {
     version: "2.2.156",
     date: "2026-12-08",
     level: "minor",

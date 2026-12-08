@@ -4223,13 +4223,13 @@ function pickTracker(j: Journal, q: string) {
 function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const cycleWord = has(q, "ciclo", "cycle", "cicle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
-    || (has(q, "regla") && has(q, "cuando", "viene", "llega", "baja", "toca", "falta"));
+    || (has(q, "regla") && has(q, "cuando", "viene", "llega", "llego", "vino", "baja", "toca", "falta"));
   /* «¿Me vino hoy?» pregunta si el ciclo empieza hoy: no trae
      la palabra ciclo y moría en la frontera genérica (cacería
      6, residuo asentado en dos diarios). Su brazo vive abajo,
      tras las guardas del seguidor. */
   const cameForm = has(q, "me vino", "me bino", "me llego", "me bajo", "le vino", "le bino", "le llego", "le bajo", "did my period start", "did my period come", "period came today", "period start today")
-    && (has(q, "hoy", "today", "tday") || q.trim().length <= 12);
+    && (has(q, "hoy", "today", "tday", "este mes", "this month") || q.trim().length <= 12);
   if (!cycleWord && !cameForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
@@ -4302,6 +4302,20 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   const dstr = (ds: string | null) => (ds ? fmtDate(ds, lang) : "");
   /* El brazo de «¿me vino hoy?»: contra los inicios guardados. */
   if (cameForm) {
+    /* «¿Ya me bajó este mes?» pregunta por el mes en
+       curso, no por hoy: se contesta contra los
+       inicios de este mes (cacería 87). */
+    if (has(q, "este mes", "this month")) {
+      const monthStarts = (tracker.starts ?? []).filter((d) => d.slice(0, 7) === today.slice(0, 7)).sort();
+      if (monthStarts.length) {
+        return ans("L08", s(
+          `Sí: este mes el ciclo de ${owner} empezó el ${dstr(monthStarts[monthStarts.length - 1])}, y es el ciclo en curso.`,
+          `Yes: this month the cycle of ${owner} started on ${dstr(monthStarts[monthStarts.length - 1])}, and it is the cycle now running.`));
+      }
+      return ans("L08", s(
+        `No: este mes no ha empezado ningún ciclo de ${owner}; el en curso empezó el ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` y el próximo se proyecta para el ${dstr(snap.nextPeriod)}` : ""}.`,
+        `No: no cycle of ${owner} has started this month; the one running started on ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` and the next is projected for ${dstr(snap.nextPeriod)}` : ""}.`));
+    }
     if ((tracker.starts ?? []).includes(today)) {
       return ans("L08", s(
         `Sí: hoy, ${dstr(today)}, empieza el ciclo de ${owner}.`,
@@ -4381,10 +4395,31 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   }
   if (has(q, "fertil", "fertile")) {
     if (!snap.fertileStart) return fro("L08", s(`El programa no proyecta ventana fértil para el ciclo actual de ${owner}.`, `The program projects no fertile window for the current cycle of ${owner}.`));
+    /* «¿Estoy en mi ventana fértil?» pregunta por el
+       estado de hoy, no por la proyección: la respuesta
+       trae su sí o su no antes de las fechas (cacería 87). */
+    if (has(q, "estoy", "am i", "estamos")) {
+      if (snap.phase === "fertile") {
+        return ans("L08", s(
+          `Sí: hoy el ciclo de ${owner} está en su ventana fértil, que abrió el ${dstr(snap.fertileStart)} y cuya ovulación se proyecta para el ${dstr(snap.ovulation)}.`,
+          `Yes: today the cycle of ${owner} is in its fertile window, which opened on ${dstr(snap.fertileStart)} and whose ovulation is projected for ${dstr(snap.ovulation)}.`));
+      }
+      return ans("L08", s(
+        `No: hoy el ciclo de ${owner} no está en su ventana fértil: está en ${phaseName} (día ${snap.cycleDay}). La ventana abre el ${dstr(snap.fertileStart)} y su ovulación se proyecta para el ${dstr(snap.ovulation)}.`,
+        `No: today the cycle of ${owner} is not in its fertile window: it is in ${phaseName} (day ${snap.cycleDay}). The window opens on ${dstr(snap.fertileStart)} and its ovulation is projected for ${dstr(snap.ovulation)}.`));
+    }
     return ans("L08", s(
       `La ventana fértil del ciclo actual de ${owner} abre el ${dstr(snap.fertileStart)} y su ovulación se proyecta para el ${dstr(snap.ovulation)}, según la proyección del programa.`,
       `The fertile window of the current cycle of ${owner} opens on ${dstr(snap.fertileStart)} and its ovulation is projected for ${dstr(snap.ovulation)}, by the program's projection.`,
     ));
+  }
+  /* «¿Qué día me llegó la última regla?»: el día del
+     último inicio guardado, que es el ciclo en curso
+     (cacería 87). */
+  if ((has(q, "me llego", "me vino", "empezo", "started", "began") && has(q, "ultima", "last")) || (has(q, "ultima regla", "last period") && has(q, "que dia", "what day", "cuando", "when"))) {
+    return ans("L08", s(
+      `La última regla de ${owner} empezó el ${dstr(snap.cycleStart)}: es el ciclo en curso, hoy en su día ${snap.cycleDay}.`,
+      `The last period of ${owner} started on ${dstr(snap.cycleStart)}: it is the cycle now running, today on its day ${snap.cycleDay}.`));
   }
   if (has(q, "termina el periodo", "ends the period", "period end", "hasta cuando", "how long is the period", "termina la regla")) {
     if (snap.phase !== "period") return ans("L08", s(`Hoy el ciclo de ${owner} no está en periodo: está en ${phaseName}.`, `Today the cycle of ${owner} is not in its period: it is in ${phaseName}.`));
@@ -5468,9 +5503,16 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     for (const p of new Set(j.sessions.map((v) => v.place))) {
       if (p === "") continue;
       for (const t of fold(p).split(" ")) placeWords.set(t, p);
-      if (fold(p) === "home") placeWords.set("casa", p);
+      /* La casa se nombra también por su cuarto y su
+         cama: esas palabras son su alcance, y sin
+         leerlas el total se servía en su lugar
+         (cacería 87). Un sinónimo nunca pisa el
+         nombre de un lugar guardado. */
+      if (fold(p) === "home") {
+        for (const w of ["casa", "cuarto", "cama", "habitacion"]) if (!placeWords.has(w)) placeWords.set(w, p);
+      }
     }
-    const namedPlace = [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w));
+    const namedPlace = [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at a|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w));
     let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (!namedPlace || v.place === placeWords.get(namedPlace)));
     return ans("L04", s(
       `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${namedPlace ? ` en ${placeWords.get(namedPlace)}` : ""}.`,
