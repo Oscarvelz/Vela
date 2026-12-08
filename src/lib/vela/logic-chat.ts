@@ -4405,8 +4405,8 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
           `Yes: today the cycle of ${owner} is in its fertile window, which opened on ${dstr(snap.fertileStart)} and whose ovulation is projected for ${dstr(snap.ovulation)}.`));
       }
       return ans("L08", s(
-        `No: hoy el ciclo de ${owner} no está en su ventana fértil: está en ${phaseName} (día ${snap.cycleDay}). La ventana abre el ${dstr(snap.fertileStart)} y su ovulación se proyecta para el ${dstr(snap.ovulation)}.`,
-        `No: today the cycle of ${owner} is not in its fertile window: it is in ${phaseName} (day ${snap.cycleDay}). The window opens on ${dstr(snap.fertileStart)} and its ovulation is projected for ${dstr(snap.ovulation)}.`));
+        `No: hoy el ciclo de ${owner} no está en su ventana fértil: está en ${phaseName} (día ${snap.day}). La ventana abre el ${dstr(snap.fertileStart)} y su ovulación se proyecta para el ${dstr(snap.ovulation)}.`,
+        `No: today the cycle of ${owner} is not in its fertile window: it is in ${phaseName} (day ${snap.day}). The window opens on ${dstr(snap.fertileStart)} and its ovulation is projected for ${dstr(snap.ovulation)}.`));
     }
     return ans("L08", s(
       `La ventana fértil del ciclo actual de ${owner} abre el ${dstr(snap.fertileStart)} y su ovulación se proyecta para el ${dstr(snap.ovulation)}, según la proyección del programa.`,
@@ -4418,8 +4418,8 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
      (cacería 87). */
   if ((has(q, "me llego", "me vino", "empezo", "started", "began") && has(q, "ultima", "last")) || (has(q, "ultima regla", "last period") && has(q, "que dia", "what day", "cuando", "when"))) {
     return ans("L08", s(
-      `La última regla de ${owner} empezó el ${dstr(snap.cycleStart)}: es el ciclo en curso, hoy en su día ${snap.cycleDay}.`,
-      `The last period of ${owner} started on ${dstr(snap.cycleStart)}: it is the cycle now running, today on its day ${snap.cycleDay}.`));
+      `La última regla de ${owner} empezó el ${dstr(snap.cycleStart)}: es el ciclo en curso, hoy en su día ${snap.day}.`,
+      `The last period of ${owner} started on ${dstr(snap.cycleStart)}: it is the cycle now running, today on its day ${snap.day}.`));
   }
   if (has(q, "termina el periodo", "ends the period", "period end", "hasta cuando", "how long is the period", "termina la regla")) {
     if (snap.phase !== "period") return ans("L08", s(`Hoy el ciclo de ${owner} no está en periodo: está en ${phaseName}.`, `Today the cycle of ${owner} is not in its period: it is in ${phaseName}.`));

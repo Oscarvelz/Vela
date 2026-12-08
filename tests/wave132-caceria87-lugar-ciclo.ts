@@ -26,8 +26,10 @@ r = ask("¿Ya me bajó este mes?");
 check("si ya bajó se contesta con el inicio del mes, el 25", r.family === "L08" && r.status === "answer" && r.text.includes("Sí") && r.text.includes("25 nov"), `${r.family}/${r.status} ${r.text.slice(0, 130)}`);
 r = ask("¿Qué día me llegó la última regla?");
 check("el día de la última regla es el 25 de noviembre", r.family === "L08" && r.status === "answer" && r.text.includes("25 nov"), `${r.family}/${r.status} ${r.text.slice(0, 130)}`);
+check("y su día del ciclo se nombra con su número, día 5", r.text.includes("día 5") && !r.text.includes("undefined"), r.text.slice(0, 130));
 r = ask("¿Estoy en mi ventana fértil?");
 check("la ventana contesta su no: hoy no cae en ella", r.family === "L08" && r.status === "answer" && r.text.includes("No") && r.text.includes("4 dic"), `${r.family}/${r.status} ${r.text.slice(0, 140)}`);
+check("y su fase trae el día con su número, sin huecos", r.text.includes("día 5") && !r.text.includes("undefined"), r.text.slice(0, 140));
 r = ask("¿Cuántas veces fue en un hotel?");
 check("el hotel limpio sigue contando 8", r.family === "L04" && r.text.includes("8 veces"), r.text.slice(0, 90));
 r = ask("¿Cuándo me viene la regla?");
@@ -37,4 +39,4 @@ check("the English came form still reads the state", r.family === "L08" && r.sta
 r = ask("¿Dónde fue la última vez?");
 check("el lugar de la última sigue siendo el hotel", r.family === "L02" && r.text.includes("hotel"), r.text.slice(0, 90));
 
-console.log(`wave132-caceria87-lugar-ciclo: ${breaks}/10`);
+console.log(`wave132-caceria87-lugar-ciclo: ${breaks}/12`);

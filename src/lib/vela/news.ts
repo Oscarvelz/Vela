@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.158",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "el-ciclo",
+    title: {
+      en: "The cycle's new answers name their day with its number",
+      es: "Las respuestas nuevas del ciclo nombran su día con su número",
+    },
+    points: {
+      en: [
+        "Two of the cycle's newest answers printed a gap where the day number belongs. They now name the day of the cycle with its number, like the rest of the reading.",
+      ],
+      es: [
+        "Dos de las respuestas más nuevas del ciclo traían un hueco donde va el número del día. Ya nombran el día del ciclo con su número, como el resto de la lectura.",
+      ],
+    },
+  },
+  {
     version: "2.2.157",
     date: "2026-12-08",
     level: "minor",

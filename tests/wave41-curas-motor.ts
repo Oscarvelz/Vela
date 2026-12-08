@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("3285ee592e168d19"));
+  createHash("sha256").update(src).digest("hex").startsWith("9fa32d5e18cd310d"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -234,8 +234,12 @@ check("the delivered engine stands in canon, byte for byte",
  * hotel cuenta igual en inglés, el ciclo
  * contesta si ya bajó este mes y qué día empezó
  * la última regla, y la ventana fértil contesta
- * su sí o su no) a la huella de arriba; los
- * especímenes de
+ * su sí o su no) a 3285ee592e168d19, y la
+ * 2.2.158 (el día del ciclo en esas dos
+ * respuestas nuevas se nombra con su campo
+ * verdadero, sin el hueco que la verificación
+ * de la línea cazó en la 2.2.157) a la huella
+ * de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
  * ley que esta valla guarda. */
