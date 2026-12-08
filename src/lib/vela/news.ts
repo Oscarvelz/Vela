@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.155",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "The session answers to its street names too",
+      es: "La sesión responde también a sus nombres de la calle",
+    },
+    points: {
+      en: [
+        "Count them or ask for the last one with the words people actually use: the count of «polvos» reads as the count of sessions, and the last time answers in English with its everyday forms too.",
+      ],
+      es: [
+        "Cuéntalas o pide la última con las palabras que la gente usa: el conteo de «polvos» se lee como el conteo de sesiones, y la última vez responde también en inglés con sus formas de todos los días.",
+      ],
+    },
+  },
+  {
     version: "2.2.154",
     date: "2026-12-08",
     level: "minor",

@@ -4909,14 +4909,21 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
      sesión: «la última vez» y «the last time» señalan la misma sesión
      que «la última sesión», y «la primera vez» la primera. */
   const vezPointer = has(q, "ultima vez", "last time", "primera vez", "first time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
-  if (!has(q, "sesion", "session") && !vezPointer && !date) return null;
+  /* La sesión también se nombra con las palabras de su
+     familia: «nuestro último polvo» y "last hook up"
+     señalan la misma sesión que «la última sesión»
+     cuando traen su marca de orden o de pregunta
+     (cacería 85). */
+  const familyPointer = has(q, "polvo", "polvos", "cogimos", "follamos", "hicimos el amor", "hook up", "hooked up", "slept together", "sleep together", "estuvimos juntos", "me acoste", "nos acostamos", "last with", "was i with")
+    && has(q, "ultima", "ultimo", "last", "primera", "first", "cuando", "when", "quien", "who");
+  if (!has(q, "sesion", "session") && !vezPointer && !familyPointer && !date) return null;
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]
     .find((n) => nameIn(q, n));
   const title = j.encounters.find((e) => q.includes(fold(e.title)));
   const numMatch = /numero (\d+)|number (\d+)/.exec(q);
   const ordWords: [string, number][] = [["primera", 1], ["segunda", 2], ["tercera", 3], ["cuarta", 4], ["quinta", 5], ["first", 1], ["second", 2], ["third", 3], ["fourth", 4], ["fifth", 5]];
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
-  const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
+  const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last"));
   const isFirstVez = has(q, "primera vez", "first time");
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
   /* La vez señalada por un campo que FALTA («la última vez que no
@@ -5307,7 +5314,8 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     (has(q, "nos vemos", "vernos", "see each other", "seeing each other") && has(q, "cada", "cuanto", "cuantos", "frecuencia", "frequency", "often", "ritmo", "rhythm", "siempre", "usual"));
   const wantsGap0 = has(q, "hueco", "gap", "entre una sesion y la otra", "between one session and the other", "entre sesiones", "between sessions", "entre las dos ultimas", "entre la ultima y la anterior", "between the last two");
   const weekdayDateAsk0 = has(q, "dia de la semana", "day of the week");
-  const wantsRelative0 = has(q, "ayer", "antier", "anteayer", "yesterday", "ultimos", "ultimamente", "lately", "tomorrow", "pasado manana", "day before yesterday", "cuantas veces", "cuantas beses", "how many times", "how many tims", "este mes", "esta semana", "this month", "this week") ||
+  const wantsRelative0 = has(q, "ayer", "antier", "anteayer", "yesterday", "ultimos", "ultimamente", "lately", "tomorrow", "pasado manana", "day before yesterday", "cuantas veces", "cuantas beses", "how many times", "how many tims", "este mes", "esta semana", "this month", "this week")
+    || (has(q, "cuantos", "cuantas", "how many") && has(q, "polvo", "polvos")) ||
     /hace \w+ (dias?|semanas?|mes(es)?|anos?|horas?|minutos?)\b/.test(q) || /\w+ (days?|weeks?|months?|years?|hours?|minutes?) ago\b/.test(q) ||
     wordIn(q, "hoy") || wordIn(q, "today");
   if (!has(q, "sesion", "session", "sesiones", "sessions") && !wantsStreak0 && !wantsCadence0 && !wantsGap0 && !weekdayDateAsk0 && !wantsRelative0) return null;
@@ -5356,7 +5364,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      sesiones llevamos este mes?»). Una tasa no es un conteo, un
      alcance futuro no se cuenta y un año pelado no es una ventana
      de este lector: esas tres formas son su frontera. */
-  if ((has(q, "cuantas veces", "cuantas beses", "how many times", "how many tims") || (has(q, "cuantas", "how many") && has(q, "llevamos", "tenemos", "hemos", "we have", "have we"))) && !relativeWindow(q, today, j.settings.weekStart) && !has(q, "coincid", "agree") && !has(q, "problema", "problem")) {
+  if ((has(q, "cuantas veces", "cuantas beses", "how many times", "how many tims") || (has(q, "cuantas", "cuantos", "how many") && has(q, "llevamos", "tenemos", "hemos", "we have", "have we"))) && !relativeWindow(q, today, j.settings.weekStart) && !has(q, "coincid", "agree") && !has(q, "problema", "problem")) {
     if (has(q, "a la semana", "por semana", "per week", "a week", "al mes", "per month")) {
       return fro("L04", s(
         "Eso pide una tasa, y una tasa proyecta el ritmo: este lector cuenta las veces dentro de una ventana, no las reparte por semana.",

@@ -1,7 +1,7 @@
 {
   "name": "vela",
   "private": true,
-  "version": "2.2.154",
+  "version": "2.2.155",
   "type": "module",
   "scripts": {
     "dev": "vite",
