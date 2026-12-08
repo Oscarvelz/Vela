@@ -674,7 +674,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      brazo de conteo al fondo la contestaba con su cifra. */
   const classHits = [
     ["sesiones", "sessions", "sesion", "session"],
-    ["encuentros", "encounters", "encuentro", "encounter"],
+    ["encuentros", "encounters", "encuentro", "encounter", "citas", "cita", "salidas", "salida", "dates", "outings", "outing"],
     ["seguidores", "trackers", "seguidor", "tracker"],
     ["parejas", "partners"],
     ["pruebas", "tests"],
@@ -866,7 +866,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         type Ex = [string[], string, string, number];
         const exClasses: Ex[] = [
           [["sesion", "session"], "sesiones", "sessions", counts.sessions],
-          [["encuentro", "encounter"], "encuentros", "encounters", counts.encounters],
+          [["encuentro", "encounter", "cita", "salida", "date", "outing"], "encuentros", "encounters", counts.encounters],
           [["seguidor", "tracker"], "seguidores de ciclo", "cycle trackers", counts.trackers],
           [["propuesta", "proposal"], "propuestas", "proposals", counts.proposals],
           [["pareja", "partner"], "parejas", "partners", counts.partners],
@@ -889,7 +889,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       [["inicios de ciclo", "cycle starts"], "inicios de ciclo", "cycle starts", counts.starts],
       [["seguidores", "trackers", "ciclos hay", "cycles are there"], "seguidores de ciclo", "cycle trackers", counts.trackers],
       [["sesiones", "sessions", "sesions"], "sesiones", "sessions", counts.sessions],
-      [["encuentros", "encounters"], "encuentros", "encounters", counts.encounters],
+      [["encuentros", "encounters", "citas", "cita", "salidas", "salida", "dates", "outings", "outing"], "encuentros", "encounters", counts.encounters],
       [["parejas", "partners"], "parejas", "partners", counts.partners],
       [["lista de personas", "people list", "registro de personas", "people register"], "personas de la lista", "people on the list", counts.people],
       /* Las grafías de la calle de la misma frase (cacería
@@ -4482,7 +4482,17 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const encs = [...j.encounters].sort((a, b) => a.startDate.localeCompare(b.startDate));
   const title = encs.find((e) => q.includes(fold(e.title)));
-  if (!has(q, "encuentro", "encounter") && !title) return null;
+  if (!has(q, "encuentro", "encounter") && !title) {
+    /* Las palabras de todos los días del encuentro
+       («citas», «salidas», «outings») abren esta puerta
+       solo con su pregunta: un conteo, un cuándo o un
+       extremo. Sin ella, el imperativo «cita la nota»
+       robaba la cita de textos (cacería 89, caída
+       interna de su cura). */
+    const familyAsk = has(q, "cita", "citas", "salida", "salidas", "outing", "outings")
+      && has(q, "cuantas", "cuantos", "how many", "cuando", "when", "ultima", "ultimo", "last", "primera", "primer", "first", "guardadas", "guardados", "saved");
+    if (!familyAsk) return null;
+  }
   if (has(q, "pertenece", "belongs", "belong")) return null;
   const inside = (e: Journal["encounters"][number]) => j.sessions.filter((x) => x.encounterId === e.id);
   const span = (e: Journal["encounters"][number]) => dayNum(e.endDate) - dayNum(e.startDate) + 1;
@@ -4700,7 +4710,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
       }
     }
   }
-  if (has(q, "ultimo encuentro", "last encounter", "mas reciente", "most recent")) {
+  if (has(q, "ultimo encuentro", "last encounter", "ultima cita", "ultima salida", "last outing", "last date", "mas reciente", "most recent")) {
     const e = encs[encs.length - 1];
     const n = dayNum(today) - dayNum(e.startDate);
     if (has(q, "hace cuanto", "how long ago", "cuanto hace")) {
@@ -4708,7 +4718,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
     return ans("L07", s(`El último encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} sesiones dentro.`, `The last encounter was ${e.title}: ${range(e)}, with ${inside(e).length} sessions inside.`));
   }
-  if (has(q, "primer encuentro", "first encounter")) {
+  if (has(q, "primer encuentro", "first encounter", "primera cita", "primera salida", "first outing", "first date")) {
     const e = encs[0];
     return ans("L07", s(`El primer encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} sesiones dentro.`, `The first encounter was ${e.title}: ${range(e)}, with ${inside(e).length} sessions inside.`));
   }
@@ -5836,7 +5846,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
      palabra sesión no aparezca. */
   const bareProblems = /^¿?problemas\??$/.test(q.trim()) || /^¿?problems\??$/.test(q.trim());
   const probCtx = has(q, "problema", "problem") && has(q, "aparece", "appears", "se repite", "repeat", "cuantas", "how many", "hubo", "were there", "resolvemos", "solve", "tendremos", "will we have", "ultima vez", "last time", "se repiten", "que se repite", "that repeats", "en mi diario", "in my journal", "recuerdame", "remind me");
-  if (!has(q, "sesion", "session", "sesiones", "sessions") && !has(q, "promedio", "average", "suman", "suma", "nota mas", "highest", "lowest", "mas frecuente", "most frequent", "se uso mas", "used the most", "se repite mas", "mas se repite", "repeats the most", "problems repeat", "problemas se repiten", "what problems", "mas larga", "longest", "mas corta", "shortest", "como se reparten", "tiene mas", "has the most", "he estado", "been with", "me va", "como me va", "how is it going", "va mejor", "goes best", "go best", "best for us", "quedo corto", "quedo corta", "quedaron cortas", "quedaron cortos", "queda corto", "queda corta", "fell short", "falls short", "valoraciones", "ratings", "que tal nos va", "how is it going for us", "como nos va", "how are we doing", "mejor dia", "best day", "dia de la semana", "day of the week", "donde mejor", "mejor lugar", "best place", "donde es mejor", "where is it best", "veo mas", "see the most", "a quien veo", "who do i see", "con quien mas", "con quien menos", "where best", "where is it best", "cuanto tiempo", "how much time", "mas tiempo", "most time", "aparece mas", "appears the most", "3 o menos", "3 or less", "mejores notas", "best ratings", "se concentran", "gather", "como hacemos", "how do we make", "ira mejor", "will it go better", "vaya mejor", "mejoramos", "improving", "go better", "goes better", "normalmente", "usually", "le pongo", "suelo poner") && !probCtx && !bareProblems) return null;
+  if (!has(q, "sesion", "session", "sesiones", "sessions") && !has(q, "promedio", "average", "suman", "suma", "nota mas", "highest", "lowest", "mas frecuente", "most frequent", "se uso mas", "used the most", "se repite mas", "mas se repite", "repeats the most", "problems repeat", "problemas se repiten", "what problems", "mas larga", "longest", "mas corta", "shortest", "mas tardo", "tardo mas", "took the longest", "took longest", "como se reparten", "tiene mas", "has the most", "he estado", "been with", "me va", "como me va", "how is it going", "va mejor", "goes best", "go best", "best for us", "quedo corto", "quedo corta", "quedaron cortas", "quedaron cortos", "queda corto", "queda corta", "fell short", "falls short", "valoraciones", "ratings", "que tal nos va", "how is it going for us", "como nos va", "how are we doing", "mejor dia", "best day", "dia de la semana", "day of the week", "donde mejor", "mejor lugar", "best place", "donde es mejor", "where is it best", "veo mas", "see the most", "a quien veo", "who do i see", "con quien mas", "con quien menos", "where best", "where is it best", "cuanto tiempo", "how much time", "mas tiempo", "most time", "aparece mas", "appears the most", "3 o menos", "3 or less", "mejores notas", "best ratings", "se concentran", "gather", "como hacemos", "how do we make", "ira mejor", "will it go better", "vaya mejor", "mejoramos", "improving", "go better", "goes better", "normalmente", "usually", "le pongo", "suelo poner") && !probCtx && !bareProblems) return null;
   /* Las distribuciones del ciclo son medidas de su historia (L09):
      un promedio o un extremo que nombra al ciclo no es de sesiones. */
   if (has(q, "ciclo", "cycle") && !has(q, "sesion", "session")) return null;
@@ -5880,7 +5890,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
        conteo (cacería, clase I). */
     || (has(q, "duran", "duracion", "duration", "lasted") && has(q, "en total", "in total", "total", "altogether", "suman", "add up"));
   const wantsAvg = has(q, "promedio", "average", "de media", "on average", "normalmente", "usually", "typically", "le pongo", "suelo poner");
-  const wantsExtreme = has(q, "mas larga", "longest", "mas corta", "shortest", "nota mas alta", "highest", "nota mas baja", "lowest", "mejor nota", "mejores notas", "best rating", "best ratings", "peor nota", "worst rating", "mejor sesion", "best session", "peor sesion", "pehor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day", "duracion maxima", "longest duration", "duracion minima", "shortest duration");
+  const wantsExtreme = has(q, "mas larga", "longest", "mas corta", "shortest", "mas tardo", "tardo mas", "took the longest", "took longest", "nota mas alta", "highest", "nota mas baja", "lowest", "mejor nota", "mejores notas", "best rating", "best ratings", "peor nota", "worst rating", "mejor sesion", "best session", "peor sesion", "pehor sesion", "worst session", "mejor dia", "best day", "peor dia", "worst day", "duracion maxima", "longest duration", "duracion minima", "shortest duration");
   const wantsMode = has(q, "mas frecuente", "most frequent", "most common", "se uso mas", "used the most", "usaron mas", "se repite mas", "mas se repite", "repeats the most", "se repiten", "se repite", "repeats", "repeat", "aparece mas", "appears the most", "aparecen", "tiene mas sesiones", "tiene mas", "has the most sessions", "has the most", "caen mas", "fall the most", "mas sesiones caen", "most sessions fall");
   const wantsSpread = has(q, "como se reparten", "how are they spread", "how are the sessions spread", "reparto", "distribution");
   /* Las formas del censo del centro: con quién se ha estado más o
@@ -6309,7 +6319,7 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
     }
     const withDur = scope.filter((x) => x.durationMins > 0);
     if (!withDur.length) return fro("L05", s("Ninguna sesión del alcance trae duración anotada: no hay extremo que nombrar.", "No session in that scope carries a logged duration: there is no extreme to name."));
-    const longest = has(q, "larga", "longest", "maxima");
+    const longest = has(q, "larga", "longest", "maxima", "mas tardo", "tardo mas", "took the longest", "took longest");
     const v = longest ? Math.max(...withDur.map((x) => x.durationMins)) : Math.min(...withDur.map((x) => x.durationMins));
     const hits = withDur.filter((x) => x.durationMins === v).sort((a, b) => a.date.localeCompare(b.date));
     const x0 = hits[0];

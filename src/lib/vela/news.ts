@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.160",
+    date: "2026-12-08",
+    level: "minor",
+    topic: "registrar",
+    title: {
+      en: "Encounters answer to dates and outings, and the longest time has its question",
+      es: "Los encuentros responden por citas y salidas, y la vez más larga tiene su pregunta",
+    },
+    points: {
+      en: [
+        "Ask how many dates or outings you have saved, or when your last one was, in the words you would use, and the encounters answer with their count and their most recent one. And which time took the longest now names the longest session.",
+      ],
+      es: [
+        "Pregunta cuántas citas o salidas tienes guardadas, o cuándo fue la última, con las palabras que usarías, y los encuentros responden con su conteo y con el más reciente. Y cuál fue la vez que más tardó nombra ya la sesión más larga.",
+      ],
+    },
+  },
+  {
     version: "2.2.159",
     date: "2026-12-08",
     level: "minor",

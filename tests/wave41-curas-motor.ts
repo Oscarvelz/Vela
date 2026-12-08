@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("ec6fb62a838b1fd2"));
+  createHash("sha256").update(src).digest("hex").startsWith("3887fd1572e10041"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69
@@ -247,6 +247,13 @@ check("the delivered engine stands in canon, byte for byte",
  * nombres corrientes y nombran su última
  * marca; su primera forma robó dos lecturas
  * ajenas y se estrechó dentro de la misma ola)
+ * a ec6fb62a838b1fd2, y la 2.2.160 (la cacería
+ * 89: el encuentro se lee con «citas»,
+ * «salidas» y su par inglés en su conteo y en
+ * su último, y la duración contesta su extremo
+ * con «la vez que más tardó»; su puerta de
+ * familia se estrechó dentro de la misma ola
+ * para no robar el imperativo «cita la nota»)
  * a la huella de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la
