@@ -221,7 +221,7 @@ export function socialKind(text: string): SocialKind | null {
   return null;
 }
 
-export function socialReply(kind: SocialKind, lang: "es" | "en", person: string | null, now: Date = new Date(), todayLabel?: string, source = ""): string {
+export function socialReply(kind: SocialKind, lang: "es" | "en", person: string | null, now: Date = new Date(), todayLabel?: string, source = "", empty = false): string {
   const s = (es: string, en: string) => lang === "es" ? es : en;
   const name = person ? `, ${person.split(" ")[0]}` : "";
   const pools: Record<SocialKind, [string, string][]> = {
@@ -276,6 +276,13 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       ["Sin historial guardado no sé a qué «y» te refieres, y no te invento el turno anterior. Puedo contarte quién soy, quién eres aquí, hablar de una persona o traer lo último guardado. ¿Por dónde?", "With no stored history I do not know what that \"and\" points to, and I will not invent the previous turn. I can tell you who I am, who you are here, talk about a person or bring the latest thing stored. Which way?"],
     ],
   };
+  if (empty && (kind === "greeting" || kind === "boredom" || kind === "dependent")) {
+    const nameDoor = person ? "" : s(" Si quieres, en Ajustes puedes poner el nombre con que llamarte.", " If you like, Settings is where you can set the name I call you by.");
+    return s(
+      `${kind === "greeting" ? `Hola${name}. ` : ""}Este diario está empezando: todavía no hay sesiones, fechas ni historias que leerte, y no te las invento. Las puertas de hoy son registrar el primer momento, mirar el Manual o preguntarme quién soy y cómo cuido esto.${nameDoor}`,
+      `${kind === "greeting" ? `Hi${name}. ` : ""}This journal is just beginning: there are no sessions, dates or stories to read you yet, and I will not invent them. Today's doors are recording the first moment, looking at the Manual, or asking who I am and how I keep this.${nameDoor}`,
+    );
+  }
   if (kind === "farewell") {
     const night = now.getHours() >= 19 || now.getHours() < 5 || /buenas noches?\b|voy a dormir|good night|going to sleep/.test(repairDoor(fold(source)));
     const pairs: [string, string][] = night

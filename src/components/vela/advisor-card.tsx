@@ -268,7 +268,7 @@ export function AdvisorCard() {
       const md = todayStr().slice(5);
       const todayLabel = (journal.settings.anniversaries ?? []).find((a) => a.monthDay === md)?.label
         ?? (journal.settings.children ?? []).find((c) => c.birthdate.slice(5) === md)?.name;
-      setDoor({ kind: "say", text: socialReply(social, lang, ownerName, new Date(), todayLabel, text) });
+      setDoor({ kind: "say", text: socialReply(social, lang, ownerName, new Date(), todayLabel, text, journal.sessions.length === 0 && (journal.encounters ?? []).length === 0 && (journal.settings.anniversaries ?? []).length === 0) });
       return;
     }
     setDoor(null);

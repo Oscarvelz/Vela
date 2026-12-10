@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.178",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The first day, without false doors",
+      es: "El primer día, sin puertas falsas",
+    },
+    points: {
+      en: ["An empty journal no longer offers stories, dates or patterns it does not hold yet. It offers the doors that exist today."],
+      es: ["Un diario vacío ya no ofrece historias, fechas ni patrones que todavía no guarda. Ofrece las puertas que existen hoy."],
+    },
+  },
+  {
     version: "2.2.177",
     date: "2026-12-10",
     level: "minor",
