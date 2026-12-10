@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.165",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor also says what it is not, and tells its own history",
+      es: "El Asesor también dice lo que no es, y cuenta su historia",
+    },
+    points: {
+      en: [
+        "Ask about its face, age, gender, tastes, creator, affection, languages or history. It has no body, favorites or attachment, invents no signature, lives in Spanish and English, and reads the live version's note when you ask what changed in it.",
+      ],
+      es: [
+        "Pregunta por su cara, edad, género, gustos, creador, apego, idiomas o historia. No tiene cuerpo, favoritos ni apego, no inventa una firma, vive en español e inglés y lee la nota de la versión viva cuando preguntas qué cambió en él.",
+      ],
+    },
+  },
+  {
     version: "2.2.164",
     date: "2026-12-10",
     level: "major",

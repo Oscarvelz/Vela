@@ -18,6 +18,8 @@
  *
  * The patterns are deliberately few and explicit: an ordinary
  * question about the journal must never be caught here. */
+import { NEWS } from "./news";
+import { APP_VERSION } from "./version";
 
 const fold = (text: string): string =>
   text
@@ -169,7 +171,9 @@ export function callReply(
 export type MirrorKind =
   | "origin" | "inner" | "residence" | "cloud" | "actionLimit"
   | "ownWriting" | "chatMemory" | "learning" | "listening"
-  | "source" | "fallibility" | "correction" | "unknown";
+  | "source" | "fallibility" | "correction" | "unknown"
+  | "body" | "tastes" | "creator" | "affection" | "languages"
+  | "languageSwitch" | "history" | "latestChange";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -224,6 +228,19 @@ export function selfKind(text: string): SelfKind {
   if (/sientes algo|tienes sentimientos|tienes emociones|estas consciente|tienes conciencia|estas vivo|tienes vida interior|piensas por ti|do you feel|have feelings|have emotions|are you conscious|are you alive|inner life|think for yourself/.test(q)) return "inner";
 
   if (/con quien (estoy hablando|hablo)|quien me (esta )?(responde|respondiendo|contesta|contestando)|eres (una )?(inteligencia artificial|ia|programa|aplicacion|servicio|chatbot|bot|algoritmo)\b|de donde saliste|de donde vienes|eres de vela|parte de vela|otro servicio|who (exactly )?am i talking to|who is answering me|are you (just |only )?(an )?(ai|artificial intelligence|program|app|service|chatbot|bot|algorithm)\b|where did you come from|part of vela|another service/.test(q)) return "origin";
+
+  /* The six holes of cacería 95. Each pattern names the Advisor
+   * as its subject: another person's age, the journal's own
+   * changes and the app's current language setting stay with
+   * the engine. */
+  if (/que cambio en ti|que ha cambiado en ti|cambios en ti en la (ultima )?version|what changed in you|what has changed in you|latest version change.*(you|advisor)|que hay de nuevo en ti/.test(q)) return "latestChange";
+  if (/desde cuando existes|cuando naciste|cuando llegaste a vela|historia (del asesor|tuya)|how long have you existed|when were you born|when did you (arrive|join vela)|your history in vela/.test(q)) return "history";
+  if (/((seguir|continuar|hablar|cambiar|pasar).*(ingles|espanol|idioma|lengua).*(cambias|cambiarlo|desde aqui|tu mismo))|cambia (el idioma|la lengua|a ingles|a espanol)|switch (it|the language|to spanish|to english)|continue in (spanish|english).*(switch|change|from here)|change the language from here/.test(q)) return "languageSwitch";
+  if (/en que idiomas|que idiomas (hablas|puedes|me puedes)|hablas (otros )?idiomas|what languages can you|which languages do you|do you speak other languages|languages can you speak/.test(q)) return "languages";
+  if (/quien te (creo|hizo|programo|diseno)|quien (creo|hizo) (al asesor|vela)|empresa (esta )?detras de ti|que empresa te|who (created|made|built|programmed) you|who (created|made) (the advisor|vela)|company is behind you|what company (made|owns) you/.test(q)) return "creator";
+  if (/me extrañas|me extranas|me quieres|me amas|tienes apego|do you miss me|do you love me|are you attached to me|miss me when/.test(q)) return "affection";
+  if (/que te gusta|tienes gustos|tu (fecha|dia|momento) favorito|fecha favorita de mi diario|tienes una fecha favorita|what do you like|do you have (tastes|preferences|a favorite)|your favorite (date|day|moment)|favorite date from my journal/.test(q)) return "tastes";
+  if (/como te ves|que aspecto tienes|tienes (cara|cuerpo)|cuantos anos tienes|que edad tienes|eres hombre o mujer|cual es tu genero|tienes genero|what do you look like|do you have a (face|body)|how old are you|what is your age|are you a man or a woman|what is your gender|do you have a gender/.test(q)) return "body";
 
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
   return null;
@@ -302,6 +319,56 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
         "Solo sé lo que tu diario guarda y lo que Vela puede calcular desde ahí. Si un sentimiento, un día o una parte de tu vida no quedó anotada, no lo sé: no te observo fuera del diario ni convierto un silencio en una historia.",
         "I only know what your journal stores and what Vela can calculate from it. If a feeling, a day or part of your life was never written down, I do not know it: I do not observe you outside the journal or turn a silence into a story.",
       );
+    case "body":
+      return s(
+        "No tengo cara, cuerpo, edad ni género. Lo que ves de mí es mi tarjeta y las palabras con que Vela me presenta. El nombre que me des no me crea un género, y una versión no es una edad.",
+        "I have no face, body, age and no gender. What you see of me is my card and the words Vela presents me with. The name you give me does not give me a gender, and a version is not an age.",
+      );
+    case "tastes":
+      return s(
+        "No tengo gustos ni fechas favoritas. Puedo contar un patrón, señalar una fecha o devolverte un recuerdo porque una regla visible lo sostiene; eso no es preferirlo ni escogerlo con un gusto mío.",
+        "I have no tastes and no favorite dates. I can count a pattern, point to a date or bring back a memory because a visible rule supports it; that is not preferring it or choosing it from a taste of mine.",
+      );
+    case "creator":
+      return s(
+        "Soy parte de Vela. Su Acerca de no acredita hoy a una persona ni a una empresa creadora, así que no invento una firma. Detrás de mis respuestas no contesta ningún servicio externo: son los lectores y reglas de la propia app.",
+        "I am part of Vela. Its About does not credit a person or a creating company today, so I will not invent a signature. No outside service answers behind me: my answers come from the app's own readers and rules.",
+      );
+    case "affection":
+      return s(
+        "No te extraño, no te quiero como quiere una persona y no tengo apego. Lo que sí puedo darte es estar aquí cuando abres, leer tu diario con cuidado y responder sin juzgarte ni fingir una relación.",
+        "I do not miss you, I do not love you as a person loves and I have no attachment. What I can give you is being here when you open the app, reading your journal with care and answering without judging you or pretending at a relationship.",
+      );
+    case "languages":
+      return s(
+        "Vela vive en español e inglés. Yo oigo formas de las dos lenguas, pero contesto en la lengua elegida para la app. No tengo una tercera lengua que prometerte.",
+        "Vela lives in Spanish and English. I can hear forms from both languages, but I answer in the language chosen for the app. I have no third language to promise you.",
+      );
+    case "languageSwitch":
+      return s(
+        "Desde este chat no: yo no edito ajustes. La lengua de Vela se cambia en Ajustes, y al volver te respondo en la lengua que hayas elegido.",
+        "Not from this chat: I do not edit settings. Vela's language is changed in Settings, and when you come back I answer in the language you chose.",
+      );
+    case "history":
+      return s(
+        "Nací como la lectura y la tarjeta del Asesor en Vela 2.1.22; la app no guarda una fecha pública exacta de ese día. Pudiste empezar a preguntarme y recibiste mi saludo en 2.2.64, el 29 de noviembre de 2026. Mi nombre propio, el renombre confirmado y mi primera identidad llegaron en 2.2.67, ese mismo día. El espejo ancho, para responder dónde vivo, qué recuerdo, cómo me equivoco y qué no sé, llegó en 2.2.164, el 10 de diciembre de 2026.",
+        "I was born as the Advisor's reading and card in Vela 2.1.22; the app keeps no exact public date for that day. You could begin asking me, and you received my greeting, in 2.2.64 on November 29, 2026. My own name, confirmed renaming and first identity arrived in 2.2.67 that same day. The wide mirror, answering where I live, what I remember, how I can be wrong and what I do not know, arrived in 2.2.164 on December 10, 2026.",
+      );
+    case "latestChange": {
+      const current = NEWS[0];
+      const advisor = NEWS.find((n) => n.topic === "el-asesor");
+      if (!current) return null;
+      if (current.topic === "el-asesor") {
+        return s(
+          `La versión viva es ${APP_VERSION}. Su nota sobre mí dice: «${current.title.es}». ${current.points.es[0]}`,
+          `The live version is ${APP_VERSION}. Its note about me says: “${current.title.en}.” ${current.points.en[0]}`,
+        );
+      }
+      return s(
+        `La versión viva es ${APP_VERSION}, «${current.title.es}», y su nota no nombra un cambio propio del Asesor.${advisor ? ` La última nota que sí me cambió fue la ${advisor.version}: «${advisor.title.es}».` : ""}`,
+        `The live version is ${APP_VERSION}, “${current.title.en},” and its note names no change of the Advisor's own.${advisor ? ` The last note that did change me was ${advisor.version}: “${advisor.title.en}.”` : ""}`,
+      );
+    }
     default:
       return null;
   }
