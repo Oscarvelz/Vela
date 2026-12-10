@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.177",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "\"Who am I here?\" is heard too",
+      es: "«¿Quién soy aquí?» también se oye",
+    },
+    points: {
+      en: ["The short form no longer needs the whole journal named to reach your stored name."],
+      es: ["La forma corta ya no necesita nombrar el diario entero para llegar a tu nombre guardado."],
+    },
+  },
+  {
     version: "2.2.176",
     date: "2026-12-10",
     level: "minor",

@@ -1,5 +1,7 @@
 /* wave148 — cacería 105: la pregunta manda sobre la cortesía. */
 import { socialKind } from "../src/lib/vela/advisor-self";
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
 let breaks = 0; let total = 0;
 function check(name: string, ok: boolean, detail = "") { total++; if (!ok) { breaks++; console.log(`✗ ${name}${detail ? `: ${detail}` : ""}`); } }
 for (const q of [
@@ -15,4 +17,9 @@ check("corrección manda ES", socialKind("Gracias, pero no era eso.") === "repai
 check("corrección manda EN", socialKind("Thanks, but that was not it.") === "repair");
 check("cortesía sola", socialKind("Hola, ya llegué.") === "greeting");
 check("gracias solas", socialKind("Gracias, eso era lo que buscaba.") === "thanks");
+const J = structuredClone(P); J.profile.displayName = "Yo Inventado";
+for (const [q, lang] of [["Hello, ¿quién soy aquí?", "es"], ["Hola, who am I here?", "en"], ["¿Quién soy en Vela?", "es"]] as const) {
+  const a = askVelaLogic(q, { ...J, settings: { ...J.settings, language: lang } }, lang, TODAY);
+  check(`lector oye: ${q}`, a.status === "answer" && /Yo Inventado/.test(a.text), `${a.family} ${a.status} :: ${a.text.slice(0, 100)}`);
+}
 console.log(`wave148-caceria105-mezcladas: ${breaks}/${total}`);

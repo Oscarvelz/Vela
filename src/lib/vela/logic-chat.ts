@@ -209,7 +209,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
-    if (/quien soy en (este|mi) diario|como me llamas|como me llamo|que nombre tienes de mi|who am i in (this|my) journal|what do you call me|what name do you have for me|what is my name/.test(q)) {
+    if (/quien soy en (este|mi) diario|quien soy aqui|quien soy en vela|como me llamas|como me llamo|que nombre tienes de mi|who am i in (this|my) journal|who am i here|who am i in vela|what do you call me|what name do you have for me|what is my name/.test(q)) {
       if (!profileName) return fro("L13", s("Este diario no trae un nombre visible guardado, así que no tengo un nombre con que llamarte.", "This journal holds no stored display name, so I have no name to call you by."));
       return ans("L13", s(
         `Aquí eres ${profileName}, la persona dueña de este diario. Te llamo por el nombre visible que guardaste; ese papel no dice quién eres fuera de Vela.`,
