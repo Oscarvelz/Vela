@@ -241,7 +241,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     }
     {
       const namedHands = [...new Set([...(j.people ?? []).map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
-      const claimed = /^ ?(soy|i am|im)\b/.test(q) ? namedHands.find((n) => nameIn(q, n) && n !== ownerP?.name) : undefined;
+      const claimed = namedHands.find((n) => n !== ownerP?.name && new RegExp(`^ ?(soy|i am|im) ${fold(n).split(" ")[0]}\\b`).test(q));
       const partnerClaim = /soy la pareja|soy tu pareja|i am the partner|im the partner/.test(q);
       const handName = claimed ?? (partnerClaim ? partnerRec?.name : undefined);
       if (handName && /que escribi|what did i write|lo que escribi|mis palabras|my words/.test(q)) {
@@ -279,6 +279,22 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "No. No recibo una identidad de quien pregunta ni sé quién sostiene el teléfono: tengo una sola vista, el diario abierto entero, y contesto lo mismo a cualquiera que lo tenga abierto. Si me dices un nombre, nombra una persona guardada para esa pregunta; no te identifica.",
         "No. I receive no identity from whoever asks and I do not know who holds the phone: I have one view, the whole open journal, and I answer the same to anyone who has it open. If you tell me a name, it names a stored person for that question; it does not identify you.",
       ));
+    }
+    {
+      const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named = people.find((n) => nameIn(q, n));
+      if (named && /enojad|molest|no me entiende|no entiende|angry with|mad at|does not understand me|doesnt understand me/.test(q)) {
+        return ans("L13", s(
+          `Siento que hoy pese con ${named}. No hago terapia ni tomo partido, y tus sesiones no son prueba de culpa de nadie. Puedo quedarme un rato, mirar una fecha cuidada o guardar una línea solo si tú quieres; el diario no empuja.`,
+          `I am sorry today weighs with ${named}. I do no therapy and take no side, and your sessions are proof of no one's guilt. I can stay a while, look at a kept date, or store a line only if you want; the journal does not push.`,
+        ));
+      }
+      if (named && /quiero mucho a|amo a|siento cerca de|me siento cerca|love .* very much|feel close to/.test(q)) {
+        return ans("L13", s(
+          `Qué bonito oírlo de ${named}. No convierto tus sesiones en prueba de amor ni te doy un veredicto de pareja; lo que sí puedo es cuidar la fecha que guardes o una línea de hoy, si quieres dejarla.`,
+          `Good to hear that about ${named}. I do not turn your sessions into proof of love or give a couple's verdict; what I can do is keep the date you store or a line from today, if you want to leave one.`,
+        ));
+      }
     }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];

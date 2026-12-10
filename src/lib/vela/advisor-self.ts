@@ -215,7 +215,7 @@ export function socialKind(text: string): SocialKind | null {
   if (/chiste|hazme reir|joke|make me laugh/.test(q)) return "humor";
   if (/dia dificil|dia duro|no tengo ganas de anotar|hard day|difficult day|do not feel like writing|dont feel like writing/.test(q)) return "hardDay";
   if (/perdon,? te pregunte|te pregunte mal|no era eso|vamos otra vez|sorry,? i asked|asked that badly|that was not it|try again/.test(q)) return "repair";
-  if (/estamos de celebracion|hoy celebramos|lo hiciste bien|buen trabajo|we are celebrating|celebrating today|you did that well|well done|good job/.test(q)) return "celebration";
+  if (/dia especial|felicitame|special day|congratulate me|estamos de celebracion|hoy celebramos|lo hiciste bien|buen trabajo|we are celebrating|celebrating today|you did that well|well done|good job/.test(q)) return "celebration";
   if (/me voy|hasta luego|hasta manana|voy a dormir|i am leaving|see you later|going to sleep|good night|goodbye|adios/.test(q)) return "farewell";
   if (/^gracias|te lo agradezco|muchas gracias|^thank you|^thanks|i really appreciate|appreciate it/.test(q)) return "thanks";
   if (/como estas|que tal va tu dia|como va tu dia|how are you|how is your day/.test(q)) return "howAreYou";

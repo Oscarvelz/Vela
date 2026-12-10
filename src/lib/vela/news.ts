@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.186",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Anger is not an introduction",
+      es: "El enojo no es una presentación",
+    },
+    points: {
+      en: ["Being angry with someone no longer reads as claiming to be them, and affection and a special day answer with warmth and a basis."],
+      es: ["Estar enojado con alguien ya no se lee como decir que eres esa persona, y el cariño y un día especial contestan con calor y base."],
+    },
+  },
+  {
     version: "2.2.185",
     date: "2026-12-10",
     level: "minor",
