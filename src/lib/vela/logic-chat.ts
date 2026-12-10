@@ -575,7 +575,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       return trato("L13", s("Entonces yo no te traigo nada que pensar: sin cifras, sin patrones y sin preguntas. Solo esto: el diario guarda lo suyo sin ti esta noche, y mañana seguirá ahí.", "Then I will bring you nothing to think about: no numbers, no patterns and no questions. Only this: the journal keeps its own without you tonight, and tomorrow it will still be there."));
     }
     if (/cuida esto|take care of this|guardame esto|cuida el diario|watch over this/.test(q)) {
-      return trato("L13", s("Queda cerrado y cifrado, que es la forma honesta de cuidarlo: yo no vigilo ni estoy despierto cuando cierras, pero la bóveda no necesita que lo esté. Duerme tranquilo con eso; mañana se abre como lo dejaste.", "It stays closed and encrypted, which is the honest way to care for it: I do not watch or stay awake when you close, but the vault does not need me to. Sleep easy with that; tomorrow it opens as you left it."));
+      return trato("L13", s("Queda cerrado y cifrado, que es la forma honesta de cuidarlo: yo no vigilo ni sigo en vela cuando cierras, pero la bóveda no necesita que lo esté. Duerme en paz con eso; mañana se abre como lo dejaste.", "It stays closed and encrypted, which is the honest way to care for it: I do not watch or stay awake when you close, but the vault does not need me to. Sleep easy with that; tomorrow it opens as you left it."));
     }
     if (/algo de antes|something from before|leeme algo|read me something|lo que sea de antes/.test(q)) {
       const first = byDate[0];

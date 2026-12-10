@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.204",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "No gender directed at you",
+      es: "Sin género dirigido a ti",
+    },
+    points: {
+      en: ["A new answer had brought back what the social space had already cured. It is out again, whole."],
+      es: ["Una respuesta nueva había traído de vuelta lo que el espacio social ya curó. Fuera otra vez, entero."],
+    },
+  },
+  {
     version: "2.2.203",
     date: "2026-12-10",
     level: "minor",
