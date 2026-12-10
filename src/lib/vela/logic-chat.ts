@@ -517,6 +517,24 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Eso no lo puedo saber y no te lo consuelo inventado: Vela no guarda diarios de otra gente, así que no tengo con quién compararlos. Lo que sí sé es que aquí no hay una vara contra la cual ser los únicos estar mal.", "I cannot know that and I will not comfort you with an invention: Vela holds no one else's journals, so I have no one to compare you with. What I do know is there is no yardstick here against which being the only ones is wrong."));
       }
     }
+    if (/robaron el telefono|phone was stolen|telefono robado|stolen.*journal|perdi el diario/.test(q)) {
+      return trato("L13", s("No automáticamente. Con cuenta, entras en otro aparato con tu frase y la copia cifrada baja; sin cuenta, el respaldo sellado que guardaste fuera es el camino. Sin ninguna de las dos, el diario vivía solo ahí. Y el robado: con candado de app y del teléfono, quien lo tiene se topa con eso; sin candado y desbloqueado, no te prometo lo que no sé.", "Not automatically. With an account, you sign in on another device with your passphrase and the encrypted copy comes down; without one, the sealed backup you kept outside is the road. With neither, the journal lived only there. And the stolen one: with the app lock and the phone lock, whoever holds it meets those; without a lock and unlocked, I will not promise what I do not know."));
+    }
+    if (/rompio la pantalla|screen broke|pantalla rota|no puedo entrar.*pantalla|cannot get in.*screen/.test(q)) {
+      return trato("L13", s("El diario no vive en la pantalla. Con cuenta o con tu respaldo sellado entras desde otro aparato con la frase, hoy mismo. Si no hay ninguno de los dos, no borres ese teléfono: su bóveda y su clave aparcada pueden ser la última puerta cuando se repare.", "The journal does not live in the screen. With an account or your sealed backup you enter from another device with the passphrase, today. If there is neither, do not erase that phone: its vault and parked key may be the last door once it is repaired."));
+    }
+    if (/whatsapp|mandar esto por|send this over|enviar.*sin peligro|send.*safely/.test(q)) {
+      return trato("L13", s("El respaldo sellado viaja ilegible sin tu frase, por WhatsApp o por donde sea. La hoja en claro no: WhatsApp no la vuelve segura al llegar, queda en ese chat y en ese aparato, legible entera y sin vuelta. Si mandas algo, que sea el sellado.", "The sealed backup travels unreadable without your passphrase, over WhatsApp or anywhere. The clear sheet does not: WhatsApp does not make it safe on arrival, it stays in that chat and that device, readable whole and with no way back. If you send something, let it be the sealed one."));
+    }
+    if (/pareja quiere una copia|partner wants a copy|copia de todo|copy of everything/.test(q)) {
+      return trato("L13", s("Eso lo decides tú, y con los ojos abiertos: el respaldo sellado es el diario entero y se abre con tu frase; la hoja en claro son las sesiones enteras, con nombres, notas y las palabras de las dos manos, legible sin frase y sin vuelta. Si el libro ya es compartido, la otra mano ya ve lo mismo al abrirlo.", "That is yours to decide, with eyes open: the sealed backup is the whole journal and opens with your passphrase; the clear sheet is whole sessions, with names, notes and both hands' words, readable without a passphrase and with no way back. If the book is already shared, the other hand already sees the same on opening."));
+    }
+    if (/uso gafas|wear glasses|gafas y|me cuesta leer|hard to read/.test(q)) {
+      return trato("L13", s("Vela no tiene ajuste propio de letra, así que la puerta es el tamaño y el zoom de tu aparato, y un tema con más contraste ayuda. Y este chat puede ser tu pantalla principal: una respuesta por vez, sin buscar entre tarjetas.", "Vela has no text setting of its own, so the door is your device's size and zoom, and a higher-contrast theme helps. And this chat can be your main screen: one answer at a time, without hunting among cards."));
+    }
+    if (/una mano libre|one hand free|solo tengo una mano|only have one hand/.test(q)) {
+      return trato("L13", s("Entonces este chat y el dictado de tu teclado son tu camino corto: preguntas hablando y yo contesto una cosa por vez. Registrar también acepta dictado, y las formas dobladas las entiendo sin que corrijas cada palabra.", "Then this chat and your keyboard's dictation are your short road: you ask by speaking and I answer one thing at a time. Recording accepts dictation too, and I understand bent forms without you fixing every word."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

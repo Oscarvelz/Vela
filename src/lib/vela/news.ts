@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.198",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "copias",
+    title: {
+      en: "Stolen, broken, sent",
+      es: "Robado, roto, enviado",
+    },
+    points: {
+      en: ["A stolen phone, a broken screen, WhatsApp, a copy for your partner, glasses and one free hand."],
+      es: ["Teléfono robado, pantalla rota, WhatsApp, copia para la pareja, gafas y una mano libre."],
+    },
+  },
+  {
     version: "2.2.197",
     date: "2026-12-10",
     level: "minor",
