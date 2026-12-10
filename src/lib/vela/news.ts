@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.196",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "On your own, named",
+      es: "En solitario, nombrado",
+    },
+    points: {
+      en: ["A journal with no partner assumed, and the empty name no longer prints in any answer."],
+      es: ["Un diario sin pareja supuesta, y el nombre vacío ya no se imprime en ninguna respuesta."],
+    },
+  },
+  {
     version: "2.2.195",
     date: "2026-12-10",
     level: "minor",

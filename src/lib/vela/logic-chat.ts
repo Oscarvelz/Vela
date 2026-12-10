@@ -179,13 +179,24 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     `Base: el diario trae ${j.sessions.length} sesiones, ${j.encounters.length} encuentros y ${j.settings.cycles.length} seguidores contados.`,
     `Basis: the journal holds ${j.sessions.length} sessions, ${j.encounters.length} encounters and ${j.settings.cycles.length} counted trackers.`,
   );
-  const ans = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text: `${text} ${basis}` });
-  const fro = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "frontier", text: `${text} ${basis}` });
+  /* El nombre vacío no se imprime (cacería 121): una sesión en
+     solitario guarda nombre vacío, y toda superficie que imprime
+     nombre decía «fue con , en hotel». Se limpia en la salida,
+     en una sola fuente, no superficie por superficie. */
+  const sinVacio = (text: string) => text
+    .replace(/guardado con (?=[,. y])/g, "en solitario")
+    .replace(/stored with (?=[,. a])/g, "on your own")
+    .replace(/ con (?=,|\.| en | y | \()/g, " en solitario")
+    .replace(/ with (?=,|\.| at | and | \()/g, " on your own")
+    .replace(/: , /g, ": en solitario, ")
+    .replace(/  +/g, " ");
+  const ans = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text: `${sinVacio(text)} ${basis}` });
+  const fro = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "frontier", text: `${sinVacio(text)} ${basis}` });
   const out = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "out", text });
   /* El trato no lleva inventario (cacería 112): una respuesta
      de compañía, enojo, cariño o duelo con la base de sesiones
      debajo es la frontera fría otra vez. */
-  const trato = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text });
+  const trato = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text: sinVacio(text) });
 
   /* La persona, Bloque 2 (cacería 99): quien pregunta como
      material de primera clase, antes de las guardias que
@@ -471,6 +482,12 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     }
     if (/menos cosas en la pantalla|fewer things on the screen|modo simple|simple mode|menos ruido/.test(q)) {
       return trato("L13", s("No hay modo simple hoy. Lo que sí baja el ruido: discreto tapa las cifras, un tema oscuro y quieto cambia la luz, y este chat contesta una cosa por vez sin pantallas. Pregúntame aquí lo que ibas a buscar entre tarjetas.", "There is no simple mode today. What does lower the noise: discreet covers the figures, a dark quiet theme changes the light, and this chat answers one thing at a time without screens. Ask me here what you were going to hunt among cards."));
+    }
+    if (/sirve si no tengo pareja|work if i have no partner|sin pareja.*diario|diario.*sin pareja|no partner.*journal/.test(q)) {
+      return trato("L13", s("Sí. Este diario no supone pareja: guarda momentos en solitario, tu ciclo si lo sigues, tus fechas y tus palabras, y yo contesto de eso sin convertirlo en falta de nadie.", "Yes. This journal assumes no partner: it keeps moments on your own, your cycle if you track it, your dates and your words, and I answer from that without turning it into anyone's absence."));
+    }
+    if (/anoto lo que hago en solitario|donde anoto.*solitario|write what i do on my own|where do i.*on my own|registrar en solitario/.test(q)) {
+      return trato("L13", s("Al registrar, elige en solitario en vez de un nombre: la sesión se guarda sin persona, nunca con una pareja por defecto. Diales, notas y palabras funcionan igual.", "When recording, choose on your own instead of a name: the session is stored with no person, never with a default partner. Dials, notes and words work the same."));
     }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
