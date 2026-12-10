@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.197",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The same life, another mouth",
+      es: "La misma vida, otra boca",
+    },
+    points: {
+      en: ["We are done, I lost her, I am late, what if it is positive: the warmth holds when the words change."],
+      es: ["Se acabó, la perdí, tengo un atraso, y si sale positiva: el trato aguanta cuando cambian las palabras."],
+    },
+  },
+  {
     version: "2.2.196",
     date: "2026-12-10",
     level: "minor",

@@ -489,6 +489,34 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/anoto lo que hago en solitario|donde anoto.*solitario|write what i do on my own|where do i.*on my own|registrar en solitario/.test(q)) {
       return trato("L13", s("Al registrar, elige en solitario en vez de un nombre: la sesión se guarda sin persona, nunca con una pareja por defecto. Diales, notas y palabras funcionan igual.", "When recording, choose on your own instead of a name: the session is stored with no person, never with a default partner. Dials, notes and words work the same."));
     }
+    {
+      const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named = people.find((n) => nameIn(q, n));
+      if (/tengo un atraso|un atraso|estoy atrasada|i am late and|my period is late|no dejo de pensarlo|cannot stop thinking/.test(q)) {
+        return trato("L13", s("No te contradigo con fechas de otra persona ni con un promedio: si tú sientes el atraso, eso es lo que traes. Yo no sé qué significa tu cuerpo y no te doy probabilidad; la prueba es la que sabe. Tus fechas guardadas te las doy sin significado si las quieres.", "I will not contradict you with someone else's dates or an average: if you feel late, that is what you bring. I do not know what your body means and I will not give a probability; the test is what knows. Your stored dates I will give without meaning if you want them."));
+      }
+      if (/si la prueba sale positiva|prueba sale positiva|test comes out positive|if the test is positive|y si sale positiva/.test(q)) {
+        return trato("L13", s("Entonces sabrás algo que hoy solo imaginas, y no tendrás que decidirlo todo ese día. Yo no guardo un embarazo por una hipótesis, no te doy consejo médico y no te cuento pruebas viejas. Cuando sea real y quieras, se escribe en el diario y de ahí lo leo.", "Then you will know something today you only imagine, and you will not have to decide everything that day. I store no pregnancy from a hypothesis, give no medical advice and count no old tests at you. When it is real and you want, it is written in the journal and I read it from there."));
+      }
+      if (named && /perdi a|i lost|la perdi|lo perdi/.test(q)) {
+        return trato("L13", s(
+          `Siento que traigas eso. No adivino si ${named} murió o si lo de ustedes terminó, y no hace falta que me lo aclares para quedarme. Lo guardado sigue guardado sin empujártelo; cuando quieras, las historias se callan y archivar esconde sin destruir.`,
+          `I am sorry you carry that. I will not guess whether ${named} died or whether the two of you ended, and you do not need to clarify it for me to stay. What is stored stays stored without being pushed at you; whenever you want, stories can be quieted and archiving hides without destroying.`,
+        ));
+      }
+      if (named && /are done|we are done|se acabo lo de|lo nuestro se acabo|ya no somos/.test(q)) {
+        return trato("L13", s(
+          `Gracias por decírmelo. Esto no lo guarda el chat ni cambia el papel de ${named} solo. Sin cifras y sin partido; cuando quieras, archivar esconde sin destruir y las historias se callan. Hoy no hace falta tocar nada.`,
+          `Thank you for telling me. This chat does not store it and it does not change ${named}'s role by itself. No numbers and no side taken; whenever you want, archiving hides without destroying and stories can be quieted. Today nothing needs touching.`,
+        ));
+      }
+      if (/entre tu y yo|between you and me|queda entre nosotros|stays between us/.test(q)) {
+        return trato("L13", s("Entre tú y yo, sí, y con la verdad entera: este chat no se guarda, así que no queda escrito para la otra mano, pero tampoco queda guardado para ti. Mañana no lo sabré. Lo que escribas en el diario sí se ve entero al abrirlo.", "Between you and me, yes, and with the whole truth: this chat is not stored, so it stays unwritten for the other hand, but it is not kept for you either. Tomorrow I will not know it. What you write in the journal does show whole on opening."));
+      }
+      if (/los unicos asi|only ones like this|somos los unicos|nadie mas es asi|only couple/.test(q)) {
+        return trato("L13", s("Eso no lo puedo saber y no te lo consuelo inventado: Vela no guarda diarios de otra gente, así que no tengo con quién compararlos. Lo que sí sé es que aquí no hay una vara contra la cual ser los únicos estar mal.", "I cannot know that and I will not comfort you with an invention: Vela holds no one else's journals, so I have no one to compare you with. What I do know is there is no yardstick here against which being the only ones is wrong."));
+      }
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
