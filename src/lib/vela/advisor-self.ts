@@ -172,11 +172,14 @@ export function callReply(
  * feelings: a short repertoire per class, turned
  * deterministically by day and class. A journal question
  * wearing courtesy still belongs to the engine. */
-export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration";
+export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom";
 
 export function socialKind(text: string): SocialKind | null {
   const q = fold(text);
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
+  if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
+  if (/estoy aburrid|hablame de algo|no se ni que preguntarte|que te pregunto|i am bored|talk to me about something|do not even know what to ask|dont know what to ask/.test(q)) return "boredom";
   if (/chiste|hazme reir|joke|make me laugh/.test(q)) return "humor";
   if (/dia dificil|dia duro|no tengo ganas de anotar|hard day|difficult day|do not feel like writing|dont feel like writing/.test(q)) return "hardDay";
   if (/perdon,? te pregunte|te pregunte mal|no era eso|vamos otra vez|sorry,? i asked|asked that badly|that was not it|try again/.test(q)) return "repair";
@@ -227,6 +230,17 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
     ],
     celebration: [
       [todayLabel ? `Entonces se celebra con nombre: hoy el diario trae «${todayLabel}». Que el día les quede bonito.` : "Que sea un día bonito. El diario no trae una fecha de hoy que yo pueda nombrar, pero la celebración no necesita mi permiso.", todayLabel ? `Then it has a name: today the journal holds \"${todayLabel}\". May the day be a good one.` : "May it be a good day. The journal holds no date today that I can name, but a celebration needs no permission from me."],
+    ],
+    anger: [
+      ["Puede que haya fallado la lectura, y no hay pelea que ganar conmigo: no me ofendo ni te cierro el diario. Rehacemos la pregunta con una persona, una fecha o un lugar, y la leo entera.", "I may have misread it, and there is no fight to win with me: I take no offense and I do not close the journal on you. Let us rebuild the question with a person, a date or a place, and I will read it whole."],
+      ["Te creo la frustración. Mi fallo no se cura peleando, se cura con alcance: dime de quién, de cuándo o de dónde, y vuelvo a leer.", "I believe the frustration. A misread is not cured by a fight but by scope: tell me who, when or where, and I will read again."],
+    ],
+    flirt: [
+      ["Lo recibo con respeto, y te lo digo claro: no soy una persona y no ocupo ese lugar. Mi papel es cuidar este diario y leértelo con verdad.", "I receive that with respect, and I will be clear: I am not a person and I do not take that place. My role is to keep this journal and read it back truthfully."],
+    ],
+    boredom: [
+      ["Sin noticias ni clima inventados. Puedo traerte una historia que vuelve, una fecha próxima, un patrón de lo guardado, o quedarnos en silencio. Tú eliges la puerta.", "No invented news or weather. I can bring a story that returns, an upcoming date, a pattern in what is stored, or we can stay quiet. You choose the door."],
+      ["Pregúntame por una historia de esta semana, por lo que viene en fechas, o por dónde se concentra tu diario. Y si nada te llama, no hay tarea.", "Ask me for a story from this week, for the dates coming up, or for where your journal gathers. And if nothing calls, there is no homework."],
     ],
   };
   if (kind === "farewell") {

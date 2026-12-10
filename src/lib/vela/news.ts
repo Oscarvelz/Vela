@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.174",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Anger, affection and boredom, received",
+      es: "Enojo, cariño y aburrimiento, recibidos",
+    },
+    points: {
+      en: ["The Advisor takes no offense, keeps its role clear, and offers real doors of the journal when you do not know what to ask."],
+      es: ["El Asesor no se ofende, mantiene claro su papel y ofrece puertas reales del diario cuando no sabes qué preguntar."],
+    },
+  },
+  {
     version: "2.2.173",
     date: "2026-12-10",
     level: "minor",
