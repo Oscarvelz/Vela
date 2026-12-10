@@ -212,7 +212,7 @@ export function socialKind(text: string): SocialKind | null {
    * tienen lector en el motor y la puerta social cede. */
   if (/tres de la manana|three in the morning|de madrugada|cuida esto|take care of this|tengo miedo|i'?m scared|i am scared|esto es privado|is this private|no quiero pensar|do not want to think|algo de antes|something from before|gracias por estar|thank you for being here|mal dia|bad day/.test(q)) return null;
   if (/no puedo dormir|no logro dormir|sin poder dormir|cannot sleep|can not sleep|cant sleep|unable to sleep/.test(q)) return "sleepless";
-  if (/solo compania|compania un rato|sin numeros|no quiero numeros|keep me company|just company|no numbers today|company for a while/.test(q)) return "company";
+  if (/quedate un rato|quedate conmigo|stay with me a while|stay a while|solo compania|compania un rato|sin numeros|no quiero numeros|keep me company|just company|no numbers today|company for a while/.test(q)) return "company";
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
   if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
   if (/estoy aburrid|hablame de algo|no se ni que preguntarte|que te pregunto|i am bored|talk to me about something|do not even know what to ask|dont know what to ask/.test(q)) return "boredom";

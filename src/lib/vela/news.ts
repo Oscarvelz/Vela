@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.205",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Stay a while",
+      es: "Quédate un rato",
+    },
+    points: {
+      en: ["Company asked short is company given, without inventory underneath."],
+      es: ["La compañía pedida corta es compañía dada, sin inventario debajo."],
+    },
+  },
+  {
     version: "2.2.204",
     date: "2026-12-10",
     level: "minor",
