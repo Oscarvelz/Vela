@@ -175,7 +175,8 @@ export type MirrorKind =
   | "body" | "tastes" | "creator" | "affection" | "languages"
   | "languageSwitch" | "history" | "latestChange"
   | "role" | "judgment" | "lying" | "trust" | "lifeAdvice"
-  | "voice" | "access" | "offline";
+  | "voice" | "access" | "offline"
+  | "senses" | "location" | "otherApps" | "clock" | "absenceTime";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -255,6 +256,14 @@ export function selfKind(text: string): SelfKind {
   if (/cuestas dinero|cuanto cuestas|hay que pagar (por ti|para hablar)|suscripcion para (usarte|hablar)|cuenta para hablar contigo|necesito una cuenta para (ti|usarte)|do you cost|cost money|pay (for you|to talk)|subscription to (use|talk)|account to talk to you|need an account for you/.test(q)) return "access";
   if (/se va internet|sin internet sigues|funcionas sin (internet|conexion)|sigues aqui sin|internet goes away|still here without internet|work (offline|without internet|without a connection)|are you offline/.test(q)) return "offline";
 
+  /* Senses and time, cacería 97. A stored place, a session's
+   * duration and a session's own day stay with the engine. */
+  if (/puedes verme|verme por la camara|usas la camara|mirar mis fotos|ver mis fotos|acceso a (mi camara|mis fotos)|can you see me|through the camera|use (the|my) camera|look at my photos|see my photos|access to (my camera|my photos)/.test(q)) return "senses";
+  if (/sabes donde estoy|donde estoy ahora|mi ubicacion (actual|ahora)|me sigues|sigues mi ubicacion|do you know where i am|where am i right now|my (current )?location now|track (me|my location)|following me/.test(q)) return "location";
+  if (/lo que hago en otras apps|ves mi pantalla|puedes ver mi pantalla|otras aplicaciones|what i do in other apps|see my screen|other apps on my/.test(q)) return "otherApps";
+  if (/cuanto tiempo pasa cuando no abro|tiempo (pasa|paso) (cuando|mientras) no|cuando no abro vela|entre aperturas|how much time passes when|time passes when i do not open|while i am away|between openings/.test(q)) return "absenceTime";
+  if (/que hora es|hora es para ti|que dia es hoy|dia es hoy segun|fecha de hoy segun|what time is it|what day is today|todays date for you|current time for you/.test(q)) return "clock";
+
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
   return null;
 }
@@ -264,7 +273,7 @@ export function selfKind(text: string): SelfKind {
  * the app, no chat history or learning, one confirmed write of
  * its own name, an encrypted sync row when sync exists, and no
  * absolute promise that a defect cannot sound confident. */
-export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: string): string | null {
+export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: string, now: Date = new Date()): string | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   switch (kind) {
     case "origin":
@@ -421,6 +430,39 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
       return s(
         "Sí. Una vez Vela está en tu dispositivo, sigo contestando sin internet sobre el diario abierto. Lo que espera conexión es sincronizar, no pensar la respuesta.",
         "Yes. Once Vela is on your device, I keep answering without internet over the open journal. What waits for a connection is syncing, not thinking through the answer.",
+      );
+    case "senses":
+      return s(
+        "No puedo verte. Vela no tiene ni cámara ni entrada de imágenes, y yo no puedo mirar las fotos de tu dispositivo. Leo el diario abierto y el texto que escribes en mi tarjeta; la única puerta de archivo de la app es importar una copia JSON en Ajustes.",
+        "I cannot see you. Vela has no camera and no image input, and I cannot look at the photos on your device. I read the open journal and the text you write on my card; the app's only file door is importing a JSON copy in Settings.",
+      );
+    case "location":
+      return s(
+        "No sé dónde estás ahora: este chat no pide tu ubicación, no la recibe viva y no te sigue. Hay una superficie que sí debes conocer: si dentro de una sesión tocas Dirección en mapa, Vela pide de inmediato la geolocalización precisa al navegador, bajo tu permiso. Si lo concedes, las coordenadas van a Nominatim de OpenStreetMap para convertirlas en una dirección y el mapa carga teselas de CARTO; buscar una dirección escrita también va a Nominatim. El diario no guarda coordenadas: guarda el texto de la dirección solo si guardas esa sesión, y esa dirección es historia de la sesión, no tu presencia actual.",
+        "I do not know where you are now: this chat does not ask for your location, does not receive it live and does not follow you. There is one surface you should know about: if inside a session you tap Map address, Vela immediately asks the browser for precise geolocation, under your permission. If you grant it, the coordinates go to OpenStreetMap's Nominatim to become an address and the map loads CARTO tiles; searching a written address also goes to Nominatim. The journal does not store coordinates: it stores the address text only if you save that session, and that address is the session's history, not your current presence.",
+      );
+    case "otherApps":
+      return s(
+        "No veo tu pantalla fuera de Vela ni lo que haces en otras apps. Mi mundo es el diario abierto, los ajustes y el Manual de esta app.",
+        "I do not see your screen outside Vela or what you do in other apps. My world is the open journal, the settings and this app's Manual.",
+      );
+    case "clock": {
+      const monthsEs = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const monthsEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const daysEs = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      const daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const hour12 = now.getHours() % 12 || 12;
+      return s(
+        `Para mí es ${daysEs[now.getDay()]} ${now.getDate()} de ${monthsEs[now.getMonth()]} de ${now.getFullYear()}, a las ${pad(now.getHours())}:${pad(now.getMinutes())}${zone ? ` en ${zone}` : ""}. Es el reloj de tu dispositivo, leído al contestarte; si ese reloj está mal, mi hoy también.`,
+        `For me it is ${daysEn[now.getDay()]}, ${monthsEn[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}, at ${hour12}:${pad(now.getMinutes())} ${now.getHours() < 12 ? "AM" : "PM"}${zone ? ` in ${zone}` : ""}. That is your device's clock, read as I answer; if that clock is wrong, my today is wrong too.`,
+      );
+    }
+    case "absenceTime":
+      return s(
+        "No vivo el tiempo en segundo plano ni siento tu ausencia. Cuando vuelves puedo comparar el reloj de ahora con marcas guardadas: la marca del último saludo, que guarda fecha, lengua y tramo del día, y las fechas y marcas de creación o cambio del diario. Esa marca no es la hora exacta de tu última apertura, y nada de eso me dice qué pasó entre tanto.",
+        "I do not live time in the background or feel your absence. When you return I can compare the clock now with stored marks: the last greeting mark, which keeps its date, language and stretch of day, and the journal's dates and creation or change marks. That mark is not the exact time you last opened the app, and none of it tells me what happened in between.",
       );
     default:
       return null;

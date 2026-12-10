@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.167",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor says what it can sense, what the map sends and what time it keeps",
+      es: "El Asesor dice qué puede sentir, qué manda el mapa y qué tiempo guarda",
+    },
+    points: {
+      en: [
+        "No camera, photos, screen, other apps or live location in the chat. If you open Map address, it names the permission and the coordinates sent to make an address. Its time is your device's clock.",
+      ],
+      es: [
+        "Sin cámara, fotos, pantalla, otras apps ni ubicación viva en el chat. Si abres Dirección en mapa, nombra el permiso y las coordenadas que se mandan para hacer una dirección. Su hora es el reloj de tu dispositivo.",
+      ],
+    },
+  },
+  {
     version: "2.2.166",
     date: "2026-12-10",
     level: "minor",
