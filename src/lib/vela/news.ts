@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.191",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The test is what knows",
+      es: "La prueba es la que sabe",
+    },
+    points: {
+      en: ["Pain today, a delay that worries and fear before a test: no diagnosis, no probability, and no one else's body as the answer."],
+      es: ["Dolor de hoy, un retraso que preocupa y miedo antes de una prueba: sin diagnóstico, sin probabilidad y sin el cuerpo de otra persona como respuesta."],
+    },
+  },
+  {
     version: "2.2.190",
     date: "2026-12-10",
     level: "minor",

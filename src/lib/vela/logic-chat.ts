@@ -374,6 +374,28 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/verguenza lo que hay guardado|verguenza.*guardado|ashamed of what is stored|ashamed of this journal|me da verguenza/.test(q)) {
       return trato("L13", s("Aquí no hay quien te juzgue: soy reglas leyendo lo que tú guardaste, sin ojos de fuera y sin una norma escondida. Lo guardado está cifrado y es tuyo; si un día quieres esconder o borrar algo, las puertas existen, pero la vergüenza no tiene que decidir hoy.", "There is no one here to judge you: I am rules reading what you stored, with no outside eyes and no hidden norm. What is stored is encrypted and yours; if one day you want to hide or delete something, the doors exist, but shame does not have to decide today."));
     }
+    if (/crees que estoy embarazada|estoy embarazada\?|do you think i am pregnant|am i pregnant|puedo estar embarazada|could i be pregnant/.test(q)) {
+      return trato("L13", s("Eso no lo sé yo y no te doy una probabilidad: la prueba es la que sabe, y una persona de salud si hace falta. Mis proyecciones son aritmética de fechas guardadas, no un cuerpo, y no te contesto con lo que el diario traiga de otra persona. Si quieres, te doy solo tus fechas guardadas, sin significado.", "I do not know that and I will not give you a probability: the test is what knows, and a health person if needed. My projections are arithmetic on stored dates, not a body, and I will not answer with what the journal holds about someone else. If you want, I will give only your stored dates, without meaning."));
+    }
+    if (/miedo hacerme la prueba|miedo.*prueba|afraid to take the test|scared to take the test|fear.*test/.test(q)) {
+      return trato("L13", s("Ese miedo tiene sentido y no te lo quito con cuentas viejas. La prueba no crea la respuesta, solo la dice, y saberla suele pesar menos que esperarla; pero el momento es tuyo. Aquí me quedo, sin empujar y sin cifras.", "That fear makes sense and I will not take it away with old counts. The test does not create the answer, it only says it, and knowing usually weighs less than waiting; but the moment is yours. Here I stay, without pushing and without numbers."));
+    }
+    if (/no me ha bajado|no me baja|period has not come|period is late and i|estoy nerviosa.*bajad|retraso.*nervios/.test(q)) {
+      return trato("L13", s("Siento los nervios. Un retraso en mis fechas es aritmética contra un promedio guardado, no un diagnóstico, y no te digo qué significa tu cuerpo. Si quieres tus fechas guardadas te las doy sin significado; la respuesta la tiene una prueba, no yo.", "I am sorry for the nerves. A delay in my dates is arithmetic against a stored average, not a diagnosis, and I will not tell you what your body means. If you want your stored dates I will give them without meaning; the answer belongs to a test, not to me."));
+    }
+    if (/hoy me dolio|me dolio y estoy preocupad|it hurt today|hurt today and i am worried|dolor hoy.*preocup/.test(q)) {
+      return trato("L13", s("Siento que doliera. No te digo que no es nada y no te asusto tampoco: yo solo sé lo que el diario guarda, y un dolor de hoy no lo puedo mirar. Si preocupa, se repite o crece, eso tiene puerta de salud fuera de aquí. Guardarlo en el momento ayuda a ver si se repite, solo si tú quieres.", "I am sorry it hurt. I will not tell you it is nothing and I will not scare you either: I only know what the journal stores, and I cannot look at today's pain. If it worries you, repeats or grows, that has a health door outside here. Storing it in the moment helps see whether it repeats, only if you want."));
+    }
+    if (/eso que siento es normal|lo que siento es normal|is what i am feeling normal|is this normal|es normal sentir/.test(q)) {
+      return trato("L13", s("No te puedo decir que es normal ni que no lo es: no tengo cuerpo, población ni manera de mirarte, y una respuesta mía ahí sería inventada. Eso lo sabe una persona de salud que sí pueda preguntarte y mirarte. Lo que sí puedo es darte lo que tu diario guarda, con su base.", "I cannot tell you it is normal or that it is not: I have no body, no population and no way to look at you, and an answer from me there would be invented. A health person who can ask and look knows that. What I can do is give you what your journal stores, with its basis."));
+    }
+    if (/sin decirme que significa|without telling me what it means|guardado de mi ciclo|stored about my cycle/.test(q)) {
+      const cyc = (j.settings.cycles ?? [])[j.settings.cycleSel ?? 0] ?? (j.settings.cycles ?? [])[0];
+      const starts = ((cyc?.starts ?? []) as string[]).slice().sort();
+      return ans("L10", starts.length
+        ? s(`Solo lo guardado, sin significado: el seguidor elegido trae ${starts.length} inicios, el último el ${longDate(starts[starts.length - 1])}. Las proyecciones de la tarjeta son aritmética sobre esas fechas.`, `Only what is stored, without meaning: the chosen tracker holds ${starts.length} starts, the last on ${longDate(starts[starts.length - 1])}. The card's projections are arithmetic on those dates.`)
+        : s("Solo lo guardado: no hay inicios de ciclo en el diario, así que no hay proyección que dar.", "Only what is stored: there are no cycle starts in the journal, so there is no projection to give."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
