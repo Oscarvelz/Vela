@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.170",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "One view of the open book, your appearance, and an honest return",
+      es: "Una sola vista del libro abierto, tu apariencia y un regreso honesto",
+    },
+    points: {
+      en: [
+        "The Advisor does not know who holds the phone and PINs create no private reading view. It reads how your Vela is set up without turning a theme into a trait, and serves what waits without inventing your absence.",
+      ],
+      es: [
+        "El Asesor no sabe quién tiene el teléfono y los PIN no crean una vista privada de lectura. Lee cómo tienes puesta tu Vela sin convertir un tema en rasgo, y sirve lo que espera sin inventar tu ausencia.",
+      ],
+    },
+  },
+  {
     version: "2.2.169",
     date: "2026-12-10",
     level: "major",

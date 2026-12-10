@@ -336,6 +336,50 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         `The record concentrates this way: ${who ? `${who[1]} of ${sessions.length} sessions name ${who[0]}` : "no person concentrates the sessions"}${place ? ` and ${place[1]} sit at ${placeName}` : ""}. That is a calculated concentration of the journal, without turning it into a trait of yours or a cause.`,
       ));
     }
+    /* Los huecos de la persona (cacería 100). */
+    if (/llamame de otra manera|cambia mi nombre|cambia como hablas de mi|hablame como (hombre|mujer)|speak about me as|call me by another name|change my name|change how you speak about me/.test(q)) {
+      return ans("L13", s(
+        "Yo no cambio tu nombre visible ni cómo Vela habla de ti desde el chat, y no finjo haberlo hecho. Los dos se cambian en Ajustes, en tu perfil. La única escritura de esta tarjeta es mi propio nombre, cuando lo confirmas.",
+        "I do not change your display name or how Vela speaks about you from the chat, and I do not pretend I did. Both change in Settings, in your profile. This card's only writing is my own name, when you confirm it.",
+      ));
+    }
+    if (/que le dices a .+ cuando pregunta por mi|ve lo mismo que yo cuando te pregunta|vista privada|what do you tell .+ when (she|he|they) asks? about me|see the same thing i do when|private view/.test(q)) {
+      return ans("L13", s(
+        "Tengo una sola vista: el diario abierto entero. No sé quién tiene el teléfono ni recibo una identidad de quien pregunta, así que contesto lo mismo a cualquiera que lo tenga abierto. Los PIN firman escritura y gobierno y la segunda voz se escribe a ciegas, pero ninguno crea una vista privada de lectura aquí. Tus escritos siguen tuyos y los de la otra mano suyos; atribuidos no es escondidos dentro del libro abierto.",
+        "I have one view: the whole open journal. I do not know who holds the phone or receive an asker's identity, so I answer the same to anyone who has it open. PINs sign writing and government and the second voice is written blind, but neither creates a private reading view here. Your writings remain yours and the other hand's remain theirs; attributed is not hidden inside the open book.",
+      ));
+    }
+    if (/como tengo puesta mi vela|como esta puesta mi vela|mis ajustes de apariencia|how do i have my vela set up|my appearance settings|how is my vela set up/.test(q)) {
+      const st = j.settings;
+      const theme = st.theme.charAt(0).toUpperCase() + st.theme.slice(1);
+      const style = st.ratingStyle === "star" ? s("estrellas", "stars") : st.ratingStyle === "heart" ? s("corazones", "hearts") : s("llamas", "flames");
+      return ans("L18", s(
+        `Tu Vela está puesta con tema ${theme}, modo ${st.mode === "day" ? "día" : "noche"}, semana desde ${st.weekStart === "sunday" ? "domingo" : "lunes"}, discreto ${st.discreet ? "puesto" : "apagado"}, bloqueo automático ${st.autoLockMins ? `a los ${st.autoLockMins} minutos` : "apagado"} y valoración con ${style}. Eso viaja en el diario; una copia local de tema, modo, lengua y discreto pinta el dispositivo antes de abrir.`,
+        `Your Vela is set with the ${theme} theme, ${st.mode} mode, week from ${st.weekStart === "sunday" ? "Sunday" : "Monday"}, discreet ${st.discreet ? "on" : "off"}, automatic lock ${st.autoLockMins ? `after ${st.autoLockMins} minutes` : "off"} and ratings with ${style}. That travels in the journal; a local copy of theme, mode, language and discreet paints the device before it opens.`,
+      ));
+    }
+    if (/que dice de mi el tema|tema que elegi dice|what does the theme i chose say about me|theme say about me/.test(q)) {
+      const theme = j.settings.theme.charAt(0).toUpperCase() + j.settings.theme.slice(1);
+      return ans("L18", s(
+        `Dice que elegiste ${theme}, nada más. Un tema no prueba tu personalidad, tu estado de ánimo ni tu identidad, y no lo convierto en un rasgo.`,
+        `It says you chose ${theme}, nothing more. A theme does not prove your personality, your mood or your identity, and I do not turn it into a trait.`,
+      ));
+    }
+    if (/cuanto tiempo estuve fuera|cuanto estuve fuera|how long was i away|how long have i been away/.test(q)) {
+      const last = byDate[byDate.length - 1];
+      return ans("L13", s(
+        `No lo sé con exactitud: al saludar hoy la marca nueva pisa la anterior y no queda una hora exacta de tu última apertura.${last ? ` Lo último guardado que puedo comparar es tu sesión del ${longDate(last.date)}, frente a hoy, ${longDate(today)}.` : ""} No sé qué pasó fuera.`,
+        `I do not know exactly: today's greeting mark overwrites the previous one and no exact time remains of your last opening.${last ? ` The latest stored thing I can compare is your session from ${longDate(last.date)}, against today, ${longDate(today)}.` : ""} I do not know what happened outside.`,
+      ));
+    }
+    if (/volvi despues de meses|que tengo pendiente aqui|i came back after months|what is waiting for me here|what do i have pending here/.test(q)) {
+      const pending = (j.proposals ?? []).filter((p) => p.state === "pending");
+      const ups = upcomingDates(j.settings, today).slice(0, 3);
+      return ans("L13", s(
+        `No puedo verificar cuánto estuviste fuera, pero esto es lo que el diario tiene: ${pending.length} propuesta${pending.length === 1 ? "" : "s"} en espera${pending.length ? ` (${pending.map((p) => p.targetLabel).join("; ")})` : ""}${ups.length ? `, y tus fechas próximas son ${ups.map((u) => `${u.label} el ${longDate(u.date)}`).join("; ")}` : ", y ninguna fecha próxima guardada"}. Nada de eso dice qué pasó mientras no estabas.`,
+        `I cannot verify how long you were away, but this is what the journal holds: ${pending.length} proposal${pending.length === 1 ? "" : "s"} waiting${pending.length ? ` (${pending.map((p) => p.targetLabel).join("; ")})` : ""}${ups.length ? `, and your upcoming dates are ${ups.map((u) => `${u.label} on ${longDate(u.date)}`).join("; ")}` : ", and no stored upcoming date"}. None of it says what happened while you were gone.`,
+      ));
+    }
   }
 
   /* Un conteo con una exclusión pedida en modo contrafactual
