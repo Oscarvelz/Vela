@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.166",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor names its role, its limits and the trust you can check",
+      es: "El Asesor nombra su papel, sus límites y la confianza que puedes comprobar",
+    },
+    points: {
+      en: [
+        "It is not a therapist or a human friend, it does not judge or decide your life from a pattern, and it can explain lying, trust, voice, cost, accounts and answering without internet.",
+      ],
+      es: [
+        "No es terapeuta ni amigo humano, no juzga ni decide tu vida desde un patrón, y puede explicar la mentira, la confianza, la voz, el costo, la cuenta y cómo contesta sin internet.",
+      ],
+    },
+  },
+  {
     version: "2.2.165",
     date: "2026-12-10",
     level: "minor",

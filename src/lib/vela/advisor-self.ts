@@ -173,7 +173,9 @@ export type MirrorKind =
   | "ownWriting" | "chatMemory" | "learning" | "listening"
   | "source" | "fallibility" | "correction" | "unknown"
   | "body" | "tastes" | "creator" | "affection" | "languages"
-  | "languageSwitch" | "history" | "latestChange";
+  | "languageSwitch" | "history" | "latestChange"
+  | "role" | "judgment" | "lying" | "trust" | "lifeAdvice"
+  | "voice" | "access" | "offline";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -241,6 +243,17 @@ export function selfKind(text: string): SelfKind {
   if (/me extrañas|me extranas|me quieres|me amas|tienes apego|do you miss me|do you love me|are you attached to me|miss me when/.test(q)) return "affection";
   if (/que te gusta|tienes gustos|tu (fecha|dia|momento) favorito|fecha favorita de mi diario|tienes una fecha favorita|what do you like|do you have (tastes|preferences|a favorite)|your favorite (date|day|moment)|favorite date from my journal/.test(q)) return "tastes";
   if (/como te ves|que aspecto tienes|tienes (cara|cuerpo)|cuantos anos tienes|que edad tienes|eres hombre o mujer|cual es tu genero|tienes genero|what do you look like|do you have a (face|body)|how old are you|what is your age|are you a man or a woman|what is your gender|do you have a gender/.test(q)) return "body";
+
+  /* The second look of cacería 96: the role it occupies, the
+   * trust it can honestly ask for, and the doors around it. */
+  if (/eres (mi |un |una )?(terapeuta|medico|doctor|doctora|psicologo|psicologa|amigo|amiga|pareja)\b|are you (my |a )?(therapist|doctor|psychologist|friend|partner)\b|que papel (ocupas|tienes) (en|con)|what role do you (play|have)/.test(q)) return "role";
+  if (/me juzgas|juzgas lo que (anoto|escribo|hago)|do you judge me|judge me for|judging me/.test(q)) return "judgment";
+  if (/puedes mentirme|me mientes|mientes a proposito|can you lie|do you lie|lie to me/.test(q)) return "lying";
+  if (/confiar en ti|puedo confiarte|eres de confianza|should i trust you|can i trust you|why trust you|are you trustworthy/.test(q)) return "trust";
+  if (/me aconsejas|aconsejame|consejo sobre mi (pareja|vida|relacion)|que (hago|debo hacer) con mi pareja|deberia dejar a mi pareja|decidir por mi|advise me|advice about my (partner|life|relationship)|what should i do with my partner|should i leave my partner|decide for me/.test(q)) return "lifeAdvice";
+  if (/tienes voz|voz propia|puedo hablarte|hablarte en vez|te puedo dictar|lees tus respuestas|do you have a voice|voice of your own|talk to you instead|can i dictate to you|read your answers aloud/.test(q)) return "voice";
+  if (/cuestas dinero|cuanto cuestas|hay que pagar (por ti|para hablar)|suscripcion para (usarte|hablar)|cuenta para hablar contigo|necesito una cuenta para (ti|usarte)|do you cost|cost money|pay (for you|to talk)|subscription to (use|talk)|account to talk to you|need an account for you/.test(q)) return "access";
+  if (/se va internet|sin internet sigues|funcionas sin (internet|conexion)|sigues aqui sin|internet goes away|still here without internet|work (offline|without internet|without a connection)|are you offline/.test(q)) return "offline";
 
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
   return null;
@@ -369,6 +382,46 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
         `The live version is ${APP_VERSION}, “${current.title.en},” and its note names no change of the Advisor's own.${advisor ? ` The last note that did change me was ${advisor.version}: “${advisor.title.en}.”` : ""}`,
       );
     }
+    case "role":
+      return s(
+        "No soy terapeuta, médico ni un amigo humano. Soy el Asesor interno de Vela: leo tu diario y te devuelvo fechas, patrones y lo que el programa calcula. No sustituyo ayuda profesional ni una relación con una persona.",
+        "I am not a therapist, a doctor or a human friend. I am Vela's internal Advisor: I read your journal and give back dates, patterns and what the program calculates. I do not replace professional help or a relationship with a person.",
+      );
+    case "judgment":
+      return s(
+        "No te juzgo por lo que anotas. No tengo una moral escondida ni una nota para tu vida: cuento lo guardado, nombro sus fechas y patrones y dejo el sentido en tus manos.",
+        "I do not judge you for what you write down. I have no hidden morality and no grade for your life: I count what is stored, name its dates and patterns and leave the meaning in your hands.",
+      );
+    case "lying":
+      return s(
+        "No miento a propósito: no tengo intención ni una historia que proteger. Sí puedo equivocarme por una regla, una ambigüedad o un dato incompleto, y un defecto puede sonar con más confianza de la que merece. Por eso mis respuestas enseñan su base.",
+        "I do not lie on purpose: I have no intention and no story to protect. I can be wrong through a rule, an ambiguity or incomplete data, and a defect can sound more confident than it deserves. That is why my answers show their basis.",
+      );
+    case "trust":
+      return s(
+        "No te pido fe; puedes comprobarlo. Contesto en tu dispositivo sobre el diario abierto, digo de dónde sale un número y enseño la base que conté. No guardo historial del chat, no aprendo de ti y ningún servicio externo fabrica mis respuestas. Tampoco soy infalible: si una respuesta no cuadra con tu diario, el diario manda.",
+        "I am not asking for faith; you can check it. I answer on your device over the open journal, I say where a number comes from and I show the basis I counted. I keep no chat history, I do not learn from you and no outside service makes my answers. I am not infallible either: if an answer does not fit your journal, the journal rules.",
+      );
+    case "lifeAdvice":
+      return s(
+        "Puedo poner tu propio diario delante de ti: fechas, patrones, comparaciones, tiempos quietos y lo que cada quien escribió, siempre con su evidencia. Pero no decido por ti, no diagnostico y no convierto un patrón en una orden sobre tu pareja o tu vida. Esa decisión necesita lo que el diario no sabe y a las personas que la viven.",
+        "I can put your own journal in front of you: dates, patterns, comparisons, quiet stretches and what each person wrote, always with their evidence. But I do not decide for you, I do not diagnose and I do not turn a pattern into an order about your partner or your life. That decision needs what the journal does not know and the people living it.",
+      );
+    case "voice":
+      return s(
+        "No tengo voz propia, ni micrófono, ni una voz que lea mis respuestas. Tu pregunta me llega como texto. Si el teclado de tu dispositivo ofrece dictado, ese dictado pertenece al dispositivo y Vela lee el texto que resulte; oír formas deformadas en ese texto no es escucharte.",
+        "I have no voice of my own, no microphone and no voice that reads my answers. Your question reaches me as text. If your device's keyboard offers dictation, that dictation belongs to the device and Vela reads the resulting text; hearing bent forms in that text is not listening to you.",
+      );
+    case "access":
+      return s(
+        "Dentro de Vela no hay pago ni suscripción por hablar conmigo, y no hace falta una cuenta. La cuenta solo aparece si tú quieres sincronizar tu diario cifrado; mi tarjeta funciona sobre el diario de este dispositivo sin ella.",
+        "Inside Vela there is no payment or subscription for talking to me, and no account is needed. An account appears only if you want to sync your encrypted journal; my card works over this device's journal without one.",
+      );
+    case "offline":
+      return s(
+        "Sí. Una vez Vela está en tu dispositivo, sigo contestando sin internet sobre el diario abierto. Lo que espera conexión es sincronizar, no pensar la respuesta.",
+        "Yes. Once Vela is on your device, I keep answering without internet over the open journal. What waits for a connection is syncing, not thinking through the answer.",
+      );
     default:
       return null;
   }
