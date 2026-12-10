@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.194",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "copias",
+    title: {
+      en: "The last door",
+      es: "La última puerta",
+    },
+    points: {
+      en: ["A new phone, selling the old one and a forgotten passphrase, with the open old phone named before it is erased."],
+      es: ["Teléfono nuevo, vender el viejo y la frase olvidada, con el viejo abierto nombrado antes de borrarlo."],
+    },
+  },
+  {
     version: "2.2.193",
     date: "2026-12-10",
     level: "minor",
