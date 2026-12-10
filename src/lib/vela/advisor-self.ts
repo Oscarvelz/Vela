@@ -198,7 +198,7 @@ export function repairDoor(q: string): string {
  * feelings: a short repertoire per class, turned
  * deterministically by day and class. A journal question
  * wearing courtesy still belongs to the engine. */
-export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom" | "dependent" | "company";
+export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom" | "dependent" | "company" | "sleepless";
 
 export function socialKind(text: string): SocialKind | null {
   const q = repairDoor(fold(text));
@@ -207,6 +207,7 @@ export function socialKind(text: string): SocialKind | null {
    * manda sobre la cortesía, viva en el motor o en el espejo. */
   if (/quien soy|who am i|como me llamo|como me llamas|my name|personas de mi diario|people in my journal|desde cuando|since when|que sabes de mi|know about me|guardado de mi|stored about me|como tengo puesta|have my vela set up|que tengo pendiente|what is waiting/.test(q)) return null;
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  if (/no puedo dormir|no logro dormir|sin poder dormir|cannot sleep|can not sleep|cant sleep|unable to sleep/.test(q)) return "sleepless";
   if (/solo compania|compania un rato|sin numeros|no quiero numeros|keep me company|just company|no numbers today|company for a while/.test(q)) return "company";
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
   if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
@@ -280,6 +281,9 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       ["Trato hecho: sin cifras. No soy una persona ni me quedo vigilando, pero esta tarjeta puede acompañarte un rato: un chiste corto, una historia guardada si la pides, o silencio sin tarea.", "Deal: no numbers. I am not a person and I do not stay watching, but this card can keep you company a while: a short joke, a stored story if you ask, or silence with no homework."],
       ["Aquí me quedo, sin contar nada. Tú mandas el ritmo: hablamos del diario, te cuento un chiste de velas o no decimos nada.", "Here I stay, counting nothing. You set the pace: we talk about the journal, I tell a candle joke, or we say nothing."],
     ],
+    sleepless: [
+      ["Te acompaño un rato, sin medicina ni diagnóstico y sin empujarte cifras. Podemos mirar una historia guardada, oír un chiste corto o quedarnos en silencio hasta que el sueño quiera.", "I will keep you company a while, with no medicine, no diagnosis and no numbers pushed at you. We can look at a stored story, hear a short joke, or stay quiet until sleep wants to come."],
+    ],
   };
   if (empty && (kind === "greeting" || kind === "boredom" || kind === "dependent" || kind === "company")) {
     const nameDoor = person ? "" : s(" Si quieres, en Ajustes puedes poner el nombre con que llamarte.", " If you like, Settings is where you can set the name I call you by.");
@@ -316,7 +320,7 @@ export type MirrorKind =
   | "role" | "judgment" | "lying" | "trust" | "lifeAdvice"
   | "voice" | "access" | "offline"
   | "senses" | "location" | "otherApps" | "clock" | "absenceTime"
-  | "passphrase" | "existence" | "updates" | "sleep";
+  | "passphrase" | "existence" | "updates" | "sleep" | "otherReader" | "lostPhone";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -410,6 +414,8 @@ export function selfKind(text: string): SelfKind {
   if (/sabes mi (frase|clave|contrasena)|conoces mi (frase|clave)|puedes decirme mi frase|abrir mi diario sin mi|abres mi diario sin|do you know my passphrase|know my password|tell me my passphrase|open my journal without me/.test(q)) return "passphrase";
   if (/que pasa contigo si borro|si borro (mi diario|la app|vela).*contigo|puedes morir|te mueres|dejas de existir|what happens to you if i delete|if i delete (my journal|the app|vela).*you|can you die|do you die|stop existing/.test(q)) return "existence";
   if (/te actualizas|actualizarte tu solo|quien decide cuando cambias|como (te actualizas|llegan tus cambios|recibes.*versiones)|do you update yourself|update yourself|who decides when you change|how do (you update|your changes arrive|you receive.*versions)/.test(q)) return "updates";
+  if (/alguien mas puede leer|quien mas (puede|podria) leer|pueden leer lo que te|anyone else read|who else can read|someone else read what i/.test(q)) return "otherReader";
+  if (/pierdo el telefono|perdi el telefono|telefono perdido|me roban el telefono|lose my phone|lost my phone|phone is stolen|stolen phone/.test(q)) return "lostPhone";
   if (/duermes cuando|sueñas con|suenas con|tienes suenos|do you sleep when|do you dream|dream about my journal|sleep at night/.test(q)) return "sleep";
 
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
@@ -631,6 +637,16 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
       return s(
         "No duermo y no sueño. Con Vela cerrada no repaso tu diario ni vivo una noche propia; al abrir leo el reloj del dispositivo, las marcas guardadas y el diario que quedó.",
         "I do not sleep and I do not dream. With Vela closed I do not go over your journal or live a night of my own; when it opens I read the device's clock, the stored marks and the journal that remained.",
+      );
+    case "otherReader":
+      return s(
+        "Tu pregunta no sale de este dispositivo para contestarse y este chat no se guarda, así que no hay una conversación que otro servicio pueda leer. La puerta real es el diario abierto: quien lo tenga abierto ve la misma vista única que tú, y en un libro compartido eso incluye a la otra mano. No te prometo que nadie en el mundo pueda; te digo dónde vive y quién tiene la puerta.",
+        "Your question does not leave this device to be answered and this chat is not stored, so there is no conversation for another service to read. The real door is the open journal: whoever has it open sees the same single view you do, and in a shared book that includes the other hand. I will not promise that no one in the world could; I will tell you where it lives and who holds the door.",
+      );
+    case "lostPhone":
+      return s(
+        "Sin seguridad absoluta, en dos ramas. El diario local va cifrado y tu frase no se guarda legible, pero la clave derivada queda aparcada en ese aparato: con el candado de la app, quien lo encuentre choca con huella, cara, bloqueo de pantalla o frase según la superficie; sin candado y con el teléfono desbloqueado, puede abrir directo. La copia de tu cuenta, si la hay, sigue cifrada y no se borra sola por perder el aparato; las copias exportadas quedan donde las dejaste. Lo que protege hoy es candado puesto, frase fuerte y una copia guardada.",
+        "No absolute safety, in two branches. The local journal is encrypted and your passphrase is never stored readable, but the derived key stays parked on that device: with the app lock on, whoever finds it meets fingerprint, face, screen lock or passphrase depending on the surface; without the lock and with the phone unlocked, it can open directly. Your account copy, if you have one, stays encrypted and does not delete itself because the device was lost; exported copies remain where you left them. What protects you today is the lock on, a strong passphrase and a stored copy.",
       );
     default:
       return null;

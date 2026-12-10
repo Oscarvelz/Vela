@@ -209,6 +209,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
+    if (/desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this/.test(q)) {
+      const created = j.profile?.createdAt ? String(j.profile.createdAt).slice(0, 10) : undefined;
+      return ans("L13", s(
+        `${created ? `Este diario se creó el ${longDate(created)}` : "El diario no guarda su fecha de creación"}${byDate.length ? ` y su primera sesión es del ${longDate(byDate[0].date)}` : " y todavía no guarda sesiones"}. Ese es nuestro tiempo guardado; un aniversario con otra persona no es la historia conmigo.`,
+        `${created ? `This journal was created on ${longDate(created)}` : "The journal stores no creation date"}${byDate.length ? ` and its first session is from ${longDate(byDate[0].date)}` : " and it holds no sessions yet"}. That is our stored time; an anniversary with another person is not your history with me.`,
+      ));
+    }
+    if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
+      const holes: string[] = [];
+      if (!profileName) holes.push(s("tu nombre visible", "your display name"));
+      if (!j.profile?.speakAs) holes.push(s("cómo hablar de ti", "how to speak about you"));
+      if (!anniversariesP.length) holes.push(s("fechas de tu vida", "dates from your life"));
+      if (!sessions.length) holes.push(s("el primer momento", "the first moment"));
+      return ans("L13", holes.length ? s(
+        `Huecos reales, sin tarea ni culpa: falta ${holes.join(", ")}. Todo eso se pone en Ajustes o registrando, cuando quieras; el diario funciona igual sin ello.`,
+        `Real gaps, with no homework and no blame: missing are ${holes.join(", ")}. All of it is set in Settings or by recording, whenever you like; the journal works the same without it.`,
+      ) : s(
+        "De lo básico no te falta nada: nombre, trato, fechas y diario con historia. Lo que nunca guardo es edad, vivienda ni rasgos, y eso no es un hueco que tengas que llenar.",
+        "Nothing basic is missing: name, address, dates and a journal with history. What I never store is age, home or traits, and that is not a gap you have to fill.",
+      ));
+    }
+    if (/algo bonito de lo guardado|cuentame algo bonito|algo bueno de lo guardado|something good from what is stored|something lovely from what is stored|tell me something good/.test(q)) {
+      const ups = upcomingDates(j.settings, today).slice(0, 1);
+      const ann = anniversariesP[0];
+      if (ups.length) return ans("L13", s(
+        `Esto, con base: se acerca ${ups[0].label}, el ${longDate(ups[0].date)}. Está guardado porque alguien quiso no perderlo, y esa es la parte bonita que puedo afirmar.`,
+        `This, with a basis: ${ups[0].label} is coming, on ${longDate(ups[0].date)}. It is stored because someone wanted not to lose it, and that is the good part I can state.`,
+      ));
+      if (ann) return ans("L13", s(
+        `El diario guarda ${ann.label} cada ${monthDay(ann.monthDay)}${ann.year ? ` desde ${ann.year}` : ""}. Una fecha cuidada año tras año, sin emoción inventada por mí.`,
+        `The journal keeps ${ann.label} every ${monthDay(ann.monthDay)}${ann.year ? ` since ${ann.year}` : ""}. A date kept year after year, with no emotion invented by me.`,
+      ));
+      return ans("L13", s(
+        "Todavía no hay una fecha cuidada ni una historia que vuelva para contarte sin inventar. Puedo darte un chiste corto o abrir el Manual; una sesión como trofeo no te la sirvo.",
+        "There is no kept date or returning story yet to tell you without inventing. I can offer a short joke or the Manual; a session as a trophy is not something I serve.",
+      ));
+    }
     if (/con quien comparto|quien comparte (este|mi) diario|diario compartido con quien|who do i share|who shares (this|my) journal|shared with whom/.test(q)) {
       const sharedFrom = j.settings.coupleMode?.sharedFrom;
       if (!partnerRec || !sharedFrom) return ans("L13", s("Este diario no guarda un libro compartido activo: no hay una segunda mano con fecha de comienzo. Que una persona aparezca en sesiones no significa que comparta el diario.", "This journal stores no active shared book: there is no second hand with a start date. A person appearing in sessions does not mean they share the journal."));

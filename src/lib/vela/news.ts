@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.181",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Fear, night and something good",
+      es: "Miedo, noche y algo bonito",
+    },
+    points: {
+      en: ["Who else could read this, a lost phone in both branches, what is missing about you, a sleepless night and something good with a basis."],
+      es: ["Quién más podría leer esto, el teléfono perdido en sus dos ramas, qué falta de ti, una noche sin dormir y algo bonito con base."],
+    },
+  },
+  {
     version: "2.2.180",
     date: "2026-12-10",
     level: "minor",
