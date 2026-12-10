@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.168",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor closes its mirror: key, deletion, updates and sleep",
+      es: "El Asesor cierra su espejo: clave, borrado, actualizaciones y sueño",
+    },
+    points: {
+      en: [
+        "It does not know your passphrase, but names the derived key parked on this device and the lock around it. It also says what each deletion removes, how versions arrive and that it neither sleeps nor dreams.",
+      ],
+      es: [
+        "No conoce tu frase, pero nombra la clave derivada aparcada en este dispositivo y el candado que la rodea. También dice qué quita cada borrado, cómo llegan las versiones y que no duerme ni sueña.",
+      ],
+    },
+  },
+  {
     version: "2.2.167",
     date: "2026-12-10",
     level: "minor",

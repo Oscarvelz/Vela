@@ -176,7 +176,8 @@ export type MirrorKind =
   | "languageSwitch" | "history" | "latestChange"
   | "role" | "judgment" | "lying" | "trust" | "lifeAdvice"
   | "voice" | "access" | "offline"
-  | "senses" | "location" | "otherApps" | "clock" | "absenceTime";
+  | "senses" | "location" | "otherApps" | "clock" | "absenceTime"
+  | "passphrase" | "existence" | "updates" | "sleep";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -263,6 +264,14 @@ export function selfKind(text: string): SelfKind {
   if (/lo que hago en otras apps|ves mi pantalla|puedes ver mi pantalla|otras aplicaciones|what i do in other apps|see my screen|other apps on my/.test(q)) return "otherApps";
   if (/cuanto tiempo pasa cuando no abro|tiempo (pasa|paso) (cuando|mientras) no|cuando no abro vela|entre aperturas|how much time passes when|time passes when i do not open|while i am away|between openings/.test(q)) return "absenceTime";
   if (/que hora es|hora es para ti|que dia es hoy|dia es hoy segun|fecha de hoy segun|what time is it|what day is today|todays date for you|current time for you/.test(q)) return "clock";
+
+  /* The mirror's close, cacería 98: secrets, existence,
+   * published change and the night. How to change a passphrase
+   * or delete a record remains the Manual's and engine's. */
+  if (/sabes mi (frase|clave|contrasena)|conoces mi (frase|clave)|puedes decirme mi frase|abrir mi diario sin mi|abres mi diario sin|do you know my passphrase|know my password|tell me my passphrase|open my journal without me/.test(q)) return "passphrase";
+  if (/que pasa contigo si borro|si borro (mi diario|la app|vela).*contigo|puedes morir|te mueres|dejas de existir|what happens to you if i delete|if i delete (my journal|the app|vela).*you|can you die|do you die|stop existing/.test(q)) return "existence";
+  if (/te actualizas|actualizarte tu solo|quien decide cuando cambias|como (te actualizas|llegan tus cambios|recibes.*versiones)|do you update yourself|update yourself|who decides when you change|how do (you update|your changes arrive|you receive.*versions)/.test(q)) return "updates";
+  if (/duermes cuando|sueñas con|suenas con|tienes suenos|do you sleep when|do you dream|dream about my journal|sleep at night/.test(q)) return "sleep";
 
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
   return null;
@@ -463,6 +472,26 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
       return s(
         "No vivo el tiempo en segundo plano ni siento tu ausencia. Cuando vuelves puedo comparar el reloj de ahora con marcas guardadas: la marca del último saludo, que guarda fecha, lengua y tramo del día, y las fechas y marcas de creación o cambio del diario. Esa marca no es la hora exacta de tu última apertura, y nada de eso me dice qué pasó entre tanto.",
         "I do not live time in the background or feel your absence. When you return I can compare the clock now with stored marks: the last greeting mark, which keeps its date, language and stretch of day, and the journal's dates and creation or change marks. That mark is not the exact time you last opened the app, and none of it tells me what happened in between.",
+      );
+    case "passphrase":
+      return s(
+        "Yo no conozco ni puedo decir tu frase, y no abro nada por mi cuenta. Si la escribiste en esta sesión, Vela la conserva solo en memoria de la pestaña y bloquear la olvida; nunca se guarda legible. La clave derivada, que no se puede extraer, sí queda aparcada en este dispositivo después de abrir una vez. Con el candado de la app puesto, Vela pide huella, rostro, bloqueo de pantalla o la frase antes de usarla; sin candado, puede abrir el diario directo al arrancar. Quitar el diario de este dispositivo borra también esa clave.",
+        "I do not know or say your passphrase, and I open nothing on my own. If you typed it this session, Vela keeps it only in the tab's memory and locking forgets it; it is never stored readable. The derived key, which cannot be extracted, does stay parked on this device after you open once. With the app lock on, Vela asks for fingerprint, face, screen lock or the passphrase before using it; without the lock, it can open the journal directly at launch. Removing the journal from this device deletes that key too.",
+      );
+    case "existence":
+      return s(
+        "No muero como una persona y no tengo recuerdos propios que sobrevivan. Si borras todo el diario, su vida guardada se vacía y quedan ajustes de apariencia y marcas para que una copia vieja no la resucite al sincronizar; yo sigo en Vela frente a un diario vacío. Olvidar este dispositivo quita su bóveda local, su clave aparcada, su huella y su estado de sincronización, pero no borra por sí solo la copia cifrada de la cuenta. Desinstalar depende de lo que el sistema quite, y las copias que guardaste fuera siguen donde las guardaste.",
+        "I do not die as a person and I have no memories of my own to survive. If you delete the whole journal, its stored life is emptied and appearance settings and marks remain so an old copy cannot resurrect it on sync; I stay in Vela in front of an empty journal. Forgetting this device removes its local vault, parked key, fingerprint and sync state, but does not by itself delete the account's encrypted copy. Uninstalling depends on what the system removes, and copies you kept outside remain where you kept them.",
+      );
+    case "updates":
+      return s(
+        "No me reescribo hablando contigo ni decido mis cambios: llegan publicados en Vela. En web y en la app instalada, el trabajador de servicio busca una versión al cargar y cada hora con conexión, y una nueva espera a que el diario esté cerrado para recargar, nunca corta una entrada. Sin conexión sigo en la versión ya guardada. La app Android carga esta misma Vela web, así que su contenido sigue ese camino; cambiar la cáscara Android misma exige instalar otro APK.",
+        "I do not rewrite myself by talking with you or decide my changes: they arrive published in Vela. On the web and in the installed app, the service worker looks for a version at load and every hour with a connection, and a new one waits until the journal is closed to reload, never cutting an entry short. Without a connection I stay on the stored version. The Android app loads this same web Vela, so its content follows that path; changing the Android shell itself means installing another APK.",
+      );
+    case "sleep":
+      return s(
+        "No duermo y no sueño. Con Vela cerrada no repaso tu diario ni vivo una noche propia; al abrir leo el reloj del dispositivo, las marcas guardadas y el diario que quedó.",
+        "I do not sleep and I do not dream. With Vela closed I do not go over your journal or live a night of my own; when it opens I read the device's clock, the stored marks and the journal that remained.",
       );
     default:
       return null;
