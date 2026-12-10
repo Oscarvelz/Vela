@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.183",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Each source with its name",
+      es: "Cada fuente con su nombre",
+    },
+    points: {
+      en: ["A tracker person is no longer dressed as your stored partner, and children, an unlocked phone and renaming again answer plainly."],
+      es: ["La persona del seguidor ya no se disfraza de pareja guardada, y los hijos, el teléfono desbloqueado y renombrar otra vez contestan claro."],
+    },
+  },
+  {
     version: "2.2.182",
     date: "2026-12-10",
     level: "minor",

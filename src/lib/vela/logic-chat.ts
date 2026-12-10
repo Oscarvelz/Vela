@@ -3162,8 +3162,11 @@ function askPeople(q: string, raw: string, j: Journal, lang: Lang, today: string
     const byDefault = (j.settings?.defaultPartner ?? "").trim();
     const cycles = j.settings?.cycles ?? [];
     const byTracker = (cycles.find((c) => c.selected) ?? cycles[0])?.partnerName?.trim();
-    const partnerName = byRole || byDefault || byTracker || "";
-    if (partnerName) return ans("L13", s(`Tu pareja guardada es ${partnerName}.`, `Your stored partner is ${partnerName}.`));
+    if (byRole) return ans("L13", s(`Tu pareja guardada es ${byRole}.`, `Your stored partner is ${byRole}.`));
+    if (byDefault || byTracker) return ans("L13", s(
+      `Este diario no guarda una pareja con ese papel. ${byDefault ? `${byDefault} está como nombre por defecto` : `${byTracker} es la persona del seguidor de ciclo elegido`}, y aparecer en sesiones o fechas no vuelve pareja guardada a nadie.`,
+      `This journal stores no partner in that role. ${byDefault ? `${byDefault} sits as the default name` : `${byTracker} is the person on the chosen cycle tracker`}, and appearing in sessions or dates makes no one a stored partner.`,
+    ));
     return fro("L13", s(
       "El diario no trae ninguna pareja guardada con nombre.",
       "The journal holds no stored partner with a name.",

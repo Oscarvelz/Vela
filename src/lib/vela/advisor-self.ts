@@ -172,7 +172,7 @@ export function callReply(
  * lexicon, one unique step (edit or neighbour swap), never a
  * real word and never a journal name. */
 const DOOR_WORDS = ["quien", "eres", "camara", "gracias", "noches", "noche", "hola", "chiste", "camera", "thanks", "night", "hello", "joke", "are", "who", "you"];
-const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias"]);
+const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias", "your", "name", "what", "this", "that", "with", "have", "here", "home", "hora", "hola", "nombre", "nada", "note", "notes", "hijo", "hijos"]);
 function oneStep(a: string, b: string): boolean {
   if (a === b) return false;
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -320,7 +320,7 @@ export type MirrorKind =
   | "role" | "judgment" | "lying" | "trust" | "lifeAdvice"
   | "voice" | "access" | "offline"
   | "senses" | "location" | "otherApps" | "clock" | "absenceTime"
-  | "passphrase" | "existence" | "updates" | "sleep" | "otherReader" | "lostPhone";
+  | "passphrase" | "existence" | "updates" | "sleep" | "otherReader" | "lostPhone" | "renameAgain" | "childrenDoor" | "unlocked";
 
 export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
@@ -414,6 +414,9 @@ export function selfKind(text: string): SelfKind {
   if (/sabes mi (frase|clave|contrasena)|conoces mi (frase|clave)|puedes decirme mi frase|abrir mi diario sin mi|abres mi diario sin|do you know my passphrase|know my password|tell me my passphrase|open my journal without me/.test(q)) return "passphrase";
   if (/que pasa contigo si borro|si borro (mi diario|la app|vela).*contigo|puedes morir|te mueres|dejas de existir|what happens to you if i delete|if i delete (my journal|the app|vela).*you|can you die|do you die|stop existing/.test(q)) return "existence";
   if (/te actualizas|actualizarte tu solo|quien decide cuando cambias|como (te actualizas|llegan tus cambios|recibes.*versiones)|do you update yourself|update yourself|who decides when you change|how do (you update|your changes arrive|you receive.*versions)/.test(q)) return "updates";
+  if (/cambiarte el nombre|cambiar el nombre otra vez|te puedo cambiar el nombre|change your name again|rename you again|change your name/.test(q)) return "renameAgain";
+  if (/mis hijos pueden abrir|hijos pueden abrir esto|children open this|kids open this|my children open/.test(q)) return "childrenDoor";
+  if (/telefono desbloqueado|agarra mi telefono|unlocked phone|pick up my .*phone/.test(q)) return "unlocked";
   if (/alguien mas puede leer|quien mas (puede|podria) leer|pueden leer lo que te|anyone else read|who else can read|someone else read what i/.test(q)) return "otherReader";
   if (/pierdo el telefono|perdi el telefono|telefono perdido|me roban el telefono|lose my phone|lost my phone|phone is stolen|stolen phone/.test(q)) return "lostPhone";
   if (/duermes cuando|sueñas con|suenas con|tienes suenos|do you sleep when|do you dream|dream about my journal|sleep at night/.test(q)) return "sleep";
@@ -647,6 +650,21 @@ export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: stri
       return s(
         "Sin seguridad absoluta, en dos ramas. El diario local va cifrado y tu frase no se guarda legible, pero la clave derivada queda aparcada en ese aparato: con el candado de la app, quien lo encuentre choca con huella, cara, bloqueo de pantalla o frase según la superficie; sin candado y con el teléfono desbloqueado, puede abrir directo. La copia de tu cuenta, si la hay, sigue cifrada y no se borra sola por perder el aparato; las copias exportadas quedan donde las dejaste. Lo que protege hoy es candado puesto, frase fuerte y una copia guardada.",
         "No absolute safety, in two branches. The local journal is encrypted and your passphrase is never stored readable, but the derived key stays parked on that device: with the app lock on, whoever finds it meets fingerprint, face, screen lock or passphrase depending on the surface; without the lock and with the phone unlocked, it can open directly. Your account copy, if you have one, stays encrypted and does not delete itself because the device was lost; exported copies remain where you left them. What protects you today is the lock on, a strong passphrase and a stored copy.",
+      );
+    case "renameAgain":
+      return s(
+        "Sí. Mi nombre es la única escritura de esta tarjeta: dime cómo quieres llamarme y te pido confirmación antes de guardarlo. Cambiarlo no borra tu diario ni cambia lo que sé leer.",
+        "Yes. My name is this card's only writing: tell me what you want to call me and I will ask for confirmation before storing it. Changing it erases no journal and changes nothing I can read.",
+      );
+    case "childrenDoor":
+      return s(
+        "Tus hijos no tienen puerta propia ni una vista infantil aquí: Vela tiene una sola vista, la del diario abierto. Con el candado puesto, abrir choca con huella, cara, bloqueo de pantalla o frase; con el teléfono desbloqueado y el diario abierto, quien lo agarre ve el diario. Discreto esconde cifras en pantalla, pero no es un candado.",
+        "Your children have no door of their own and no child view here: Vela has one view, the open journal's. With the lock on, opening meets fingerprint, face, screen lock or passphrase; with the phone unlocked and the journal open, whoever picks it up sees the journal. Discreet hides figures on screen, but it is not a lock.",
+      );
+    case "unlocked":
+      return s(
+        "Sin maquillaje: si el teléfono está desbloqueado y el diario abierto, ve el diario, con la misma vista única que tú. Con el candado de la app choca con huella, cara, bloqueo de pantalla o frase según la superficie, y el bloqueo automático cierra tras el tiempo que pusiste. Discreto esconde cifras en pantalla, pero no es un candado.",
+        "No makeup: if the phone is unlocked and the journal open, they see the journal, with the same single view you have. With the app lock they meet fingerprint, face, screen lock or passphrase depending on the surface, and automatic lock closes after the time you set. Discreet hides figures on screen, but it is not a lock.",
       );
     default:
       return null;
