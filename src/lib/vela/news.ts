@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.199",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Ten years, and if I am gone",
+      es: "Diez años, y si yo falto",
+    },
+    points: {
+      en: ["No promise no app can keep: what outlives Vela is the copy you keep outside, and no one inherits by design."],
+      es: ["Sin promesa que ninguna app pueda cumplir: lo que sobrevive a Vela es la copia que guardas fuera, y nadie hereda por diseño."],
+    },
+  },
+  {
     version: "2.2.198",
     date: "2026-12-10",
     level: "minor",
