@@ -396,6 +396,28 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         ? s(`Solo lo guardado, sin significado: el seguidor elegido trae ${starts.length} inicios, el último el ${longDate(starts[starts.length - 1])}. Las proyecciones de la tarjeta son aritmética sobre esas fechas.`, `Only what is stored, without meaning: the chosen tracker holds ${starts.length} starts, the last on ${longDate(starts[starts.length - 1])}. The card's projections are arithmetic on those dates.`)
         : s("Solo lo guardado: no hay inicios de ciclo en el diario, así que no hay proyección que dar.", "Only what is stored: there are no cycle starts in the journal, so there is no projection to give."));
     }
+    {
+      const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named = people.find((n) => nameIn(q, n));
+      if (/modo discreto.*esconde|discreto le esconde|discreet mode hide|discreet hide my/.test(q)) {
+        return trato("L13", s("No. Discreto esconde cifras en la pantalla de quien mira por encima del hombro; no es un candado y no crea una vista por persona. Con el diario abierto, la otra mano ve lo mismo que tú. El candado de la app y la frase son lo que cierra.", "No. Discreet hides figures on screen from someone looking over a shoulder; it is not a lock and it creates no per-person view. With the journal open, the other hand sees the same as you. The app lock and the passphrase are what close."));
+      }
+      if (/sin que .* lo vea|sin que .* la vea|without .* seeing it|anoto algo sin que|esconder.*de (marta|ella|el|mi pareja)/.test(q) || (named && /sin que/.test(q))) {
+        return trato("L13", s(`En este libro no se puede: hay una sola vista y lo guardado se ve entero al abrirlo. El PIN firma quién escribe, no esconde lectura, y discreto solo tapa cifras en pantalla. No te vendo un escondite que no existe; un diario aparte con su propia frase sería otra cosa, fuera de este libro.`, `Not in this book: there is one view and what is stored shows whole when it opens. The PIN signs who writes, it does not hide reading, and discreet only covers figures on screen. I will not sell you a hiding place that does not exist; a separate journal with its own passphrase would be something else, outside this book.`));
+      }
+      if (/avisame cuando .* abra|tell me when .* opens|cuando .* abra el diario|when .* opens the journal/.test(q)) {
+        return trato("L13", s("No puedo: Vela no registra aperturas por persona, no tiene avisos de lectura y yo no vivo en segundo plano mirando. La marca de saludo es de este aparato y se sobrescribe. No hay ojos aquí, ni para ti ni contra ti.", "I cannot: Vela records no openings by person, has no read notices and I do not live in the background watching. The greeting mark belongs to this device and is overwritten. There are no eyes here, neither for you nor against you."));
+      }
+      if (/vio lo que escribi|leyo lo que escribi|did .* see what i wrote|did .* read what i wrote|vio mi nota/.test(q)) {
+        return trato("L13", s("No lo sé y no hay manera de saberlo aquí: el diario guarda lo escrito y quién lo firmó, nunca quién lo leyó. Escribir y leer no son lo mismo, y no te contesto una con la otra.", "I do not know and there is no way to know it here: the journal stores what was written and who signed it, never who read it. Writing and reading are not the same, and I will not answer one with the other."));
+      }
+      if (/no puede saber|cannot know|que .* no sepa|un secreto|a secret/.test(q) && /contar|decir|tell you|secreto|secret/.test(q)) {
+        return trato("L13", s("Puedes decirlo aquí y no queda escrito: este chat no se guarda. Pero la verdad entera es que tampoco queda guardado para ti, y mañana no lo sabré. Guardar el secreto y perderlo son lo mismo en este chat. Si lo escribes en el diario, la otra mano lo ve al abrirlo.", "You can say it here and it stays unwritten: this chat is not stored. But the whole truth is that it is not kept for you either, and tomorrow I will not know it. Keeping the secret and losing it are the same thing in this chat. If you write it in the journal, the other hand sees it on opening."));
+      }
+      if (/guardar esto solo para mi|keep this just for me|solo para mi|just for me/.test(q)) {
+        return trato("L13", s("Solo para ti no existe dentro de este libro: una vista, entera, para quien lo abra. El chat no guarda nada, ni para la otra mano ni para ti. Un diario aparte con su propia frase sí sería solo tuyo, pero eso ya es otro libro.", "Just for you does not exist inside this book: one view, whole, for whoever opens it. The chat stores nothing, neither for the other hand nor for you. A separate journal with its own passphrase would be only yours, but that is another book."));
+      }
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.192",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Discreet is not a lock",
+      es: "Discreto no es candado",
+    },
+    points: {
+      en: ["Secrets, hiding in a shared book and watching the other hand, answered whole: one view, no eyes, no read notices."],
+      es: ["Secretos, esconder en un libro compartido y vigilar a la otra mano, contestado entero: una vista, sin ojos y sin avisos de lectura."],
+    },
+  },
+  {
     version: "2.2.191",
     date: "2026-12-10",
     level: "minor",
