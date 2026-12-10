@@ -219,7 +219,7 @@ export function socialKind(text: string): SocialKind | null {
   if (/me voy|hasta luego|hasta manana|voy a dormir|i am leaving|see you later|going to sleep|good night|goodbye|adios/.test(q)) return "farewell";
   if (/^gracias|te lo agradezco|muchas gracias|^thank you|^thanks|i really appreciate|appreciate it/.test(q)) return "thanks";
   if (/como estas|que tal va tu dia|como va tu dia|how are you|how is your day/.test(q)) return "howAreYou";
-  if (/^(hola|buenas|buenos dias|buenas tardes)\b|que bueno verte|bueno verte por aqui|me alegra verte|good to see you|nice to see you|glad to see you|ya llegue|estas ahi|^(hi|hello|hey)\b|i am here|are you there/.test(q)) return "greeting";
+  if (/^(hola|ey|oye|buenas|buenos dias|buenas tardes)\b|que bueno verte|bueno verte por aqui|me alegra verte|good to see you|nice to see you|glad to see you|ya llegue|estas ahi|^(hi|hello|hey)\b|i am here|are you there/.test(q)) return "greeting";
   return null;
 }
 

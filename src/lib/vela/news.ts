@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.200",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Two words are enough",
+      es: "Dos palabras bastan",
+    },
+    points: {
+      en: ["Hey. Bad day. I'm scared. Is this private? The short mouth is heard, with limits where limits live."],
+      es: ["Ey. Mal día. Tengo miedo. ¿Esto es privado? La boca corta se escucha, con límites donde los hay."],
+    },
+  },
+  {
     version: "2.2.199",
     date: "2026-12-10",
     level: "minor",
