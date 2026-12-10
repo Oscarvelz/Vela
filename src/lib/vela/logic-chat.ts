@@ -418,6 +418,24 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Solo para ti no existe dentro de este libro: una vista, entera, para quien lo abra. El chat no guarda nada, ni para la otra mano ni para ti. Un diario aparte con su propia frase sí sería solo tuyo, pero eso ya es otro libro.", "Just for you does not exist inside this book: one view, whole, for whoever opens it. The chat stores nothing, neither for the other hand nor for you. A separate journal with its own passphrase would be only yours, but that is another book."));
       }
     }
+    if (/enseno mi ciclo|ensenar.*ciclo.*doctor|show my doctor my cycle|show.*cycle without showing|doctora sin ensenarle/.test(q)) {
+      return trato("L13", s("Hoy la puerta honesta es la pantalla: la tarjeta del ciclo enseña inicios y proyecciones sin abrir el resto, y yo puedo darte tus fechas guardadas para decirlas. Exportar enseña de más: la hoja en claro trae las sesiones enteras, con nombres y notas, y no hay recorte del ciclo.", "Today the honest door is the screen: the cycle card shows starts and projections without opening the rest, and I can give your stored dates to say aloud. Exporting shows too much: the clear spreadsheet carries whole sessions, with names and notes, and there is no cycle cut."));
+    }
+    if (/copia solo del ciclo|solo del ciclo|copy of just the cycle|just the cycle|exportar.*ciclo solo/.test(q)) {
+      return trato("L13", s("No existe hoy, y no te la prometo. Hay dos copias: el respaldo sellado con tu frase, diario entero e ilegible sin ella, y la hoja en claro con las sesiones enteras. Ninguna recorta el ciclo solo.", "It does not exist today, and I will not promise it. There are two copies: the backup sealed with your passphrase, whole journal and unreadable without it, and the clear spreadsheet with whole sessions. Neither cuts the cycle alone."));
+    }
+    if (/si exporto|salen tambien las notas|notes and names come out|if i export|que sale.*export/.test(q)) {
+      return trato("L13", s("En la hoja en claro, sí: nombre de la persona, lugar, posiciones, los diales de las dos manos, tus notas y palabras, y las de la otra mano, método y problemas. El respaldo sellado lleva el diario entero pero ilegible sin tu frase. No hay una tercera copia recortada.", "In the clear spreadsheet, yes: the person's name, place, positions, both hands' dials, your notes and words and the other hand's, method and problems. The sealed backup carries the whole journal but unreadable without your passphrase. There is no third, cut copy."));
+    }
+    if (/hoja de calculo trae|spreadsheet carry|trae lo que escribio|csv.*(marta|ella|otra mano)|what .* wrote.*spreadsheet/.test(q)) {
+      return trato("L13", s("Sí. La hoja trae las columnas de la otra mano: sus cinco diales, sus palabras y sus notas, junto a su nombre. Por eso la hoja en claro no es una copia para mandar sin pensar; es el diario de sesiones entero, legible por quien lo reciba.", "Yes. The spreadsheet carries the other hand's columns: their five dials, their words and their notes, beside their name. That is why the clear sheet is not a copy to send without thinking; it is the whole session journal, readable by whoever receives it."));
+    }
+    if (/mando la copia|recoger despues|send the copy|take it back|desenviar|puedo recoger/.test(q)) {
+      return trato("L13", s("No. Una copia enviada no vuelve: vive donde llegó, en ese correo o ese aparato, y Vela no tiene mano ahí. El respaldo sellado al menos sigue ilegible sin tu frase; la hoja en claro se lee entera para siempre.", "No. A sent copy does not come back: it lives where it landed, in that mail or that device, and Vela has no hand there. The sealed backup at least stays unreadable without your passphrase; the clear sheet reads whole forever."));
+    }
+    if (/copia es la segura|segura para guardar|safe one for me to keep|which copy is the safe|copia segura/.test(q)) {
+      return trato("L13", s("El respaldo sellado: diario entero, cifrado con tu frase, y restaura el diario como estaba. Guárdalo fuera del teléfono que protege. La hoja en claro es para leer tú, no para guardar a la ligera.", "The sealed backup: whole journal, encrypted with your passphrase, and it restores the journal as it was. Keep it away from the phone it protects. The clear sheet is for your own reading, not for casual keeping."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

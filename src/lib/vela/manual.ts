@@ -944,8 +944,8 @@ export const MANUAL_CHAPTERS: Chapter[] = [
         id: "copias",
         title: ["Backups and exports", "Copias y exportaciones"],
         sum: [
-          "Your diary can leave as a sealed backup, as readable JSON, or as a spreadsheet — and a backup restores the diary exactly as it was.",
-          "Tu diario puede salir como respaldo sellado, como JSON legible o como hoja de cálculo — y un respaldo restaura el diario exactamente como estaba.",
+          "Your diary can leave in two ways: a sealed backup, or a spreadsheet in the clear — and a backup restores the diary exactly as it was.",
+          "Tu diario puede salir de dos maneras: un respaldo sellado o una hoja de cálculo en claro — y un respaldo restaura el diario exactamente como estaba.",
         ],
         what: [
           "A backup is the whole diary, encrypted with your passphrase. Exporting to read gives you the moments as data; neither touches what stays in Vela.",

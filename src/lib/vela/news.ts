@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.193",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "copias",
+    title: {
+      en: "Two copies, said whole",
+      es: "Dos copias, dichas enteras",
+    },
+    points: {
+      en: ["The sealed backup and the clear spreadsheet, field by field, and the Manual no longer promises a readable JSON that never existed."],
+      es: ["El respaldo sellado y la hoja en claro, campo por campo, y el Manual ya no promete un JSON legible que nunca existió."],
+    },
+  },
+  {
     version: "2.2.192",
     date: "2026-12-10",
     level: "minor",
