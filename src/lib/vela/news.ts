@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.176",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A greeting no longer swallows your question",
+      es: "Un saludo ya no se come tu pregunta",
+    },
+    points: {
+      en: ["\"Hi, who am I in this journal?\" now answers the question, in either language or both at once."],
+      es: ["«Hola, ¿quién soy en este diario?» ya contesta la pregunta, en una lengua o en las dos a la vez."],
+    },
+  },
+  {
     version: "2.2.175",
     date: "2026-12-10",
     level: "minor",

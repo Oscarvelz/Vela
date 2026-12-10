@@ -203,6 +203,9 @@ export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "rep
 export function socialKind(text: string): SocialKind | null {
   const q = repairDoor(fold(text));
   if (/^[¿? ]*(y tu|y yo|and you|and me)[? ]*$/.test(q)) return "dependent";
+  /* La ley de gobierno (cacería 105): la pregunta sustantiva
+   * manda sobre la cortesía, viva en el motor o en el espejo. */
+  if (/quien soy|who am i|como me llamo|como me llamas|my name|personas de mi diario|people in my journal|desde cuando|since when|que sabes de mi|know about me|guardado de mi|stored about me|como tengo puesta|have my vela set up|que tengo pendiente|what is waiting/.test(q)) return null;
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
   if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
