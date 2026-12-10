@@ -27,11 +27,11 @@ function check(name: string, ok: boolean, detail = "") {
 /* The pinned values are a living series, like wave38's: each new
  * note moves the stretch's upper bound, and a new major joins the
  * cards in front. As of 2.2.146 the unseen stretch from 2.2.67
- * runs to 2.2.163 (minors 2.2.77 to 2.2.163), behind the 2.2.146,
+ * runs to 2.2.163 (minors 2.2.77 to 2.2.163), behind the 2.2.164, 2.2.146,
  * 2.2.91 and 2.2.76 major cards. */
 const from67 = announcementsFor("2.2.67", APP_VERSION);
 check("from the last major, the series is the major cards, then the minor stretch in one card",
-  from67.map((n: { version: string }) => n.version).join(",") === "2.2.146,2.2.91,2.2.76,2.2.68–2.2.163",
+  from67.map((n: { version: string }) => n.version).join(",") === "2.2.164,2.2.146,2.2.91,2.2.76,2.2.68–2.2.163",
   from67.map((n: { version: string }) => n.version).join(","));
 const summary = from67[from67.length - 1];
 check("the summary card carries one point per language, naming both bounds and the fold",
@@ -40,9 +40,9 @@ check("the summary card carries one point per language, naming both bounds and t
   summary.points.es[0].includes("pliegue de Novedades") && summary.points.en[0].includes("What's new fold"));
 check("the summary is synthetic: no NEWS entry carries a range for a version",
   NEWS.every((n: { version: string }) => !n.version.includes("–")));
-check("three majors and the minor stretch unseen: the major cards, then the stretch as one range card",
-  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.146,2.2.91,2.2.76,2.2.77–2.2.163");
-const single = announcementsFor("2.2.162", APP_VERSION);
+check("four majors and the minor stretch unseen: the major cards, then the stretch as one range card",
+  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.164,2.2.146,2.2.91,2.2.76,2.2.77–2.2.163");
+const single = announcementsFor("2.2.162", "2.2.163");
 check("a single unseen minor presents as its own plain card, in the single form",
   single.length === 1 && single[0].version === "2.2.163" && single[0].points.es[0].startsWith("La versión 2.2.163 trajo una mejora pequeña"));
 check("nothing unseen, no series",

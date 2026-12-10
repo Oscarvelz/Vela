@@ -52,6 +52,26 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.164",
+    date: "2026-12-10",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor can now answer about itself",
+      es: "El Asesor ya puede responder sobre sí mismo",
+    },
+    points: {
+      en: [
+        "Ask who you are talking to, where it runs, whether your question leaves your phone, what sync stores, whether it remembers this chat, learns from you or listens in the background. It answers plainly from how Vela really works.",
+        "It can also say where a number comes from, how it can be wrong, how a record is corrected and what it does not know about you. It does not pretend to feel, keep a chat history or save a session just because you told it here.",
+      ],
+      es: [
+        "Pregunta con quién estás hablando, dónde se ejecuta, si tu pregunta sale del teléfono, qué guarda la sincronización, si recuerda este chat, aprende de ti o escucha en segundo plano. Responde con claridad desde cómo Vela funciona de verdad.",
+        "También puede decir de dónde sale un número, cómo puede equivocarse, cómo se corrige un registro y qué no sabe de ti. No finge sentir, guardar el historial del chat ni guardar una sesión solo porque se la contaste aquí.",
+      ],
+    },
+  },
+  {
     version: "2.2.163",
     date: "2026-12-08",
     level: "minor",

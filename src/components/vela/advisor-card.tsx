@@ -14,7 +14,7 @@ import { readAdvisor, type AdvisorLine } from "@/lib/vela/advisor";
 import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } from "@/lib/vela/anniversaries";
 import { partnerPerson } from "@/lib/vela/people";
 import { askVelaLogic, type LogicAnswer } from "@/lib/vela/logic-chat";
-import { callReply, cleanCandidate, isNameCall, renameIntent, selfKind } from "@/lib/vela/advisor-self";
+import { callReply, cleanCandidate, isNameCall, mirrorReply, renameIntent, selfKind, type SelfKind } from "@/lib/vela/advisor-self";
 import { dayPartOf, greetKey, greetingLine, markGreeted, shouldGreet } from "@/lib/vela/greeting";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
 import { REASON_KEY } from "./cycle-reason";
@@ -203,7 +203,9 @@ export function AdvisorCard() {
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
   }, [askText]);
-  const selfText = (kind: "identity" | "name" | "model" | "privacy"): string => {
+  const selfText = (kind: Exclude<SelfKind, null>): string => {
+    const mirror = mirrorReply(kind, lang, myName);
+    if (mirror) return mirror;
     if (kind === "name") return advisorName.trim() ? fill(t("selfName"), { name: myName }) : t("selfNameDefault");
     if (kind === "model") return t("selfModel");
     if (kind === "privacy") return t("selfPrivacy");

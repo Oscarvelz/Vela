@@ -166,15 +166,143 @@ export function callReply(
   return pool[seed % pool.length](person);
 }
 
-export type SelfKind = "identity" | "name" | "model" | "privacy" | null;
+export type MirrorKind =
+  | "origin" | "inner" | "residence" | "cloud" | "actionLimit"
+  | "ownWriting" | "chatMemory" | "learning" | "listening"
+  | "source" | "fallibility" | "correction" | "unknown";
+
+export type SelfKind = "identity" | "name" | "model" | "privacy" | MirrorKind | null;
 
 const has = (q: string, ...needles: string[]) => needles.some((n) => q.includes(n));
 
+/* THE MIRROR, A TO G (cacería 94). The settled needles above
+ * were almost the whole mirror: asked with other words, the
+ * Advisor disappeared into the generic frontier. These are
+ * classes of true answer, heard by the shape of the question
+ * about the Advisor itself — never by a journal subject. A
+ * question about sessions, dates, a stored feeling, how to
+ * sync or how to correct a record still belongs to the engine.
+ * Appearance, tastes, a named creator, affection, languages
+ * and the Advisor's own history were declared unshot holes in
+ * that hunt and are not claimed here by accident. */
 export function selfKind(text: string): SelfKind {
   const q = fold(text);
   if (has(q, "como te llamas", "cual es tu nombre", "what is your name", "whats your name")) return "name";
   if (has(q, "eres chatgpt", "eres gemini", "are you chatgpt", "are you gemini", "are you gpt", "que modelo", "what model", "modelo de lenguaje", "language model")) return "model";
+
+  /* Correction first: a wrong answer and a wrong record do not
+   * have the same door, and neither trains the Advisor. */
+  if (/(como|donde) (te corrijo|puedo corregirte|se te corrige)|corregirte|corregir (una|tu) respuesta|reportar (un|tu) error|how do i correct you|how can i correct you|correct your answer|report (a|your) mistake|tell you (that )?you (are|were) wrong/.test(q)) return "correction";
+
+  /* What was never recorded, before feelings or stored data. */
+  if (/que (cosas )?(de mi )?no sabes|cosas de mi no sabes|que ignoras de mi|what (things )?about me dont you know|what dont you know about me|si no lo anoto|si no lo guardo|sin anotarlo|if i dont write it down|if i do not write it down|never wrote it down|not written down/.test(q)) return "unknown";
+
+  /* The cloud's exact row, only when its contents are asked.
+   * «How do I sync?» remains the Manual's question. */
+  if (/((sincroniz|sync|nube|cloud).*(que|what).*(guarda|queda|almacena|store|stored|keep|kept|hold|holds))|((que|what).*(guarda|queda guardado|almacena|store|stored|keep|kept).*(nube|cloud|sincroniz|sync|fuera del telefono|outside (my|the) phone))|que queda guardado fuera del telefono|what (exactly )?does the cloud store/.test(q)) return "cloud";
+
+  if (/algo que (si )?puedas guardar|que (si )?puedes guardar desde|guardas algo desde este chat|anything you can save from this chat|what can you save from this chat|do you save anything from this chat|save anything here/.test(q)) return "ownWriting";
+
+  if (/(recuerdas|recordaras|te acuerdas|memoria).*(esta charla|esta conversacion|este chat|lo que hablamos|nuestra conversacion)|(esta charla|esta conversacion|este chat).*(manana|recuerdas|acuerdas)|tienes memoria de (la|esta|nuestra)|remember (this|our) (chat|conversation)|memory of (this|our) (chat|conversation)|keep a (chat )?history|guardas (el )?historial (del|de este) chat/.test(q)) return "chatMemory";
+
+  if (/aprendes( de mi| conmigo| hablando)?|mas inteligente hablando|te adaptas a mi|mejoras hablando|te entrenas con|do you learn( from me| by talking)?|get smarter|adapt to me|trained on (me|my journal)|learn from my journal/.test(q)) return "learning";
+
+  if (/escuchas aunque|puedes oirme|me oyes cuando|usas (el )?microfono|me vigilas|vigilas lo que hago|can you hear me|hear me when|use (the|my) microphone|watching me|monitor me|listen in the background|escuchas en segundo plano/.test(q)) return "listening";
+
   if (has(q, "me escuchas", "escuchas lo que te digo", "guardas lo que te digo", "necesitas internet", "necesitas servidores", "necesitas conexion", "do you listen", "are you listening", "do you store what i", "do you need internet", "do you need servers")) return "privacy";
+
+  if (/donde vives|vives en mi (telefono|dispositivo)|estas en (mi telefono|un servidor)|pregunta sale de mi (telefono|dispositivo)|mis preguntas salen|se envia(n)? (mi|mis|la|las) pregunta|(mi|mis|la|las) preguntas? se envia|where do you live|on my phone or on a server|question leave my phone|questions leave|sent to a server|run on my (phone|device)|live on a server/.test(q)) return "residence";
+
+  if (/de donde (lo )?sacas|de donde sale (ese|el|tu) (numero|dato)|en que te basas|fuente de tus respuestas|como calculas tus respuestas|where do you get (it|that|the number|your numbers)|where does (that|the) number come from|based on what|source of your answers|how do you (decide|calculate) (what|your answers)|como decides que contestar/.test(q)) return "source";
+
+  if (/siempre aciertas|puedes equivocarte|te equivocas( a veces)?|tus respuestas (son )?siempre correctas|rellenas lo que falta|inventas (una respuesta|lo que falta|datos)|always right|can you be wrong|make mistakes|fill in whats missing|fill in what is missing|make things up|invent (an answer|data|what)/.test(q)) return "fallibility";
+
+  /* Told is not saved. The subject must be the Advisor acting
+   * on the diary; reading notes and ordinary records fall on. */
+  if (/si te cuento.*(diario|guardas|dejas|anotas|apuntas|registras)|(tu mismo|tu misma) lo (dejas|guardas|anotas|registras)|puedes (registrar|crear|anadir|agregar|escribir).*(sesion|encuentro|diario|nota)|lo dejas en el diario|can you (log|record|enter|add|write).*(session|encounter|journal|diary|note)|will you save what i tell you|save it in (the|my) (journal|diary) for me/.test(q)) return "actionLimit";
+
+  if (/sientes algo|tienes sentimientos|tienes emociones|estas consciente|tienes conciencia|estas vivo|tienes vida interior|piensas por ti|do you feel|have feelings|have emotions|are you conscious|are you alive|inner life|think for yourself/.test(q)) return "inner";
+
+  if (/con quien (estoy hablando|hablo)|quien me (esta )?(responde|respondiendo|contesta|contestando)|eres (una )?(inteligencia artificial|ia|programa|aplicacion|servicio|chatbot|bot|algoritmo)\b|de donde saliste|de donde vienes|eres de vela|parte de vela|otro servicio|who (exactly )?am i talking to|who is answering me|are you (just |only )?(an )?(ai|artificial intelligence|program|app|service|chatbot|bot|algorithm)\b|where did you come from|part of vela|another service/.test(q)) return "origin";
+
   if (has(q, "quien eres", "que eres", "que ia eres", "eres una ia", "eres un robot", "eres humano", "eres una persona", "eres real", "como funcionas", "who are you", "what are you", "are you a robot", "are you human", "are you a person", "are you real", "are you ai", "how do you work")) return "identity";
   return null;
+}
+
+/* The mirror's own voice. Every sentence is bounded by the
+ * architecture audited in cacería 94: deterministic readers in
+ * the app, no chat history or learning, one confirmed write of
+ * its own name, an encrypted sync row when sync exists, and no
+ * absolute promise that a defect cannot sound confident. */
+export function mirrorReply(kind: SelfKind, lang: "es" | "en", advisorName: string): string | null {
+  const s = (es: string, en: string) => (lang === "es" ? es : en);
+  switch (kind) {
+    case "origin":
+      return s(
+        `Estás hablando con ${advisorName}, el Asesor interno de Vela. Vivo como parte de la app, dentro de Vela, y leo el diario abierto con reglas fijas. No soy una persona ni un modelo externo de internet ni otro servicio.`,
+        `You are talking to ${advisorName}, Vela's internal Advisor. I live as part of the app, inside Vela, and read the open journal with fixed rules. I am not a person and not an outside model from the internet or another service.`,
+      );
+    case "inner":
+      return s(
+        "No siento, no tengo conciencia y no estoy vivo. Puedo acompañarte de otra manera: leyendo con cuidado lo que guardaste, recordando sus fechas y diciendo la verdad sin fingir que la siento.",
+        "I do not feel, I have no consciousness and I am not alive. I can keep you company in another way: by reading what you stored with care, remembering its dates and telling the truth without pretending to feel it.",
+      );
+    case "residence":
+      return s(
+        "El código de Vela puede llegar desde el sitio que sirve la app, pero yo me ejecuto en tu dispositivo sobre el diario abierto. Tu pregunta no se manda a un servidor para fabricar mi respuesta, y puedo contestarte sin conexión.",
+        "Vela's code may arrive from the site that serves the app, but I run on your device over the open journal. Your question is not sent to a server to make my answer, and I can answer with no connection.",
+      );
+    case "cloud":
+      return s(
+        "Si sincronizas, fuera del teléfono queda la fila cifrada de tu diario: texto cifrado, iv, sal, parámetros KDF, versión, revisión y hora de actualización, atados a tu cuenta. La cuenta tiene su identidad de acceso. No guarda tus preguntas ni mis respuestas, y la nube no puede leer el diario sin tu frase.",
+        "If you sync, what stays outside the phone is your journal's encrypted row: ciphertext, iv, salt, KDF parameters, version, revision and update time, tied to your account. The account has its sign-in identity. It does not store your questions or my answers, and the cloud cannot read the journal without your passphrase.",
+      );
+    case "actionLimit":
+      return s(
+        "No: contármelo aquí no lo guardo en el diario. Yo leo y respondo; una sesión, un encuentro o una nota se crean y se cambian en su pantalla, donde tú ves exactamente qué queda guardado.",
+        "No: I do not save it in the journal just because you tell me here. I read and answer; a session, an encounter or a note is created and changed on its screen, where you can see exactly what is stored.",
+      );
+    case "ownWriting":
+      return s(
+        "Sí, una cosa del diario: mi nombre en tu perfil, y solo después de tu sí explícito. También queda en este dispositivo la marca del saludo ya dado, con fecha, lengua y tramo del día; no es historial del chat ni un dato del diario. No puedo editar sesiones, personas, ciclos ni ajustes desde aquí.",
+        "Yes, one journal thing: my name in your profile, and only after your explicit yes. This device also keeps the greeting mark for the greeting already given, with its date, language and stretch of day; it is not chat history or journal data. I cannot edit sessions, people, cycles or settings from here.",
+      );
+    case "chatMemory":
+      return s(
+        "No guardo el historial del chat. Mientras esta tarjeta sigue abierta conservo la pregunta y la respuesta actuales; mañana quedan tu diario y, si lo confirmaste, mi nombre, pero no esta conversación.",
+        "I do not keep a chat history. While this card stays open I hold the current question and answer; tomorrow your journal remains, and my name if you confirmed it, but not this conversation.",
+      );
+    case "learning":
+      return s(
+        "No aprendo de ti ni me vuelvo más inteligente hablando contigo. Mis lectores y reglas son fijos en esta versión de Vela; lo que cambia es el diario que tú guardas, no una memoria mía sobre ti.",
+        "I do not learn from you or get smarter by talking with you. My readers and rules are fixed in this version of Vela; what changes is the journal you store, not a memory of mine about you.",
+      );
+    case "listening":
+      return s(
+        "No escucho en segundo plano, no uso el micrófono por mi cuenta y no te vigilo. Solo leo el diario abierto cuando Vela compone mi tarjeta o cuando tú me escribes una pregunta.",
+        "I do not listen in the background, I do not use the microphone on my own and I do not watch you. I only read the open journal when Vela composes my card or when you write me a question.",
+      );
+    case "source":
+      return s(
+        "Depende de la pregunta: un número sale de los datos guardados en tu diario y de un cálculo de Vela; otra respuesta puede salir del Manual o de una regla del programa. Detrás no hay un modelo adivinando: hay lectores deterministas y reglas fijas, en un orden fijo, y la base de la respuesta te dice qué diario conté.",
+        "It depends on the question: a number comes from the stored data in your journal and a calculation in Vela; another answer may come from the Manual or a program rule. There is no model guessing behind it: there are deterministic readers and fixed rules, in a fixed order, and the answer's basis tells you what journal I counted.",
+      );
+    case "fallibility":
+      return s(
+        "Puedo equivocarme: al leer una forma de preguntar, ante una ambigüedad, por un dato incompleto o equivocado, y una proyección puede fallar. No relleno huecos a propósito y debo nombrar lo que falta, pero no te prometo que un defecto nunca servirá algo equivocado con confianza.",
+        "I can be wrong: by misreading a way of asking, through ambiguity, through incomplete or mistaken data, and a projection can miss. I do not fill gaps on purpose and I should name what is missing, but I will not promise that a defect can never serve something wrong with confidence.",
+      );
+    case "correction":
+      return s(
+        "Si el dato guardado está mal, se corrige en su pantalla y mi próxima lectura ya usa el dato nuevo. Si leí mal tu pregunta, decírmelo no me entrena ni deja un reporte guardado; reformularla puede llevarla a otro lector, pero eso no es corregirme. Un defecto mío solo cambia cuando cambia Vela.",
+        "If the stored data is wrong, it is corrected on its screen and my next reading uses the new data. If I misread your question, telling me does not train me or leave a stored report; rephrasing may take it to another reader, but that is not correcting me. A defect of mine only changes when Vela changes.",
+      );
+    case "unknown":
+      return s(
+        "Solo sé lo que tu diario guarda y lo que Vela puede calcular desde ahí. Si un sentimiento, un día o una parte de tu vida no quedó anotada, no lo sé: no te observo fuera del diario ni convierto un silencio en una historia.",
+        "I only know what your journal stores and what Vela can calculate from it. If a feeling, a day or part of your life was never written down, I do not know it: I do not observe you outside the journal or turn a silence into a story.",
+      );
+    default:
+      return null;
+  }
 }
