@@ -454,6 +454,24 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/telefono nuevo|new phone|me llevo el diario|take the journal with me|cambiar de telefono/.test(q)) {
       return trato("L13", s("Dos caminos. Con cuenta: entra en el nuevo y pon tu frase, y la copia cifrada baja. Sin cuenta: respaldo sellado en el viejo, importarlo en el nuevo con la frase. En los dos, la frase es la llave; compruébala antes de soltar el viejo.", "Two roads. With an account: sign in on the new one and enter your passphrase, and the encrypted copy comes down. Without an account: sealed backup on the old one, import it on the new with the passphrase. On both, the passphrase is the key; check it before letting the old one go."));
     }
+    if (/no veo bien la letra|letra.*mas grande|see the text well|text.*bigger|larger text|letra grande/.test(q)) {
+      return trato("L13", s("Vela no tiene ajuste propio de tamaño de letra, y no te lo prometo. La puerta de hoy es el tamaño de letra y el zoom de tu aparato; la mayoría de la app lo sigue, pero no te aseguro que cada tarjeta aguante igual.", "Vela has no text-size setting of its own, and I will not promise one. Today's door is your device's text size and zoom; most of the app follows it, but I will not assure you every card holds the same."));
+    }
+    if (/lector de pantalla|screen reader|voiceover|talkback/.test(q)) {
+      return trato("L13", s("Los botones y controles llevan etiquetas para el lector, más de cien. Pero nadie ha probado la app entera con un lector de pantalla, así que no te doy un sello que no gané: mucho debería leerse y alguna tarjeta visual puede quedarse corta.", "Buttons and controls carry reader labels, more than a hundred. But no one has tested the whole app with a screen reader, so I will not give you a seal I have not earned: much should read, and some visual card may fall short."));
+    }
+    if (/tiemblan las manos|dictar en vez|hands shake|dictate instead|puedo dictar/.test(q)) {
+      return trato("L13", s("Sí, con el dictado de tu teclado: Vela no tiene micrófono propio, recibe el texto que el aparato escribe. Y este chat entiende formas dobladas por el dictado, así que no tienes que corregir cada palabra para preguntar.", "Yes, with your keyboard's dictation: Vela has no microphone of its own, it receives the text the device writes. And this chat understands forms bent by dictation, so you do not have to fix every word to ask."));
+    }
+    if (/leer la respuesta en voz alta|read the answer aloud|leeme la respuesta|read it aloud to me/.test(q)) {
+      return trato("L13", s("Yo no tengo voz: Vela no habla ni escucha. El lector de pantalla de tu aparato sí puede leer esta respuesta en voz alta, y el texto queda en la tarjeta para eso.", "I have no voice: Vela neither speaks nor listens. Your device's screen reader can read this answer aloud, and the text stays on the card for that."));
+    }
+    if (/animaciones me marean|animaciones.*quitar|animations make me dizzy|animations.*turned off|quitar.*animaciones|movimiento/.test(q) && /animac|movimiento|marean|dizzy/.test(q)) {
+      return trato("L13", s("Enciende reducir movimiento en tu aparato: Vela lo respeta en el ciclo, en el paso de pantallas y en las tarjetas vivas. No te prometo cada animación de la app, porque no todas lo leen todavía.", "Turn on reduce motion on your device: Vela respects it in the cycle, in screen paging and in the living cards. I will not promise every animation in the app, because not all of them read it yet."));
+    }
+    if (/menos cosas en la pantalla|fewer things on the screen|modo simple|simple mode|menos ruido/.test(q)) {
+      return trato("L13", s("No hay modo simple hoy. Lo que sí baja el ruido: discreto tapa las cifras, un tema oscuro y quieto cambia la luz, y este chat contesta una cosa por vez sin pantallas. Pregúntame aquí lo que ibas a buscar entre tarjetas.", "There is no simple mode today. What does lower the noise: discreet covers the figures, a dark quiet theme changes the light, and this chat answers one thing at a time without screens. Ask me here what you were going to hunt among cards."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.195",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Reaching the app",
+      es: "Llegar a la app",
+    },
+    points: {
+      en: ["Text size, screen reader, dictation, motion and noise, with the real doors and no seal not earned."],
+      es: ["Letra, lector de pantalla, dictado, movimiento y ruido, con las puertas reales y sin sello no ganado."],
+    },
+  },
+  {
     version: "2.2.194",
     date: "2026-12-10",
     level: "minor",
