@@ -172,7 +172,7 @@ export function callReply(
  * lexicon, one unique step (edit or neighbour swap), never a
  * real word and never a journal name. */
 const DOOR_WORDS = ["quien", "eres", "camara", "gracias", "noches", "noche", "hola", "chiste", "camera", "thanks", "night", "hello", "joke", "are", "who", "you"];
-const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias", "your", "name", "what", "this", "that", "with", "have", "here", "home", "hora", "hola", "nombre", "nada", "note", "notes", "hijo", "hijos"]);
+const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias", "your", "name", "what", "this", "that", "with", "have", "here", "home", "hora", "hola", "nombre", "nada", "note", "notes", "hijo", "hijos", "care", "thank", "being", "sleep", "night"]);
 function oneStep(a: string, b: string): boolean {
   if (a === b) return false;
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -207,6 +207,10 @@ export function socialKind(text: string): SocialKind | null {
    * manda sobre la cortesía, viva en el motor o en el espejo. */
   if (/quien soy|who am i|como me llamo|como me llamas|my name|personas de mi diario|people in my journal|desde cuando|since when|que sabes de mi|know about me|guardado de mi|stored about me|como tengo puesta|have my vela set up|que tengo pendiente|what is waiting/.test(q)) return null;
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  /* La sustancia del motor manda sobre la cortesía (cacerías 105
+   * y 126): la madrugada, el cuidado, el miedo y lo privado
+   * tienen lector en el motor y la puerta social cede. */
+  if (/tres de la manana|three in the morning|de madrugada|cuida esto|take care of this|tengo miedo|i'?m scared|i am scared|esto es privado|is this private|no quiero pensar|do not want to think|algo de antes|something from before|gracias por estar|thank you for being here|mal dia|bad day/.test(q)) return null;
   if (/no puedo dormir|no logro dormir|sin poder dormir|cannot sleep|can not sleep|cant sleep|unable to sleep/.test(q)) return "sleepless";
   if (/solo compania|compania un rato|sin numeros|no quiero numeros|keep me company|just company|no numbers today|company for a while/.test(q)) return "company";
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";

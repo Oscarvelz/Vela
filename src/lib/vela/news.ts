@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.202",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Substance before courtesy",
+      es: "La sustancia antes que la cortesía",
+    },
+    points: {
+      en: ["Three in the morning is no longer a common greeting, and take care of this answers the care."],
+      es: ["Las tres de la mañana ya no son un saludo común, y cuida esto contesta el cuidado."],
+    },
+  },
+  {
     version: "2.2.201",
     date: "2026-12-10",
     level: "minor",
