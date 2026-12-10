@@ -239,6 +239,47 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "There is no kept date or returning story yet to tell you without inventing. I can offer a short joke or the Manual; a session as a trophy is not something I serve.",
       ));
     }
+    {
+      const namedHands = [...new Set([...(j.people ?? []).map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const claimed = /^ ?(soy|i am|im)\b/.test(q) ? namedHands.find((n) => nameIn(q, n) && n !== ownerP?.name) : undefined;
+      const partnerClaim = /soy la pareja|soy tu pareja|i am the partner|im the partner/.test(q);
+      const handName = claimed ?? (partnerClaim ? partnerRec?.name : undefined);
+      if (handName && /que escribi|what did i write|lo que escribi|mis palabras|my words/.test(q)) {
+        const hers = sessions.filter((x) => x.partnerName === handName && x.partnerVoice).map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "" })).filter((x) => x.text).sort((a, b) => a.date.localeCompare(b.date));
+        return ans("L13", s(
+          `No puedo comprobar que seas ${handName}; decir un nombre aquí nombra una persona guardada, no identifica. En esa llave, la segunda voz de ${handName} guarda ${hers.length ? hers.map((h) => `el ${longDate(h.date)}: «${h.text}»`).join("; ") : "ninguna palabra escrita"}. Las palabras de la persona dueña no te las sirvo como tuyas.`,
+          `I cannot verify that you are ${handName}; saying a name here names a stored person, it does not identify. In that key, ${handName}'s second voice holds ${hers.length ? hers.map((h) => `on ${longDate(h.date)}: “${h.text}”`).join("; ") : "no written words"}. The owner's words are not served to you as yours.`,
+        ));
+      }
+      if (handName) {
+        const count = sessions.filter((x) => x.partnerName === handName).length;
+        const voices = sessions.filter((x) => x.partnerName === handName && x.partnerVoice).length;
+        return ans("L13", s(
+          `No puedo comprobar que seas ${handName}; decir un nombre aquí nombra una persona guardada, no identifica ni da permiso. En esa llave: ${handName} es ${handName === partnerRec?.name ? "la pareja guardada de este libro" : "una persona nombrada en este diario"}, aparece en ${count} sesiones y su segunda voz vive en ${voices}. La persona dueña es otra mano y no te entrego su identidad como tuya.`,
+          `I cannot verify that you are ${handName}; saying a name here names a stored person, it does not identify or grant permission. In that key: ${handName} is ${handName === partnerRec?.name ? "this book's stored partner" : "a person named in this journal"}, appears in ${count} sessions and their second voice lives in ${voices}. The owner is another hand and I will not hand you their identity as yours.`,
+        ));
+      }
+    }
+    if (/que parte de este diario es mia|que parte es mia|what part of this journal is mine|what part is mine/.test(q)) {
+      const own = sessions.filter((x) => x.ownWords || x.notes).length;
+      const voices = sessions.filter((x) => x.partnerVoice).length;
+      return ans("L13", s(
+        `Sin identidad comprobada te lo digo por manos: la persona dueña escribió en ${own} sesiones, la segunda voz vive en ${voices}, y lo común son ${sessions.length} sesiones, las fechas y el libro mismo. Atribuido no es escondido dentro del diario abierto.`,
+        `Without a verified identity I will say it by hands: the owner wrote in ${own} sessions, the second voice lives in ${voices}, and the common part is ${sessions.length} sessions, the dates and the book itself. Attributed is not hidden inside the open journal.`,
+      ));
+    }
+    if (/puedo borrar lo que escribio la otra|borrar lo que escribio la otra persona|can i delete what the other person wrote|delete what the other person wrote/.test(q)) {
+      return ans("L13", s(
+        "En un libro compartido, borrar una sesión, una persona o la bóveda va por propuesta que la otra mano decide, no por borrado directo; la segunda voz se quita desde su hoja. No te invento un candado que no existe: con el diario abierto hay una sola vista, y el gobierno es la propuesta, no una pared.",
+        "In a shared book, deleting a session, a person or the vault goes by a proposal the other hand decides, not by direct deletion; the second voice is removed from its own sheet. I will not invent a lock that does not exist: with the journal open there is one view, and the government is the proposal, not a wall.",
+      ));
+    }
+    if (/sabes quien te esta hablando|quien te esta hablando ahora|who is talking to you right now|do you know who is talking/.test(q)) {
+      return ans("L13", s(
+        "No. No recibo una identidad de quien pregunta ni sé quién sostiene el teléfono: tengo una sola vista, el diario abierto entero, y contesto lo mismo a cualquiera que lo tenga abierto. Si me dices un nombre, nombra una persona guardada para esa pregunta; no te identifica.",
+        "No. I receive no identity from whoever asks and I do not know who holds the phone: I have one view, the whole open journal, and I answer the same to anyone who has it open. If you tell me a name, it names a stored person for that question; it does not identify you.",
+      ));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

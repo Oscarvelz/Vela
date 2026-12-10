@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.185",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The other hand",
+      es: "La otra mano",
+    },
+    points: {
+      en: ["Saying a name names a stored person without identifying anyone, and no hand is ever served the other's identity or words."],
+      es: ["Decir un nombre nombra una persona guardada sin identificar a nadie, y a ninguna mano se le sirve la identidad ni las palabras de la otra."],
+    },
+  },
+  {
     version: "2.2.184",
     date: "2026-12-10",
     level: "minor",
