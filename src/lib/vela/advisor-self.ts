@@ -168,6 +168,76 @@ export function callReply(
   return pool[seed % pool.length](person);
 }
 
+/* EL ESPACIO SOCIAL (cacería 101). Warmth without invented
+ * feelings: a short repertoire per class, turned
+ * deterministically by day and class. A journal question
+ * wearing courtesy still belongs to the engine. */
+export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration";
+
+export function socialKind(text: string): SocialKind | null {
+  const q = fold(text);
+  if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  if (/chiste|hazme reir|joke|make me laugh/.test(q)) return "humor";
+  if (/dia dificil|dia duro|no tengo ganas de anotar|hard day|difficult day|do not feel like writing|dont feel like writing/.test(q)) return "hardDay";
+  if (/perdon,? te pregunte|te pregunte mal|no era eso|vamos otra vez|sorry,? i asked|asked that badly|that was not it|try again/.test(q)) return "repair";
+  if (/estamos de celebracion|hoy celebramos|lo hiciste bien|buen trabajo|we are celebrating|celebrating today|you did that well|well done|good job/.test(q)) return "celebration";
+  if (/me voy|hasta luego|hasta manana|voy a dormir|i am leaving|see you later|going to sleep|good night|goodbye|adios/.test(q)) return "farewell";
+  if (/^gracias|te lo agradezco|muchas gracias|^thank you|^thanks|i really appreciate|appreciate it/.test(q)) return "thanks";
+  if (/como estas|que tal va tu dia|como va tu dia|how are you|how is your day/.test(q)) return "howAreYou";
+  if (/^(hola|buenas|buenos dias|buenas tardes)\b|ya llegue|estas ahi|^(hi|hello|hey)\b|i am here|are you there/.test(q)) return "greeting";
+  return null;
+}
+
+export function socialReply(kind: SocialKind, lang: "es" | "en", person: string | null, now: Date = new Date(), todayLabel?: string, source = ""): string {
+  const s = (es: string, en: string) => lang === "es" ? es : en;
+  const name = person ? `, ${person.split(" ")[0]}` : "";
+  const pools: Record<SocialKind, [string, string][]> = {
+    greeting: [
+      [`Hola${name}. Aquí estoy, con tu diario abierto. ¿Qué quieres mirar?`, `Hi${name}. I am here, with your journal open. What would you like to look at?`],
+      [`Buenas${name}. La vela está encendida y el diario a mano. Dime.`, `Hello${name}. The candle is lit and the journal is at hand. Tell me.`],
+      [`Aquí estoy${name}. Sin prisa: una fecha, una persona o lo último guardado.`, `Here I am${name}. No hurry: a date, a person or the latest thing stored.`],
+    ],
+    howAreYou: [
+      ["No tengo un ánimo que contarte, y no te invento uno. Estoy aquí, con el diario abierto y listo para leerlo contigo.", "I have no mood to report, and I will not invent one. I am here, with the journal open and ready to read it with you."],
+      ["Mi día es este momento: tu diario abierto y tu pregunta. ¿Cómo viene el tuyo en lo guardado?", "My day is this moment: your journal open and your question. How does yours look in what is stored?"],
+    ],
+    thanks: [
+      ["De nada. Para eso guardo la luz encendida.", "You are welcome. That is what I keep the light on for."],
+      ["Con gusto. Si quieres, seguimos desde ahí.", "Gladly. If you like, we can go on from there."],
+      ["De nada. El diario hizo el trabajo; yo solo lo leí en voz alta.", "You are welcome. The journal did the work; I only read it aloud."],
+    ],
+    farewell: [
+      ["Hasta luego. Tu diario queda guardado y en silencio.", "See you later. Your journal stays stored and quiet."],
+      ["Que descanses. Cuando vuelvas, leo el diario tal como quedó.", "Rest well. When you return, I will read the journal as it remained."],
+      ["Buenas noches. Apago mi parte; lo guardado no necesita que lo vigile.", "Good night. I switch my part off; what is stored needs no watching."],
+    ],
+    repair: [
+      ["No pasa nada, y no hace falta pedir perdón. No guardo el historial del chat, así que dila de otra manera: una persona, una fecha, un lugar o lo último guardado me dan por dónde entrar.", "No harm done, and no apology needed. I keep no chat history, so say it another way: a person, a date, a place or the latest thing stored gives me a way in."],
+      ["Vamos otra vez, sin culpa. Como no recuerdo la pregunta anterior, trae el alcance en la nueva y la leo entera.", "Let us try again, without blame. Since I do not remember the previous question, bring the scope in the new one and I will read it whole."],
+    ],
+    humor: [
+      ["¿Por qué la vela nunca discute con el calendario? Porque los dos saben que cada día tiene su mecha.", "Why does the candle never argue with the calendar? They both know every day has its own wick."],
+      ["La luna le pidió al diario un resumen del mes. El diario contestó: «Por fases, como tú».", "The moon asked the journal for a summary of the month. The journal said, \"In phases, like you.\""],
+      ["Un calendario entró a una biblioteca y pidió silencio. Ya traía todos los días contados.", "A calendar walked into a library and asked for silence. Its days were already numbered."],
+      ["¿Qué le dice una vela a otra al anochecer? «Hoy brillamos por turnos».", "What does one candle say to another at dusk? \"Tonight we take turns shining.\""],
+    ],
+    hardDay: [
+      ["Siento que el día haya pesado. No tienes que anotar nada para que el diario siga siendo tuyo: descansar también lo deja en paz. Si otro día quieres, una línea corta o una marca quieta bastan.", "I am sorry the day weighed on you. You do not have to write anything for the journal to remain yours: resting leaves it in peace too. Another day, if you like, one short line or a quiet mark is enough."],
+      ["Te creo, y no te voy a empujar a registrarlo. Aquí no hay tarea pendiente conmigo. Cuando quieras mirar algo guardado, o nada, sigo en esta tarjeta.", "I believe you, and I will not push you to record it. There is no homework with me here. When you want to look at something stored, or nothing, I remain on this card."],
+    ],
+    celebration: [
+      [todayLabel ? `Entonces se celebra con nombre: hoy el diario trae «${todayLabel}». Que el día les quede bonito.` : "Que sea un día bonito. El diario no trae una fecha de hoy que yo pueda nombrar, pero la celebración no necesita mi permiso.", todayLabel ? `Then it has a name: today the journal holds \"${todayLabel}\". May the day be a good one.` : "May it be a good day. The journal holds no date today that I can name, but a celebration needs no permission from me."],
+    ],
+  };
+  if (kind === "celebration" && /lo hiciste bien|buen trabajo|you did that well|well done|good job/.test(fold(source))) {
+    return s("Gracias. Lo recibo sin vanidad: si salió bien, fue porque lo guardado estaba claro.", "Thank you. I receive that without vanity: if it came out well, it is because what was stored was clear.");
+  }
+  const pool = pools[kind];
+  const seed = now.getDate() + now.getMonth() * 31 + kind.length;
+  const pair = pool[seed % pool.length];
+  return s(pair[0], pair[1]);
+}
+
 export type MirrorKind =
   | "origin" | "inner" | "residence" | "cloud" | "actionLimit"
   | "ownWriting" | "chatMemory" | "learning" | "listening"

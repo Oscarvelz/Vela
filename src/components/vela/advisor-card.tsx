@@ -14,7 +14,7 @@ import { readAdvisor, type AdvisorLine } from "@/lib/vela/advisor";
 import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } from "@/lib/vela/anniversaries";
 import { partnerPerson } from "@/lib/vela/people";
 import { askVelaLogic, type LogicAnswer } from "@/lib/vela/logic-chat";
-import { callReply, cleanCandidate, isNameCall, mirrorReply, renameIntent, selfKind, type SelfKind } from "@/lib/vela/advisor-self";
+import { callReply, cleanCandidate, isNameCall, mirrorReply, renameIntent, selfKind, socialKind, socialReply, type SelfKind } from "@/lib/vela/advisor-self";
 import { dayPartOf, greetKey, greetingLine, markGreeted, shouldGreet } from "@/lib/vela/greeting";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
 import { REASON_KEY } from "./cycle-reason";
@@ -257,6 +257,18 @@ export function AdvisorCard() {
     if (self) {
       setAnswer(null);
       setDoor({ kind: "say", text: selfText(self) });
+      return;
+    }
+    /* El espacio social (cacería 101): el trato se recibe en la
+       puerta, nunca con una frontera de inventario. Una fecha
+       guardada de hoy puede nombrar la celebración. */
+    const social = socialKind(text);
+    if (social) {
+      setAnswer(null);
+      const md = todayStr().slice(5);
+      const todayLabel = (journal.settings.anniversaries ?? []).find((a) => a.monthDay === md)?.label
+        ?? (journal.settings.children ?? []).find((c) => c.birthdate.slice(5) === md)?.name;
+      setDoor({ kind: "say", text: socialReply(social, lang, ownerName, new Date(), todayLabel, text) });
       return;
     }
     setDoor(null);

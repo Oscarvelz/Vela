@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.171",
+    date: "2026-12-10",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor keeps company",
+      es: "El Asesor acompaña",
+    },
+    points: {
+      en: [
+        "Say hello, thank it, say good night, ask badly, ask for a joke or tell it the day was hard. It answers warmly and truthfully, without invented feelings or therapy.",
+      ],
+      es: [
+        "Salúdalo, dale las gracias, dile buenas noches, pregúntale mal, pídele un chiste o cuéntale que el día pesó. Contesta con calidez y verdad, sin sentimientos inventados ni terapia.",
+      ],
+    },
+  },
+  {
     version: "2.2.170",
     date: "2026-12-10",
     level: "minor",
