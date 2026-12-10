@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.201",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Three in the morning",
+      es: "Las tres de la mañana",
+    },
+    points: {
+      en: ["Company without numbers, something real from before, and care said honestly: closed and encrypted, no watching promised."],
+      es: ["Compañía sin cifras, algo real de antes, y el cuidado dicho honesto: cerrado y cifrado, sin vigilancia prometida."],
+    },
+  },
+  {
     version: "2.2.200",
     date: "2026-12-10",
     level: "minor",

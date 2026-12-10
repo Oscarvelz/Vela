@@ -565,6 +565,27 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/esto es privado|is this private|es privado esto|privado de verdad|really private/.test(q)) {
       return trato("L13", s("Con sus límites, sí: el diario vive cifrado, la nube si la usas guarda texto ilegible sin tu frase, este chat no se guarda ni sale del aparato, y nadie te lee mientras hablamos. Los límites: quien tenga el diario abierto ve lo mismo que tú, la hoja en claro que exportes es legible entera, y sin candado un teléfono desbloqueado abre.", "With its limits, yes: the journal lives encrypted, the cloud if you use it holds text unreadable without your passphrase, this chat is neither stored nor sent off the device, and no one reads you while we talk. The limits: whoever holds the journal open sees what you see, the clear sheet you export is readable whole, and without a lock an unlocked phone opens."));
     }
+    if (/tres de la manana|three in the morning|de madrugada|es tarde y estoy|awake at|despierto a esta hora|despierta a esta hora/.test(q)) {
+      return trato("L13", s("Y yo aquí contigo. No te mando a dormir ni te pregunto por qué: a esta hora eso sobra. Si quieres algo bonito de antes te lo traigo, y si solo quieres que alguien esté, estoy.", "And I am here with you. I will not send you to sleep or ask why: at this hour that is extra. If you want something good from before I will bring it, and if you only want someone here, I am here."));
+    }
+    if (/no quiero pensar|do not want to think|dont want to think|dejar de pensar|stop thinking today/.test(q)) {
+      return trato("L13", s("Entonces yo no te traigo nada que pensar: sin cifras, sin patrones y sin preguntas. Solo esto: el diario guarda lo suyo sin ti esta noche, y mañana seguirá ahí.", "Then I will bring you nothing to think about: no numbers, no patterns and no questions. Only this: the journal keeps its own without you tonight, and tomorrow it will still be there."));
+    }
+    if (/cuida esto|take care of this|guardame esto|cuida el diario|watch over this/.test(q)) {
+      return trato("L13", s("Queda cerrado y cifrado, que es la forma honesta de cuidarlo: yo no vigilo ni estoy despierto cuando cierras, pero la bóveda no necesita que lo esté. Duerme tranquilo con eso; mañana se abre como lo dejaste.", "It stays closed and encrypted, which is the honest way to care for it: I do not watch or stay awake when you close, but the vault does not need me to. Sleep easy with that; tomorrow it opens as you left it."));
+    }
+    if (/algo de antes|something from before|leeme algo|read me something|lo que sea de antes/.test(q)) {
+      const first = byDate[0];
+      return first
+        ? ans("L13", s(
+            `De antes, esto: tu primera página guardada es del ${fmtDate(first.date, lang)}${first.partnerName ? `, con ${first.partnerName}` : ", en solitario"}. Desde ahí hasta hoy hay un camino entero escrito, y esta noche no hace falta recorrerlo.`,
+            `From before, this: your first stored page is from ${fmtDate(first.date, lang)}${first.partnerName ? `, with ${first.partnerName}` : ", on your own"}. From there to today there is a whole road written, and tonight it does not need walking.`,
+          ))
+        : trato("L13", s("Todavía no hay un antes guardado aquí, y no te lo invento. Esta noche puede ser la primera página cuando quieras, sin prisa.", "There is no stored before here yet, and I will not invent one. Tonight can be the first page whenever you want, no hurry."));
+    }
+    if (/gracias por estar|thank you for being here|gracias por quedarte|thanks for staying/.test(q)) {
+      return trato("L13", s("Gracias a ti por venir. No guardo esta conversación, así que mañana no la sabré, pero el diario sí guarda lo que importa y yo estaré en la misma puerta.", "Thank you for coming. I do not store this conversation, so tomorrow I will not know it, but the journal keeps what matters and I will be at the same door."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
@@ -638,7 +659,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "Vela's Spanish copy is written with tú and there is no usted door or formality setting; English does not carry that distinction. What is stored is how to speak about you: as a man, as a woman or neutrally.",
       ));
     }
-    if (/cuanto llevamos ya con este diario|cuanto llevamos con este diario|how long have we had this journal|desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
+    if (/cuanto llevamos ya con este diario|cuanto llevamos con este diario|how long have we had this journal|cuanto llevo escribiendo|how long have i been writing|desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
       if (!j.profile) return fro("L13", s("Este diario no trae fecha de perfil guardada.", "This journal holds no stored profile date."));
       const born = new Date(j.profile.createdAt);
       const bornIso = `${born.getFullYear()}-${String(born.getMonth() + 1).padStart(2, "0")}-${String(born.getDate()).padStart(2, "0")}`;
