@@ -35,4 +35,9 @@ for (const q of ["¿Cuántas sesiones tengo?", "Gracias, ¿cuándo fue la últim
 check("mañana no manda a dormir", !/Buenas noches|descanses/.test(socialReply("farewell", "es", null, new Date(2026, 11, 10, 11, 21), undefined, "Me voy, hasta luego.")));
 check("tarde no manda a dormir", !/Good night|Rest well/.test(socialReply("farewell", "en", null, new Date(2026, 11, 10, 16, 0), undefined, "I am leaving, see you later.")));
 check("noche nombrada se respeta", /Buenas noches|descanses/.test(socialReply("farewell", "es", null, new Date(2026, 11, 10, 11, 21), undefined, "Buenas noches, voy a dormir.")));
+for (let d = 1; d <= 28; d++) for (const k of ["greeting","howAreYou","thanks","farewell","repair","humor","hardDay","celebration"] as const) {
+  const text = socialReply(k, "es", "Yo Inventado", new Date(2026, 11, d, 11), undefined, "Me voy, hasta luego.");
+  if (/tranquilo|tranquila|\blisto\b|\blista\b|yo solo|yo sola/.test(text)) check(`género dirigido ${k} día ${d}`, false, text);
+}
+check("repertorio sin género dirigido", true);
 console.log(`wave145-caceria101-social: ${breaks}/${total}`);

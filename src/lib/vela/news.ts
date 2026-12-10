@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.173",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor's small talk assumes no gender",
+      es: "El trato del Asesor no supone género",
+    },
+    points: {
+      en: ["Its greetings and farewells no longer put a gender on you or on itself."],
+      es: ["Sus saludos y despedidas ya no te ponen género a ti ni a sí mismo."],
+    },
+  },
+  {
     version: "2.2.172",
     date: "2026-12-10",
     level: "minor",

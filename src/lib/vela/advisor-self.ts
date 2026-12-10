@@ -198,13 +198,13 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       [`Aquí estoy${name}. Sin prisa: una fecha, una persona o lo último guardado.`, `Here I am${name}. No hurry: a date, a person or the latest thing stored.`],
     ],
     howAreYou: [
-      ["No tengo un ánimo que contarte, y no te invento uno. Estoy aquí, con el diario abierto y listo para leerlo contigo.", "I have no mood to report, and I will not invent one. I am here, with the journal open and ready to read it with you."],
+      ["No tengo un ánimo que contarte, y no te invento uno. Estoy aquí, con el diario abierto para leerlo contigo.", "I have no mood to report, and I will not invent one. I am here, with the journal open and ready to read it with you."],
       ["Mi día es este momento: tu diario abierto y tu pregunta. ¿Cómo viene el tuyo en lo guardado?", "My day is this moment: your journal open and your question. How does yours look in what is stored?"],
     ],
     thanks: [
       ["De nada. Para eso guardo la luz encendida.", "You are welcome. That is what I keep the light on for."],
       ["Con gusto. Si quieres, seguimos desde ahí.", "Gladly. If you like, we can go on from there."],
-      ["De nada. El diario hizo el trabajo; yo solo lo leí en voz alta.", "You are welcome. The journal did the work; I only read it aloud."],
+      ["De nada. El diario hizo el trabajo; yo nada más lo leí en voz alta.", "You are welcome. The journal did the work; I only read it aloud."],
     ],
     farewell: [
       ["Hasta luego. Tu diario queda guardado y en silencio.", "See you later. Your journal stays stored and quiet."],
@@ -235,7 +235,7 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       ? [["Buenas noches. Apago mi parte; lo guardado no necesita que lo vigile.", "Good night. I switch my part off; what is stored needs no watching."],
          ["Que descanses. Cuando vuelvas, leo el diario tal como quedó.", "Rest well. When you return, I will read the journal as it remained."]]
       : [["Hasta luego. Tu diario queda guardado y en silencio.", "See you later. Your journal stays stored and quiet."],
-         ["Ve tranquilo. Cuando vuelvas, leo el diario tal como quedó.", "Go easy. When you return, I will read the journal as it remained."]];
+         ["Que te vaya bien. Cuando vuelvas, leo el diario tal como quedó.", "Go easy. When you return, I will read the journal as it remained."]];
     const pair = pairs[(now.getDate() + now.getMonth() * 31) % pairs.length];
     return s(pair[0], pair[1]);
   }
