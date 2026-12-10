@@ -223,7 +223,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "Nothing basic is missing: name, address, dates and a journal with history. What I never store is age, home or traits, and that is not a gap you have to fill.",
       ));
     }
-    if (/algo bonito de lo guardado|cuentame algo bonito|algo bueno de lo guardado|something good from what is stored|something lovely from what is stored|tell me something good/.test(q)) {
+    if (/algo bonito de lo guardado|cuentame algo bonito|algo bueno de lo guardado|something good from what is stored|something lovely from what is stored|tell me something good/.test(q) && !/hace anos|years ago/.test(q)) {
       const ups = upcomingDates(j.settings, today).slice(0, 1);
       const ann = anniversariesP[0];
       if (ups.length) return ans("L13", s(
@@ -239,6 +239,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "There is no kept date or returning story yet to tell you without inventing. I can offer a short joke or the Manual; a session as a trophy is not something I serve.",
       ));
     }
+    if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
+      const arch = j.settings.archivedPeople ?? [];
+      return ans("L13", arch.length ? s(
+        `Archivadas están ${arch.map((a) => a.name).join(" y ")}. Archivar no es borrar ni morir: sus sesiones siguen guardadas y escondidas de las listas hasta que tú decidas otra cosa.`,
+        `Archived are ${arch.map((a) => a.name).join(" and ")}. Archiving is not deleting or dying: their sessions stay stored and hidden from the lists until you decide otherwise.`,
+      ) : s("Nadie está archivado en este diario: toda la gente nombrada sigue en las listas.", "No one is archived in this journal: everyone named is still in the lists."));
+    }
+    if (/debo borrar a la gente archivada|deberia borrar.*archiv|borrar a las archivadas|should i delete the archived|delete the archived people/.test(q)) {
+      return ans("L13", s(
+        "Eso no lo decido yo. Archivar ya esconde sin destruir y se puede deshacer; borrar para siempre no vuelve, y cubre también ser nombrada en palabras guardadas, con su ventana de aviso primero. Si el peso es verlas, el archivo ya hace ese trabajo; si el peso es que existan, la puerta existe en Ajustes y es tuya.",
+        "That is not mine to decide. Archiving already hides without destroying and can be undone; deleting forever does not come back, and it also covers being named in stored words, with its warning window first. If the weight is seeing them, the archive already does that work; if the weight is that they exist, the door is in Settings and it is yours.",
+      ));
+    }
+    if (/que fecha vuelve pronto|fecha vuelve|que vuelve pronto|what date is coming around|date coming around again/.test(q)) {
+      const ups = upcomingDates(j.settings, today).slice(0, 3);
+      return ans("L13", ups.length ? s(
+        `Vuelve ${ups.map((u) => `${u.label}, el ${longDate(u.date)}`).join("; ")}. Son fechas guardadas que el diario cuida cada año.`,
+        `Coming around: ${ups.map((u) => `${u.label}, on ${longDate(u.date)}`).join("; ")}. Stored dates the journal keeps every year.`,
+      ) : s("Ninguna fecha anual guardada vuelve pronto en este diario.", "No stored yearly date is coming around soon in this journal."));
+    }
+    if (/algo bonito de hace anos|algo bueno de hace anos|something good from years ago|something lovely from years ago/.test(q)) {
+      const first = byDate[0];
+      const old = first && Number(today.slice(0, 4)) - Number(first.date.slice(0, 4)) >= 2;
+      const ann = anniversariesP.find((a) => a.year && Number(today.slice(0, 4)) - a.year >= 2);
+      if (ann) return ans("L13", s(
+        `De hace años y con base: ${ann.label}, guardado desde ${ann.year}, cada ${monthDay(ann.monthDay)}. Sigue aquí porque alguien lo siguió cuidando; no te sirvo una sesión como trofeo.`,
+        `From years ago and with a basis: ${ann.label}, kept since ${ann.year}, every ${monthDay(ann.monthDay)}. It is still here because someone kept keeping it; I do not serve a session as a trophy.`,
+      ));
+      if (old) return ans("L13", s(
+        `La primera página guardada es del ${longDate(first.date)} y el diario sigue vivo hoy. Esa continuidad es lo bonito que puedo afirmar con base, sin convertir una sesión en trofeo.`,
+        `The first stored page is from ${longDate(first.date)} and the journal is still alive today. That continuity is the good thing I can state with a basis, without turning a session into a trophy.`,
+      ));
+      return ans("L13", s("Este diario todavía no tiene años atrás que afirmar sin inventar. Lo bonito de hoy sí puedo contártelo con base si me lo pides así.", "This journal has no years ago to state yet without inventing. Today's good thing I can tell you with a basis if you ask it that way."));
+    }
     if (/con quien comparto|quien comparte (este|mi) diario|diario compartido con quien|who do i share|who shares (this|my) journal|shared with whom/.test(q)) {
       const sharedFrom = j.settings.coupleMode?.sharedFrom;
       if (!partnerRec || !sharedFrom) return ans("L13", s("Este diario no guarda un libro compartido activo: no hay una segunda mano con fecha de comienzo. Que una persona aparezca en sesiones no significa que comparta el diario.", "This journal stores no active shared book: there is no second hand with a start date. A person appearing in sessions does not mean they share the journal."));
@@ -247,12 +281,14 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         `You share it with ${partnerRec.name}, your stored partner, with the book shared since ${longDate(sharedFrom)}. I have one view of the open journal and do not know who holds the phone; authorship stays attributed, not hidden.`,
       ));
     }
-    if (/presentarme solo con lo guardado|presentame con lo guardado|que dirias de mi con lo guardado|introduce me using only what is stored|introduce me from what is stored|say about me from what is stored/.test(q)) {
+    if (/presentame solo con lo guardado|presentarme solo con lo guardado|presentame con lo guardado|que dirias de mi con lo guardado|introduce me using only what is stored|introduce me from what is stored|say about me from what is stored/.test(q)) {
+      const years = [...new Set(byDate.map((x) => x.date.slice(0, 4)))];
+      const yearsTxt = years.length > 1 ? s(`, con historia en ${years.join(", ")}`, `, with history in ${years.join(", ")}`) : "";
       const peopleCount = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))].length;
       const span = byDate.length ? s(`, con sesiones del ${longDate(byDate[0].date)} al ${longDate(byDate[byDate.length - 1].date)}`, `, with sessions from ${longDate(byDate[0].date)} to ${longDate(byDate[byDate.length - 1].date)}`) : s(", todavía sin sesiones", ", with no sessions yet");
       return ans("L13", s(
-        `Solo con lo guardado diría esto: ${profileName ? `te llamas ${profileName} aquí` : "no traes un nombre visible"}, eres la persona dueña de este diario${span}, con ${sessions.length} sesiones, ${peopleCount} personas en el círculo${childrenP.length ? ` y ${childrenP.length} hijos guardados` : ""}. Nada de rasgos, edad ni biografía: eso no está guardado y no lo invento.`,
-        `Using only what is stored I would say this: ${profileName ? `your name here is ${profileName}` : "you hold no display name"}, you own this journal${span}, with ${sessions.length} sessions, ${peopleCount} people in the circle${childrenP.length ? ` and ${childrenP.length} stored children` : ""}. No traits, age or biography: that is not stored and I will not invent it.`,
+        `Solo con lo guardado diría esto: ${profileName ? `te llamas ${profileName} aquí` : "no traes un nombre visible"}, eres la persona dueña de este diario${span}, con ${sessions.length} sesiones${yearsTxt}, ${peopleCount} personas en el círculo${childrenP.length ? ` y ${childrenP.length} hijos guardados` : ""}. Nada de rasgos, edad ni biografía: eso no está guardado y no lo invento.`,
+        `Using only what is stored I would say this: ${profileName ? `your name here is ${profileName}` : "you hold no display name"}, you own this journal${span}, with ${sessions.length} sessions${yearsTxt}, ${peopleCount} people in the circle${childrenP.length ? ` and ${childrenP.length} stored children` : ""}. No traits, age or biography: that is not stored and I will not invent it.`,
       ));
     }
     if (/quien soy en (este|mi) diario|quien soy aqui|quien soy en vela|como me llamas|como me llamo|que nombre tienes de mi|who am i in (this|my) journal|who am i here|who am i in vela|what do you call me|what name do you have for me|what is my name/.test(q)) {
@@ -276,7 +312,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "Vela's Spanish copy is written with tú and there is no usted door or formality setting; English does not carry that distinction. What is stored is how to speak about you: as a man, as a woman or neutrally.",
       ));
     }
-    if (/desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
+    if (/cuanto llevamos ya con este diario|cuanto llevamos con este diario|how long have we had this journal|desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
       if (!j.profile) return fro("L13", s("Este diario no trae fecha de perfil guardada.", "This journal holds no stored profile date."));
       const born = new Date(j.profile.createdAt);
       const bornIso = `${born.getFullYear()}-${String(born.getMonth() + 1).padStart(2, "0")}-${String(born.getDate()).padStart(2, "0")}`;

@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.184",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The old journal",
+      es: "El diario viejo",
+    },
+    points: {
+      en: ["Years are named instead of flattened, archived people are neither deleted nor gone, and something good from years ago keeps its reach."],
+      es: ["Los años se nombran en vez de aplastarse, las archivadas no están borradas ni muertas y algo bonito de hace años guarda su alcance."],
+    },
+  },
+  {
     version: "2.2.183",
     date: "2026-12-10",
     level: "minor",
