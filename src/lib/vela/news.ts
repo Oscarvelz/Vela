@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.188",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What ended",
+      es: "Lo que terminó",
+    },
+    points: {
+      en: ["An ending, a death told now, stories that should not return alone, a day it hurts to look, and silence, all without numbers."],
+      es: ["Un final, una muerte dicha ahora, historias que no vuelvan solas, un día en que duele mirar y silencio, todo sin cifras."],
+    },
+  },
+  {
     version: "2.2.187",
     date: "2026-12-10",
     level: "minor",

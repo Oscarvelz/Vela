@@ -300,6 +300,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         ));
       }
     }
+    {
+      const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named = people.find((n) => nameIn(q, n));
+      if (/guarda silencio conmigo|silencio conmigo|be quiet with me|sit in silence with me|quiet with me for a while/.test(q)) {
+        return trato("L13", s("Aquí me quedo, en silencio. Sin cifras y sin tarea; cuando quieras, hablas tú.", "Here I stay, quiet. No numbers and no homework; whenever you want, you speak."));
+      }
+      if (/duele mirar|duele abrir|hurts to look at this journal|hurts to open/.test(q)) {
+        return trato("L13", s("Entonces hoy no se mira. El diario puede quedarse cerrado sin perder nada, y yo no te empujo historias ni cifras. Si quieres, silencio un rato; si no, ciérralo y aquí seguirá cuando pese menos.", "Then today we do not look. The journal can stay closed without losing anything, and I will push no stories or numbers at you. Silence a while if you want; if not, close it and it will be here when it weighs less."));
+      }
+      if (named && /murio|fallecio|died|passed away/.test(q)) {
+        return trato("L13", s(
+          `Gracias por decírmelo. No soy una persona y no te finjo un pésame; sí puedo cuidar lo que ${named} dejó guardado sin empujártelo. Esto que me dices ahora no lo guarda el chat ni cambia papeles solo. Cuando quieras, en Ajustes puedes callar sus historias o archivar sin destruir; hoy no tienes que decidir nada.`,
+          `Thank you for telling me. I am not a person and I will not fake condolences; I can keep what ${named} left stored without pushing it at you. What you tell me now is not stored by this chat and changes no roles by itself. Whenever you want, Settings can quiet their stories or archive without destroying; today you have to decide nothing.`,
+        ));
+      }
+      if (/no quiero que sus historias vuelvan|historias vuelvan solas|callar (sus|las) historias|stories coming back on their own|quiet her stories|quiet his stories|quiet the stories/.test(q)) {
+        return trato("L13", s(
+          "Eso tiene puerta real: en Ajustes, las historias se callan por persona y también por día, sin borrar una sola sesión. Calladas, no vuelven solas a la pantalla; el diario las sigue guardando para cuando tú las busques, si ese día llega.",
+          "That has a real door: in Settings, stories are quieted by person and also by day, without deleting a single session. Quieted, they do not come back to the screen on their own; the journal keeps them for whenever you look, if that day comes.",
+        ));
+      }
+      if (named && /ya no estamos juntos|terminamos|se acabo|not together anymore|we broke up|it is over with/.test(q)) {
+        return trato("L13", s(
+          `Gracias por decírmelo. Esto que me dices ahora no lo guarda el chat ni cambia el papel de ${named} solo; el diario sigue como estaba hasta que tú decidas. Sin cifras y sin partido: cuando quieras, archivar esconde sin destruir y las historias se pueden callar. Hoy no hace falta tocar nada.`,
+          `Thank you for telling me. What you tell me now is not stored by this chat and does not change ${named}'s role by itself; the journal stays as it was until you decide. No numbers and no side taken: whenever you want, archiving hides without destroying and stories can be quieted. Today nothing needs touching.`,
+        ));
+      }
+      if (named && /que hago con todo lo guardado|que hago con lo guardado|what do i do with everything stored|what do i do with what is stored/.test(q)) {
+        return trato("L13", s(
+          `No lo decido yo, y no hay prisa. Tres puertas reales: dejarlo como está; archivar a ${named} y callar sus historias, que esconde sin destruir y se deshace; o borrar para siempre en Ajustes, que no vuelve. Si hoy duele decidir, la primera puerta también es una decisión válida.`,
+          `That is not mine to decide, and there is no hurry. Three real doors: leave it as it is; archive ${named} and quiet their stories, which hides without destroying and can be undone; or delete forever in Settings, which does not come back. If deciding hurts today, the first door is also a valid decision.`,
+        ));
+      }
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
