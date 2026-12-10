@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.175",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Typed in a hurry, still heard",
+      es: "Escrito con prisa, igual se oye",
+    },
+    points: {
+      en: ["A dropped or swapped letter no longer loses the Advisor, and a bare \"and you?\" gets an honest door instead of an inventory."],
+      es: ["Una letra comida o cruzada ya no pierde al Asesor, y un «¿y tú?» a secas recibe una puerta honesta en vez de un inventario."],
+    },
+  },
+  {
     version: "2.2.174",
     date: "2026-12-10",
     level: "minor",

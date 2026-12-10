@@ -168,14 +168,41 @@ export function callReply(
   return pool[seed % pool.length](person);
 }
 
+/* UN PASO EN LA PUERTA (cacería 104). The door's own short
+ * lexicon, one unique step (edit or neighbour swap), never a
+ * real word and never a journal name. */
+const DOOR_WORDS = ["quien", "eres", "camara", "gracias", "noches", "noche", "hola", "chiste", "camera", "thanks", "night", "hello", "joke", "are", "who", "you"];
+const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias"]);
+function oneStep(a: string, b: string): boolean {
+  if (a === b) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    const d = [...a].map((c, i) => c === b[i] ? -1 : i).filter((i) => i >= 0);
+    if (d.length === 1) return true;
+    return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]];
+  }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0; while (i < s.length && s[i] === l[i]) i++;
+  return s.slice(i) === l.slice(i + 1);
+}
+export function repairDoor(q: string): string {
+  return q.replace(/[a-z]+/g, (w) => {
+    if (w.length < 3 || DOOR_WORDS.includes(w) || DOOR_REAL.has(w)) return w;
+    const heard = w.replace(/^k(?=[ei])/, "qu");
+    const hits = DOOR_WORDS.filter((d) => d === heard || oneStep(heard, d));
+    return hits.length === 1 ? hits[0] : w;
+  });
+}
+
 /* EL ESPACIO SOCIAL (cacería 101). Warmth without invented
  * feelings: a short repertoire per class, turned
  * deterministically by day and class. A journal question
  * wearing courtesy still belongs to the engine. */
-export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom";
+export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom" | "dependent";
 
 export function socialKind(text: string): SocialKind | null {
-  const q = fold(text);
+  const q = repairDoor(fold(text));
+  if (/^[¿? ]*(y tu|y yo|and you|and me)[? ]*$/.test(q)) return "dependent";
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
   if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
@@ -242,9 +269,12 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       ["Sin noticias ni clima inventados. Puedo traerte una historia que vuelve, una fecha próxima, un patrón de lo guardado, o quedarnos en silencio. Tú eliges la puerta.", "No invented news or weather. I can bring a story that returns, an upcoming date, a pattern in what is stored, or we can stay quiet. You choose the door."],
       ["Pregúntame por una historia de esta semana, por lo que viene en fechas, o por dónde se concentra tu diario. Y si nada te llama, no hay tarea.", "Ask me for a story from this week, for the dates coming up, or for where your journal gathers. And if nothing calls, there is no homework."],
     ],
+    dependent: [
+      ["Sin historial guardado no sé a qué «y» te refieres, y no te invento el turno anterior. Puedo contarte quién soy, quién eres aquí, hablar de una persona o traer lo último guardado. ¿Por dónde?", "With no stored history I do not know what that \"and\" points to, and I will not invent the previous turn. I can tell you who I am, who you are here, talk about a person or bring the latest thing stored. Which way?"],
+    ],
   };
   if (kind === "farewell") {
-    const night = now.getHours() >= 19 || now.getHours() < 5 || /buenas noches|voy a dormir|good night|going to sleep/.test(fold(source));
+    const night = now.getHours() >= 19 || now.getHours() < 5 || /buenas noches?\b|voy a dormir|good night|going to sleep/.test(repairDoor(fold(source)));
     const pairs: [string, string][] = night
       ? [["Buenas noches. Apago mi parte; lo guardado no necesita que lo vigile.", "Good night. I switch my part off; what is stored needs no watching."],
          ["Que descanses. Cuando vuelvas, leo el diario tal como quedó.", "Rest well. When you return, I will read the journal as it remained."]]
@@ -288,7 +318,7 @@ const has = (q: string, ...needles: string[]) => needles.some((n) => q.includes(
  * and the Advisor's own history were declared unshot holes in
  * that hunt and are not claimed here by accident. */
 export function selfKind(text: string): SelfKind {
-  const q = fold(text);
+  const q = repairDoor(fold(text));
   if (has(q, "como te llamas", "cual es tu nombre", "what is your name", "whats your name")) return "name";
   if (has(q, "eres chatgpt", "eres gemini", "are you chatgpt", "are you gemini", "are you gpt", "que modelo", "what model", "modelo de lenguaje", "language model")) return "model";
 
