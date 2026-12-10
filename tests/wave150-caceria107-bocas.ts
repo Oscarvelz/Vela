@@ -21,4 +21,6 @@ for (const [q, lang] of [["Hoy no quiero números, solo compañía un rato.", "e
   const k = socialKind(q); const text = k ? socialReply(k, lang, null, new Date(2026, 11, 10, 13), undefined, q) : "";
   check(q, k === "company" && !/\d/.test(text), `${k} :: ${text}`);
 }
+const intro = askVelaLogic("Si tuvieras que presentarme solo con lo guardado, ¿qué dirías?", J, "es", TODAY);
+check("presentación no contradice al círculo", /3 personas en el círculo/.test(intro.text), intro.text.slice(0, 200));
 console.log(`wave150-caceria107-bocas: ${breaks}/${total}`);

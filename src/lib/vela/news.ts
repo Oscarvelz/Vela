@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.180",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "One circle, counted once",
+      es: "Un círculo, contado una vez",
+    },
+    points: {
+      en: ["Your introduction from what is stored now counts the same people your circle names, archived included."],
+      es: ["Tu presentación con lo guardado ahora cuenta a las mismas personas que nombra tu círculo, archivadas incluidas."],
+    },
+  },
+  {
     version: "2.2.179",
     date: "2026-12-10",
     level: "minor",

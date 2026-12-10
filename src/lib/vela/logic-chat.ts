@@ -218,7 +218,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       ));
     }
     if (/presentarme solo con lo guardado|presentame con lo guardado|que dirias de mi con lo guardado|introduce me using only what is stored|introduce me from what is stored|say about me from what is stored/.test(q)) {
-      const peopleCount = (j.people ?? []).length;
+      const peopleCount = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))].length;
       const span = byDate.length ? s(`, con sesiones del ${longDate(byDate[0].date)} al ${longDate(byDate[byDate.length - 1].date)}`, `, with sessions from ${longDate(byDate[0].date)} to ${longDate(byDate[byDate.length - 1].date)}`) : s(", todavía sin sesiones", ", with no sessions yet");
       return ans("L13", s(
         `Solo con lo guardado diría esto: ${profileName ? `te llamas ${profileName} aquí` : "no traes un nombre visible"}, eres la persona dueña de este diario${span}, con ${sessions.length} sesiones, ${peopleCount} personas en el círculo${childrenP.length ? ` y ${childrenP.length} hijos guardados` : ""}. Nada de rasgos, edad ni biografía: eso no está guardado y no lo invento.`,
