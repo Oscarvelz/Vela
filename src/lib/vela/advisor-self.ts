@@ -229,6 +229,16 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
       [todayLabel ? `Entonces se celebra con nombre: hoy el diario trae «${todayLabel}». Que el día les quede bonito.` : "Que sea un día bonito. El diario no trae una fecha de hoy que yo pueda nombrar, pero la celebración no necesita mi permiso.", todayLabel ? `Then it has a name: today the journal holds \"${todayLabel}\". May the day be a good one.` : "May it be a good day. The journal holds no date today that I can name, but a celebration needs no permission from me."],
     ],
   };
+  if (kind === "farewell") {
+    const night = now.getHours() >= 19 || now.getHours() < 5 || /buenas noches|voy a dormir|good night|going to sleep/.test(fold(source));
+    const pairs: [string, string][] = night
+      ? [["Buenas noches. Apago mi parte; lo guardado no necesita que lo vigile.", "Good night. I switch my part off; what is stored needs no watching."],
+         ["Que descanses. Cuando vuelvas, leo el diario tal como quedó.", "Rest well. When you return, I will read the journal as it remained."]]
+      : [["Hasta luego. Tu diario queda guardado y en silencio.", "See you later. Your journal stays stored and quiet."],
+         ["Ve tranquilo. Cuando vuelvas, leo el diario tal como quedó.", "Go easy. When you return, I will read the journal as it remained."]];
+    const pair = pairs[(now.getDate() + now.getMonth() * 31) % pairs.length];
+    return s(pair[0], pair[1]);
+  }
   if (kind === "celebration" && /lo hiciste bien|buen trabajo|you did that well|well done|good job/.test(fold(source))) {
     return s("Gracias. Lo recibo sin vanidad: si salió bien, fue porque lo guardado estaba claro.", "Thank you. I receive that without vanity: if it came out well, it is because what was stored was clear.");
   }

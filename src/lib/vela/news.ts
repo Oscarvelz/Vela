@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.172",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A morning goodbye no longer sends you to sleep",
+      es: "Una despedida de mañana ya no te manda a dormir",
+    },
+    points: {
+      en: ["Good night now belongs to the night, or to a farewell that names it."],
+      es: ["Buenas noches queda para la noche, o para una despedida que la nombra."],
+    },
+  },
+  {
     version: "2.2.171",
     date: "2026-12-10",
     level: "major",

@@ -32,4 +32,7 @@ check("mismo día, misma voz", socialReply("thanks", "es", null, NOW) === social
 check("celebración guardada se nombra", socialReply("celebration", "es", null, NOW, "Aniversario inventado").includes("Aniversario inventado"));
 for (const q of ["¿Cuántas sesiones tengo?", "Gracias, ¿cuándo fue la última sesión?", "¿Cómo está Marta según el diario?", "¿Qué pasó en un día difícil de noviembre?"])
   check(`vecino del motor: ${q}`, socialKind(q) === null, String(socialKind(q)));
+check("mañana no manda a dormir", !/Buenas noches|descanses/.test(socialReply("farewell", "es", null, new Date(2026, 11, 10, 11, 21), undefined, "Me voy, hasta luego.")));
+check("tarde no manda a dormir", !/Good night|Rest well/.test(socialReply("farewell", "en", null, new Date(2026, 11, 10, 16, 0), undefined, "I am leaving, see you later.")));
+check("noche nombrada se respeta", /Buenas noches|descanses/.test(socialReply("farewell", "es", null, new Date(2026, 11, 10, 11, 21), undefined, "Buenas noches, voy a dormir.")));
 console.log(`wave145-caceria101-social: ${breaks}/${total}`);
