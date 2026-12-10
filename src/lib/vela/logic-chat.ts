@@ -334,6 +334,31 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         ));
       }
     }
+    {
+      const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named = people.find((n) => nameIn(q, n));
+      if (/donde guardo que viene un bebe|donde se guarda.*bebe|where do i store that a baby|where do i put.*baby/.test(q)) {
+        return trato("L13", s("El embarazo no tiene casilla propia en Vela: se lee de las palabras guardadas en el diario. Escríbelo en una nota o en un momento, con la prueba si la hay, y de ahí lo leo. Decírmelo en este chat no lo guarda, y no te invento una fecha probable.", "Pregnancy has no box of its own in Vela: it is read from the words stored in the journal. Write it in a note or a moment, with the test if there is one, and I will read it from there. Telling me in this chat does not store it, and I will not invent a due date."));
+      }
+      if (named && /esta embarazada|is pregnant|quedo embarazada|got pregnant/.test(q) && !/segun|according|que dice el diario|what does the journal/.test(q)) {
+        return trato("L13", s(
+          `Qué noticia. Esto que me dices ahora no lo guarda el chat, y no te contesto con lo que el diario traiga de otra persona. Cuando quieras, escríbelo en una nota o un momento del diario y de ahí lo leo; sin consejo médico por mi parte y sin fecha inventada.`,
+          `What news. What you tell me now is not stored by this chat, and I will not answer you with what the journal holds about someone else. Whenever you want, write it in a note or a moment in the journal and I will read it from there; no medical advice from me and no invented date.`,
+        ));
+      }
+      if (/ya nacio|nacio nuestra|nacio nuestro|was born|our daughter was born|our son was born|baby was born/.test(q) && !/cuando|when/.test(q)) {
+        return trato("L13", s("Bienvenida sea esa vida nueva. El chat no la guarda solo: en las fechas de tu vida se pone su nombre, cómo se le nombra y su fecha, y desde ahí el diario la cuida cada año. Hoy no hace falta trámite; hoy es hoy.", "Welcome to that new life. This chat does not store it by itself: in your life dates you put the name, how they are named and the date, and from there the journal keeps it every year. No paperwork needed today; today is today."));
+      }
+      if (/ya somos mas|more of us now|diario sabe que.*mas|journal know there are more/.test(q)) {
+        return trato("L13", s(`Todavía no por este chat: el diario sabe lo que tiene guardado${childrenP.length ? `, y hoy guarda ${childrenP.length} hijos en tus fechas` : ""}. Cuando pongas la vida nueva en las fechas de tu vida, sabrá que son más y cuidará su día.`, `Not yet from this chat: the journal knows what it holds stored${childrenP.length ? `, and today it holds ${childrenP.length} children in your dates` : ""}. When you put the new life in your life dates, it will know there are more of you and will keep their day.`));
+      }
+      if (/conoci a alguien nuevo|conoci a alguien|met someone new|i met someone/.test(q)) {
+        return trato("L13", s("Qué bueno. El chat no guarda a nadie solo; un nombre nuevo entra cuando registras un momento o lo pones en personas. Lo de antes no se toca por eso, y yo no comparo a nadie con nadie.", "Good. This chat stores no one by itself; a new name enters when you record a moment or put it in people. What came before is not touched by that, and I compare no one with anyone."));
+      }
+      if (/empiezo con otra persona|empezar con otra persona|start with someone else|without erasing what came before|sin borrar lo de antes/.test(q)) {
+        return trato("L13", s("Sin borrar nada: el nombre nuevo entra registrando o en personas, y lo de antes sigue guardado y atribuido. Si el peso es verlo, archivar esconde sin destruir y las historias se callan; borrar para siempre existe, pero nadie tiene que empezar por ahí.", "Without erasing anything: the new name enters by recording or in people, and what came before stays stored and attributed. If the weight is seeing it, archiving hides without destroying and stories can be quieted; deleting forever exists, but no one has to start there."));
+      }
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

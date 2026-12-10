@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.189",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What begins",
+      es: "Lo que empieza",
+    },
+    points: {
+      en: ["A pregnancy told now, a baby who arrived and someone new, with the exact door and no one else's data as the answer."],
+      es: ["Un embarazo dicho ahora, un bebé que llegó y alguien nuevo, con la puerta exacta y sin datos de otra persona como respuesta."],
+    },
+  },
+  {
     version: "2.2.188",
     date: "2026-12-10",
     level: "minor",
