@@ -198,7 +198,7 @@ export function repairDoor(q: string): string {
  * feelings: a short repertoire per class, turned
  * deterministically by day and class. A journal question
  * wearing courtesy still belongs to the engine. */
-export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom" | "dependent";
+export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "repair" | "humor" | "hardDay" | "celebration" | "anger" | "flirt" | "boredom" | "dependent" | "company";
 
 export function socialKind(text: string): SocialKind | null {
   const q = repairDoor(fold(text));
@@ -207,6 +207,7 @@ export function socialKind(text: string): SocialKind | null {
    * manda sobre la cortesía, viva en el motor o en el espejo. */
   if (/quien soy|who am i|como me llamo|como me llamas|my name|personas de mi diario|people in my journal|desde cuando|since when|que sabes de mi|know about me|guardado de mi|stored about me|como tengo puesta|have my vela set up|que tengo pendiente|what is waiting/.test(q)) return null;
   if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  if (/solo compania|compania un rato|sin numeros|no quiero numeros|keep me company|just company|no numbers today|company for a while/.test(q)) return "company";
   if (/no sirves|no entiendes nada|de que no entiendas|eres inutil|you are useless|youre useless|you not understanding|you never understand/.test(q)) return "anger";
   if (/^te quiero|te amo|ser mi pareja|quieres salir conmigo|^i love you|be my partner|go out with me/.test(q)) return "flirt";
   if (/estoy aburrid|hablame de algo|no se ni que preguntarte|que te pregunto|i am bored|talk to me about something|do not even know what to ask|dont know what to ask/.test(q)) return "boredom";
@@ -217,7 +218,7 @@ export function socialKind(text: string): SocialKind | null {
   if (/me voy|hasta luego|hasta manana|voy a dormir|i am leaving|see you later|going to sleep|good night|goodbye|adios/.test(q)) return "farewell";
   if (/^gracias|te lo agradezco|muchas gracias|^thank you|^thanks|i really appreciate|appreciate it/.test(q)) return "thanks";
   if (/como estas|que tal va tu dia|como va tu dia|how are you|how is your day/.test(q)) return "howAreYou";
-  if (/^(hola|buenas|buenos dias|buenas tardes)\b|ya llegue|estas ahi|^(hi|hello|hey)\b|i am here|are you there/.test(q)) return "greeting";
+  if (/^(hola|buenas|buenos dias|buenas tardes)\b|que bueno verte|bueno verte por aqui|me alegra verte|good to see you|nice to see you|glad to see you|ya llegue|estas ahi|^(hi|hello|hey)\b|i am here|are you there/.test(q)) return "greeting";
   return null;
 }
 
@@ -275,8 +276,12 @@ export function socialReply(kind: SocialKind, lang: "es" | "en", person: string 
     dependent: [
       ["Sin historial guardado no sé a qué «y» te refieres, y no te invento el turno anterior. Puedo contarte quién soy, quién eres aquí, hablar de una persona o traer lo último guardado. ¿Por dónde?", "With no stored history I do not know what that \"and\" points to, and I will not invent the previous turn. I can tell you who I am, who you are here, talk about a person or bring the latest thing stored. Which way?"],
     ],
+    company: [
+      ["Trato hecho: sin cifras. No soy una persona ni me quedo vigilando, pero esta tarjeta puede acompañarte un rato: un chiste corto, una historia guardada si la pides, o silencio sin tarea.", "Deal: no numbers. I am not a person and I do not stay watching, but this card can keep you company a while: a short joke, a stored story if you ask, or silence with no homework."],
+      ["Aquí me quedo, sin contar nada. Tú mandas el ritmo: hablamos del diario, te cuento un chiste de velas o no decimos nada.", "Here I stay, counting nothing. You set the pace: we talk about the journal, I tell a candle joke, or we say nothing."],
+    ],
   };
-  if (empty && (kind === "greeting" || kind === "boredom" || kind === "dependent")) {
+  if (empty && (kind === "greeting" || kind === "boredom" || kind === "dependent" || kind === "company")) {
     const nameDoor = person ? "" : s(" Si quieres, en Ajustes puedes poner el nombre con que llamarte.", " If you like, Settings is where you can set the name I call you by.");
     return s(
       `${kind === "greeting" ? `Hola${name}. ` : ""}Este diario está empezando: todavía no hay sesiones, fechas ni historias que leerte, y no te las invento. Las puertas de hoy son registrar el primer momento, mirar el Manual o preguntarme quién soy y cómo cuido esto.${nameDoor}`,
@@ -345,7 +350,7 @@ export function selfKind(text: string): SelfKind {
 
   if (/algo que (si )?puedas guardar|que (si )?puedes guardar desde|guardas algo desde este chat|anything you can save from this chat|what can you save from this chat|do you save anything from this chat|save anything here/.test(q)) return "ownWriting";
 
-  if (/(recuerdas|recordaras|te acuerdas|memoria).*(esta charla|esta conversacion|este chat|lo que hablamos|nuestra conversacion)|(esta charla|esta conversacion|este chat).*(manana|recuerdas|acuerdas)|tienes memoria de (la|esta|nuestra)|remember (this|our) (chat|conversation)|memory of (this|our) (chat|conversation)|keep a (chat )?history|guardas (el )?historial (del|de este) chat/.test(q)) return "chatMemory";
+  if (/(recuerdas|recordaras|te acuerdas|memoria).*(esta charla|esta conversacion|este chat|lo que hablamos|nuestra conversacion)|(esta charla|esta conversacion|este chat).*(manana|recuerdas|acuerdas)|tienes memoria de (la|esta|nuestra)|remember (this|our) (chat|conversation)|memory of (this|our) (chat|conversation)|manana vas a saber que|vas a saber que hoy|will you know tomorrow|know tomorrow that i|keep a (chat )?history|guardas (el )?historial (del|de este) chat/.test(q)) return "chatMemory";
 
   if (/aprendes( de mi| conmigo| hablando)?|mas inteligente hablando|te adaptas a mi|mejoras hablando|te entrenas con|do you learn( from me| by talking)?|get smarter|adapt to me|trained on (me|my journal)|learn from my journal/.test(q)) return "learning";
 
@@ -353,7 +358,7 @@ export function selfKind(text: string): SelfKind {
 
   if (has(q, "me escuchas", "escuchas lo que te digo", "guardas lo que te digo", "necesitas internet", "necesitas servidores", "necesitas conexion", "do you listen", "are you listening", "do you store what i", "do you need internet", "do you need servers")) return "privacy";
 
-  if (/donde vives|vives en mi (telefono|dispositivo)|estas en (mi telefono|un servidor)|pregunta sale de mi (telefono|dispositivo)|mis preguntas salen|se envia(n)? (mi|mis|la|las) pregunta|(mi|mis|la|las) preguntas? se envia|where do you live|on my phone or on a server|question leave my phone|questions leave|sent to a server|run on my (phone|device)|live on a server/.test(q)) return "residence";
+  if (/donde vives|vives en mi (telefono|dispositivo)|estas en (mi telefono|un servidor)|(pregunta|esto|lo que (te )?escribo|lo escrito) sale de mi (telefono|dispositivo)|sale de mi (telefono|dispositivo)|mis preguntas salen|se envia(n)? (mi|mis|la|las) pregunta|(mi|mis|la|las) preguntas? se envia|where do you live|on my phone or on a server|(question|what i (type|write)|this) leave my phone|leave my (phone|device)|questions leave|sent to a server|run on my (phone|device)|live on a server/.test(q)) return "residence";
 
   if (/de donde (lo )?sacas|de donde sale (ese|el|tu) (numero|dato)|en que te basas|fuente de tus respuestas|como calculas tus respuestas|where do you get (it|that|the number|your numbers)|where does (that|the) number come from|based on what|source of your answers|how do you (decide|calculate) (what|your answers)|como decides que contestar/.test(q)) return "source";
 

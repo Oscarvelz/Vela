@@ -209,6 +209,22 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
+    if (/con quien comparto|quien comparte (este|mi) diario|diario compartido con quien|who do i share|who shares (this|my) journal|shared with whom/.test(q)) {
+      const sharedFrom = j.settings.coupleMode?.sharedFrom;
+      if (!partnerRec || !sharedFrom) return ans("L13", s("Este diario no guarda un libro compartido activo: no hay una segunda mano con fecha de comienzo. Que una persona aparezca en sesiones no significa que comparta el diario.", "This journal stores no active shared book: there is no second hand with a start date. A person appearing in sessions does not mean they share the journal."));
+      return ans("L13", s(
+        `Lo compartes con ${partnerRec.name}, tu pareja guardada, con el libro compartido desde el ${longDate(sharedFrom)}. Yo tengo una sola vista del diario abierto y no sé quién sostiene el teléfono; la autoría queda atribuida, no escondida.`,
+        `You share it with ${partnerRec.name}, your stored partner, with the book shared since ${longDate(sharedFrom)}. I have one view of the open journal and do not know who holds the phone; authorship stays attributed, not hidden.`,
+      ));
+    }
+    if (/presentarme solo con lo guardado|presentame con lo guardado|que dirias de mi con lo guardado|introduce me using only what is stored|introduce me from what is stored|say about me from what is stored/.test(q)) {
+      const peopleCount = (j.people ?? []).length;
+      const span = byDate.length ? s(`, con sesiones del ${longDate(byDate[0].date)} al ${longDate(byDate[byDate.length - 1].date)}`, `, with sessions from ${longDate(byDate[0].date)} to ${longDate(byDate[byDate.length - 1].date)}`) : s(", todavía sin sesiones", ", with no sessions yet");
+      return ans("L13", s(
+        `Solo con lo guardado diría esto: ${profileName ? `te llamas ${profileName} aquí` : "no traes un nombre visible"}, eres la persona dueña de este diario${span}, con ${sessions.length} sesiones, ${peopleCount} personas en el círculo${childrenP.length ? ` y ${childrenP.length} hijos guardados` : ""}. Nada de rasgos, edad ni biografía: eso no está guardado y no lo invento.`,
+        `Using only what is stored I would say this: ${profileName ? `your name here is ${profileName}` : "you hold no display name"}, you own this journal${span}, with ${sessions.length} sessions, ${peopleCount} people in the circle${childrenP.length ? ` and ${childrenP.length} stored children` : ""}. No traits, age or biography: that is not stored and I will not invent it.`,
+      ));
+    }
     if (/quien soy en (este|mi) diario|quien soy aqui|quien soy en vela|como me llamas|como me llamo|que nombre tienes de mi|who am i in (this|my) journal|who am i here|who am i in vela|what do you call me|what name do you have for me|what is my name/.test(q)) {
       if (!profileName) return fro("L13", s("Este diario no trae un nombre visible guardado, así que no tengo un nombre con que llamarte. Puedes ponerlo en Ajustes, en tu perfil, y desde ahí te llamo por él.", "This journal holds no stored display name, so I have no name to call you by. You can set it in Settings, in your profile, and I will call you by it from there."));
       return ans("L13", s(

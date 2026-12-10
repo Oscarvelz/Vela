@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.179",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The same person, other words",
+      es: "La misma gente, otra boca",
+    },
+    points: {
+      en: ["Whether what you type leaves your phone, who you share this journal with, an introduction from what is stored, and company without numbers now reach their doors."],
+      es: ["Si lo que escribes sale de tu teléfono, con quién compartes este diario, presentarte con lo guardado y compañía sin números ya llegan a su puerta."],
+    },
+  },
+  {
     version: "2.2.178",
     date: "2026-12-10",
     level: "minor",
