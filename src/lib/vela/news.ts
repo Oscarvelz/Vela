@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.190",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "No yardstick",
+      es: "Sin vara",
+    },
+    points: {
+      en: ["Quiet months, desire that drops, normal people and shame: Vela holds no population and no norm, and says so as a fact."],
+      es: ["Meses quietos, deseo que baja, la gente normal y la vergüenza: Vela no tiene población ni norma, y lo dice como hecho."],
+    },
+  },
+  {
     version: "2.2.189",
     date: "2026-12-10",
     level: "minor",
