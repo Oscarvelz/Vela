@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.187",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Warmth without inventory",
+      es: "Trato sin inventario",
+    },
+    points: {
+      en: ["Answers of company, anger or affection no longer carry the session count underneath."],
+      es: ["Las respuestas de compañía, enojo o cariño ya no traen la cuenta de sesiones debajo."],
+    },
+  },
+  {
     version: "2.2.186",
     date: "2026-12-10",
     level: "minor",

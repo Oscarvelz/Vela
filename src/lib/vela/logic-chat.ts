@@ -182,6 +182,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   const ans = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text: `${text} ${basis}` });
   const fro = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "frontier", text: `${text} ${basis}` });
   const out = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "out", text });
+  /* El trato no lleva inventario (cacería 112): una respuesta
+     de compañía, enojo, cariño o duelo con la base de sesiones
+     debajo es la frontera fría otra vez. */
+  const trato = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text });
 
   /* La persona, Bloque 2 (cacería 99): quien pregunta como
      material de primera clase, antes de las guardias que
@@ -284,13 +288,13 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       const people = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
       const named = people.find((n) => nameIn(q, n));
       if (named && /enojad|molest|no me entiende|no entiende|angry with|mad at|does not understand me|doesnt understand me/.test(q)) {
-        return ans("L13", s(
+        return trato("L13", s(
           `Siento que hoy pese con ${named}. No hago terapia ni tomo partido, y tus sesiones no son prueba de culpa de nadie. Puedo quedarme un rato, mirar una fecha cuidada o guardar una línea solo si tú quieres; el diario no empuja.`,
           `I am sorry today weighs with ${named}. I do no therapy and take no side, and your sessions are proof of no one's guilt. I can stay a while, look at a kept date, or store a line only if you want; the journal does not push.`,
         ));
       }
       if (named && /quiero mucho a|amo a|siento cerca de|me siento cerca|love .* very much|feel close to/.test(q)) {
-        return ans("L13", s(
+        return trato("L13", s(
           `Qué bonito oírlo de ${named}. No convierto tus sesiones en prueba de amor ni te doy un veredicto de pareja; lo que sí puedo es cuidar la fecha que guardes o una línea de hoy, si quieres dejarla.`,
           `Good to hear that about ${named}. I do not turn your sessions into proof of love or give a couple's verdict; what I can do is keep the date you store or a line from today, if you want to leave one.`,
         ));
