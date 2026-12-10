@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.203",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The doubled letter",
+      es: "La letra doblada",
+    },
+    points: {
+      en: ["Scaredd, privatte, sleeep: dictation bends and the door still opens, without repairing real words."],
+      es: ["Miedoo, privaddo, duermess: el dictado dobla y la puerta abre igual, sin reparar palabras reales."],
+    },
+  },
+  {
     version: "2.2.202",
     date: "2026-12-10",
     level: "minor",

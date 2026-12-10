@@ -127,14 +127,17 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * gemela. El generador ya protege la forma limpia: la
  * caída de la s de «days» es la propia «day», palabra de
  * ruta, y no entra en el mapa. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name", "miedo", "scared", "privado", "private", "duermes", "sleep", "robaron", "stolen", "sabes", "know", "dia", "atraso", "frase", "passphrase", "diario", "journal"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
     if (w.length >= 4) for (let i = 0; i + 1 < w.length; i++) variants.add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2));
+    /* La letra doblada (cacería 127): miedoo, privaddo, sleeep.
+     * Solo letras que en la palabra van solas. */
+    if (w.length >= 3) for (let i = 0; i < w.length; i++) { if (w[i] !== w[i - 1] && w[i] !== w[i + 1]) variants.add(w.slice(0, i + 1) + w[i] + w.slice(i + 1)); }
     for (let i = 0; i < w.length; i++) {
       if (w[i] === "b") variants.add(w.slice(0, i) + "v" + w.slice(i + 1));
       if (w[i] === "v") variants.add(w.slice(0, i) + "b" + w.slice(i + 1));

@@ -171,7 +171,7 @@ export function callReply(
 /* UN PASO EN LA PUERTA (cacería 104). The door's own short
  * lexicon, one unique step (edit or neighbour swap), never a
  * real word and never a journal name. */
-const DOOR_WORDS = ["quien", "eres", "camara", "gracias", "noches", "noche", "hola", "chiste", "camera", "thanks", "night", "hello", "joke", "are", "who", "you"];
+const DOOR_WORDS = ["quien", "eres", "camara", "gracias", "noches", "noche", "hola", "chiste", "camera", "thanks", "night", "hello", "joke", "are", "who", "you", "duermes", "sleep", "sabes", "know", "privado", "private", "miedo"];
 const DOOR_REAL = new Set(["noche", "noches", "hola", "are", "who", "you", "era", "eres", "casa", "cosa", "gracias", "your", "name", "what", "this", "that", "with", "have", "here", "home", "hora", "hola", "nombre", "nada", "note", "notes", "hijo", "hijos", "care", "thank", "being", "sleep", "night"]);
 function oneStep(a: string, b: string): boolean {
   if (a === b) return false;
