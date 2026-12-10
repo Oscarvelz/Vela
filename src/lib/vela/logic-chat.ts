@@ -209,13 +209,6 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
-    if (/desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this/.test(q)) {
-      const created = j.profile?.createdAt ? String(j.profile.createdAt).slice(0, 10) : undefined;
-      return ans("L13", s(
-        `${created ? `Este diario se creó el ${longDate(created)}` : "El diario no guarda su fecha de creación"}${byDate.length ? ` y su primera sesión es del ${longDate(byDate[0].date)}` : " y todavía no guarda sesiones"}. Ese es nuestro tiempo guardado; un aniversario con otra persona no es la historia conmigo.`,
-        `${created ? `This journal was created on ${longDate(created)}` : "The journal stores no creation date"}${byDate.length ? ` and its first session is from ${longDate(byDate[0].date)}` : " and it holds no sessions yet"}. That is our stored time; an anniversary with another person is not your history with me.`,
-      ));
-    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));
@@ -283,7 +276,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "Vela's Spanish copy is written with tú and there is no usted door or formality setting; English does not carry that distinction. What is stored is how to speak about you: as a man, as a woman or neutrally.",
       ));
     }
-    if (/desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
+    if (/desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
       if (!j.profile) return fro("L13", s("Este diario no trae fecha de perfil guardada.", "This journal holds no stored profile date."));
       const born = new Date(j.profile.createdAt);
       const bornIso = `${born.getFullYear()}-${String(born.getMonth() + 1).padStart(2, "0")}-${String(born.getDate()).padStart(2, "0")}`;

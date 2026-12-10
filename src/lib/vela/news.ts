@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.182",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "One beginning, read once",
+      es: "Un comienzo, leído una vez",
+    },
+    points: {
+      en: ["How long we have been at this now reads the journal's real creation date through the same door as its origin."],
+      es: ["Desde cuándo estamos en esto ahora lee la fecha real de creación por la misma puerta que el origen del diario."],
+    },
+  },
+  {
     version: "2.2.181",
     date: "2026-12-10",
     level: "minor",
