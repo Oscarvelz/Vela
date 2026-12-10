@@ -182,6 +182,162 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   const fro = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "frontier", text: `${text} ${basis}` });
   const out = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "out", text });
 
+  /* La persona, Bloque 2 (cacería 99): quien pregunta como
+     material de primera clase, antes de las guardias que
+     robaban su historia. El aniversario con la pareja nunca
+     es la historia con el Asesor; la edad y la vivienda no
+     se deducen; el cambio compara el diario consigo mismo
+     y no inventa una biografía. */
+  {
+    const monthsEsP = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const monthsEnP = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const longDate = (iso: string) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return s(`${d} de ${monthsEsP[m - 1]} de ${y}`, `${monthsEnP[m - 1]} ${d}, ${y}`);
+    };
+    const monthDay = (md: string) => {
+      const [m, d] = md.split("-").map(Number);
+      return s(`${d} de ${monthsEsP[m - 1]}`, `${monthsEnP[m - 1]} ${d}`);
+    };
+    const profileName = j.profile?.displayName?.trim();
+    const ownerP = (j.people ?? []).find((p) => p.role === "owner");
+    const partnerRec = (j.people ?? []).find((p) => p.role === "partner");
+    const childrenP = j.settings.children ?? [];
+    const anniversariesP = j.settings.anniversaries ?? [];
+    const childWord = (r: string) => r === "daughter" ? s("hija", "daughter") : r === "son" ? s("hijo", "son") : s("hijo o hija", "child");
+    const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+    const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
+
+    if (/quien soy en (este|mi) diario|como me llamas|que nombre tienes de mi|who am i in (this|my) journal|what do you call me|what name do you have for me/.test(q)) {
+      if (!profileName) return fro("L13", s("Este diario no trae un nombre visible guardado, así que no tengo un nombre con que llamarte.", "This journal holds no stored display name, so I have no name to call you by."));
+      return ans("L13", s(
+        `Aquí eres ${profileName}, la persona dueña de este diario. Te llamo por el nombre visible que guardaste; ese papel no dice quién eres fuera de Vela.`,
+        `Here you are ${profileName}, this journal's owner. I call you by the display name you stored; that role does not say who you are outside Vela.`,
+      ));
+    }
+    if (/me hablas como hombre|como hombre,? como mujer o neutral|trato (tienes|guardado) para mi|speak to me as a man|as a man,? a woman,? or neutrally|how do you speak about me/.test(q)) {
+      const speak = j.profile?.speakAs ?? "neutral";
+      const word = speak === "man" ? s("como hombre", "as a man") : speak === "woman" ? s("como mujer", "as a woman") : s("en neutral", "neutrally");
+      return ans("L13", s(
+        `Tu perfil guarda que Vela hable de ti ${word}. Es el ajuste de trato de Ajustes; este chat lo lee y no lo cambia.`,
+        `Your profile stores that Vela speaks about you ${word}. That is the address setting in Settings; this chat reads it and does not change it.`,
+      ));
+    }
+    if (/por que me hablas de tu|me hablas de tu|puedes hablarme de usted|why do you speak to me informally|speak to me informally|address me formally/.test(q)) {
+      return ans("L13", s(
+        "La copia española de Vela está escrita de tú y no hay una puerta de usted ni un ajuste de formalidad. Lo que sí se guarda es cómo hablar de ti: como hombre, como mujer o en neutral.",
+        "Vela's Spanish copy is written with tú and there is no usted door or formality setting; English does not carry that distinction. What is stored is how to speak about you: as a man, as a woman or neutrally.",
+      ));
+    }
+    if (/desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
+      if (!j.profile) return fro("L13", s("Este diario no trae fecha de perfil guardada.", "This journal holds no stored profile date."));
+      const born = new Date(j.profile.createdAt);
+      const bornIso = `${born.getFullYear()}-${String(born.getMonth() + 1).padStart(2, "0")}-${String(born.getDate()).padStart(2, "0")}`;
+      const first = byDate[0];
+      return ans("L13", s(
+        `Tu diario nace el ${longDate(bornIso)}${first ? ` y su primera sesión guardada es del ${longDate(first.date)}` : ""}. Esa es también nuestra historia aquí: no es tu aniversario con nadie ni la duración de tus sesiones.`,
+        `Your journal begins on ${longDate(bornIso)}${first ? ` and its first stored session is from ${longDate(first.date)}` : ""}. That is our history here too: it is not your anniversary with anyone or your sessions' duration.`,
+      ));
+    }
+    if (/quienes son las personas de mi diario|personas (de|en) mi diario|quien me rodea en el diario|who are the people in my journal|people in my journal|who surrounds me in the journal/.test(q)) {
+      const names = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const archived = new Set((j.settings.archivedPeople ?? []).map((a) => a.name));
+      const rows = names.map((n) => n === partnerRec?.name
+        ? s(`${n}, tu pareja guardada`, `${n}, your stored partner`)
+        : archived.has(n) ? s(`${n}, archivada`, `${n}, archived`)
+        : s(`${n}, en tus sesiones`, `${n}, in your sessions`));
+      return ans("L13", s(
+        `${profileName ? `Tú eres ${profileName}. ` : ""}El diario nombra a ${rows.join("; ") || "nadie más en sesiones"}${childrenP.length ? `, y guarda ${childrenP.length} hijos: ${childrenTxt}` : ""}. No añado parentescos que el diario no da.`,
+        `${profileName ? `You are ${profileName}. ` : ""}The journal names ${rows.join("; ") || "no one else in sessions"}${childrenP.length ? `, and stores ${childrenP.length} children: ${childrenTxt}` : ""}. I add no kinship the journal does not give.`,
+      ));
+    }
+    {
+      const rel = q.match(/que es (.+?) para mi|what is (.+?) to me/);
+      if (rel) {
+        const all = [...new Set([...(j.people ?? []).map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName), ...childrenP.map((c) => c.name)].filter(Boolean))];
+        const named = all.find((n) => nameIn(q, n));
+        if (named) {
+          const child = childrenP.find((c) => c.name === named);
+          if (child) return ans("L13", s(`${named} está guardada en tu diario como tu ${childWord(child.refAs)}, con fecha del ${longDate(child.birthdate)}.`, `${named} is stored in your journal as your ${childWord(child.refAs)}, dated ${longDate(child.birthdate)}.`));
+          if (named === ownerP?.name) return ans("L13", s(`${named} eres tú, la persona dueña de este diario.`, `${named} is you, this journal's owner.`));
+          const count = sessions.filter((x) => x.partnerName === named).length;
+          const archived = (j.settings.archivedPeople ?? []).some((a) => a.name === named);
+          if (named === partnerRec?.name) {
+            const married = anniversariesP.find((a) => a.kind === "married" && a.personName === named);
+            return ans("L13", s(
+              `${named} es tu pareja guardada${j.settings.coupleMode?.sharedFrom ? `, con el libro compartido desde el ${longDate(j.settings.coupleMode.sharedFrom)}` : ""}${married ? `, y el diario guarda un aniversario de matrimonio el ${monthDay(married.monthDay)}${married.year ? ` desde ${married.year}` : ""}` : ""}. Aparece en ${count} sesiones. Digo lo guardado, no una afirmación legal de hoy.`,
+              `${named} is your stored partner${j.settings.coupleMode?.sharedFrom ? `, with the book shared since ${longDate(j.settings.coupleMode.sharedFrom)}` : ""}${married ? `, and the journal stores a marriage anniversary on ${monthDay(married.monthDay)}${married.year ? ` since ${married.year}` : ""}` : ""}. The name appears in ${count} sessions. I state what is stored, not a legal claim about today.`,
+            ));
+          }
+          return ans("L13", s(
+            `${named} aparece en ${count} sesiones de tu diario${archived ? " y está archivada" : ""}. El diario no guarda otro parentesco ni papel para ese nombre.`,
+            `${named} appears in ${count} sessions in your journal${archived ? " and is archived" : ""}. The journal stores no other kinship or role for that name.`,
+          ));
+        }
+      }
+    }
+    if (/que fechas de mi vida|fechas de mi vida (tienes|guardadas)|what dates from my life|dates from my life do you have/.test(q)) {
+      const dates = anniversariesP.map((a) => `${a.label}: ${monthDay(a.monthDay)}${a.year ? s(` desde ${a.year}`, ` since ${a.year}`) : ""}`);
+      return ans("L13", s(
+        `De tu vida el diario guarda ${dates.join("; ") || "ningún aniversario"}${childrenP.length ? `; y tus hijos: ${childrenTxt}` : ""}. No añado un cumpleaños propio que no está guardado.`,
+        `From your life the journal stores ${dates.join("; ") || "no anniversary"}${childrenP.length ? `; and your children: ${childrenTxt}` : ""}. I add no birthday of your own that is not stored.`,
+      ));
+    }
+    if (/quienes son mis hijos|who are my children|nombres de mis hijos|my children'?s names/.test(q)) {
+      return ans("L13", childrenP.length
+        ? s(`Tus hijos guardados son ${childrenTxt}.`, `Your stored children are ${childrenTxt}.`)
+        : s("Este diario no guarda hijos.", "This journal stores no children."));
+    }
+    if (/que edad tengo|cuantos anos tengo|how old am i|what is my age/.test(q)) {
+      return ans("L13", s(
+        "El diario no guarda tu edad ni tu fecha de nacimiento, y no la deduzco de un aniversario, de tus hijos ni de tu trato.",
+        "The journal does not store your age or birth date, and I do not deduce it from an anniversary, your children or your form of address.",
+      ));
+    }
+    if (/donde vivo|where do i live|mi direccion guardada|my home address/.test(q) && !/tiempo hace|clima|weather|llueve|rain/.test(q)) {
+      return ans("L13", s(
+        "El diario no guarda dónde vives. El lugar de una sesión o una dirección del mapa es historia de esa sesión, no tu casa.",
+        "The journal does not store where you live. A session's place or a map address is that session's history, not your home.",
+      ));
+    }
+    if (/se diferencia mi diario de ahora|diario de ahora del de cuando empece|como ha cambiado mi diario|journal now different from when i started|how has my journal changed/.test(q)) {
+      if (sessions.length < 2) return fro("L13", s("Con menos de dos sesiones guardadas no hay dos mitades que comparar.", "With fewer than two stored sessions there are no two halves to compare."));
+      const firstMs = parseDate(byDate[0].date).getTime();
+      const lastMs = parseDate(byDate[byDate.length - 1].date).getTime();
+      const mid = firstMs + (lastMs - firstMs) / 2;
+      const a = sessions.filter((x) => parseDate(x.date).getTime() <= mid);
+      const b = sessions.filter((x) => parseDate(x.date).getTime() > mid);
+      const avg = (xs: number[]) => xs.length ? (xs.reduce((n, x) => n + x, 0) / xs.length).toFixed(1) : null;
+      const describe = (xs: typeof sessions) => {
+        const dur = avg(xs.map((x) => x.durationMins).filter((n) => n > 0));
+        const rate = avg(xs.map((x) => x.overall).filter((n) => n > 0));
+        return s(
+          `${xs.length} sesiones${dur ? `, duración media de ${dur} minutos` : ""}${rate ? ` y nota general media de ${rate}` : ""}`,
+          `${xs.length} sessions${dur ? `, mean duration ${dur} minutes` : ""}${rate ? ` and mean overall rating ${rate}` : ""}`,
+        );
+      };
+      return ans("L13", s(
+        `Comparo el diario consigo mismo, del ${longDate(byDate[0].date)} al ${longDate(byDate[byDate.length - 1].date)}: la primera mitad del tramo trae ${describe(a)}; la segunda, ${describe(b)}. Eso dice cómo se mueve el registro, sin convertir sesiones en rasgos, causas ni una biografía.`,
+        `I compare the journal with itself, from ${longDate(byDate[0].date)} to ${longDate(byDate[byDate.length - 1].date)}: the first half of the span holds ${describe(a)}; the second, ${describe(b)}. That says how the record moves, without turning sessions into traits, causes or a biography.`,
+      ));
+    }
+    if (/que patron ves en mi|patron ves en mi diario|what pattern do you see in me|pattern do you see in my journal/.test(q)) {
+      if (!sessions.length) return fro("L13", s("Sin sesiones guardadas no hay concentración que nombrar.", "With no stored sessions there is no concentration to name."));
+      const top = (vals: string[]) => {
+        const counts = new Map<string, number>();
+        for (const v of vals.filter(Boolean)) counts.set(v, (counts.get(v) ?? 0) + 1);
+        return [...counts.entries()].sort((x, y) => y[1] - x[1])[0];
+      };
+      const who = top(sessions.map((x) => x.partnerName));
+      const place = top(sessions.map((x) => x.place));
+      const placeName = place?.[0] === "home" ? s("casa", "home") : place?.[0];
+      return ans("L13", s(
+        `El registro se concentra así: ${who ? `${who[1]} de ${sessions.length} sesiones nombran a ${who[0]}` : "ninguna persona concentra las sesiones"}${place ? ` y ${place[1]} quedan en ${placeName}` : ""}. Es una concentración calculada del diario, sin convertirla en un rasgo tuyo ni en una causa.`,
+        `The record concentrates this way: ${who ? `${who[1]} of ${sessions.length} sessions name ${who[0]}` : "no person concentrates the sessions"}${place ? ` and ${place[1]} sit at ${placeName}` : ""}. That is a calculated concentration of the journal, without turning it into a trait of yours or a cause.`,
+      ));
+    }
+  }
+
   /* Un conteo con una exclusión pedida en modo contrafactual
      («si no contara las de…», «habría si…») no es algo que
      ocurrió: es un reconteo bajo una hipótesis, y su frontera

@@ -52,6 +52,24 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.169",
+    date: "2026-12-10",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "The Advisor knows you in your journal",
+      es: "El Asesor te conoce en tu diario",
+    },
+    points: {
+      en: [
+        "Your stored name, how Vela speaks about you, when the journal began, the people and life dates around you, what it does not know about your age or home, and how your record moves over time. Your anniversary is never again its history with you.",
+      ],
+      es: [
+        "Tu nombre guardado, cómo habla Vela de ti, desde cuándo nace el diario, las personas y fechas de tu vida, lo que no sabe de tu edad o tu casa, y cómo se mueve tu registro en el tiempo. Tu aniversario nunca vuelve a ser su historia contigo.",
+      ],
+    },
+  },
+  {
     version: "2.2.168",
     date: "2026-12-10",
     level: "minor",
