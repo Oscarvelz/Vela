@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.229",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The answer can be heard",
+      es: "La respuesta se puede oír",
+    },
+    points: {
+      en: ["Screen readers announce the Advisor's answer, and no field can hide keyboard focus."],
+      es: ["El lector de pantalla anuncia la respuesta del Asesor y ninguna caja esconde el foco del teclado."],
+    },
+  },
+  {
     version: "2.2.228",
     date: "2026-12-11",
     level: "minor",

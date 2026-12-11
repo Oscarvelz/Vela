@@ -2391,3 +2391,11 @@ button.name-ref {
 @media (prefers-reduced-motion: reduce) {
   .mn-glow, .mn-ring { animation-duration: 0.01s; }
 }
+
+/* Accesibilidad (2026-12-11): ninguna utilidad de caja apaga el
+   foco de quien navega sin ratón. */
+input:focus-visible, textarea:focus-visible, select:focus-visible,
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--ag-accent) !important;
+  outline-offset: 2px;
+}

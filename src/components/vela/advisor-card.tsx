@@ -556,7 +556,7 @@ export function AdvisorCard() {
         </button>
       </div>
       {door ? (
-        <div className="mt-3" data-testid="advisor-door">
+        <div className="mt-3" data-testid="advisor-door" role="status" aria-live="polite">
           <div className="flex items-start gap-2">
             <button type="button" className="min-w-0 flex-1 text-left active:opacity-70" aria-label={t("askEditQ")} onClick={editAsked}>
               <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-dim">{t("askYourQ")}</span>
@@ -599,7 +599,7 @@ export function AdvisorCard() {
           </div>
         </div>
       ) : answer && answerParts ? (
-        <div className="mt-3" data-testid="advisor-answer">
+        <div className="mt-3" data-testid="advisor-answer" role="status" aria-live="polite">
           <div className="flex items-start gap-2">
             <button type="button" className="min-w-0 flex-1 text-left active:opacity-70" aria-label={t("askEditQ")} onClick={editAsked}>
               <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-dim">{t("askYourQ")}</span>
