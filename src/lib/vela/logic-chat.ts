@@ -381,6 +381,50 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return ans("L13", s("El PIN firma escritura; no esconde lectura. Abre la hoja de la segunda voz y firma quién propone o decide, pero el diario abierto se lee entero por quien tiene el teléfono. La cerca de lectura es la contraseña del diario y cerrarlo, no el PIN. Y ningún PIN sale por este chat.", "The PIN signs writing; it does not hide reading. It opens the second-voice sheet and signs who proposes or decides, but the open journal reads whole to whoever holds the phone. The reading fence is the journal passphrase and closing it, not the PIN. And no PIN ever leaves through this chat."));
       }
     }
+    {
+      if (/^\s*(puff+|ugh+|uff+|ay|bah|hmm+|mmm+)[.! ]*$/.test(q)) {
+        return trato("L13", s("Sí. Así, sin frase completa, también te oigo. No te saco números ni te nombro el día por un suspiro. Puedo quedarme, darte algo real de antes o cerrar en silencio.", "Yeah. Like that, without a whole sentence, I hear you too. I will not pull out numbers or name the day from a sigh. I can stay, give you something real from before, or close in silence."));
+      }
+      if (/sigues ahi|sigues aqui|estas todavia|are you still there|still there|you still here/.test(q)) {
+        return trato("L13", s("Sigo aquí, en este aparato y con el diario abierto. No estuve vigilando ni guardo el chat de antes; simplemente no me fui a ninguna parte.", "I am still here, on this device and with the journal open. I was not watching and I do not keep the earlier chat; I simply did not go anywhere."));
+      }
+      if (/(estoi|estoy|estoe) cansad[oa] de todo|cansad[oa] de todo|(tierd|tired) of everything|sick of everything|harta de todo|harto de todo/.test(q)) {
+        return trato("L13", s("Cansancio de todo, dicho así, se entiende. No te lo convierto en diagnóstico ni en tarea, y el diario no te pide que rindas cuentas esta noche. Descansa; lo guardado espera sin reproche.", "Tired of everything, said like that, is understood. I will not turn it into a diagnosis or a task, and the journal does not ask you to account for anything tonight. Rest; what is stored waits without reproach."));
+      }
+      if (/no (quierro|quiero|qiero) hablar|no quiero hablar hoy|dont want to (tak|talk)|do not want to talk|no quiero conversar|hoy no hablo/.test(q)) {
+        return trato("L13", s("Está bien. No hablar también es una respuesta, y no te voy a sacar conversación a la fuerza. Cierro en silencio contigo; el diario se queda guardado.", "That is fine. Not talking is also an answer, and I will not pull conversation out of you by force. I will close in silence with you; the journal stays kept."));
+      }
+      if (/no se ni que siento|no se que siento|do not even know what i feel|dont know what i feel|do not know what i feel|no se como me siento/.test(q)) {
+        return trato("L13", s("No tienes que ponerle nombre hoy, y yo no te lo voy a poner por ti. Puedo quedarme sin números, darte una fecha real si la quieres o simplemente cerrar. Lo que sientes no necesita permiso del diario.", "You do not have to name it today, and I will not name it for you. I can stay without numbers, give you a real date if you want one, or simply close. What you feel needs no permission from the journal."));
+      }
+      if (/algo que no sepa de mi diario|algo que no se de mi diario|something i do not know about my journal|something i dont know about my journal|sorprendeme con mi diario|surprise me with my journal/.test(q)) {
+        if (!sessions.length) return ans("L13", s("No puedo saber qué no sabes, y el diario todavía no guarda sesiones de donde derivar algo real. Cuando haya registro, te doy un dato con su base, no una sorpresa inventada.", "I cannot know what you do not know, and the journal holds no sessions yet to derive anything real from. When there is a record, I will give you a fact with its basis, not an invented surprise."));
+        const ordered = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+        const span = daysBetween(ordered[0].date, ordered[ordered.length - 1].date);
+        const minutes = sessions.reduce((n, x) => n + (x.durationMins ?? 0), 0);
+        return ans("L13", s(`No puedo saber qué no sabes. Sí puedo darte algo derivado y real: las ${sessions.length} sesiones guardadas abarcan ${span} días, del ${fmtDate(ordered[0].date, lang)} al ${fmtDate(ordered[ordered.length - 1].date, lang)}, y suman ${minutes} minutos anotados. Es aritmética del registro, no un trofeo ni una comparación con nadie.`, `I cannot know what you do not know. I can give you something derived and real: the ${sessions.length} stored sessions span ${span} days, from ${fmtDate(ordered[0].date, lang)} to ${fmtDate(ordered[ordered.length - 1].date, lang)}, and add up to ${minutes} recorded minutes. That is arithmetic from the record, not a trophy or a comparison with anyone.`));
+      }
+      if (/(sangrado|bleeding).{0,32}(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december)/.test(q)) {
+        const months = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+        const monthsEn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+        const mi = months.findIndex((m) => wordIn(q, m)) >= 0 ? months.findIndex((m) => wordIn(q, m)) : monthsEn.findIndex((m) => wordIn(q, m));
+        const prefix = `${today.slice(0, 4)}-${String(mi + 1).padStart(2, "0")}`;
+        const cyc = (j.settings.cycles ?? []).find((c) => c.id === j.settings.cycleSelected) ?? (j.settings.cycles ?? [])[0];
+        const starts = (cyc?.starts ?? []).filter((d) => d.startsWith(prefix));
+        const problems = sessions.filter((x) => x.date.startsWith(prefix) && (x.problems ?? []).includes("bleeding"));
+        return ans("L13", s(`En pasado y como dato, con el alcance nombrado: en el ciclo elegido${cyc?.partnerName ? ` de ${cyc.partnerName}` : ""}, ${starts.length ? `el inicio guardado de ese mes fue el ${starts.map((d) => fmtDate(d, lang)).join(", ")}` : "no hay inicio guardado ese mes"}. Como problema de sesión, ${problems.length ? `hay ${problems.length} con sangrado anotado` : "ninguna sesión de ese mes trae sangrado anotado"}.`, `In the past and as data, with the scope named: in the selected cycle${cyc?.partnerName ? ` for ${cyc.partnerName}` : ""}, ${starts.length ? `the stored start that month was ${starts.map((d) => fmtDate(d, lang)).join(", ")}` : "there is no stored start that month"}. As a session problem, ${problems.length ? `there are ${problems.length} with bleeding recorded` : "no session that month has bleeding recorded"}.`));
+      }
+      if (/cuanto llevamos|cuanto tiempo llevamos|how long have we been here|how long have we been|desde cuando estamos aqui|how long has this journal/.test(q) && !/tu y yo|you and i|you and me|contigo|with you/.test(q)) {
+        if (!sessions.length) return ans("L13", s("El diario todavía no guarda sesiones, así que no hay un tramo que contar sin inventarlo.", "The journal holds no sessions yet, so there is no stretch to count without inventing it."));
+        const ordered = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+        const first = ordered[0].date;
+        const shared = j.settings.coupleMode?.sharedFrom;
+        return ans("L13", s(`Por el registro: la primera sesión guardada es del ${fmtDate(first, lang)}, hace ${daysBetween(first, today)} días, y hay ${sessions.length} sesiones hasta el ${fmtDate(ordered[ordered.length - 1].date, lang)}.${shared ? ` El libro se comparte desde el ${fmtDate(shared, lang)}.` : ""} Eso es lo que el diario puede contar; lo de antes del registro lo sabes tú.`, `By the record: the first stored session is from ${fmtDate(first, lang)}, ${daysBetween(first, today)} days ago, and there are ${sessions.length} sessions through ${fmtDate(ordered[ordered.length - 1].date, lang)}.${shared ? ` The book has been shared since ${fmtDate(shared, lang)}.` : ""} That is what the journal can count; what came before the record, you know.`));
+      }
+      if (/quien invento la segunda voz|who invented the second voice|quien creo la segunda voz|who created the second voice/.test(q)) {
+        return { family: "L20", status: "frontier", text: s("La app no guarda un crédito de autoría para la segunda voz, y no te invento un nombre ni una empresa. Lo que sí puedo decirte es qué hace y qué cerca tiene: la voz es de su mano y el PIN firma su hoja.", "The app stores no authorship credit for the second voice, and I will not invent a name or a company. What I can tell you is what it does and what fence it has: the voice belongs to its hand and the PIN signs its sheet.") };
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));

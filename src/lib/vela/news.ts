@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.216",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A sigh is also heard",
+      es: "Un suspiro también se oye",
+    },
+    points: {
+      en: ["Puff, still there, dictated tiredness, not knowing what you feel, a real derived fact, past bleeding as data, and thanks that never covers the question."],
+      es: ["Puff, sigues ahí, cansancio dictado, no saber qué sientes, un dato derivado real, sangrado pasado como dato y gracias que no tapa la pregunta."],
+    },
+  },
+  {
     version: "2.2.215",
     date: "2026-12-10",
     level: "minor",

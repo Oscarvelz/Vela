@@ -210,7 +210,7 @@ export function socialKind(text: string): SocialKind | null {
   /* La ley de gobierno (cacería 105): la pregunta sustantiva
    * manda sobre la cortesía, viva en el motor o en el espejo. */
   if (/quien soy|who am i|como me llamo|como me llamas|my name|personas de mi diario|people in my journal|desde cuando|since when|que sabes de mi|know about me|guardado de mi|stored about me|como tengo puesta|have my vela set up|que tengo pendiente|what is waiting/.test(q)) return null;
-  if (/sesion|session|cuant|how many|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
+  if (/sesion|session|cuant|how many|how long have we|how long has|cuando fue|when was|que escribio|what did|segun el diario|according to the journal|de noviembre|in november|ultima|last session/.test(q)) return null;
   /* La sustancia del motor manda sobre la cortesía (cacerías 105
    * y 126): la madrugada, el cuidado, el miedo y lo privado
    * tienen lector en el motor y la puerta social cede. */
