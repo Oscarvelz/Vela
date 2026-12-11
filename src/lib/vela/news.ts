@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.226",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Identity in your own words",
+      es: "La identidad en tus palabras",
+    },
+    points: {
+      en: ["I go by, set my name, dictated forms and masculine or feminine are heard; a tired state never becomes a form, and whatever is not a name."],
+      es: ["Prefiero que me digas, ponme, el dictado y el trato se oyen; un estado cansado nunca se vuelve formulario, y como quieras no es un nombre."],
+    },
+  },
+  {
     version: "2.2.225",
     date: "2026-12-10",
     level: "minor",

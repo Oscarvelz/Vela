@@ -1,0 +1,20 @@
+import { identityIntent } from "../src/lib/vela/advisor-identity";
+let breaks=0,total=0;
+function check(n:string,ok:boolean,d=""){total++;if(!ok){breaks++;console.log(`✗ ${n}${d?`: ${d}`:""}`);}}
+const o=["Marta Inventada","Rosa Ficticia"];
+const name=(s:string)=>(identityIntent(s,o) as any)?.name;
+check("prefiero",name("Prefiero que me digas Alba.")==="Alba");
+check("go by",name("I go by Alba.")==="Alba");
+check("ponme",name("Ponme Alba.")==="Alba");
+check("set",name("Set my name to Alba.")==="Alba");
+check("yamame",name("Yamame Alba.")==="Alba");
+check("cal me",name("Cal me Alba.")==="Alba");
+check("hombre",(identityIntent("Háblame como hombre.",o) as any)?.value==="man");
+check("masculine",(identityIntent("Use masculine for me.",o) as any)?.value==="man");
+check("ask",identityIntent("Cambia mi nombre.",o)?.kind==="askName");
+check("estado no formulario",identityIntent("Soy una mujer cansada.",o)===null);
+check("tired woman",identityIntent("I am a tired woman.",o)===null);
+check("como quieras no",identityIntent("Llámame como quieras.",o)===null);
+check("whatever no",identityIntent("Call me whatever.",o)===null);
+check("no name",identityIntent("No name is better.",o)?.kind==="removeName");
+console.log(`wave191-identidad-ciegas: ${breaks}/${total}`);

@@ -31,17 +31,17 @@ function check(name: string, ok: boolean, detail = "") {
  * 2.2.91 and 2.2.76 major cards. */
 const from67 = announcementsFor("2.2.67", APP_VERSION);
 check("from the last major, the series is the major cards, then the minor stretch in one card",
-  from67.map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.68–2.2.225",
+  from67.map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.68–2.2.226",
   from67.map((n: { version: string }) => n.version).join(","));
 const summary = from67[from67.length - 1];
 check("the summary card carries one point per language, naming both bounds and the fold",
   summary.points.en.length === 1 && summary.points.es.length === 1 &&
-  summary.points.es[0].startsWith("De la 2.2.68 a la 2.2.225") && summary.points.en[0].startsWith("From 2.2.68 to 2.2.225") &&
+  summary.points.es[0].startsWith("De la 2.2.68 a la 2.2.226") && summary.points.en[0].startsWith("From 2.2.68 to 2.2.226") &&
   summary.points.es[0].includes("pliegue de Novedades") && summary.points.en[0].includes("What's new fold"));
 check("the summary is synthetic: no NEWS entry carries a range for a version",
   NEWS.every((n: { version: string }) => !n.version.includes("–")));
 check("four majors and the minor stretch unseen: the major cards, then the stretch as one range card",
-  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.77–2.2.225");
+  announcementsFor("2.2.75", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.77–2.2.226");
 const single = announcementsFor("2.2.162", "2.2.163");
 check("a single unseen minor presents as its own plain card, in the single form",
   single.length === 1 && single[0].version === "2.2.163" && single[0].points.es[0].startsWith("La versión 2.2.163 trajo una mejora pequeña"));

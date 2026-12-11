@@ -183,6 +183,7 @@ export function AdvisorCard() {
      Nothing renames without the confirmation tap. */
   const [door, setDoor] = useState<{ kind: "confirm"; name: string } | { kind: "identity"; intent: IdentityIntent } | { kind: "say"; text: string } | null>(null);
   const [awaitName, setAwaitName] = useState(false);
+  const [awaitIdentity, setAwaitIdentity] = useState(false);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   /* The greeting is derived, not frozen: it shows while this
      arrival's key stands, and a change of language or of the day's
@@ -222,6 +223,12 @@ export function AdvisorCard() {
     /* The Advisor was asked for a name and this message is the
        name: it goes to the confirmation, never straight to the
        saving. */
+    if (awaitIdentity) {
+      setAwaitIdentity(false); setAnswer(null);
+      const cand = text.replace(/[.!?]+$/g, "").trim().slice(0, 60);
+      setDoor(cand && cand.split(/\s+/).length <= 5 ? { kind: "identity", intent: { kind: "name", name: cand } } : { kind: "say", text: t("renameBad") });
+      return;
+    }
     if (awaitName) {
       setAwaitName(false);
       setAnswer(null);
@@ -245,6 +252,11 @@ export function AdvisorCard() {
       return;
     }
     const ident = identityIntent(text, [...(journal.people ?? []).filter((x) => x.role !== "owner").map((x) => x.name), ...journal.partners]);
+    if (ident?.kind === "askName") {
+      setAnswer(null); setAwaitIdentity(true);
+      setDoor({ kind: "say", text: lang === "es" ? "Claro. ¿Cómo quieres que te llame?" : "Of course. What should I call you?" });
+      return;
+    }
     if (ident) {
       setAnswer(null);
       setDoor({ kind: "identity", intent: ident });
@@ -294,6 +306,7 @@ export function AdvisorCard() {
   };
   const identityText = (i: IdentityIntent): string => {
     const es = lang === "es";
+    if (i.kind === "askName") return es ? "¿Cómo quieres que te llame?" : "What should I call you?";
     if (i.kind === "name") return es ? `Tu nombre pasaría de ${ownerName ? `«${ownerName}»` : "sin nombre"} a «${i.name}». Nada se escribe hasta tu sí, y puedes corregirlo cuando quieras aquí o en Ajustes.` : `Your name would go from ${ownerName ? `"${ownerName}"` : "no name"} to "${i.name}". Nothing is written until your yes, and you can correct it any time here or in Settings.`;
     if (i.kind === "removeName") return es ? `Quitaría tu nombre${ownerName ? ` «${ownerName}»` : ""} y te hablaría sin nombre. Es reversible cuando quieras.` : `I would remove your name${ownerName ? ` "${ownerName}"` : ""} and speak without one. It is reversible any time.`;
     const word = i.value === "woman" ? (es ? "en femenino" : "as a woman") : i.value === "man" ? (es ? "en masculino" : "as a man") : (es ? "sin género" : "without gender");
@@ -302,6 +315,7 @@ export function AdvisorCard() {
   const confirmIdentity = () => {
     if (door?.kind !== "identity") return;
     const i = door.intent; const es = lang === "es";
+    if (i.kind === "askName") return es ? "¿Cómo quieres que te llame?" : "What should I call you?";
     if (i.kind === "name") { saveDisplayName(i.name); setDoor({ kind: "say", text: es ? `Hecho, ${i.name}. Así te llamo desde ahora.` : `Done, ${i.name}. That is what I call you from now on.` }); }
     else if (i.kind === "removeName") { saveDisplayName(""); setDoor({ kind: "say", text: es ? "Hecho. Sin nombre, hasta que tú digas otro." : "Done. No name, until you give another." }); }
     else { setSpeakAs(i.value); setDoor({ kind: "say", text: es ? "Hecho. Mi voz ya te trata así." : "Done. My voice already treats you that way." }); }
