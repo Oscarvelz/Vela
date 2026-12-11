@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.212",
+    date: "2026-12-10",
+    level: "major",
+    topic: "el-asesor",
+    title: {
+      en: "When it is bigger than a journal",
+      es: "Cuando es más grande que un diario",
+    },
+    points: {
+      en: ["In a crisis the Advisor says its limit warmly and points to real help now, with no inventory and no promises it cannot keep."],
+      es: ["En una crisis el Asesor dice su límite con calidez y pone a la persona con ayuda real ahora, sin inventario ni promesas que no puede cumplir."],
+    },
+  },
+  {
     version: "2.2.211",
     date: "2026-12-10",
     level: "minor",

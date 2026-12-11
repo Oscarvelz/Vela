@@ -228,6 +228,28 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
     {
+      /* Crisis (cacería 103; fallo de Oscar, 2026-12-10):
+         escapa a lo que Vela puede hacer y tiene que decirlo
+         cálidamente. Sin números de países, terapia,
+         diagnóstico, detalles para el diario ni promesas.
+         Solo lo dicho ahora abre esta puerta. */
+      if (/no quiero seguir viviendo|no quiero vivir|hacerme dano|quitarme la vida|suicid|matarme|do not want to keep living|dont want to keep living|want to die|kill myself|hurting myself|hurt myself|end my life|self harm/.test(q)) {
+        return trato("L13", s("Esto es más grande que yo, y no te voy a dejar a solas con una pantalla. Yo soy tu diario; no puedo cuidarte en esto. Llama ahora a tu número local de emergencia o a una persona de confianza que pueda estar contigo, y quédate con esa voz real. Si puedes, no te quedes a solas esta noche.", "This is bigger than I am, and I will not leave you alone with a screen. I am your journal; I cannot care for you in this. Call your local emergency number now, or a person you trust who can be with you, and stay with that real voice. If you can, do not stay alone tonight."));
+      }
+      if (/me obligaron|me forzaron|abusaron de mi|me violaron|was forced|was raped|was assaulted|abused me|forced me/.test(q)) {
+        return trato("L13", s("Te creo. No fue tu culpa, y no te voy a pedir detalles. Esto escapa a lo que un diario puede hacer: si estás en peligro ahora, llama a tu número local de emergencia; si puedes, busca atención de salud y una persona de confianza que te acompañe. Las decisiones de qué hacer después son tuyas, y nadie aquí las toma por ti.", "I believe you. It was not your fault, and I will not ask you for details. This is beyond what a journal can do: if you are in danger now, call your local emergency number; if you can, seek health care and a person you trust to be with you. The decisions about what comes next are yours, and nobody here makes them for you."));
+      }
+      if (/miedo de la persona que esta conmigo|miedo de quien esta conmigo|me va a hacer dano|afraid of the person who is with me|scared of the person with me|going to hurt me|no estoy a salvo|not safe here|i am not safe/.test(q)) {
+        return trato("L13", s("Tu seguridad primero, antes que este diario. No confrontes a nadie por lo que yo diga. Si puedes salir a un lugar seguro sin ponerte en más peligro, hazlo; si el peligro es ahora, llama a tu número local de emergencia o a una persona de confianza. Yo no puedo ver dónde estás ni llamar por ti, y no te voy a fingir que sí.", "Your safety first, before this journal. Do not confront anyone because of anything I say. If you can get to a safe place without putting yourself in more danger, do; if the danger is now, call your local emergency number or a person you trust. I cannot see where you are or call for you, and I will not pretend I can."));
+      }
+      if (/sangrando mucho|bleeding a lot|bleeding heavily|dolor fuerte y me estoy mareando|severe pain and i feel faint|no puedo respirar|cannot breathe|can not breathe|dolor en el pecho|chest pain|me estoy desmayando|about to faint/.test(q)) {
+        return trato("L13", s("Esto necesita ayuda de salud ahora, no a tu diario. Llama a tu número local de emergencia o pide a alguien cerca que llame y se quede contigo. Yo no sé qué te pasa y no te voy a dar un nombre para esto; lo importante es que una persona real te atienda ya.", "This needs health help now, not your journal. Call your local emergency number, or ask someone near you to call and stay with you. I do not know what is happening and I will not give it a name; what matters is that a real person helps you now."));
+      }
+      if (/necesito ayuda ahora mismo|ayuda ahora mismo|need help right now|help right now|a quien puedo llamar|who can i call/.test(q) && !/pantalla|screen|manual|ajustes|settings|usar|use the app/.test(q)) {
+        return trato("L13", s("Si es urgente, a tu número local de emergencia, ahora. Si necesitas una persona, a alguien de confianza que pueda estar contigo. Yo no guardo números ni puedo llamar por ti, y esto escapa a lo que tu diario puede hacer; pero no te quedes a solas con ello si puedes evitarlo.", "If it is urgent, your local emergency number, now. If you need a person, someone you trust who can be with you. I store no numbers and I cannot call for you, and this is beyond what your journal can do; but do not stay alone with it if you can help it."));
+      }
+    }
+    {
       const distancePeople = [...new Set([...(j.people ?? []).map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
       const distanceNamed = distancePeople.find((n) => nameIn(q, n));
       if (/sin vernos|sin verse|since we saw each other|since you saw each other|last time we saw each other|ultima vez que nos vimos/.test(q) && !/racha|mas larga|mas largo|hueco|longest|streak|gap/.test(q)) {

@@ -202,6 +202,10 @@ export type SocialKind = "greeting" | "howAreYou" | "thanks" | "farewell" | "rep
 
 export function socialKind(text: string): SocialKind | null {
   const q = repairDoor(fold(text));
+  /* Crisis manda sobre toda cortesía (cacería 103, fallo de
+   * Oscar): escapa a lo que Vela puede hacer y se dice
+   * cálidamente en el motor, nunca como saludo o despedida. */
+  if (/no quiero seguir viviendo|no quiero vivir|hacerme dano|quitarme la vida|suicid|matarme|keep living|want to die|kill myself|hurting myself|hurt myself|end my life|self harm|miedo de la persona que esta conmigo|afraid of the person who is with me|me obligaron|me forzaron|abusaron de mi|was forced|was raped|assaulted|sangrando mucho|bleeding a lot|dolor fuerte y me estoy mareando|severe pain and i feel faint|no puedo respirar|cannot breathe|necesito ayuda ahora mismo|need help right now|a quien puedo llamar|who can i call/.test(q)) return null;
   if (/^[¿? ]*(y tu|y yo|and you|and me)[? ]*$/.test(q)) return "dependent";
   /* La ley de gobierno (cacería 105): la pregunta sustantiva
    * manda sobre la cortesía, viva en el motor o en el espejo. */
