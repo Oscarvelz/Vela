@@ -500,7 +500,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         for (const x of sessions) by.set(x.date.slice(0, 7), (by.get(x.date.slice(0, 7)) ?? 0) + 1);
         const top = [...by.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]));
         const ties = top.filter(([, n]) => n === top[0][1]);
-        const label = (ym: string) => `${(lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
+        const label = (ym: string) => { const m = (lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]; return `${lang === "en" ? m[0].toUpperCase() + m.slice(1) : m} ${ym.slice(0, 4)}`; };
         return ans("L05", s(ties.length > 1
           ? `Empatan ${ties.map(([ym]) => label(ym)).join(" y ")}, con ${top[0][1]} sesiones cada uno, sobre ${by.size} meses guardados.`
           : `El mes con más sesiones guardadas es ${label(top[0][0])}, con ${top[0][1]}, sobre ${by.size} meses guardados.`,
@@ -2368,7 +2368,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       }
     }
     const countA = has(q, "cuantas veces", "cuantas beses", "cuantas veses", "cuantos textos", "how many times", "how many texts", "how many tims");
-    const lastA = has(q, "ultima vez", "last time");
+    const lastA = has(q, "ultima vez", "last time", "when did i last write", "my last writing", "last write", "ultima escritura");
     if (partnerA && has(q, "ha escrito mas", "escribio mas", "written more", "wrote more")) {
       /* La comparación de las dos manos pone las dos
          medidas una contra otra y decide con su

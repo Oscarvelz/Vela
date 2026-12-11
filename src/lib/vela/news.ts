@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.230",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The last one, named",
+      es: "El último, nombrado",
+    },
+    points: {
+      en: ["Asking when you last wrote names that one writing, and English months wear their capital."],
+      es: ["Preguntar cuándo escribiste por última vez nombra esa escritura, y los meses en inglés llevan su mayúscula."],
+    },
+  },
+  {
     version: "2.2.229",
     date: "2026-12-11",
     level: "minor",
