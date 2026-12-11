@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.222",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A long feeling also fits",
+      es: "Una sensación larga también cabe",
+    },
+    points: {
+      en: ["A first-person state can be longer than a sigh and still be heard; the outside world is fenced by territory, not by one phrase."],
+      es: ["Un estado en primera persona puede ser más largo que un suspiro y seguir oído; el mundo de fuera se cerca por territorio, no por una frase."],
+    },
+  },
+  {
     version: "2.2.221",
     date: "2026-12-10",
     level: "minor",
