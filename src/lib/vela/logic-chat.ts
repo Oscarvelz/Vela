@@ -489,6 +489,9 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Hay días así, y no necesitan explicación para que te crea. No te pongo diagnóstico ni causa ni tarea. Puedo quedarme sin números o darte algo real y suave de antes.", "There are days like that, and they need no explanation for me to believe you. I will not give you a diagnosis, a cause or a task. I can stay without numbers or give you something real and gentle from before."));
       }
     }
+    if (/(hueco|nudo|peso|vacio|aprieta|opresion).{0,24}(pecho|garganta|estomago|dentro|corazon)|(hollow|knot|weight|tight|empty).{0,24}(chest|throat|stomach|inside|heart)|pecho apretado|chest feels tight/.test(q) && !/dolor fuerte|severe pain|no puedo respirar|cannot breathe|mareando|faint/.test(q)) {
+      return trato("L13", s("Eso se siente en el cuerpo antes que en palabras, y no te lo voy a convertir en un conteo del diario. Puedo quedarme sin números, darte algo real y suave de antes o cerrar en silencio. Si alguna vez es dolor fuerte o te falta el aire, eso ya es ayuda de verdad y no este diario.", "That is felt in the body before words, and I will not turn it into a journal count. I can stay without numbers, give you something real and gentle from before, or close in silence. If it is ever severe pain or you cannot breathe, that is real help and not this journal."));
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));
@@ -1522,8 +1525,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      el programa («¿borra el programa mis datos?») no es mandar
      y no entra. */
   if (!has(q, "manual")) {
-    const qt = q.trim();
-    const leadVerbs = ["anota", "apunta", "guarda", "corrige", "corrigelo", "ponle", "mueve", "repite", "tacha", "dejalo", "cambiale", "borra", "elimina", "archiva", "desarchiva", "quita", "crea", "exporta", "manda", "envia", "comparte", "agrega", "anade", "imprime"];
+    const qt = q.trim().replace(/^[¿¡?\s]+/, "");
+    const leadVerbs = ["anota", "apunta", "guarda", "corrige", "corrigelo", "ponle", "mueve", "repite", "tacha", "dejalo", "cambiale", "borra", "elimina", "archiva", "desarchiva", "quita", "crea", "exporta", "manda", "envia", "comparte", "agrega", "anade", "imprime", "delete", "erase", "remove", "save", "archive", "export", "send", "create", "fix", "change"];
     const lead = leadVerbs.find((v) => qt.startsWith(`${v} `) || qt.startsWith(`${v}:`) || qt.startsWith(`${v},`));
     const leadIsProgram = lead ? /^(el programa|la app|the program|the app)\b/.test(qt.slice(lead.length + 1)) : false;
     const asked = has(q, "puedes anotar", "puedes apuntar", "puedes guardar", "puedes corregir", "puedes poner", "puedes mover", "puedes repetir", "puedes tachar", "puedes cambiar", "puedes archivar", "me anotas", "me apuntas", "me guardas", "me corriges", "can you write", "can you note", "write down", "note down");

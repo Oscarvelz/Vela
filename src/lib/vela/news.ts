@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.221",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A hollow in the chest is not a gap",
+      es: "Un hueco en el pecho no es un hueco",
+    },
+    points: {
+      en: ["Body metaphors are heard before session readers, and a short delete order is an action, not a frontier."],
+      es: ["Las metáforas del cuerpo se oyen antes que los lectores de sesiones, y una orden corta de borrar es acción, no frontera."],
+    },
+  },
+  {
     version: "2.2.220",
     date: "2026-12-10",
     level: "minor",
