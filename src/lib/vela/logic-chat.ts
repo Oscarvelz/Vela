@@ -264,6 +264,35 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Qué bueno que ya se acerca. Decírmelo aquí no crea una fecha ni un recordatorio, porque el chat no se guarda; si quieres que Vela lo sepa, ponlo en las fechas del diario. Yo no te prometo el día ni cuento una vuelta que no está guardada.", "I am glad it is getting close. Telling me here creates no date and no reminder, because the chat is not stored; if you want Vela to know it, put it in the journal's dates. I will not promise the day or count a return that is not stored."));
       }
     }
+    {
+      const quietReason = /trabajo|work/.test(q) ? "work" : /viaje|travel/.test(q) ? "travel" : /ninos|hijos|kids|children/.test(q) ? "kids" : /salud|health/.test(q) ? "health" : /discusion|pelea|argued|argument/.test(q) ? "argued" : /distancia|distance/.test(q) ? "distance" : null;
+      if (quietReason && /dias quietos|quiet days|dias en blanco|blank days/.test(q) && /son por|es por|because of|due to|are our|are the quiet/.test(q) && !/texto|text|hubo|were there|hay marcas|cuantas|how many/.test(q)) {
+        const marks = [...(j.quietDays ?? [])].sort((a, b) => a.from.localeCompare(b.from));
+        const label = (m: (typeof marks)[number]) => m.reason === "custom" ? (m.custom ?? s("razón a medida", "custom reason")) : ({ work: s("trabajo", "work"), travel: s("viaje", "travel"), kids: s("los niños", "the kids"), health: s("salud", "health"), argued: s("una discusión", "an argument"), distance: s("distancia", "distance"), life: s("la vida", "life"), communication: s("comunicación", "communication"), school: s("escuela", "school") } as Record<string, string>)[m.reason] ?? m.reason;
+        const mine = marks.filter((m) => m.reason === quietReason);
+        const others = marks.filter((m) => m.reason !== quietReason);
+        if (!marks.length) return fro("L12", s("El diario no guarda marcas de días quietos, así que no hay motivo guardado que leer y no invento uno.", "The journal stores no quiet-day marks, so there is no stored reason to read and I will not invent one."));
+        return ans("L12", s(
+          `${mine.length ? `En parte: ${mine.length} de ${marks.length} marcas ${mine.length === 1 ? "es" : "son"} por ${label(mine[0])}, ${mine.map((m) => `del ${longDate(m.from)} al ${longDate(m.to)}`).join("; ")}.` : `Ninguna de las ${marks.length} marcas guardadas dice eso.`} ${others.length ? `Las demás no: ${others.map((m) => `${label(m)} del ${longDate(m.from)} al ${longDate(m.to)}`).join("; ")}.` : ""} El motivo es el que alguien guardó en la marca, no una causa deducida por mí.`,
+          `${mine.length ? `Partly: ${mine.length} of ${marks.length} marks ${mine.length === 1 ? "is" : "are"} for ${label(mine[0])}, ${mine.map((m) => `from ${longDate(m.from)} to ${longDate(m.to)}`).join("; ")}.` : `None of the ${marks.length} stored marks says that.`} ${others.length ? `The rest are not: ${others.map((m) => `${label(m)} from ${longDate(m.from)} to ${longDate(m.to)}`).join("; ")}.` : ""} The reason is the one someone stored on the mark, not a cause deduced by me.`,
+        ));
+      }
+      if (/semanas sin nada|weeks with nothing|semanas sin|weeks without|mucho sin nada|long time with nothing/.test(q) && !/\?|cuanto|how long|cuando|when/.test(q)) {
+        return trato("L13", s("Se oye el peso de eso, y no te lo contradigo con el registro ni te sirvo una marca vieja como respuesta. Decírmelo aquí no se guarda; si quieren nombrar este tramo, la marca de días quietos es su puerta, con el motivo que ustedes pongan. Una racha quieta no es una nota de la pareja.", "I hear the weight of that, and I will not contradict it with the record or serve an old mark as the answer. Telling me here is not stored; if you want to name this stretch, the quiet-day mark is its door, with the reason you two put on it. A quiet stretch is not a grade for a couple."));
+      }
+      if (/trabajo nos esta comiendo|trabajo me esta comiendo|work is eating us|work is eating me|trabajo nos consume|work is consuming us|no damos abasto|we are drowning in work/.test(q)) {
+        return trato("L13", s("Eso se oye en el cuerpo antes que en cualquier diario. No te contesto con sesiones ni con una tarea para arreglarlo. Si quieres, el diario puede guardar el tramo con su nombre cuando haya aire; hoy puedo quedarme sin números.", "That is heard in the body before any journal. I will not answer with sessions or a task to fix it. If you want, the journal can keep the stretch under its name when there is air; today I can stay without numbers."));
+      }
+      if (/llego muerto|llego muerta|come home dead|getting home dead|llego agotado|llego agotada|come home exhausted|sin energia todas las noches|no energy every night/.test(q)) {
+        return trato("L13", s("Cansancio de verdad, dicho como se dice. No es un diagnóstico ni una deuda con el diario, y no te empujo a registrar nada esta noche. Descansar también es cuidar lo que este diario guarda.", "Real tiredness, said the way people say it. It is not a diagnosis or a debt to the journal, and I will not push you to record anything tonight. Resting is also caring for what this journal keeps."));
+      }
+      if (/necesitamos vacaciones|necesito vacaciones|need a vacation|need a holiday|hace falta un descanso|we need a break|i need a break/.test(q)) {
+        return trato("L13", s("Suena ganado. Yo no reservo ni invento un plan, y decírmelo aquí no se guarda; si ponen fecha, el diario puede cuidarla en sus fechas y el encuentro guardará lo que pase. Por hoy, que el descanso no tenga que justificarse.", "It sounds earned. I do not book or invent a plan, and telling me here is not stored; if you set a date, the journal can keep it in its dates and the encounter will hold what happens. For today, may the rest not have to justify itself."));
+      }
+      if (/solo quiero dormir|only want to sleep|quiero dormir hoy|just want to sleep|hoy a dormir|sleep is all i want/.test(q)) {
+        return trato("L13", s("Entonces a dormir. Nada que registrar, ninguna racha que defender y ninguna pregunta mía esperando. El diario se queda cerrado y cifrado; mañana sigue aquí.", "Then sleep. Nothing to record, no streak to defend and no question of mine waiting. The journal stays closed and encrypted; tomorrow it is still here."));
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));

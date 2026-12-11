@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.211",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Tiredness, heard as tiredness",
+      es: "El cansancio, oído como cansancio",
+    },
+    points: {
+      en: ["Work eating you alive, coming home dead, quiet days with every stored reason, vacation and sleep without homework."],
+      es: ["El trabajo que come, llegar muerto, días quietos con todos sus motivos guardados, vacaciones y dormir sin tarea."],
+    },
+  },
+  {
     version: "2.2.210",
     date: "2026-12-10",
     level: "minor",
