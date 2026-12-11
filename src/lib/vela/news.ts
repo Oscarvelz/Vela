@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.206",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The party asks too",
+      es: "La fiesta también pregunta",
+    },
+    points: {
+      en: ["A good day, laughter, an anniversary, pride: joy without numbers as a prize."],
+      es: ["Buen día, risa, aniversario, orgullo: alegría sin cifras como premio."],
+    },
+  },
+  {
     version: "2.2.205",
     date: "2026-12-10",
     level: "minor",

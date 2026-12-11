@@ -589,6 +589,30 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/gracias por estar|thank you for being here|gracias por quedarte|thanks for staying/.test(q)) {
       return trato("L13", s("Gracias a ti por venir. No guardo esta conversación, así que mañana no la sabré, pero el diario sí guarda lo que importa y yo estaré en la misma puerta.", "Thank you for coming. I do not store this conversation, so tomorrow I will not know it, but the journal keeps what matters and I will be at the same door."));
     }
+    if (/cumplimos anos|anniversary is this week|nuestro aniversario.*semana|aniversario esta semana|celebramos anos/.test(q)) {
+      const an = (j.settings.anniversaries ?? []).find((a: any) => a.kind === "married" || a.kind === "anniversary") ?? (j.settings.anniversaries ?? [])[0];
+      return an
+        ? ans("L13", s(
+            `Felicidades, de verdad. Lo guardado aquí es ${an.label ?? "su aniversario"}, el ${an.monthDay ?? ""}${an.year ? ` desde ${an.year}` : ""}. No te lo convierto en sesiones ni en cifra: esta semana es de ustedes.`,
+            `Congratulations, truly. What is stored here is ${an.label ?? "your anniversary"}, on ${an.monthDay ?? ""}${an.year ? ` since ${an.year}` : ""}. I will not turn it into sessions or a number: this week is yours.`,
+          ))
+        : trato("L13", s("Felicidades, de verdad. Aquí no hay aniversario guardado que te nombre, y no te lo invento; si quieres, en fechas de vida queda para que yo lo sepa el año que viene.", "Congratulations, truly. There is no stored anniversary here for me to name, and I will not invent one; if you want, life dates can keep it so I know next year."));
+    }
+    if (/buen dia|good day|dia bonito|beautiful day|hoy es un buen/.test(q)) {
+      return trato("L13", s("Me alegra oírlo, sin cifras que lo prueben. Si quieres, esta noche puede quedar escrito con tus palabras; y si no, un buen día no necesita registro para serlo.", "I am glad to hear it, with no numbers to prove it. If you want, tonight it can stay written in your words; if not, a good day needs no record to be one."));
+    }
+    if (/nos reimos|we laughed|reimos muchisimo|laughed so much|muertos de risa/.test(q)) {
+      return trato("L13", s("Eso no lo guarda ningún dial, y es de lo mejor que hay. Si lo escribes con tus palabras, dentro de años te lo devuelvo tal cual; la risa misma no la puedo guardar.", "No dial stores that, and it is among the best there is. If you write it in your words, in years I will give it back as it was; the laughter itself I cannot keep."));
+    }
+    if (/celebrar algo|celebrate something|quiero celebrar|want to celebrate/.test(q)) {
+      return trato("L13", s("Celebremos sin trofeo: hay un camino escrito aquí, con fechas que vuelven y palabras de dos manos si el libro es de dos. Dime si quieres algo bonito de antes o solo marcar el día.", "Let us celebrate without a trophy: there is a road written here, with dates that return and words from two hands if the book belongs to two. Tell me if you want something good from before or just to mark the day."));
+    }
+    if (/orgulloso de nosotros|orgullosa de nosotros|proud of us|orgullo de nosotros/.test(q)) {
+      return trato("L13", s("Se nota en que lo escriben. No te doy una nota de pareja ni un promedio que lo confirme: el orgullo es de ustedes y el diario solo guarda el camino.", "It shows in your writing it. I will give no couple grade or average to confirm it: the pride is yours and the journal only keeps the road."));
+    }
+    if (/diario me hace bien|journal does me good|me hace bien esto|esto me hace bien/.test(q)) {
+      return trato("L13", s("Para eso existe. Yo no guardo esta conversación, así que mañana no sabré que me lo dijiste, pero la puerta seguirá en el mismo sitio.", "That is what it exists for. I do not store this conversation, so tomorrow I will not know you told me, but the door will be in the same place."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
