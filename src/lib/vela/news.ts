@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.225",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Company needs a person",
+      es: "La compañía necesita una persona",
+    },
+    points: {
+      en: ["A short question with no human anchor is not faked as company, even when its subject is unknown; a long state with a week inside is still heard."],
+      es: ["Una pregunta corta sin ancla humana no se finge compañía, aunque su tema sea desconocido; un estado largo con una semana dentro sigue oído."],
+    },
+  },
+  {
     version: "2.2.224",
     date: "2026-12-10",
     level: "minor",

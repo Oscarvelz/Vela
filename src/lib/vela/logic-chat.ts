@@ -1975,8 +1975,11 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const dependent = /^\s*[¿?]*(y )?(con ella|con el|con eso|eso|ella|and her|and him|with her|with him|that one)[? ]*$/.test(q);
     const longState = words.length <= 22 && /\b(yo|me|mi|estoy|tengo|llevo|siento|quiero|puedo|i|my|me|feel|feeling|have had|been)\b/.test(q) && /sensacion|siento|sentir|cuerpo|pecho|corazon|cabeza|cansad|triste|miedo|raro|rara|vacio|nudo|peso|dormir|sueno|ganas|feeling|feel|body|chest|heart|head|tired|sad|afraid|strange|empty|knot|weight|sleep/.test(q);
     const recordState = !/[?¿]/.test(question) && /me pesa|pesa hoy|no dicen todo|no dice todo|no cuentan todo|se siente|me duele ver|me cuesta abrir|feels heavy|do not say everything|does not say everything|not the whole story|hard to open|hurts to see/.test(q);
+    const humanAnchor = /\b(yo|me|mi|te|tu|nos|nosotros|i|my|you|we|us)\b|que hago|me cuentas|viene ahora|comes next|recomiendas|recommend|tell me|cuentame|que tal estas|how are/.test(q);
+    const questionOk = !/[?¿]/.test(question) || humanAnchor;
+    const hardStored = /sesion|session|encuentro|encounter|ciclo|cycle|seguidor|tracker|aniversario|anniversary|cumpleanos|birthday|embarazo|pregnan|prueba|test|promedio|average|total/.test(q);
     const lostState = /no se ni|no se por donde|do not know where|dont know where|not know where to start/.test(q);
-    if (words.length >= 1 && (words.length <= 8 || longState) && !/\d/.test(q) && (!storedNoun || visit || recordState) && (!dataAsk || lostState) && (!action || /gracias|thank/.test(q)) && !outside && !named && !dependent) {
+    if (words.length >= 1 && (words.length <= 8 || longState) && !/\d/.test(q) && (!storedNoun || visit || recordState || (longState && !hardStored)) && (!dataAsk || lostState) && (!action || /gracias|thank/.test(q)) && !outside && !named && !dependent && questionOk) {
       if (/gracias|thank/.test(q)) {
         return trato("L13", s("De nada. Para eso se guarda con cuidado: para que lo tuyo siga siendo tuyo cuando vuelvas.", "You are welcome. That is why it is kept with care: so what is yours is still yours when you return."));
       }
