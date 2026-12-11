@@ -15,6 +15,7 @@ import { countedTrackers, upcomingDates, visibleSessions, type UpcomingDate } fr
 import { partnerPerson } from "@/lib/vela/people";
 import { askVelaLogic, type LogicAnswer } from "@/lib/vela/logic-chat";
 import { callReply, cleanCandidate, isNameCall, mirrorReply, renameIntent, selfKind, socialKind, socialReply, type SelfKind } from "@/lib/vela/advisor-self";
+import { identityIntent, type IdentityIntent } from "@/lib/vela/advisor-identity";
 import { dayPartOf, greetKey, greetingLine, markGreeted, shouldGreet } from "@/lib/vela/greeting";
 import { QUIET_REASON_KEY } from "./quiet-sheet";
 import { REASON_KEY } from "./cycle-reason";
@@ -171,6 +172,8 @@ export function AdvisorCard() {
      name. The card's title is that name, read at speaking time. */
   const advisorName = useJournal((s) => s.journal.profile?.advisorName ?? "");
   const saveAdvisorName = useJournal((s) => s.saveAdvisorName);
+  const saveDisplayName = useJournal((s) => s.saveDisplayName);
+  const setSpeakAs = useJournal((s) => s.setSpeakAs);
   const myName = advisorName.trim() ? advisorName.trim() : t("advTitle");
   const [askText, setAskText] = useState("");
   const [asked, setAsked] = useState("");
@@ -178,7 +181,7 @@ export function AdvisorCard() {
   /* Talk about the Advisor itself stands at the door, not in the
      engine: a rename awaiting its Sí, or a word of its own voice.
      Nothing renames without the confirmation tap. */
-  const [door, setDoor] = useState<{ kind: "confirm"; name: string } | { kind: "say"; text: string } | null>(null);
+  const [door, setDoor] = useState<{ kind: "confirm"; name: string } | { kind: "identity"; intent: IdentityIntent } | { kind: "say"; text: string } | null>(null);
   const [awaitName, setAwaitName] = useState(false);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   /* The greeting is derived, not frozen: it shows while this
@@ -241,6 +244,12 @@ export function AdvisorCard() {
       }
       return;
     }
+    const ident = identityIntent(text, [...(journal.people ?? []).filter((x) => x.role !== "owner").map((x) => x.name), ...journal.partners]);
+    if (ident) {
+      setAnswer(null);
+      setDoor({ kind: "identity", intent: ident });
+      return;
+    }
     const intent = renameIntent(text);
     if (intent?.kind === "named") {
       setAnswer(null);
@@ -283,6 +292,21 @@ export function AdvisorCard() {
     if (door?.kind !== "confirm") return;
     setDoor({ kind: "say", text: fill(t("renameKept"), { name: myName }) });
   };
+  const identityText = (i: IdentityIntent): string => {
+    const es = lang === "es";
+    if (i.kind === "name") return es ? `Tu nombre pasaría de ${ownerName ? `«${ownerName}»` : "sin nombre"} a «${i.name}». Nada se escribe hasta tu sí, y puedes corregirlo cuando quieras aquí o en Ajustes.` : `Your name would go from ${ownerName ? `"${ownerName}"` : "no name"} to "${i.name}". Nothing is written until your yes, and you can correct it any time here or in Settings.`;
+    if (i.kind === "removeName") return es ? `Quitaría tu nombre${ownerName ? ` «${ownerName}»` : ""} y te hablaría sin nombre. Es reversible cuando quieras.` : `I would remove your name${ownerName ? ` "${ownerName}"` : ""} and speak without one. It is reversible any time.`;
+    const word = i.value === "woman" ? (es ? "en femenino" : "as a woman") : i.value === "man" ? (es ? "en masculino" : "as a man") : (es ? "sin género" : "without gender");
+    return es ? `Te hablaría ${word} desde tu sí. Puedes cambiarlo cuando quieras.` : `I would speak to you ${word} from your yes. You can change it any time.`;
+  };
+  const confirmIdentity = () => {
+    if (door?.kind !== "identity") return;
+    const i = door.intent; const es = lang === "es";
+    if (i.kind === "name") { saveDisplayName(i.name); setDoor({ kind: "say", text: es ? `Hecho, ${i.name}. Así te llamo desde ahora.` : `Done, ${i.name}. That is what I call you from now on.` }); }
+    else if (i.kind === "removeName") { saveDisplayName(""); setDoor({ kind: "say", text: es ? "Hecho. Sin nombre, hasta que tú digas otro." : "Done. No name, until you give another." }); }
+    else { setSpeakAs(i.value); setDoor({ kind: "say", text: es ? "Hecho. Mi voz ya te trata así." : "Done. My voice already treats you that way." }); }
+  };
+  const declineIdentity = () => setDoor({ kind: "say", text: lang === "es" ? "Como estaba. No escribí nada." : "As it was. I wrote nothing." });
   const closeAnswer = () => {
     setAnswer(null);
     setDoor(null);
@@ -535,7 +559,15 @@ export function AdvisorCard() {
             </button>
           </div>
           <div className="mt-2.5 rounded-[20px] bg-surface-2 px-4 py-3.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06)]" data-testid="advisor-door-box">
-            {door.kind === "confirm" ? (
+            {door.kind === "identity" ? (
+              <>
+                <p className="text-[15px] leading-relaxed">{identityText(door.intent)}</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" data-testid="advisor-identity-yes" onClick={confirmIdentity} className="flex-1 rounded-full bg-accent px-3 py-2 text-sm font-semibold text-on-accent active:opacity-80">{t("renameYes")}</button>
+                  <button type="button" data-testid="advisor-identity-no" onClick={declineIdentity} className="flex-1 rounded-full bg-chip px-3 py-2 text-sm font-medium active:opacity-70">{t("renameNo")}</button>
+                </div>
+              </>
+            ) : door.kind === "confirm" ? (
               <>
                 <p className="text-[15px] leading-relaxed">{fill(t("renameConfirmQ"), { name: door.name })}</p>
                 <div className="mt-3 flex gap-2">

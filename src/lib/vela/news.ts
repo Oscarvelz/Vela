@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.223",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Tell it who you are",
+      es: "Dile quién eres",
+    },
+    points: {
+      en: ["Your name and how the Advisor speaks to you can be set from the chat, always with before and after and your yes. No PIN for a reversible name; another person's name is never taken."],
+      es: ["Tu nombre y el trato del Asesor se ponen desde el chat, siempre con antes y después y tu sí. Sin PIN para un nombre reversible; el nombre de otra persona nunca se toma."],
+    },
+  },
+  {
     version: "2.2.222",
     date: "2026-12-10",
     level: "minor",
