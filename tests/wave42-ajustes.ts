@@ -33,15 +33,17 @@ check("the constellation stands in the header, the house figure for where the fl
 check("the constellation keeps its own animation, apart from the flame's sway",
   mark.includes("vela-const-star") && mark.includes("animationDelay"));
 
-const aboutAt = view.indexOf('id="cl-about"');
+/* 2.2.213, Oscar's queued orders: Help above Privacy, and About
+ * inside Privacy and data as its own fold, no loose tray. */
+const aboutAt = view.indexOf('id="about"');
 const privacyAt = view.indexOf('id="cl-privacy"');
 const helpAt = view.indexOf('id="cl-help"');
-check("About holds its own tray in Settings", aboutAt > 0);
-check("the About tray stands between Privacy and Help — in the stack, not at the end",
-  privacyAt > 0 && aboutAt > privacyAt && helpAt > aboutAt,
+check("About holds its own fold, with no loose tray left", aboutAt > 0 && !view.includes('id="cl-about"'));
+check("Help stands above Privacy, and About lives inside Privacy",
+  helpAt > 0 && privacyAt > helpAt && aboutAt > privacyAt,
   `privacy=${privacyAt} about=${aboutAt} help=${helpAt}`);
-check("the about block lives inside its tray, with the version as its last row",
-  view.indexOf('data-testid="about-block"') > aboutAt && view.indexOf("APP_VERSION", aboutAt) > aboutAt && view.indexOf("APP_VERSION", aboutAt) < helpAt);
+check("the about block lives inside its fold, with the version as its last row",
+  view.indexOf('data-testid="about-block"') > aboutAt && view.indexOf("APP_VERSION", aboutAt) > aboutAt);
 check("no loose About tail remains at the end of the screen",
   !view.includes("pt-4 text-center") && !view.includes("mx-auto mt-2 max-w-md"));
 check("the tray speaks both languages from its own copy keys",

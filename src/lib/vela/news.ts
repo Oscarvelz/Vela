@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.213",
+    date: "2026-12-10",
+    level: "major",
+    topic: "el-manual",
+    title: {
+      en: "Settings in their order",
+      es: "Ajustes en su orden",
+    },
+    points: {
+      en: ["Help and the app stands above Privacy and data, and About lives inside Privacy and data in its own fold."],
+      es: ["Ayuda y la app va arriba de Privacidad y datos, y Acerca de vive dentro de Privacidad y datos en su propio despliegue."],
+    },
+  },
+  {
     version: "2.2.212",
     date: "2026-12-10",
     level: "major",

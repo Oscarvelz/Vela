@@ -200,27 +200,10 @@ export function SettingsView() {
         <CycleSection />
       </Accordion>
       </Cluster>
-      <Cluster id="cl-privacy" title={t("clPrivacyData")} hint={t("clPrivacyHint")}>
-      <Accordion id="privacy" icon={<Lock className="size-5" />} title={t("privacy")} badge={lockBadge} open={open.privacy} onToggle={toggle}>
-        <PrivacySection />
-      </Accordion>
-      <Accordion id="data" icon={<Download className="size-5" />} title={t("dataSync")} badge={dataBadge} open={open.data} onToggle={toggle}>
-        <DataSection />
-      </Accordion>
-      </Cluster>
-      {/* About in its own tray (2.2.66, Oscar's order): like every other
-          app in the house, Acerca de holds its own card in Settings —
-          not loose text at the end of the screen. It stands beside
-          Help & the app, and the version line lives inside it as its
-          last row. It holds no sections, so the section map does not
-          name it. */}
-      <Cluster id="cl-about" title={t("clAbout")} hint={t("clAboutHint")}>
-        <div data-testid="about-block" className="px-1">
-          <p className="text-sm leading-relaxed text-dim">{t("aboutBody")}</p>
-          <p className="mt-2 font-display text-base">{t("aboutLine")}</p>
-          <p className="mt-3 text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
-        </div>
-      </Cluster>
+      {/* Help above Privacy, and About inside Privacy and data in
+          its own fold (Oscar's orders, queued 2026-11-29 and
+          2026-12-05, entered 2026-12-10): Acerca de no longer
+          stands loose in a tray of its own. */}
       <Cluster id="cl-help" title={t("clHelp")} hint={t("clHelpHint")}>
       <Accordion id="manual" icon={<BookOpen className="size-5" />} title={t("mnTitle")} open={open.manual} onToggle={toggle}>
         <ManualSection />
@@ -233,6 +216,21 @@ export function SettingsView() {
           <AndroidAppSection es={language === "es"} />
         </Accordion>
       ) : null}
+      </Cluster>
+      <Cluster id="cl-privacy" title={t("clPrivacyData")} hint={t("clPrivacyHint")}>
+      <Accordion id="privacy" icon={<Lock className="size-5" />} title={t("privacy")} badge={lockBadge} open={open.privacy} onToggle={toggle}>
+        <PrivacySection />
+      </Accordion>
+      <Accordion id="data" icon={<Download className="size-5" />} title={t("dataSync")} badge={dataBadge} open={open.data} onToggle={toggle}>
+        <DataSection />
+      </Accordion>
+      <Accordion id="about" icon={<Moon className="size-5" />} title={t("clAbout")} open={open.about} onToggle={toggle}>
+        <div data-testid="about-block" className="px-1">
+          <p className="text-sm leading-relaxed text-dim">{t("aboutBody")}</p>
+          <p className="mt-2 font-display text-base">{t("aboutLine")}</p>
+          <p className="mt-3 text-[11px] tracking-wide text-dim/70">{language === "es" ? "Versión" : "Version"} {APP_VERSION}</p>
+        </div>
+      </Accordion>
       </Cluster>
       <p className="px-4 pb-2 pt-3 text-center text-xs tracking-wide text-dim">{t("footer")}</p>
     </div>

@@ -277,10 +277,10 @@ console.log(`(g) copy keys EN=${enKeys.length} ES=${esKeys.length}, mn keys=${en
   // android were missing, and the el-manual topic's own door
   // fell through the map silently. The map must cover every
   // section a manual door can name, and exactly the sections
-  // the Settings screen renders — fifteen since 2.2.62, when
-  // the What's new fold joined cl-help.
+  // the Settings screen renders — sixteen since 2.2.213, when
+  // About joined cl-privacy as its own fold.
   const clusterKeys = Object.keys(SECTION_CLUSTER);
-  if (clusterKeys.length !== 15) fail(`(l) SECTION_CLUSTER lists ${clusterKeys.length} sections, expected 15`);
+  if (clusterKeys.length !== 16) fail(`(l) SECTION_CLUSTER lists ${clusterKeys.length} sections, expected 16`);
   for (const id of ["manual", "android", "news"]) {
     if (SECTION_CLUSTER[id] !== "cl-help") fail(`(l) section ${id} must live under cl-help`);
   }

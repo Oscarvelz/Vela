@@ -14,10 +14,8 @@
  * el-manual topic's own door fell through it silently); it is
  * complete now, and the lint keeps it so.
  *
- * A sixth tray stands outside this map since 2.2.66: cl-about holds
- * the About card (Oscar's order — its own card, not loose text at
- * the end). It holds no sections and no manual door points at it,
- * so it is not a value here; the census above stays fifteen. */
+ * About joined this map in 2.2.213: Oscar moved Acerca de inside
+ * Privacy and data as its own fold, so the census is sixteen. */
 export const SECTION_CLUSTER: Record<string, string> = {
   language: "cl-personal",
   profile: "cl-personal",
@@ -31,6 +29,7 @@ export const SECTION_CLUSTER: Record<string, string> = {
   cycle: "cl-cycle",
   privacy: "cl-privacy",
   data: "cl-privacy",
+  about: "cl-privacy",
   manual: "cl-help",
   android: "cl-help",
   news: "cl-help",

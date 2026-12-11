@@ -82,7 +82,7 @@ const keys = Object.keys(SECTION_CLUSTER);
  * fourteen — the fence, not the map, was stale; gate62's run
  * already showed the break and it was missed in that report.
  * manual-lint's check (l) pins the same census at fifteen. */
-check("H5: the map covers fifteen sections", keys.length === 15, `found ${keys.length}`);
+check("H5: the map covers sixteen sections", keys.length === 16, `found ${keys.length}`);
 check("H5: manual and android live under cl-help", SECTION_CLUSTER["manual"] === "cl-help" && SECTION_CLUSTER["android"] === "cl-help");
 let doorMiss = "";
 for (const ch of MANUAL_CHAPTERS) for (const tp of ch.topics) {
