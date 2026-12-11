@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.227",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The worry is yours",
+      es: "La preocupación es tuya",
+    },
+    points: {
+      en: ["Worried about a flight is heard as a person; when the flight leaves stays outside."],
+      es: ["Preocupada por un vuelo se oye como persona; cuándo sale el vuelo sigue fuera."],
+    },
+  },
+  {
     version: "2.2.226",
     date: "2026-12-11",
     level: "minor",

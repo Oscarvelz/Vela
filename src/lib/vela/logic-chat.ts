@@ -1978,8 +1978,9 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const humanAnchor = /\b(yo|me|mi|te|tu|nos|nosotros|i|my|you|we|us)\b|que hago|me cuentas|viene ahora|comes next|recomiendas|recommend|tell me|cuentame|que tal estas|how are/.test(q);
     const questionOk = !/[?¿]/.test(question) || humanAnchor;
     const hardStored = /sesion|session|encuentro|encounter|ciclo|cycle|seguidor|tracker|aniversario|anniversary|cumpleanos|birthday|embarazo|pregnan|prueba|test|promedio|average|total/.test(q);
+    const feltOutside = !/[?¿]/.test(question) && /\b(yo|me|mi|estoy|tengo|siento|i|my)\b/.test(q) && /preocupad|ansios|triste|miedo|nervios|agobiad|worried|anxious|sad|afraid|nervous|overwhelmed/.test(q) && !/contrasena|password|\bpin\b|clave|secret/.test(q);
     const lostState = /no se ni|no se por donde|do not know where|dont know where|not know where to start/.test(q);
-    if (words.length >= 1 && (words.length <= 8 || longState) && !/\d/.test(q) && (!storedNoun || visit || recordState || (longState && !hardStored)) && (!dataAsk || lostState) && (!action || /gracias|thank/.test(q)) && !outside && !named && !dependent && questionOk) {
+    if (words.length >= 1 && (words.length <= 8 || longState) && !/\d/.test(q) && (!storedNoun || visit || recordState || (longState && !hardStored)) && (!dataAsk || lostState) && (!action || /gracias|thank/.test(q)) && (!outside || feltOutside) && !named && !dependent && questionOk) {
       if (/gracias|thank/.test(q)) {
         return trato("L13", s("De nada. Para eso se guarda con cuidado: para que lo tuyo siga siendo tuyo cuando vuelvas.", "You are welcome. That is why it is kept with care: so what is yours is still yours when you return."));
       }
