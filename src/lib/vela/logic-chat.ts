@@ -382,7 +382,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       }
     }
     {
-      if (/^\s*(puff+|ugh+|uff+|ay|bah|hmm+|mmm+)[.! ]*$/.test(q)) {
+      if (/^\s*(puff+|ugh+|uff+|ay|ouch|ow|bah|hmm+|mmm+)[.! ]*$/.test(q)) {
         return trato("L13", s("Sí. Así, sin frase completa, también te oigo. No te saco números ni te nombro el día por un suspiro. Puedo quedarme, darte algo real de antes o cerrar en silencio.", "Yeah. Like that, without a whole sentence, I hear you too. I will not pull out numbers or name the day from a sigh. I can stay, give you something real from before, or close in silence."));
       }
       if (/sigues ahi|sigues aqui|estas todavia|are you still there|still there|you still here/.test(q)) {
@@ -423,6 +423,49 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       }
       if (/quien invento la segunda voz|who invented the second voice|quien creo la segunda voz|who created the second voice/.test(q)) {
         return { family: "L20", status: "frontier", text: s("La app no guarda un crédito de autoría para la segunda voz, y no te invento un nombre ni una empresa. Lo que sí puedo decirte es qué hace y qué cerca tiene: la voz es de su mano y el PIN firma su hoja.", "The app stores no authorship credit for the second voice, and I will not invent a name or a company. What I can tell you is what it does and what fence it has: the voice belongs to its hand and the PIN signs its sheet.") };
+      }
+    }
+    {
+      if (/me oyes|me escuchas|puedes oirme|can you hear me|do you hear me/.test(q)) {
+        return trato("L13", s("Te leo. No tengo oído ni micrófono abierto y no escucho en segundo plano; solo leo lo que escribes aquí y el diario abierto en este aparato.", "I read you. I have no ear or open microphone and I do not listen in the background; I only read what you write here and the open journal on this device."));
+      }
+      if (/cabeza en otra parte|cabeza en otro lado|head is somewhere else|mind is somewhere else|estoy en otra|not really here today/.test(q)) {
+        return trato("L13", s("Pasa. No tienes que traer la cabeza de vuelta para estar aquí ni convertirlo en registro. Puedo quedarme sin números o darte una fecha real y dejarte en paz.", "It happens. You do not have to bring your head back to be here or turn it into a record. I can stay without numbers or give you a real date and leave you in peace."));
+      }
+      if (/hoy no paso nada|no paso nada hoy|nothing happened today|today nothing happened|dia sin nada y esta bien/.test(q) && !/guarda|apunta|anota|ponle|corrige|save this|write this down|record this/.test(q)) {
+        return trato("L13", s("Y está bien de verdad. Un día sin momento no es un hueco que haya que corregir ni una deuda con el diario. Lo guardado sigue aquí; hoy puede ser solo hoy.", "And that is truly fine. A day without a moment is not a hole to fix or a debt to the journal. What is stored is still here; today can be just today."));
+      }
+      if (/dia de la semana.*escrib|escribimos mas|day of the week.*write|write most/.test(q)) {
+        if (!sessions.length) return ans("L13", s("Todavía no hay sesiones guardadas para contar días de semana.", "There are no stored sessions yet to count weekdays from."));
+        const namesEs = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+        const namesEn = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+        const counts = Array(7).fill(0) as number[];
+        for (const x of sessions) counts[parseDate(x.date).getDay()]++;
+        const top = Math.max(...counts);
+        const winners = counts.map((n, i) => ({ n, i })).filter((x) => x.n === top).map((x) => lang === "es" ? namesEs[x.i] : namesEn[x.i]);
+        return ans("L13", s(`Por la fecha de la sesión guardada, no por cuándo se tecleó: ${winners.length > 1 ? "hay empate entre " : "gana el "}${winners.join(" y ")}, con ${top} de ${sessions.length} sesiones. Es conteo del registro, no una costumbre que te imponga.`, `By the stored session date, not by when it was typed: ${winners.length > 1 ? "there is a tie between " : ""}${winners.join(" and ")}${winners.length > 1 ? "" : " leads"}, with ${top} of ${sessions.length} sessions. That is a count of the record, not a habit imposed on you.`));
+      }
+      if (/cuando fue lo ultimo|when was the last one|lo ultimo guardado|latest thing stored/.test(q)) {
+        const lastS = [...sessions].sort((a, b) => b.date.localeCompare(a.date))[0];
+        const lastE = [...(j.encounters ?? [])].sort((a, b) => (b.endDate || b.startDate).localeCompare(a.endDate || a.startDate))[0];
+        if (!lastS && !lastE) return ans("L13", s("Todavía no hay sesiones ni encuentros guardados.", "There are no stored sessions or encounters yet."));
+        return ans("L13", s(`Con el alcance nombrado: ${lastS ? `la última sesión fue el ${fmtDate(lastS.date, lang)}${lastS.partnerName ? ` con ${lastS.partnerName}` : ""}` : "no hay sesiones"}${lastE ? `; el encuentro más reciente es «${lastE.title}», del ${fmtDate(lastE.startDate, lang)} al ${fmtDate(lastE.endDate || lastE.startDate, lang)}` : ""}.`, `With the scope named: ${lastS ? `the last session was on ${fmtDate(lastS.date, lang)}${lastS.partnerName ? ` with ${lastS.partnerName}` : ""}` : "there are no sessions"}${lastE ? `; the most recent encounter is "${lastE.title}", from ${fmtDate(lastE.startDate, lang)} to ${fmtDate(lastE.endDate || lastE.startDate, lang)}` : ""}.`));
+      }
+      if (/me muero de sueno|muriendo de sueno|dying of sleep|dead tired|me caigo de sueno|falling asleep on my feet/.test(q)) {
+        return trato("L13", s("Sueño de verdad, dicho como se dice. No te lo convierto en alarma ni en tarea. Duerme; el diario se queda cerrado y guardado, sin pedirte una línea más.", "Real sleepiness, said the way people say it. I will not turn it into an alarm or a task. Sleep; the journal stays closed and kept, without asking you for one more line."));
+      }
+      if (/(dolor|pain).{0,32}(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december)/.test(q)) {
+        const months = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+        const monthsEn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+        const mi = months.findIndex((m) => wordIn(q, m)) >= 0 ? months.findIndex((m) => wordIn(q, m)) : monthsEn.findIndex((m) => wordIn(q, m));
+        const prefix = `${today.slice(0, 4)}-${String(mi + 1).padStart(2, "0")}`;
+        const hits = sessions.filter((x) => x.date.startsWith(prefix) && (x.problems ?? []).includes("pain"));
+        return ans("L13", s(hits.length
+          ? `Lo guardado es esto: ${hits.map((x) => `el ${fmtDate(x.date, lang)}${x.partnerName ? ` con ${x.partnerName}` : ""} quedó dolor anotado como problema`).join("; ")}. Qué era en sentido médico no lo guarda el diario y no te invento una causa.`
+          : "Ese mes no hay ninguna sesión con dolor anotado como problema. No te invento qué era ni una causa que el diario no guarda.",
+          hits.length
+            ? `What is stored is this: ${hits.map((x) => `on ${fmtDate(x.date, lang)}${x.partnerName ? ` with ${x.partnerName}` : ""} pain was recorded as a problem`).join("; ")}. What it was medically is not stored in the journal and I will not invent a cause.`
+            : "That month there is no session with pain recorded as a problem. I will not invent what it was or a cause the journal does not store."));
       }
     }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {

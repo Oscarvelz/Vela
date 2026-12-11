@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.217",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Today can be just today",
+      es: "Hoy puede ser solo hoy",
+    },
+    points: {
+      en: ["A head somewhere else, a day with nothing, weekdays counted from the record, the latest with its scope, sleepiness without alarm and past pain without an invented cause."],
+      es: ["La cabeza en otra parte, un día sin nada, días de semana contados del registro, lo último con su alcance, sueño sin alarma y dolor pasado sin causa inventada."],
+    },
+  },
+  {
     version: "2.2.216",
     date: "2026-12-10",
     level: "minor",
