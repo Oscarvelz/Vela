@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.219",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Heard by shape, not by phrase",
+      es: "Oído por forma, no por frase",
+    },
+    points: {
+      en: ["A short human state that asks for no data is received as a person, with company and real doors, instead of a cold frontier. Data, crisis, secrets and actions still rule first."],
+      es: ["Un estado humano corto que no pide dato se recibe como persona, con compañía y puertas reales, en vez de frontera fría. Dato, crisis, secreto y acción siguen mandando antes."],
+    },
+  },
+  {
     version: "2.2.218",
     date: "2026-12-10",
     level: "minor",

@@ -1953,6 +1953,34 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     ));
   }
 
+  /* La red de trato por forma (cacería 140): la curva de tres
+     barridos probó que una puerta por frase nunca agota la
+     lengua humana. Justo antes de la frontera final, después
+     de dato, crisis, secreto y acción, una forma corta sin
+     cifras, sin clase guardada, sin acción, sin interrogativo
+     de dato y sin mundo de fuera se recibe como persona, no
+     como tema fuera del espacio. No inventa contenido: da
+     compañía y las puertas reales. */
+  {
+    const words = q.trim().split(/\s+/).filter(Boolean);
+    const storedNoun = /sesion|session|encuentro|encounter|ciclo|cycle|seguidor|tracker|marca|mark|fecha|date|aniversario|anniversary|cumpleanos|birthday|persona|person|diario|journal|manual|ajuste|setting|lugar|place|hotel|casa|home|nota|note|historia|story|voz|voces|voice|voices|momento|moment|prueba|test|embarazo|pregnan|dolor|pain|sangrado|bleeding|metodo|method|posicion|position|duracion|duration|minuto|minute|nota media|rating|promedio|average|total|\bmes\b|month|semana|week|\bano\b|year|ayer|yesterday|manana|tomorrow|noviembre|november|octubre|october|septiembre|september|agosto|august|julio|july|junio|june|mayo|abril|april|marzo|march|febrero|february|enero|january|diciembre|december/.test(q);
+    const action = /guarda|apunta|anota|ponle|corrige|borra|elimina|cambia|crea|manda|envia|llama|compra|compro|comprar|regalo|gift|reserva|exporta|descarga|sincroniza|save|record|write down|delete|erase|change|create|send|call|buy|book|export|download|sync|recuerdame|remind me|avisame|notify/.test(q);
+    const dataAsk = /cuant|cuando|donde|quien|cual|que dia|por que|porque|how many|how much|when|where|who|which|why|what day|dime el|dime la|dime los|tell me the|muestra|show me|lista|list|compara|compare|mejor|best|peor|worst|mas que|more than|que paso|what happened|coincidir|proximo|next session|va a pasar|will happen/.test(q);
+    const outside = /clima|tiempo hace|weather|dinero|money|precio|price|doctor|medico|medicina|medicine|diagnostico|diagnosis|ley|legal|trabajo de|jefe|boss|noticia|news|futbol|football|receta|recipe|cocina|viaje a|vuelo|flight|hotel en|pais|country|capital|presidente|president|internet|telefono de|phone number|direccion de|address of|contrasena|password|\bpin\b|clave|secret/.test(q);
+    const named = [...(j.people ?? []).map((p) => p.name), ...j.partners, ...(j.encounters ?? []).map((e) => e.title)].filter(Boolean).some((n) => nameIn(q, n));
+    const dependent = /^\s*[¿?]*(y )?(con ella|con el|con eso|eso|ella|and her|and him|with her|with him|that one)[? ]*$/.test(q);
+    const lostState = /no se ni|no se por donde|do not know where|dont know where|not know where to start/.test(q);
+    if (words.length >= 1 && words.length <= 8 && !/\d/.test(q) && !storedNoun && (!dataAsk || lostState) && (!action || /gracias|thank/.test(q)) && !outside && !named && !dependent) {
+      if (/gracias|thank/.test(q)) {
+        return trato("L13", s("De nada. Para eso se guarda con cuidado: para que lo tuyo siga siendo tuyo cuando vuelvas.", "You are welcome. That is why it is kept with care: so what is yours is still yours when you return."));
+      }
+      if (/[?¿]/.test(question)) {
+        return trato("L13", s("No te invento una respuesta grande para una pregunta corta. Puedo quedarme un rato, contarte algo real de lo guardado si lo pides, o mirar una fecha concreta contigo. Tú mandas el tamaño.", "I will not invent a big answer for a short question. I can stay a while, tell you something real from what is stored if you ask, or look at a concrete date with you. You set the size."));
+      }
+      return trato("L13", s("Te oigo. No hace falta frase completa ni explicación para estar aquí. Puedo quedarme sin números, darte algo real de antes o cerrar en silencio contigo.", "I hear you. No complete sentence or explanation is needed to be here. I can stay without numbers, give you something real from before, or close in silence with you."));
+    }
+  }
+
   return fro("L20", s(
     "Eso queda fuera del espacio que este chat puede leer: el diario, los ajustes, el Manual y las reglas del programa no lo traen, y ninguna respuesta se improvisa fuera de ese espacio.",
     "That lies outside the space this chat can read: the journal, the settings, the Manual and the program's rules do not hold it, and no answer is improvised outside that space.",
