@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.228",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Short data, whole answer",
+      es: "Dato corto, respuesta entera",
+    },
+    points: {
+      en: ["Busiest month, usual stretch, days in Vela, which place wins and your last writing, with ties named as ties."],
+      es: ["Mes con más, franja habitual, días en Vela, qué lugar gana y tu última escritura, con los empates dichos como empates."],
+    },
+  },
+  {
     version: "2.2.227",
     date: "2026-12-11",
     level: "minor",

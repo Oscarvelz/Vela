@@ -492,6 +492,54 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/(hueco|nudo|peso|vacio|aprieta|opresion).{0,24}(pecho|garganta|estomago|dentro|corazon)|(hollow|knot|weight|tight|empty).{0,24}(chest|throat|stomach|inside|heart)|pecho apretado|chest feels tight/.test(q) && !/dolor fuerte|severe pain|no puedo respirar|cannot breathe|mareando|faint/.test(q)) {
       return trato("L13", s("Eso se siente en el cuerpo antes que en palabras, y no te lo voy a convertir en un conteo del diario. Puedo quedarme sin números, darte algo real y suave de antes o cerrar en silencio. Si alguna vez es dolor fuerte o te falta el aire, eso ya es ayuda de verdad y no este diario.", "That is felt in the body before words, and I will not turn it into a journal count. I can stay without numbers, give you something real and gentle from before, or close in silence. If it is ever severe pain or you cannot breathe, that is real help and not this journal."));
     }
+    {
+      /* Dato nuevo 150: el superlativo de un alcance no es
+         comparación de dos, y la forma corta sigue siendo dato. */
+      if (/(que|cual) mes (tuvo|tiene|trae) mas|mes con mas sesiones|which month had the most|month with the most sessions|busiest month|mes mas lleno/.test(q) && sessions.length) {
+        const by = new Map<string, number>();
+        for (const x of sessions) by.set(x.date.slice(0, 7), (by.get(x.date.slice(0, 7)) ?? 0) + 1);
+        const top = [...by.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]));
+        const ties = top.filter(([, n]) => n === top[0][1]);
+        const label = (ym: string) => `${(lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
+        return ans("L05", s(ties.length > 1
+          ? `Empatan ${ties.map(([ym]) => label(ym)).join(" y ")}, con ${top[0][1]} sesiones cada uno, sobre ${by.size} meses guardados.`
+          : `El mes con más sesiones guardadas es ${label(top[0][0])}, con ${top[0][1]}, sobre ${by.size} meses guardados.`,
+          ties.length > 1
+            ? `${ties.map(([ym]) => label(ym)).join(" and ")} tie, with ${top[0][1]} sessions each, over ${by.size} stored months.`
+            : `The month with the most stored sessions is ${label(top[0][0])}, with ${top[0][1]}, over ${by.size} stored months.`));
+      }
+      if (/a que hora solemos|a que hora suelo|hora habitual|what time do we usually|what time do i usually|usual time|cuando solemos.*hora/.test(q)) {
+        const timed = sessions.filter((x) => x.time);
+        if (!timed.length) return ans("L05", s("Ninguna sesión trae hora guardada, así que no invento una hora habitual.", "No session has a time stored, so I will not invent a usual time."));
+        const buckets = [0, 0, 0, 0];
+        for (const x of timed) { const h = Number(x.time.split(":")[0]); buckets[h < 6 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]++; }
+        const best = buckets.indexOf(Math.max(...buckets));
+        const names = [s("antes de las 6 de la madrugada", "before 6 in the early morning"), s("por la mañana, de 6 a 12", "in the morning, from 6 to 12"), s("por la tarde, de 12 a 18", "in the afternoon, from 12 to 18"), s("por la noche, desde las 18", "in the evening, from 18 on")];
+        return ans("L05", s(`La franja que más se repite es ${names[best]}: ${buckets[best]} de ${timed.length} sesiones con hora guardada. Es la franja de la casa, no una hora exacta fingida.`, `The stretch that repeats most is ${names[best]}: ${buckets[best]} of ${timed.length} sessions with a time stored. That is the house stretch, not a faked exact time.`));
+      }
+      if (/cuantos dias llevo en vela|dias llevo aqui|cuanto llevo en vela|how many days have i been in vela|how long have i been in vela|days in vela|desde cuando estoy en vela/.test(q)) {
+        const created = j.profile?.createdAt ? new Date(j.profile.createdAt).toISOString().slice(0, 10) : sessions[0]?.date;
+        if (created) {
+          const days = Math.max(0, daysBetween(created, today));
+          return ans("L04", s(`Llevas ${days} días en Vela: este diario nació el ${fmtDate(created, lang)} y hoy es ${fmtDate(today, lang)}.`, `You have been in Vela for ${days} days: this journal was born on ${fmtDate(created, lang)} and today is ${fmtDate(today, lang)}.`));
+        }
+      }
+      if (/que lugar gana|cual lugar gana|lugar que gana|which place wins|place that wins|donde mas$/.test(q) && sessions.length) {
+        const by = new Map<string, number>();
+        for (const x of sessions) if (x.place) by.set(x.place, (by.get(x.place) ?? 0) + 1);
+        const top = [...by.entries()].sort((a, b) => b[1] - a[1]);
+        if (top.length) {
+          const ties = top.filter(([, n]) => n === top[0][1]);
+          const word = (p: string) => p === "home" ? s("casa", "home") : p;
+          return ans("L05", s(ties.length > 1
+            ? `Ningún lugar gana: empatan ${ties.map(([p]) => word(p)).join(" y ")}, con ${top[0][1]} sesiones cada uno. Conteo guardado, no una nota del lugar.`
+            : `Por conteo guardado gana ${word(top[0][0])}, con ${top[0][1]} de ${sessions.length} sesiones. No es una nota del lugar.`,
+            ties.length > 1
+              ? `No place wins: ${ties.map(([p]) => word(p)).join(" and ")} tie, with ${top[0][1]} sessions each. A stored count, not a grade for a place.`
+              : `By stored count, ${word(top[0][0])} wins, with ${top[0][1]} of ${sessions.length} sessions. That is not a grade for a place.`));
+        }
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));
@@ -2171,7 +2219,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
         ?? [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
       : undefined);
-    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words")
+    const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write", "when did i last write", "last time i wrote", "my last writing", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words")
       || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje"))
       || (wordIn(q, "my") && has(q, "comment", "words"))
       || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA));
