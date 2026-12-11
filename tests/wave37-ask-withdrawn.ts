@@ -47,7 +47,10 @@ check("ask.ts is withdrawn from canon", !existsSync("src/lib/vela/ask.ts"));
 const cardSrc = readFileSync("src/components/vela/advisor-card.tsx", "utf8");
 check("the door that returned is logic's alone", cardSrc.includes("askVelaLogic") && !cardSrc.includes("askAdvisor") && !cardSrc.includes("ASK_UI"));
 check("the card stands even on a young diary (2.2.64)", !cardSrc.includes("if (!people.length && !last && !lines.length) return null;"));
-check("the card passes no encounters into the reading", !cardSrc.includes("encounters ?? []"));
+/* Amended 2.2.209: the card legitimately reads encounters to know
+ * whether the journal is empty before a social reply. The fence
+ * now pins the actual reading call, not a bare string elsewhere. */
+check("the card passes no encounters into the reading", !/readAdvisor\([^\n]*encounters/.test(cardSrc));
 
 const T0 = Date.UTC(2026, 9, 1);
 const session = {

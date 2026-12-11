@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.209",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The stage you bring",
+      es: "La etapa que traigas",
+    },
+    points: {
+      en: ["A changing cycle is not one late period, a baby is not a comparison, and there is no age door.", "Four older doors bent by later cures were also put back: real words are not repaired into other words."],
+      es: ["Un ciclo que cambia no es un atraso, un bebé no es una comparación y no hay puerta de edad.", "También volvieron cuatro puertas viejas dobladas por curas posteriores: una palabra real no se repara en otra."],
+    },
+  },
+  {
     version: "2.2.208",
     date: "2026-12-10",
     level: "minor",
