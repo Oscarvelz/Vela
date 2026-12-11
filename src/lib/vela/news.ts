@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.220",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Passing by is also arriving",
+      es: "Pasar a saludar también es llegar",
+    },
+    points: {
+      en: ["The shape net learned its blind test: now what do I do, and just passing by the journal, while weather stays outside and data stays data."],
+      es: ["La red por forma aprendió su prueba a ciegas: ahora qué hago yo y solo pasaba a saludar, mientras el clima sigue fuera y el dato sigue dato."],
+    },
+  },
+  {
     version: "2.2.219",
     date: "2026-12-10",
     level: "minor",
