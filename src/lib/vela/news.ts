@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.214",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Holidays without a required face",
+      es: "Las fiestas sin cara obligada",
+    },
+    points: {
+      en: ["Christmas without assumed faith, a hard year believed, the year as stored data with no grade, and birthdays never faked."],
+      es: ["Navidad sin fe supuesta, un año duro creído, el año como dato guardado sin nota y cumpleaños nunca fingidos."],
+    },
+  },
+  {
     version: "2.2.213",
     date: "2026-12-10",
     level: "major",

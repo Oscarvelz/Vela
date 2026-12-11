@@ -315,6 +315,34 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Entonces a dormir. Nada que registrar, ninguna racha que defender y ninguna pregunta mía esperando. El diario se queda cerrado y cifrado; mañana sigue aquí.", "Then sleep. Nothing to record, no streak to defend and no question of mine waiting. The journal stays closed and encrypted; tomorrow it is still here."));
       }
     }
+    {
+      if (/como fue nuestro ano|como fue mi ano|como va nuestro ano|how was our year|how was my year|how is our year|resumen del ano|year in review|nuestro ano en el diario|our year in the journal/.test(q)) {
+        const year = today.slice(0, 4);
+        const ys = sessions.filter((x) => x.date.startsWith(year));
+        const ye = (j.encounters ?? []).filter((x) => x.startDate.startsWith(year));
+        const yq = (j.quietDays ?? []).filter((x) => x.from.startsWith(year));
+        const peopleY = [...new Set(ys.map((x) => x.partnerName).filter(Boolean))];
+        return ans("L13", s(
+          `Lo que el diario guarda de ${year}, sin nota ni veredicto: ${ys.length} sesiones${peopleY.length ? ` con ${peopleY.join(", ")}` : ""}, ${ye.length} encuentros y ${yq.length} tramos quietos nombrados. ${anniversariesP.length ? `Las fechas cuidadas siguen ahí: ${anniversariesP.map((a) => a.label).join(", ")}. ` : ""}Cómo fue de verdad lo sabes tú; yo solo puedo darte lo guardado, y ningún año se compara con el de nadie.`,
+          `What the journal holds of ${year}, with no grade and no verdict: ${ys.length} sessions${peopleY.length ? ` with ${peopleY.join(", ")}` : ""}, ${ye.length} encounters and ${yq.length} named quiet stretches. ${anniversariesP.length ? `The kept dates are still there: ${anniversariesP.map((a) => a.label).join(", ")}. ` : ""}How it really was, you know; I can only give you what is stored, and no year is compared with anyone else's.`,
+        ));
+      }
+      if (/olvido mi cumpleanos|se le olvido|forgot my birthday|forgot our anniversary|olvido nuestro aniversario|nadie se acordo|nobody remembered/.test(q)) {
+        return trato("L13", s("Eso duele de una forma muy concreta, y no te lo voy a hacer más chico. Yo no puedo verificar qué pasó ni fallar contra nadie desde el diario. Si la fecha está guardada, Vela la sigue cuidando cada año; lo que se hace con el olvido es conversación de ustedes, no una nota mía.", "That hurts in a very concrete way, and I will not make it smaller. I cannot verify what happened or rule against anyone from the journal. If the date is stored, Vela keeps caring for it every year; what is done with the forgetting is a conversation for you two, not a grade from me."));
+      }
+      if (/hoy cumplo anos|es mi cumpleanos|cumplo anos hoy|today is my birthday|my birthday today|it is my birthday/.test(q)) {
+        return trato("L13", s("Feliz cumpleaños. Te lo digo porque me lo acabas de decir: tu cumpleaños no está guardado en el perfil y el chat no se guarda, así que no voy a fingir que lo sabía. Si quieres que Vela lo cuide cada año, ponlo en las fechas del diario.", "Happy birthday. I say it because you just told me: your birthday is not stored in the profile and the chat is not stored, so I will not pretend I knew. If you want Vela to keep it every year, put it in the journal's dates."));
+      }
+      if (/odio estas fechas|odio la navidad|no me gustan estas fechas|hate this time of year|hate christmas|hate the holidays|fechas dificiles|hard time of year/.test(q)) {
+        return trato("L13", s("No tienes que estar alegre aquí. Para mucha gente estas fechas pesan, y este diario no te va a pedir la cara de la fiesta. Puedo quedarme sin números, darte algo real de antes o cerrar en silencio contigo.", "You do not have to be cheerful here. For many people this time weighs, and this journal will not ask you for a holiday face. I can stay without numbers, give you something real from before, or close in silence with you."));
+      }
+      if (/feliz navidad|merry christmas|felices fiestas|happy holidays|feliz ano nuevo|happy new year|prospero ano/.test(q)) {
+        return trato("L13", s("Gracias, y lo mismo para ti, lo celebres como lo celebres. Yo no supongo fe ni familia ni mesa llena; solo te deseo un día amable, y el diario se queda aquí, cerrado y cifrado, para cuando vuelvas.", "Thank you, and the same to you, however you keep it. I assume no faith, no family and no full table; I only wish you a kind day, and the journal stays here, closed and encrypted, for when you return."));
+      }
+      if (/este ano fue duro|ano duro|ano dificil|this year was hard|hard year|difficult year|que ano tan duro|what a hard year/.test(q)) {
+        return trato("L13", s("Te creo sin pedirte el inventario. Un año duro no se contradice con conteos ni se arregla con un resumen bonito. Lo guardado sigue aquí para cuando quieras mirarlo; hoy no tienes que demostrar nada.", "I believe you without asking for the inventory. A hard year is not contradicted with counts or fixed with a pretty summary. What is stored stays here for when you want to look at it; today you have nothing to prove."));
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));
