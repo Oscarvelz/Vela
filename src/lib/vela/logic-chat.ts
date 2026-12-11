@@ -628,6 +628,31 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/si te equivocas conmigo|get me wrong|equivocas conmigo|what if you are wrong about me/.test(q)) {
       return trato("L13", s("Puede pasar: leo puertas de frases, no tu cabeza. Si el dato guardado está mal, se corrige en su pantalla; si leí mal la pregunta, otra forma puede llegar a otro lector. Decírmelo aquí no me entrena ni deja reporte, y no te finjo lo contrario.", "It can happen: I read phrase doors, not your head. If the stored data is wrong, it is corrected on its screen; if I misread the question, another form may reach another reader. Telling me here does not train me or leave a report, and I will not pretend otherwise."));
     }
+    {
+      const people2 = [...new Set([...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const named2 = people2.find((n) => nameIn(q, n));
+      if (/celos|jealous/.test(q)) {
+        return trato("L13", s(
+          `Eso es humano y no te lo juzgo. ${named2 ? `${named2} está en el diario porque fue parte del camino, no porque compita contigo hoy.` : "El pasado guardado no compite contigo hoy."} Si verlo duele, archivar esconde sin destruir y las historias se callan por persona; y yo no hago tabla de posiciones de personas.`,
+          `That is human and I do not judge it. ${named2 ? `${named2} is in the journal for having been part of the road, not to compete with you today.` : "The stored past does not compete with you today."} If seeing it hurts, archiving hides without destroying and stories can be quieted by person; and I keep no league table of people.`,
+        ));
+      }
+      if (/con ella era mejor|better with her|era mejor que conmigo|better than with me|comparame|compare me|notas mas altas|highest ratings|quien es mejor|who is better/.test(q)) {
+        return trato("L13", s("Esa tabla no la hago: ni mejor, ni notas más altas, ni medida y alcances que la reconstruyan por detrás. Un dial guardado un día no es un veredicto sobre una persona. El dato de cada quien te lo doy por separado, con su base, si lo pides como dato; el ranking no existe aquí.", "I do not make that table: not better, not highest ratings, and no measure and scopes rebuilding it from behind. A dial stored one day is not a verdict on a person. Each person's data I will give separately, with its basis, if you ask for it as data; the ranking does not exist here."));
+      }
+      if (named2 && /no quiero ver|never want to see|nunca mas aqui|here again/.test(q)) {
+        return trato("L13", s(
+          `Se puede dejar de ver sin destruir: archiva a ${named2} y calla sus historias en Ajustes, y deja de salir en tus pantallas. Borrar de verdad es otro camino, con su advertencia, y si el libro es compartido va por propuesta que la otra mano decide. Hoy no tienes que decidir lo irreversible para descansar.`,
+          `You can stop seeing without destroying: archive ${named2} and quiet their stories in Settings, and they leave your screens. Truly deleting is another road, with its warning, and if the book is shared it goes by a proposal the other hand decides. Today you do not have to decide the irreversible in order to rest.`,
+        ));
+      }
+      if (named2 && /borrar solo lo de|delete only|borrar lo de|delete what is/.test(q)) {
+        return trato("L13", s(
+          `Lo de ${named2} tiene puertas por pieza: sus sesiones, su persona y sus fechas, y archivar lo esconde entero sin destruir. Si el libro es compartido, borrar va por propuesta que la otra mano decide; y el borrado para siempre avisa antes, porque también alcanza su nombre en palabras guardadas. Las copias que ya salieron no vuelven.`,
+          `${named2}'s material has doors by piece: their sessions, their person and their dates, and archiving hides it whole without destroying. If the book is shared, deleting goes by a proposal the other hand decides; and forever-delete warns first, because it also reaches their name in stored words. Copies already sent do not return.`,
+        ));
+      }
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(

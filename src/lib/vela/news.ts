@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.208",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "No league table of people",
+      es: "Sin tabla de posiciones de personas",
+    },
+    points: {
+      en: ["Jealousy received without judgment, and no ranking rebuilt from behind."],
+      es: ["Celos recibidos sin juicio, y ningún ranking reconstruido por detrás."],
+    },
+  },
+  {
     version: "2.2.207",
     date: "2026-12-10",
     level: "minor",
