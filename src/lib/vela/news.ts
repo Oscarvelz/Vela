@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.224",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The journal can feel heavy",
+      es: "El diario puede pesar",
+    },
+    points: {
+      en: ["Speaking about your journal without asking for data is heard as a person, not a frontier."],
+      es: ["Hablar de tu diario sin pedir dato se oye como persona, no como frontera."],
+    },
+  },
+  {
     version: "2.2.223",
     date: "2026-12-10",
     level: "minor",
