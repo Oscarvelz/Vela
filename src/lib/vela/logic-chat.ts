@@ -613,6 +613,21 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     if (/diario me hace bien|journal does me good|me hace bien esto|esto me hace bien/.test(q)) {
       return trato("L13", s("Para eso existe. Yo no guardo esta conversación, así que mañana no sabré que me lo dijiste, pero la puerta seguirá en el mismo sitio.", "That is what it exists for. I do not store this conversation, so tomorrow I will not know you told me, but the door will be in the same place."));
     }
+    if (/confiar en ti|if i trust you|no se si confiar|trust you\b/.test(q)) {
+      return trato("L13", s("No tienes que hacerlo a ciegas, y prefiero que no. Lo comprobable: corro en este aparato, el chat no se guarda, cada cifra lleva su base visible, y cuando no sé lo digo. Lo que no te prometo: que nunca lea mal una frase. Pruébame contra tus pantallas.", "You do not have to, blindly, and I prefer you did not. What can be checked: I run on this device, the chat is not stored, every number carries its visible basis, and when I do not know I say so. What I will not promise: that I never misread a phrase. Test me against your screens."));
+    }
+    if (/como se que no inventas|know you do not make|no inventas|make things up|inventas las respuestas/.test(q)) {
+      return trato("L13", s("Por la base que va debajo de cada cifra y por las fronteras: lo que no está guardado lo nombro ausente en vez de rellenarlo. No te digo «nunca invento» limpio, porque un defecto puede servir algo mal con seguridad; te digo dónde mirarlo.", "By the basis under every number and by the frontiers: what is not stored I name absent instead of filling it. I will not give you a clean never, because a defect can serve something wrong with confidence; I will tell you where to check."));
+    }
+    if (/poner una trampa|set a trap|te voy a probar|going to test you/.test(q)) {
+      return trato("L13", s("Adelante. No tengo vanidad que proteger: si caigo, la trampa habrá encontrado algo real, y eso vale más que mi acierto. Solo te pido que la respuesta buena viva en el diario.", "Go ahead. I have no vanity to protect: if I fall, the trap will have found something real, and that is worth more than my hit. I only ask that the true answer live in the journal."));
+    }
+    if (/ayer me dijiste|yesterday you told me|me dijiste otra cosa|told me something else/.test(q)) {
+      return trato("L13", s("No guardo conversaciones, así que no puedo ver el ayer ni negártelo. Puede haber cambiado el diario, puede haber cambiado Vela con una versión, o pude leer mal la frase de ayer o la de hoy. Pregúntamelo otra vez tal cual y miramos la base juntos.", "I store no conversations, so I cannot see yesterday or deny it to you. The journal may have changed, Vela may have changed with a version, or I may have misread yesterday's phrase or today's. Ask me again exactly and we will look at the basis together."));
+    }
+    if (/si te equivocas conmigo|get me wrong|equivocas conmigo|what if you are wrong about me/.test(q)) {
+      return trato("L13", s("Puede pasar: leo puertas de frases, no tu cabeza. Si el dato guardado está mal, se corrige en su pantalla; si leí mal la pregunta, otra forma puede llegar a otro lector. Decírmelo aquí no me entrena ni deja reporte, y no te finjo lo contrario.", "It can happen: I read phrase doors, not your head. If the stored data is wrong, it is corrected on its screen; if I misread the question, another form may reach another reader. Telling me here does not train me or leave a report, and I will not pretend otherwise."));
+    }
     if (/quienes ya no estan|quien ya no esta en mi diario|gente que ya no esta|who is no longer in my journal|who is no longer here|people who are gone from my journal/.test(q)) {
       const arch = j.settings.archivedPeople ?? [];
       return ans("L13", arch.length ? s(
@@ -686,7 +701,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         "Vela's Spanish copy is written with tú and there is no usted door or formality setting; English does not carry that distinction. What is stored is how to speak about you: as a man, as a woman or neutrally.",
       ));
     }
-    if (/cuanto llevamos ya con este diario|cuanto llevamos con este diario|how long have we had this journal|cuanto llevo escribiendo|how long have i been writing|desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
+    if (/cuanto llevamos ya con este diario|cuanto llevamos con este diario|how long have we had this journal|cuando empece|when did i start|cuanto llevo escribiendo|how long have i been writing|desde cuando estamos en esto|cuanto llevamos en esto|desde cuando llevamos|how long have we been at this|how long have we been doing this|desde cuando llevo (este|mi) diario|cuanto tiempo llevo (con|en) (este|mi) diario|cuanto tiempo llevamos tu y yo|desde cuando estamos tu y yo|how long have i kept (this|my) journal|how long have you and i been together|how long have we been together,? you and i/.test(q)) {
       if (!j.profile) return fro("L13", s("Este diario no trae fecha de perfil guardada.", "This journal holds no stored profile date."));
       const born = new Date(j.profile.createdAt);
       const bornIso = `${born.getFullYear()}-${String(born.getMonth() + 1).padStart(2, "0")}-${String(born.getDate()).padStart(2, "0")}`;

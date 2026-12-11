@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.207",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Test me",
+      es: "Pruébame",
+    },
+    points: {
+      en: ["Trust with its basis visible, traps without vanity, and yesterday neither faked nor denied."],
+      es: ["Confianza con base visible, trampa sin vanidad, y el ayer ni fingido ni negado."],
+    },
+  },
+  {
     version: "2.2.206",
     date: "2026-12-10",
     level: "minor",
