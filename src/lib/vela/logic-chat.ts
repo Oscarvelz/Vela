@@ -227,6 +227,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const byDate = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
     const childrenTxt = childrenP.map((c) => `${c.name} (${childWord(c.refAs)}, ${longDate(c.birthdate)})`).join("; ");
 
+    {
+      const distancePeople = [...new Set([...(j.people ?? []).map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const distanceNamed = distancePeople.find((n) => nameIn(q, n));
+      if (/sin vernos|sin verse|since we saw each other|since you saw each other|last time we saw each other|ultima vez que nos vimos/.test(q) && !/racha|mas larga|mas largo|hueco|longest|streak|gap/.test(q)) {
+        const lastSession = byDate[byDate.length - 1];
+        const lastEncounter = [...(j.encounters ?? [])].sort((a, b) => (a.endDate || a.startDate).localeCompare(b.endDate || b.startDate)).at(-1);
+        const marks = [
+          ...(lastSession ? [{ date: lastSession.date, kind: s("la última sesión", "the last session"), who: lastSession.partnerName }] : []),
+          ...(lastEncounter ? [{ date: lastEncounter.endDate || lastEncounter.startDate, kind: s(`el encuentro «${lastEncounter.title}»`, `the encounter “${lastEncounter.title}”`), who: lastEncounter.partnerName }] : []),
+        ].sort((a, b) => a.date.localeCompare(b.date));
+        const latest = marks.at(-1);
+        if (!latest) return fro("L12", s("El diario no guarda sesiones ni encuentros con los que contar eso, y no invento una última vez.", "The journal stores no sessions or encounters to count that from, and I will not invent a last time."));
+        const days = Math.max(0, daysBetween(latest.date, today));
+        return ans("L12", s(
+          `Según el registro, lo más reciente es ${latest.kind}${latest.who ? ` con ${latest.who}` : ""}, el ${longDate(latest.date)}: hace ${days} ${days === 1 ? "día" : "días"}. ${lastSession && lastEncounter ? `La última sesión fue el ${longDate(lastSession.date)} y el encuentro más reciente terminó el ${longDate(lastEncounter.endDate || lastEncounter.startDate)}. ` : ""}Eso cuenta lo guardado, no prueba cuándo se vieron fuera del diario.`,
+          `By the record, the most recent is ${latest.kind}${latest.who ? ` with ${latest.who}` : ""}, on ${longDate(latest.date)}: ${days} ${days === 1 ? "day" : "days"} ago. ${lastSession && lastEncounter ? `The last session was on ${longDate(lastSession.date)} and the most recent encounter ended on ${longDate(lastEncounter.endDate || lastEncounter.startDate)}. ` : ""}That counts what is stored; it does not prove when you saw each other outside the journal.`,
+        ));
+      }
+      if (/escribir los dos desde lejos|escribir desde lejos|both write from far|write from far away|diario a distancia|journal from a distance|dos aparatos.*escribir|write on two devices/.test(q)) {
+        return trato("L13", s("Sí, si los dos usan la misma cuenta y la misma frase: hay una sola copia cifrada del diario en la cuenta. Cada edición se guarda primero en el aparato y sube poco después si hay conexión; sin conexión espera. No es escritura en tiempo real, y si los dos cambian desde la misma revisión la sincronización pausa en conflicto: no mezcla ni sobrescribe, eligen una copia y la otra baja antes como respaldo cifrado.", "Yes, if you both use the same account and the same passphrase: there is one encrypted copy of the journal in the account. Each edit is stored on the device first and goes up shortly after if there is a connection; offline, it waits. It is not real-time writing, and if you both change from the same revision sync pauses in conflict: it neither merges nor overwrites, you choose one copy and the other downloads first as an encrypted backup."));
+      }
+      if (/ve lo que escribo|see what i write|cuando ve.*lo que escribo|when does .*see what i write|lo ve hoy mismo|see it today/.test(q)) {
+        return trato("L13", s("No en el instante en que escribes. Con la misma cuenta y conexión, tu edición sube poco después de guardarse; la otra mano la ve cuando su app vuelve a sincronizar: al abrir o desbloquear, al volver a ser visible, al recuperar conexión, al editar o al tocar sincronizar. Yo no sé si ya la vio, porque no hay avisos de lectura. Y si los dos cambiaron desde la misma revisión, la sincronización pausa en conflicto en vez de sobrescribir.", "Not the instant you write it. With the same account and a connection, your edit goes up shortly after it is stored; the other hand sees it when their app syncs again: on opening or unlocking, on becoming visible again, on reconnecting, on editing, or on tapping sync. I do not know whether they have seen it, because there are no read notices. And if you both changed from the same revision, sync pauses in conflict instead of overwriting."));
+      }
+      if (distanceNamed && /otro pais|another country|esta lejos|is far away|fuera del pais|out of the country|de viaje este mes|traveling this month/.test(q)) {
+        return trato("L13", s(
+          `Siento la distancia. Esto que me dices en el chat no se guarda, y yo no sé dónde está ${distanceNamed} ahora: una dirección guardada en una sesión es historia de esa sesión, no presencia. Si usan la misma cuenta, el diario sí puede seguir escribiéndose desde los dos aparatos, con la sincronización y sus límites.`,
+          `I am sorry for the distance. What you tell me in this chat is not stored, and I do not know where ${distanceNamed} is now: an address stored in a session is that session's history, not presence. If you use the same account, the journal can keep being written from both devices, with sync and its limits.`,
+        ));
+      }
+      if (/la extrano|lo extrano|te extrano a ella|i miss her|i miss him|miss her so much|miss him so much|me hace falta ella|me hace falta el/.test(q)) {
+        return trato("L13", s("Se oye. No te lo contesto con fechas ni te convierto el diario en sustituto de una persona. Si quieres, puedo darte algo real de antes o quedarme sin números; y lo que me digas aquí no se guarda.", "I hear it. I will not answer it with dates or turn the journal into a substitute for a person. If you want, I can give you something real from before or stay without numbers; and what you tell me here is not stored."));
+      }
+      if (/vuelve la semana|vuelve pronto|regresa la semana|comes back next week|coming back next week|she comes back|he comes back|vuelve el |regresa el /.test(q) && !/fecha|what date|date comes|historia|story|aniversario|anniversary/.test(q)) {
+        return trato("L13", s("Qué bueno que ya se acerca. Decírmelo aquí no crea una fecha ni un recordatorio, porque el chat no se guarda; si quieres que Vela lo sepa, ponlo en las fechas del diario. Yo no te prometo el día ni cuento una vuelta que no está guardada.", "I am glad it is getting close. Telling me here creates no date and no reminder, because the chat is not stored; if you want Vela to know it, put it in the journal's dates. I will not promise the day or count a return that is not stored."));
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));

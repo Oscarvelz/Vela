@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.210",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "From far away, without faking real time",
+      es: "Desde lejos, sin fingir tiempo real",
+    },
+    points: {
+      en: ["Writing from two devices, when the other hand sees it, conflict without overwriting, and encounters counted beside sessions."],
+      es: ["Escribir desde dos aparatos, cuándo lo ve la otra mano, conflicto sin sobrescribir y encuentros contados junto a las sesiones."],
+    },
+  },
+  {
     version: "2.2.209",
     date: "2026-12-10",
     level: "minor",
