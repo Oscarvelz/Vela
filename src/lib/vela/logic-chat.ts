@@ -508,6 +508,44 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             ? `${ties.map(([ym]) => label(ym)).join(" and ")} tie, with ${top[0][1]} sessions each, over ${by.size} stored months.`
             : `The month with the most stored sessions is ${label(top[0][0])}, with ${top[0][1]}, over ${by.size} stored months.`));
       }
+      if (/mes mas flojo|mes mas quieto|mes con menos|quietest month|slowest month|month with the fewest/.test(q) && sessions.length) {
+        const first = [...sessions].sort((a, b) => a.date.localeCompare(b.date))[0].date.slice(0, 7), last = today.slice(0, 7);
+        const months: string[] = [];
+        let [y, m] = first.split("-").map(Number);
+        while (`${y}-${String(m).padStart(2, "0")}` <= last) { months.push(`${y}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; y++; } }
+        const rows = months.map((ym) => [ym, sessions.filter((x) => x.date.startsWith(ym)).length] as const);
+        const min = Math.min(...rows.map(([, n]) => n));
+        const ties = rows.filter(([, n]) => n === min);
+        const label = (ym: string) => { const mm = (lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]; return `${lang === "en" ? mm[0].toUpperCase() + mm.slice(1) : mm} ${ym.slice(0, 4)}`; };
+        return ans("L05", s(`Por sesiones guardadas, ${ties.length > 1 ? `empatan ${ties.map(([ym]) => label(ym)).join(" y ")}` : `el mes más flojo es ${label(ties[0][0])}`}, con ${min}. Cuento también los meses en cero, desde la primera sesión hasta hoy; un mes sin guardar no prueba un mes sin vida.`, `By stored sessions, ${ties.length > 1 ? `${ties.map(([ym]) => label(ym)).join(" and ")} tie` : `the quietest month is ${label(ties[0][0])}`}, with ${min}. I count zero months too, from the first session to today; an unrecorded month does not prove a month without life.`));
+      }
+      if (/dia del mes se repite|dia del mes mas|day of the month repeats|day of the month.*most|which date repeats/.test(q) && sessions.length) {
+        const by = new Map<number, number>();
+        for (const x of sessions) { const d = Number(x.date.slice(8)); by.set(d, (by.get(d) ?? 0) + 1); }
+        const max = Math.max(...by.values());
+        const ties = [...by.entries()].filter(([, n]) => n === max).map(([d]) => d).sort((a, b) => a - b);
+        return ans("L05", s(max === 1
+          ? `Ningún día del mes se repite todavía: las ${sessions.length} sesiones caen en ${by.size} días distintos.`
+          : `${ties.length > 1 ? `Se repiten los días ${ties.join(", ")}` : `El día del mes que más se repite es el ${ties[0]}`}, con ${max} sesiones${ties.length > 1 ? " cada uno" : ""}, sobre ${sessions.length} guardadas.`,
+          max === 1
+            ? `No day of the month repeats yet: the ${sessions.length} sessions fall on ${by.size} different days.`
+            : `${ties.length > 1 ? `Days ${ties.join(", ")} repeat` : `The day of the month that repeats most is the ${ties[0]}`}, with ${max} sessions${ties.length > 1 ? " each" : ""}, over ${sessions.length} stored.`));
+      }
+      if (/cuantas semanas sin nada|semanas sin nada\?|how many weeks with nothing|weeks with nothing\?|semanas sin sesion|weeks without a session/.test(q) && sessions.length) {
+        const ordered = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+        const last = ordered[ordered.length - 1].date;
+        const days = Math.max(0, daysBetween(last, today));
+        const gaps = ordered.slice(1).map((x, i) => daysBetween(ordered[i].date, x.date));
+        const longest = gaps.length ? Math.max(...gaps) : 0;
+        const wk = (d: number) => (d / 7).toFixed(1).replace(".", lang === "es" ? "," : ".");
+        return ans("L04", s(`Ahora van ${days} días desde la última sesión guardada, el ${fmtDate(last, lang)}: ${wk(days)} semanas. El hueco más largo entre sesiones guardadas fue de ${longest} días, ${wk(longest)} semanas. Sin guardar no es lo mismo que sin nada.`, `Right now it has been ${days} days since the last stored session, on ${fmtDate(last, lang)}: ${wk(days)} weeks. The longest gap between stored sessions was ${longest} days, ${wk(longest)} weeks. Unrecorded is not the same as nothing.`));
+      }
+      if (/cuantas notas tengo|cuantas notas hay|how many notes do i have|how many notes are there|notas guardadas\?|stored notes\?/.test(q)) {
+        const mine = sessions.filter((x) => x.notes?.trim()).length;
+        const words = sessions.filter((x) => x.ownWords?.trim()).length;
+        const hers = sessions.filter((x) => x.partnerVoice?.notes?.trim() || x.partnerVoice?.ownWords?.trim()).length;
+        return ans("L01", s(`En las sesiones hay ${mine} nota${mine === 1 ? "" : "s"} tuya${mine === 1 ? "" : "s"}, ${words} texto${words === 1 ? "" : "s"} en tus palabras y ${hers} ${hers === 1 ? "sesión" : "sesiones"} con texto de la segunda voz. Las cuento separadas porque no son la misma mano.`, `In the sessions there are ${mine} note${mine === 1 ? "" : "s"} of yours, ${words} text${words === 1 ? "" : "s"} in your words and ${hers} session${hers === 1 ? "" : "s"} with second-voice text. I count them separately because they are not the same hand.`));
+      }
       if (/a que hora solemos|a que hora suelo|hora habitual|what time do we usually|what time do i usually|usual time|cuando solemos.*hora/.test(q)) {
         const timed = sessions.filter((x) => x.time);
         if (!timed.length) return ans("L05", s("Ninguna sesión trae hora guardada, así que no invento una hora habitual.", "No session has a time stored, so I will not invent a usual time."));

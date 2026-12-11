@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.231",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Quiet months count too",
+      es: "Los meses quietos también cuentan",
+    },
+    points: {
+      en: ["Quietest month with zeros included, repeating date, weeks since the last session and notes by hand."],
+      es: ["Mes más flojo con los ceros dentro, día que se repite, semanas desde la última y notas por mano."],
+    },
+  },
+  {
     version: "2.2.230",
     date: "2026-12-11",
     level: "minor",
