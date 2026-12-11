@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.218",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The journal keeps you",
+      es: "El diario sí te guarda",
+    },
+    points: {
+      en: ["One of those days, remembering without fake chat memory, no couple verdict, the journal's first place and feeling off without a diagnosis."],
+      es: ["De esos días, acordarse sin memoria fingida del chat, ningún veredicto de pareja, el primer lugar del diario y sentirse rara sin diagnóstico."],
+    },
+  },
+  {
     version: "2.2.217",
     date: "2026-12-10",
     level: "minor",

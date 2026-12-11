@@ -468,6 +468,27 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             : "That month there is no session with pain recorded as a problem. I will not invent what it was or a cause the journal does not store."));
       }
     }
+    {
+      if ((/uf+[, ]+que dia|vaya dia|dia de esos|what a day|one of those days|vaya semana|what a week/.test(q) || /^\s*(que dia|que semana)[.! ]*$/.test(q)) && !/[?¿]|sesion|session|cuant|how many|cuando|when|ciclo|cycle/.test(q)) {
+        return trato("L13", s("De esos días. No te pido el parte ni te saco el inventario para probarlo. Puedo quedarme un rato, darte algo real de antes o cerrar en silencio.", "One of those days. I will not ask for the report or pull out the inventory to prove it. I can stay a while, give you something real from before, or close in silence."));
+      }
+      if (/te acuerdas de mi|me recuerdas|do you remember me|remember me|sabes quien soy|do you know who i am/.test(q)) {
+        const owner = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName;
+        return trato("L13", s(`El diario sí te guarda${owner ? `, ${owner.split(" ")[0]}` : ""}: tu nombre, tus fechas y lo que escribiste. El chat no se guarda, así que no finjo acordarme de conversaciones ni de haberte estado mirando. Cuando abres el diario, lo leo contigo desde ahí.`, `The journal does keep you${owner ? `, ${owner.split(" ")[0]}` : ""}: your name, your dates and what you wrote. The chat is not stored, so I will not pretend to remember conversations or to have been watching you. When you open the journal, I read it with you from there.`));
+      }
+      if (/estamos bien verdad|estamos bien|we are okay right|we are okay|are we okay|vamos bien verdad|lo nuestro esta bien/.test(q)) {
+        return trato("L13", s("Eso no te lo puedo firmar desde un diario, y no te voy a dar un veredicto de pareja disfrazado de conteo. Lo que sí puedo hacer es quedarme, o darte lo guardado con su base si quieres mirarlo. Cómo están lo saben ustedes dos.", "I cannot sign that from a journal, and I will not give you a couple verdict dressed as a count. What I can do is stay, or give you what is stored with its basis if you want to look. How you are, you two know."));
+      }
+      if (/primer lugar|first place|nuestro primer sitio|primer sitio/.test(q)) {
+        const first = [...sessions].sort((a, b) => a.date.localeCompare(b.date))[0];
+        if (!first) return ans("L13", s("Todavía no hay sesiones guardadas para decir un primer lugar sin inventarlo.", "There are no stored sessions yet to name a first place without inventing it."));
+        const place = first.customPlace || first.place || s("sin lugar anotado", "no place recorded");
+        return ans("L13", s(`Por el registro: la primera sesión guardada fue el ${fmtDate(first.date, lang)}${first.partnerName ? ` con ${first.partnerName}` : ""}, en ${place}. Es el primer lugar del diario, no necesariamente el primero de la vida.`, `By the record: the first stored session was on ${fmtDate(first.date, lang)}${first.partnerName ? ` with ${first.partnerName}` : ""}, at ${place}. That is the journal's first place, not necessarily life's first.`));
+      }
+      if (/me siento rara|me siento raro|me siento extran|i feel off|feel strange today|no me siento yo|not myself today|me siento fuera de mi/.test(q)) {
+        return trato("L13", s("Hay días así, y no necesitan explicación para que te crea. No te pongo diagnóstico ni causa ni tarea. Puedo quedarme sin números o darte algo real y suave de antes.", "There are days like that, and they need no explanation for me to believe you. I will not give you a diagnosis, a cause or a task. I can stay without numbers or give you something real and gentle from before."));
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));
