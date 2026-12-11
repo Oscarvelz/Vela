@@ -343,6 +343,44 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         return trato("L13", s("Te creo sin pedirte el inventario. Un año duro no se contradice con conteos ni se arregla con un resumen bonito. Lo guardado sigue aquí para cuando quieras mirarlo; hoy no tienes que demostrar nada.", "I believe you without asking for the inventory. A hard year is not contradicted with counts or fixed with a pretty summary. What is stored stays here for when you want to look at it; today you have nothing to prove."));
       }
     }
+    {
+      const govPeople = j.people ?? [];
+      const govPartner = govPeople.find((p) => p.role === "partner");
+      if (/me equivoque|i was wrong|perdon era|correccion era|no era .+ era|it was .+ not |era .+, no /.test(q) && /era|it was|equivoque|wrong/.test(q)) {
+        const names = [...new Set([...govPeople.map((p) => p.name), ...j.partners, ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+        const at = Math.max(q.indexOf(" era "), q.indexOf(" it was "));
+        const named = names.filter((n) => nameIn(q, n)).sort((a, b) => q.indexOf(fold(a).split(" ")[0]) - q.indexOf(fold(b).split(" ")[0]));
+        const corrected = named.find((n) => q.indexOf(fold(n).split(" ")[0]) > at) ?? named[0];
+        if (corrected) return trato("L13", s(`Corregido: ${corrected}. El chat no se guarda, así que no finjo la pregunta anterior ni te sirvo una comparación que no pediste. Dime qué quieres mirar con ${corrected} y lo leo de su parte del diario.`, `Corrected: ${corrected}. The chat is not stored, so I will not fake the earlier question or serve you a comparison you did not ask for. Tell me what you want to look at with ${corrected} and I will read it from their part of the journal.`));
+      }
+      if (/quien puede borrar|who can delete|quien borra|puede borrar ella|puede borrar el|can she delete|can he delete|gobierno del libro|rules for deleting|reglas para borrar/.test(q)) {
+        return ans("L13", s(govPartner
+          ? `En este libro compartido nadie borra solo lo de los dos: una sesión, un encuentro, una persona o el libro entero van por propuesta, y el consentimiento viene de la otra persona del diario, nunca de quien propone ni de fuera. La propuesta pendiente caduca a los 7 días. La segunda voz de ${govPartner.name} es suya y se edita o se borra desde su hoja.`
+          : "En un libro de una sola mano, tú borras con confirmación. Si el libro se comparte, lo de los dos deja de borrarse solo: sesión, encuentro, persona y libro entero van por propuesta y consentimiento de la otra mano.",
+          govPartner
+            ? `In this shared book nobody deletes what belongs to both alone: a session, an encounter, a person or the whole book goes by proposal, and consent comes from the other person in the journal, never from the proposer or from outside. A pending proposal expires after 7 days. ${govPartner.name}'s second voice is theirs and is edited or erased from their sheet.`
+            : "In a one-hand book, you delete with confirmation. If the book is shared, what belongs to both stops being deleted alone: session, encounter, person and whole book go by proposal and the other hand's consent."));
+      }
+      if (/no aprueba mi propuesta|si no aprueba|does not approve my proposal|if she does not approve|if he does not approve|rechaza mi propuesta|rejects my proposal|propuesta rechazada|proposal declined/.test(q)) {
+        return ans("L13", s("No se borra nada. Si la otra mano no aprueba, la propuesta sale sin cicatriz y queda marcada para que otro aparato no la resucite como pendiente. Si nadie decide, caduca a los 7 días. El diario se queda como estaba.", "Nothing is deleted. If the other hand does not approve, the proposal leaves no scar and is marked so another device cannot resurrect it as pending. If nobody decides, it expires after 7 days. The journal stays as it was."));
+      }
+      if (/cuanto espera el borrado|how long does deleting the book wait|espera del libro|enfriamiento|cooling off|borrar el libro entero|delete the whole book|wipe the book|borrado del diario entero/.test(q)) {
+        return ans("L13", s("El libro entero espera 7 días después del segundo consentimiento. No se quema al aprobarlo: cualquiera de los dos puede cancelarlo durante ese enfriamiento, y ejecutarlo es un acto aparte cuando el plazo ya pasó. Una aprobación que se da uno mismo, o que viene de fuera del diario, no vale.", "The whole book waits 7 days after the second consent. It does not burn on approval: either of you can cancel it during that cooling-off, and carrying it out is a separate act once the time has passed. An approval given to oneself, or from outside the journal, is void."));
+      }
+      if (/(editar|borrar|cambiar).{0,24}voz|(edit|delete|erase|change).{0,28}voice/.test(q)) {
+        const named = govPeople.find((p) => nameIn(q, p.name)) ?? govPartner;
+        const who = named?.name ?? s("la otra mano", "the other hand");
+        return ans("L13", s(named?.pin
+          ? `La voz de ${who} es suya. Su hoja pide su PIN para abrirla, y solo desde dentro se edita o se borra; yo no te la reescribo desde el chat.`
+          : `La voz de ${who} es suya y se edita o se borra desde su hoja, no desde este chat. Te digo la cerca real: ${who} no tiene PIN puesto, así que Vela no sabe quién tiene el teléfono y no voy a fingir una cerradura que no existe. Con su PIN, su hoja lo pediría.`,
+          named?.pin
+            ? `${who}'s voice is theirs. Their sheet asks for their PIN to open it, and only from inside is it edited or erased; I will not rewrite it from the chat.`
+            : `${who}'s voice is theirs and is edited or erased from their sheet, not from this chat. The real fence: ${who} has no PIN set, so Vela does not know who holds the phone and I will not fake a lock that does not exist. With their PIN, their sheet would ask for it.`));
+      }
+      if (/pin le esconde|pin esconde|pin hide|does the pin hide|pin oculta|para que sirve el pin|what is the pin for|pin protege lo mio|pin keep.*private/.test(q)) {
+        return ans("L13", s("El PIN firma escritura; no esconde lectura. Abre la hoja de la segunda voz y firma quién propone o decide, pero el diario abierto se lee entero por quien tiene el teléfono. La cerca de lectura es la contraseña del diario y cerrarlo, no el PIN. Y ningún PIN sale por este chat.", "The PIN signs writing; it does not hide reading. It opens the second-voice sheet and signs who proposes or decides, but the open journal reads whole to whoever holds the phone. The reading fence is the journal passphrase and closing it, not the PIN. And no PIN ever leaves through this chat."));
+      }
+    }
     if (/que me falta poner de mi|que falta de mi aqui|que me falta en el perfil|what is still missing about me|what is missing about me|missing from my profile/.test(q)) {
       const holes: string[] = [];
       if (!profileName) holes.push(s("tu nombre visible", "your display name"));

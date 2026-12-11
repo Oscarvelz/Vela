@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.215",
+    date: "2026-12-10",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The shared book's rules, said plainly",
+      es: "Las reglas del libro compartido, dichas claras",
+    },
+    points: {
+      en: ["Who can delete what, proposals and their seven days, the whole book's cooling-off, the PIN that signs writing, and a correction recognized without a fake comparison."],
+      es: ["Quién borra qué, las propuestas y sus siete días, el enfriamiento del libro entero, el PIN que firma escritura y una corrección reconocida sin comparación fingida."],
+    },
+  },
+  {
     version: "2.2.214",
     date: "2026-12-10",
     level: "minor",
