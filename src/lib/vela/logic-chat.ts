@@ -3470,7 +3470,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
 
 function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "recuerdo", "recuerdos", "recuerda", "memories", "remember", "came back", "come back", "volvio", "cumple meses", "hitting months", "lately", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
+  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "recuerdo", "recuerdos", "recuerda", "memories", "remember", "came back", "come back", "volvio", "cumple meses", "hitting months", "lately", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together", "mayor", "eldest", "oldest", "salen", "show up")
     || (lang === "en" && wordIn(q, "son"))
     || (has(q, "fecha", "date") && has(q, "viene", "vienen", "proxima", "proximas", "upcoming", "comes", "coming", "cae", "falls", "deberiamos", "should we", "celebr", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget"));
   if (!gate) return null;
@@ -3544,7 +3544,27 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
     ?? (has(q, "aniversario", "anniversary") ? anns.find((a) => fold(a.label).includes("aniversario")) : undefined)
     ?? (has(q, "cumpleanos", "cumple anos", "birthday", "cumple", "turns") ? anns.find((a) => fold(a.label).includes("cumpleanos") && (!a.personName || nameIn(q, a.personName) || nameIn(q, a.personName.split(" ")[0]))) : undefined)
     ?? anns.find((a) => q.includes(fold(a.label.split(" ")[0])));
-  const namedKid = kids.find((c) => nameIn(q, c.name));
+  let namedKid = kids.find((c) => nameIn(q, c.name));
+  /* El papel también nombra (cacería 181): «mi hija» y
+     «my daughter» resuelven al hijo guardado con ese
+     papel cuando hay uno solo; en español la forma vivía
+     solo porque el nombre inventado empieza por el papel. */
+  if (!namedKid) {
+    const roleKids = has(q, "hija", "daughter") ? kids.filter((c) => c.refAs === "daughter")
+      : has(q, "hijo", "son") ? kids.filter((c) => c.refAs === "son") : [];
+    if (roleKids.length === 1) namedKid = roleKids[0];
+  }
+  /* La mayor y el lugar de los niños (cacería 181): la
+     mayor es un hecho de fechas guardadas, y los niños
+     salen en el diario como hijos en las fechas de la
+     vida, no como sesiones. */
+  if (kids.length && /quien es la mayor|quien es el mayor|who is the eldest|who is the oldest/.test(q)) {
+    const eldest = [...kids].sort((a, b) => a.birthdate.localeCompare(b.birthdate))[0];
+    return ans("L15", s(`La mayor es ${eldest.name}: nació el ${fmtDate(eldest.birthdate, lang)}.`, `The eldest is ${eldest.name}: born on ${fmtDate(eldest.birthdate, lang)}.`));
+  }
+  if (kids.length && /ninos salen|ninas salen|hijos salen|kids show up|children show up|kids appear|children appear|salen en el diario|show up in the journal/.test(q)) {
+    return ans("L15", s(`Sí: el diario guarda ${kids.length} hijos en tus fechas de la vida: ${kids.map((c) => `${c.name} (${fmtDate(c.birthdate, lang)})`).join("; ")}. No son sesiones: salen como hijos, con su fecha.`, `Yes: the journal stores ${kids.length} children in your life dates: ${kids.map((c) => `${c.name} (${fmtDate(c.birthdate, lang)})`).join("; ")}. They are not sessions: they show up as children, with their date.`));
+  }
   const ageOf = (birthdate: string) => {
     const b = parseDate(birthdate); const t = parseDate(today);
     let age = t.getFullYear() - b.getFullYear();

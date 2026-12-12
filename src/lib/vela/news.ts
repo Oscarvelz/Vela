@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.256",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The stored children, in English too",
+      es: "Los hijos guardados, también en inglés",
+    },
+    points: {
+      en: ["A daughter or a son named by their role answers in English as in Spanish: birth, name and age; the eldest is named by her stored date, and the children show up in the journal as children in your life dates."],
+      es: ["Una hija o un hijo nombrado por su papel contesta en inglés como en español: nacimiento, nombre y edad; la mayor se nombra por su fecha guardada, y los niños salen en el diario como hijos en tus fechas de la vida."],
+    },
+  },
+  {
     version: "2.2.255",
     date: "2026-12-12",
     level: "minor",
