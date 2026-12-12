@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuánto dura en promedio una sesión?","es"); c("promedio",/dura en promedio 35 minutos/.test(a.text),a.text.slice(0,160));
+a=ask("How long is a session on average?","en"); c("average",/lasts 35 minutes on average/.test(a.text),a.text.slice(0,160));
+a=ask("¿Las de hotel duran más que las de casa?","es"); c("hotel casa",/hotel es 38,1/.test(a.text)&&/home 31,9|en home 31,9/.test(a.text),a.text.slice(0,220));
+a=ask("Do the hotel ones last longer than the home ones?","en"); c("hotel home",/38.1/.test(a.text)&&/31.9/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuánto duró la última de verdad?","es"); c("última duración",/duró 30 minutos/.test(a.text),a.text.slice(0,180));
+a=ask("How long did the last one really last?","en"); c("last duration",/lasted 30 minutes/.test(a.text),a.text.slice(0,180));
+a=ask("¿Las de Rosa duran más?","es"); c("rosa duran",/promedio 36,3 minutos/.test(a.text),a.text.slice(0,200));
+a=ask("Do Rosa sessions last longer?","en"); c("rosa longer",/36.3 minutes on average/.test(a.text),a.text.slice(0,200));
+a=ask("¿Hay alguna de menos de media hora?","es"); c("media hora",/Sí: 2 sesiones duran menos de media hora/.test(a.text),a.text.slice(0,240));
+a=ask("Is there any under half an hour?","en"); c("half hour",/Yes: 2 sessions last under half an hour/.test(a.text),a.text.slice(0,240));
+a=ask("¿La mayoría cuánto dura?","es"); c("mayoría",/La mayoría dura 30 minutos/.test(a.text),a.text.slice(0,180));
+a=ask("How long do most of them last?","en"); c("most",/Most last 30 minutes/.test(a.text),a.text.slice(0,180));
+console.log(`wave243-caceria198-duracion: ${b}/${n}`);

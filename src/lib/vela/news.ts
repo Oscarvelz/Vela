@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.273",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Duration, by scope",
+      es: "La duración, por alcance",
+    },
+    points: {
+      en: ["Duration now has its own reader: the average, the last one's stored length, whether any ran under half an hour, what most last, and comparisons by place or by person, in minutes, never a session count dressed as duration."],
+      es: ["La duración ya tiene lector propio: el promedio, lo que duró la última, si alguna bajó de media hora, lo que dura la mayoría y las comparaciones por lugar o por persona, en minutos, nunca una cuenta de sesiones vestida de duración."],
+    },
+  },
+  {
     version: "2.2.272",
     date: "2026-12-12",
     level: "minor",

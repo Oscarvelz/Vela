@@ -591,6 +591,56 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La duración por alcance (cacería 198): la duración
+           tiene lector propio: su promedio, la última, el
+           umbral, la moda y la comparación por lugar o por
+           persona, nunca la cuenta vestida de duración. */
+        const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
+        const durs = j.sessions.filter((x) => x.durationMins).map((x) => x.durationMins as number);
+        const avgD = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 0;
+        const fmtD = (n: number) => fmtN(Math.round(n * 10) / 10);
+        if (durs.length && /duran mas|last longer/.test(q)) {
+          const places = [...new Set(j.sessions.map((x) => x.place).filter(Boolean))] as string[];
+          const alias: Record<string, string> = { casa: "home", hogar: "home" };
+          const namedP = places.filter((p) => wordIn(q, p) || Object.entries(alias).some(([w, v]) => v === p && wordIn(q, w)));
+          const person = (j.partners ?? []).find((p) => nameIn(q, p)) ?? [...new Set(j.sessions.map((x) => x.partnerName).filter(Boolean))].find((p) => nameIn(q, p as string));
+          if (namedP.length >= 2) {
+            const [p1, p2] = namedP;
+            const a1 = j.sessions.filter((x) => x.place === p1 && x.durationMins);
+            const a2 = j.sessions.filter((x) => x.place === p2 && x.durationMins);
+            const m1 = a1.reduce((a, x) => a + (x.durationMins ?? 0), 0) / Math.max(1, a1.length);
+            const m2 = a2.reduce((a, x) => a + (x.durationMins ?? 0), 0) / Math.max(1, a2.length);
+            return ans("L06", s(`La duración promedio en ${p1} es ${fmtD(m1)} minutos y en ${p2} ${fmtD(m2)}: ${m1 === m2 ? "empatan en duración" : `${m1 > m2 ? p1 : p2} dura más en promedio, por ${fmtD(Math.abs(m1 - m2))} minutos`}.`, `The average duration at ${p1} is ${fmtD(m1)} minutes and at ${p2} ${fmtD(m2)}: ${m1 === m2 ? "they tie on duration" : `${m1 > m2 ? p1 : p2} lasts longer on average, by ${fmtD(Math.abs(m1 - m2))} minutes`}.`));
+          }
+          if (person) {
+            const hers = j.sessions.filter((x) => x.partnerName === person && x.durationMins);
+            if (hers.length) {
+              const mh = hers.reduce((a, x) => a + (x.durationMins ?? 0), 0) / hers.length;
+              return ans("L06", s(`Las de ${person} duran en promedio ${fmtD(mh)} minutos, contra ${fmtD(avgD)} del conjunto: ${mh > avgD ? "sí, duran más en promedio" : mh < avgD ? "no, duran menos en promedio" : "empatan con el conjunto"}.`, `${person}'s last ${fmtD(mh)} minutes on average, against ${fmtD(avgD)} for the whole: ${mh > avgD ? "yes, longer on average" : mh < avgD ? "no, shorter on average" : "they tie with the whole"}.`));
+            }
+          }
+        }
+        if (durs.length && /cuanto dura en promedio|cuanto duran en promedio|how long is a session on average|average duration|dura en promedio una/.test(q)) {
+          return ans("L05", s(`Una sesión dura en promedio ${fmtD(avgD)} minutos, sobre ${durs.length} sesiones con duración guardada.`, `A session lasts ${fmtD(avgD)} minutes on average, over ${durs.length} sessions with a stored duration.`));
+        }
+        if (durs.length && /cuanto duro la ultima|how long did the last one/.test(q)) {
+          const last = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
+          return ans("L02", s(`La última, la del ${fmtDate(last.date, lang)}, duró ${last.durationMins} minutos: esa es su duración guardada.`, `The last one, on ${fmtDate(last.date, lang)}, lasted ${last.durationMins} minutes: that is its stored duration.`));
+        }
+        if (durs.length && /menos de media hora|under half an hour|menos de 30 minutos|under 30 minutes/.test(q)) {
+          const under = j.sessions.filter((x) => (x.durationMins ?? 99) < 30);
+          return ans("L05", under.length
+            ? s(`Sí: ${under.length} ${under.length === 1 ? "sesión dura" : "sesiones duran"} menos de media hora: ${under.map((x) => `la del ${fmtDate(x.date, lang)}, ${x.durationMins} minutos`).join("; ")}.`, `Yes: ${under.length} ${under.length === 1 ? "session lasts" : "sessions last"} under half an hour: ${under.map((x) => `the one on ${fmtDate(x.date, lang)}, ${x.durationMins} minutes`).join("; ")}.`)
+            : s("No: ninguna sesión guardada dura menos de media hora.", "No: no stored session lasts under half an hour."));
+        }
+        if (durs.length && /la mayoria cuanto dura|how long do most/.test(q)) {
+          const mc = new Map<number, number>();
+          for (const d of durs) mc.set(d, (mc.get(d) ?? 0) + 1);
+          const mode = [...mc.entries()].sort((a, b) => b[1] - a[1])[0];
+          return ans("L05", s(`La mayoría dura ${mode[0]} minutos: es la duración que más se repite, en ${mode[1]} de ${durs.length} sesiones.`, `Most last ${mode[0]} minutes: it is the duration that repeats most, in ${mode[1]} of ${durs.length} sessions.`));
+        }
+      }
+      {
         /* Los diales del sentir (cacería 196): conexión,
            intensidad y energía se leen como diales: su
            cima, su suelo, su cambio y su estado, desde los
