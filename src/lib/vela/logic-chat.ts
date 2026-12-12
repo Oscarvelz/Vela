@@ -6405,7 +6405,18 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
 function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const encs = [...j.encounters].sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const title = encs.find((e) => q.includes(fold(e.title)));
+  let title = encs.find((e) => q.includes(fold(e.title)));
+  /* El encuentro por su nombre corto (cacería 183): la
+     boca nombra «la escapada», «la cena larga», «el viaje»,
+     no el título entero con su «falsa». Una palabra
+     distintiva del título, con forma de pregunta de
+     encuentro, alcanza al encuentro. */
+  if (!title && !has(q, "marca", "mark", "quieto", "quiet", "racha", "streak") && has(q, "cuando", "when", "con quien", "who was", "fue con", "was the", "cuantos", "cuantas", "how many", "llevamos", "have we", "fue", "was")) {
+    const STOP = new Set(["falso", "falsa", "false", "the", "una", "uno", "larga", "largo", "grande", "primera", "primero"]);
+    const toks = (t: string) => fold(t).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w));
+    const SYN: Record<string, string> = { getaway: "escapada", trip: "viaje", trips: "viaje", dinner: "cena", escapada: "escapada", viaje: "viaje", cena: "cena" };
+    title = encs.find((e) => toks(e.title).some((w) => q.includes(w) || q.split(/[^a-z0-9]+/).some((qw) => SYN[qw] === w)));
+  }
   if (!has(q, "encuentro", "encounter") && !title) {
     /* Las palabras de todos los días del encuentro
        («citas», «salidas», «outings») abren esta puerta
@@ -6562,6 +6573,16 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     }
     if (has(q, "cuando", "when", "empieza", "termina", "starts", "ends", "fecha", "date")) {
       return ans("L07", s(`El encuentro ${e.title} fue ${range(e)}, guardado con ${e.partnerName} y con ${inner.length} sesiones dentro.`, `The encounter ${e.title} ran ${range(e)}, stored with ${e.partnerName} and with ${inner.length} sessions inside.`));
+    }
+    if (countIntent && !has(q, "sesiones", "sessions")) {
+      /* La cuenta por el nombre (cacería 183): «¿cuántos
+         viajes llevamos?» cuenta los encuentros que
+         comparten la palabra distintiva del título. */
+      const STOP2 = new Set(["falso", "falsa", "false", "the", "una", "uno"]);
+      const toksOf = (t: string) => fold(t).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP2.has(w));
+      const mine = toksOf(e.title);
+      const same = encs.filter((x) => toksOf(x.title).some((w) => mine.includes(w)));
+      return ans("L07", s(`Con ese nombre hay ${same.length} encuentro${same.length === 1 ? "" : "s"} guardado${same.length === 1 ? "" : "s"}: ${same.map((x) => x.title).join(", ")}.`, `Under that name there ${same.length === 1 ? "is 1 stored encounter" : `are ${same.length} stored encounters`}: ${same.map((x) => x.title).join(", ")}.`));
     }
     /* Sin intención nombrada: la tarjeta del encuentro con lo guardado. */
     return ans("L07", s(`El encuentro ${e.title}: ${range(e)}, guardado con ${e.partnerName}, con ${inner.length} sesiones dentro${e.comment ? " y con comentario guardado" : ""}.`, `The encounter ${e.title}: ${range(e)}, stored with ${e.partnerName}, with ${inner.length} sessions inside${e.comment ? " and with a saved comment" : ""}.`));

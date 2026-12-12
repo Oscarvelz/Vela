@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.258",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The encounter by its name",
+      es: "El encuentro por su nombre",
+    },
+    points: {
+      en: ["An encounter can now be asked by its short name, in both languages: when the getaway was, who it was with, whether the trip was with her, and how many trips are stored."],
+      es: ["Un encuentro ya se puede preguntar por su nombre corto, en las dos lenguas: cuándo fue la escapada, con quién fue, si el viaje fue con ella y cuántos viajes hay guardados."],
+    },
+  },
+  {
     version: "2.2.257",
     date: "2026-12-12",
     level: "minor",
