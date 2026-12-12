@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo fue la primera vez con Rosa?","es"); c("primera Rosa ES",/4 sept 2026/.test(a.text)&&/Rosa Ficticia/.test(a.text),a.text.slice(0,150));
+a=ask("When was the first time with Rosa?","en"); c("first Rosa EN full",/Sep 4, 2026/.test(a.text)&&/Rosa Ficticia/.test(a.text)&&/lasted 60 minutes/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuándo fue la primera vez en casa?","es"); c("primera casa",/primera en casa|4 sept 2026/.test(a.text),a.text.slice(0,150));
+a=ask("When was the first time at home?","en"); c("first home full",/Sep 4, 2026/.test(a.text)&&/lasted/.test(a.text),a.text.slice(0,220));
+a=ask("¿La primera vez fue con Marta?","es"); c("primera Marta firme",/3 ago 2026/.test(a.text)&&/Marta Inventada/.test(a.text),a.text.slice(0,150));
+a=ask("Was the first time with Marta?","en"); c("first Marta full",/Aug 3, 2026/.test(a.text)&&/Marta Inventada/.test(a.text)&&/lasted 45 minutes/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuándo empezamos a guardar?","es"); c("empezamos",/3 ago 2026/.test(a.text),a.text.slice(0,150));
+a=ask("When did we start keeping this?","en"); c("start keeping",/Aug 3, 2026/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cuál fue la primera nota que puse?","es"); c("primera nota",/La palabra clave es faro/.test(a.text),a.text.slice(0,200));
+a=ask("What was the first note I made?","en"); c("first note",/La palabra clave es faro/.test(a.text),a.text.slice(0,200));
+a=ask("¿Qué pasó la primera vez que guardamos?","es"); c("qué pasó firme",/3 ago 2026/.test(a.text),a.text.slice(0,120));
+a=ask("What happened the first time we stored?","en"); c("what happened full",/Aug 3, 2026/.test(a.text)&&/lasted/.test(a.text),a.text.slice(0,200));
+console.log(`wave237-caceria192-primera: ${b}/${n}`);

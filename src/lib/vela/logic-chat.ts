@@ -575,6 +575,22 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El comienzo y la primera nota (cacería 192): el
+           diario empieza en su primera sesión guardada, y la
+           primera nota es el primer texto de la mano propia. */
+        if (/cuando empezamos a guardar|when did we start keeping|cuando empezo el diario|when did the journal start|cuando empezamos a anotar|when did we start storing/.test(q) && j.sessions.length) {
+          const first = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date))[0];
+          return ans("L02", s(`Empezaron a guardar el ${fmtDate(first.date, lang)}: esa es la primera sesión del diario${first.partnerName ? `, con ${first.partnerName}` : ""}.`, `You started keeping this on ${fmtDate(first.date, lang)}: that is the journal's first session${first.partnerName ? `, with ${first.partnerName}` : ""}.`));
+        }
+        if (/cual fue la primera nota|primera nota que puse|what was the first note|first note i made|first note i wrote/.test(q)) {
+          const firstT = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date)).find((x) => x.ownWords.trim() || x.notes.trim());
+          if (firstT) {
+            const txt = (firstT.ownWords.trim() || firstT.notes.trim());
+            return ans("L16", s(`La primera nota que pusiste es de la sesión del ${fmtDate(firstT.date, lang)}: «${txt}».`, `The first note you made is from the session on ${fmtDate(firstT.date, lang)}: "${txt}".`));
+          }
+        }
+      }
+      {
         /* Los seguidores por dentro (cacería 191): el censo de
            seguidores, el elegido y el que está en pausa se
            leen de los seguidores, no del día del elegido. */
@@ -7462,7 +7478,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   /* La pregunta por la hora es «what time» o «hora» suelta; la
      forma central inglesa «when was the last time» trae la palabra
      «time» sin preguntar la hora, y sigue a la forma larga. */
-  if (wordIn(q, "hora") || wordIn(q, "ora") || has(q, "what time", "at what time") || (has(q, "time") && !has(q, "last time", "ultima vez"))) {
+  if (wordIn(q, "hora") || wordIn(q, "ora") || has(q, "what time", "at what time") || (has(q, "time") && !has(q, "last time", "ultima vez", "first time", "primera vez"))) {
     if (!x.time) return fro("L02", s(`La sesión del ${when} no trae hora guardada.`, `The session on ${when} has no time stored.`));
     return ans("L02", s(`La sesión del ${when} fue a las ${x.time}.`, `The session on ${when} was at ${x.time}.`));
   }

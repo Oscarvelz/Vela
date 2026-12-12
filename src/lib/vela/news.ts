@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.267",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The first time, whole in both languages",
+      es: "La primera vez, entera en las dos lenguas",
+    },
+    points: {
+      en: ["The first time with a person or at a place now serves the whole session in English too, not just its time; and when the journal began and what your first note was now answer from what is stored."],
+      es: ["La primera vez con una persona o en un lugar ya sirve la sesión entera también en inglés, no solo su hora; y cuándo empezó el diario y cuál fue tu primera nota ya contestan desde lo guardado."],
+    },
+  },
+  {
     version: "2.2.266",
     date: "2026-12-12",
     level: "minor",
