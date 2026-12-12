@@ -591,6 +591,48 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El año (cacería 194): el año se lee entero: su
+           cuenta en las dos lenguas, el año pasado con su
+           cero honesto, su primer mes, su gente, lo marcado
+           para el que viene y el año con más. */
+        const yr = Number(today.slice(0, 4));
+        const inYear = (d: string, y: number) => d.startsWith(`${y}-`);
+        const thisYear = j.sessions.filter((x) => inYear(x.date, yr));
+        if (/how many this year|cuantas van este ano|cuantas hay este ano/.test(q)) {
+          return ans("L03", s(`Hay ${thisYear.length} sesiones en ${yr}.`, `There are ${thisYear.length} sessions in ${yr}.`));
+        }
+        if (/ano pasado hubo|last year was there|hubo algo el ano pasado|anything last year/.test(q)) {
+          const ly = j.sessions.filter((x) => inYear(x.date, yr - 1));
+          const le = j.encounters.filter((x) => inYear(x.startDate, yr - 1));
+          return ans("L03", ly.length || le.length
+            ? s(`El año pasado, ${yr - 1}, hay ${ly.length} sesiones y ${le.length} encuentros guardados.`, `Last year, ${yr - 1}, there are ${ly.length} sessions and ${le.length} encounters stored.`)
+            : s(`El año pasado, ${yr - 1}, no hay nada guardado: ni sesiones ni encuentros. El diario guardado empieza en ${yr}.`, `Last year, ${yr - 1}, nothing is stored: no sessions and no encounters. The stored journal begins in ${yr}.`));
+        }
+        if (/primer mes del ano|first month of the year/.test(q) && thisYear.length) {
+          const fm = [...thisYear].sort((a, b) => a.date.localeCompare(b.date))[0];
+          return ans("L03", s(`El primer mes del año en el diario es ${MONTHS_ES[Number(fm.date.slice(5, 7)) - 1]} de ${yr}, con ${thisYear.filter((x) => x.date.slice(0, 7) === fm.date.slice(0, 7)).length} sesiones.`, `The first month of the year in the journal is ${MONTHS_EN[Number(fm.date.slice(5, 7)) - 1][0].toUpperCase() + MONTHS_EN[Number(fm.date.slice(5, 7)) - 1].slice(1)} ${yr}, with ${thisYear.filter((x) => x.date.slice(0, 7) === fm.date.slice(0, 7)).length} sessions.`));
+        }
+        if (/con quienes fue este ano|who was it with this year|con quienes este ano/.test(q) && thisYear.length) {
+          const pc = new Map<string, number>();
+          for (const x of thisYear) if (x.partnerName) pc.set(x.partnerName, (pc.get(x.partnerName) ?? 0) + 1);
+          const list = [...pc.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} (${n})`).join(", ");
+          return ans("L03", s(`Este año fue con: ${list}.`, `This year it was with: ${list}.`));
+        }
+        if (/ano que viene hay algo marcado|anything marked for next year|hay algo marcado para el ano/.test(q)) {
+          const anns = j.settings.anniversaries ?? [];
+          if (anns.length) {
+            const list = anns.map((a) => `${a.label}, el ${a.monthDay.slice(3)} de ${MONTHS_ES[Number(a.monthDay.slice(0, 2)) - 1]}`).join("; ");
+            return ans("L15", s(`Para el año que viene, ${yr + 1}, están marcadas las fechas de cada año: ${list}. De sesiones y encuentros no hay nada guardado tan lejos.`, `For next year, ${yr + 1}, the yearly dates are marked: ${anns.map((a) => `${a.label}, on ${MONTHS_EN[Number(a.monthDay.slice(0, 2)) - 1][0].toUpperCase() + MONTHS_EN[Number(a.monthDay.slice(0, 2)) - 1].slice(1)} ${a.monthDay.slice(3)}`).join("; ")}. Of sessions and encounters nothing is stored that far ahead.`));
+          }
+        }
+        if (/que ano tiene mas|which year holds the most|ano con mas guardado/.test(q) && j.sessions.length) {
+          const yc = new Map<number, number>();
+          for (const x of j.sessions) yc.set(Number(x.date.slice(0, 4)), (yc.get(Number(x.date.slice(0, 4))) ?? 0) + 1);
+          const top = [...yc.entries()].sort((a, b) => b[1] - a[1])[0];
+          return ans("L03", s(`El año con más guardado es ${top[0]}, con ${top[1]} sesiones.`, `The year that holds the most is ${top[0]}, with ${top[1]} sessions.`));
+        }
+      }
+      {
         /* El lugar, por dentro (cacería 193): los lugares se
            leen como lugares: su reparto, la última, la más
            larga y lo de fuera de casa. */

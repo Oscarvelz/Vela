@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.269",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The year, read whole",
+      es: "El año, leído entero",
+    },
+    points: {
+      en: ["The year now answers whole: its count in both languages, last year with its honest zero, its first month, its people, what is marked for next year, and the year that holds the most."],
+      es: ["El año ya contesta entero: su cuenta en las dos lenguas, el año pasado con su cero honesto, su primer mes, su gente, lo marcado para el año que viene y el año con más guardado."],
+    },
+  },
+  {
     version: "2.2.268",
     date: "2026-12-12",
     level: "minor",

@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántas van este año?","es"); c("este año firme",/16 sesiones en 2026/.test(a.text),a.text.slice(0,100));
+a=ask("How many this year?","en"); c("this year",/There are 16 sessions in 2026/.test(a.text),a.text.slice(0,120));
+a=ask("¿Y el año pasado hubo algo?","es"); c("año pasado",/no hay nada guardado/.test(a.text),a.text.slice(0,180));
+a=ask("Was there anything last year?","en"); c("last year",/nothing is stored/.test(a.text),a.text.slice(0,180));
+a=ask("¿Cuál fue el primer mes del año en el diario?","es"); c("primer mes",/agosto de 2026, con 2 sesiones/.test(a.text),a.text.slice(0,180));
+a=ask("What was the first month of the year in the journal?","en"); c("first month",/August 2026, with 2 sessions/.test(a.text),a.text.slice(0,180));
+a=ask("¿Con quiénes fue este año?","es"); c("quiénes",/Marta Inventada \(11\)/.test(a.text)&&/Ana Archivada \(1\)/.test(a.text),a.text.slice(0,200));
+a=ask("Who was it with this year?","en"); c("who",/Rosa Ficticia \(4\)/.test(a.text),a.text.slice(0,200));
+a=ask("¿El año que viene hay algo marcado?","es"); c("año que viene",/2027/.test(a.text)&&/Aniversario inventado/.test(a.text),a.text.slice(0,240));
+a=ask("Is anything marked for next year?","en"); c("next year",/2027/.test(a.text),a.text.slice(0,240));
+a=ask("¿Qué año tiene más guardado?","es"); c("año más",/es 2026, con 16 sesiones/.test(a.text),a.text.slice(0,130));
+a=ask("Which year holds the most?","en"); c("year most",/is 2026, with 16 sessions/.test(a.text),a.text.slice(0,130));
+console.log(`wave239-caceria194-ano: ${b}/${n}`);
