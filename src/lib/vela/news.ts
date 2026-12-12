@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.247",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The stored reason answers",
+      es: "La razón guardada contesta",
+    },
+    points: {
+      en: ["Why a quiet stretch was empty now answers with the mark's stored reason, a custom mark names its days in both languages, the trip gives its dates in English, and December is capitalized."],
+      es: ["Por qué un tramo quieto estuvo vacío ya contesta con la razón guardada de su marca, una marca a medida nombra sus días en las dos lenguas, el viaje da sus fechas en inglés, y diciembre va con mayúscula."],
+    },
+  },
+  {
     version: "2.2.246",
     date: "2026-12-11",
     level: "minor",

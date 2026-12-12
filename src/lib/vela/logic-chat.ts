@@ -673,6 +673,32 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           return ans("L05", s(`Con ${pes} anotado: ${n} ${n === 1 ? "sesión" : "sesiones"}.`, `With ${pen} recorded: ${n} session${n === 1 ? "" : "s"}.`));
         }
       }
+      {
+        /* Los quietos, segunda boca (cacería 167): el porqué de
+           un tramo sin nada se contesta con la razón guardada
+           de la marca que lo cubre; la razón a medida nombra
+           sus días; y el viaje en inglés trae sus fechas. */
+        const marksQ = [...(j.quietDays ?? [])].sort((a, b) => a.from.localeCompare(b.from));
+        const qLabel = (m: NonNullable<Journal["quietDays"]>[number]) => m.reason === "custom" ? (m.custom ?? "") : s(QUIET_LABEL[m.reason]?.[0] ?? m.reason, QUIET_LABEL[m.reason]?.[1] ?? m.reason);
+        const qCard = (m: NonNullable<Journal["quietDays"]>[number]) => `${s("del", "from")} ${fmtDate(m.from, lang)} ${s("al", "to")} ${fmtDate(m.to, lang)}, ${s("por", "for")} ${qLabel(m)}`;
+        if (/por que no hubo|por que no hay|why was there nothing|why is there nothing/.test(q) && marksQ.length) {
+          const mi = MONTHS_EN.findIndex((m) => q.includes(m)) >= 0 ? MONTHS_EN.findIndex((m) => q.includes(m)) : MONTHS_ES.findIndex((m) => q.includes(m));
+          if (mi >= 0) {
+            const yr = Number(today.slice(0, 4)) - (mi + 1 > Number(today.slice(5, 7)) ? 1 : 0);
+            const mFrom = `${yr}-${String(mi + 1).padStart(2, "0")}-01`, mTo = `${yr}-${String(mi + 1).padStart(2, "0")}-31`;
+            const hit = marksQ.find((m) => m.from <= mTo && m.to >= mFrom);
+            if (hit) return ans("L12", s(`La razón guardada para ese tramo es ${qLabel(hit)}: la marca va ${qCard(hit)}. Eso es lo que el diario guarda; otra causa no está escrita.`, `The stored reason for that stretch is ${qLabel(hit)}: the mark runs ${qCard(hit)}. That is what the journal holds; no other cause is written.`));
+          }
+        }
+        const customHit = marksQ.find((m) => m.reason === "custom" && m.custom && (q.includes(fold(m.custom)) || (/house full/.test(q) && marksQ.filter((x) => x.reason === "custom").length === 1)));
+        if (customHit && /que dias|what days|cuando|when|cuales|which/.test(q)) {
+          return ans("L12", s(`La casa llena, como está guardada («${customHit.custom}»), va ${qCard(customHit)}.`, `The house full, as stored ("${customHit.custom}"), runs ${qCard(customHit)}.`));
+        }
+        if (/cuando fue el viaje|when was the trip/.test(q) && /quieto|quiet/.test(q)) {
+          const tm = marksQ.filter((m) => m.reason === "travel");
+          if (tm.length) return ans("L12", s(`Por viaje hay ${tm.length} marca${tm.length === 1 ? "" : "s"}: ${tm.map(qCard).join("; ")}.`, `For travel there ${tm.length === 1 ? "is 1 mark" : `are ${tm.length} marks`}: ${tm.map(qCard).join("; ")}.`));
+        }
+      }
       if (/cuantos dias van|dias van del ciclo|how many days into|days into the cycle|en que dia va el ciclo|what day of the cycle/.test(q)) {
         /* Los días que van del ciclo son del ciclo (cacería
            164): la cuenta de sesiones se servía como si
@@ -4995,11 +5021,11 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     const mEnd = `2026-${String(monthIdx + 1).padStart(2, "0")}-31`;
     const covering = marks.filter((m) => m.from <= mEnd && m.to >= mStart);
     if (!covering.length) {
-      return ans("L12", s(`No: ninguna marca cubre días de ${MONTHS[monthIdx]}.`, `No: no mark covers days in ${MONTHS_EN[monthIdx]}.`));
+      return ans("L12", s(`No: ninguna marca cubre días de ${MONTHS[monthIdx]}.`, `No: no mark covers days in ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)}.`));
     }
     return ans("L12", s(
       `Sí: cubre ${MONTHS[monthIdx]} la marca ${covering.map(card).join("; ")}.`,
-      `Yes: covering ${MONTHS_EN[monthIdx]} is the mark ${covering.map(card).join("; ")}.`,
+      `Yes: covering ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)} is the mark ${covering.map(card).join("; ")}.`,
     ));
   }
   if (monthIdx >= 0 && has(q, "marca", "mark", "tramo", "stretch", "hubo", "were there", "hay", "are there")) {
@@ -5007,12 +5033,12 @@ function askQuietDays(q: string, raw: string, j: Journal, lang: Lang, today: str
     if (has(q, "cuantos", "cuantas", "how many")) {
       return ans("L12", s(
         `En ${MONTHS[monthIdx]} empieza${inMonth.length === 1 ? "" : "n"} ${inMonth.length} tramo${inMonth.length === 1 ? "" : "s"} quieto${inMonth.length === 1 ? "" : "s"} marcado${inMonth.length === 1 ? "" : "s"}.`,
-        `In ${MONTHS_EN[monthIdx]} ${inMonth.length} marked quiet stretch${inMonth.length === 1 ? "" : "es"} start${inMonth.length === 1 ? "s" : ""}.`,
+        `In ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)} ${inMonth.length} marked quiet stretch${inMonth.length === 1 ? "" : "es"} start${inMonth.length === 1 ? "s" : ""}.`,
       ));
     }
-    if (inMonth.length === 1) return ans("L12", s(`La marca de ${MONTHS[monthIdx]} va ${card(inMonth[0])}.`, `The ${MONTHS_EN[monthIdx]} mark runs ${card(inMonth[0])}.`));
-    if (!inMonth.length) return ans("L12", s(`Ninguna marca empieza en ${MONTHS[monthIdx]}.`, `No mark starts in ${MONTHS_EN[monthIdx]}.`));
-    return ans("L12", s(`En ${MONTHS[monthIdx]} empiezan ${inMonth.length} marcas: ${inMonth.map(card).join("; ")}.`, `In ${MONTHS_EN[monthIdx]} ${inMonth.length} marks start: ${inMonth.map(card).join("; ")}.`));
+    if (inMonth.length === 1) return ans("L12", s(`La marca de ${MONTHS[monthIdx]} va ${card(inMonth[0])}.`, `The ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)} mark runs ${card(inMonth[0])}.`));
+    if (!inMonth.length) return ans("L12", s(`Ninguna marca empieza en ${MONTHS[monthIdx]}.`, `No mark starts in ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)}.`));
+    return ans("L12", s(`En ${MONTHS[monthIdx]} empiezan ${inMonth.length} marcas: ${inMonth.map(card).join("; ")}.`, `In ${MONTHS_EN[monthIdx][0].toUpperCase() + MONTHS_EN[monthIdx].slice(1)} ${inMonth.length} marks start: ${inMonth.map(card).join("; ")}.`));
   }
   /* El conteo simple de la clase de marcas, sin mes ni razón, es
      inventario (L01): este territorio lee las marcas, no las cuenta
