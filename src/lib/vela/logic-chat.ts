@@ -591,6 +591,42 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El encuentro por dentro (cacería 204): su
+           duración en días, su gente, sus sesiones de
+           dentro y su fin se leen del encuentro guardado. */
+        const encs = [...(j.encounters ?? [])].sort((a, b) => a.startDate.localeCompare(b.startDate));
+        const encByName = (): (typeof encs)[number] | null => {
+          const syn: [RegExp, RegExp][] = [[/viaje|trip/, /viaje/], [/escapada|getaway/, /escapada/], [/cena|dinner/, /cena/]];
+          for (const [qr, tr] of syn) if (qr.test(q)) { const e = encs.find((x) => tr.test(fold(x.title))); if (e) return e; }
+          return encs.find((x) => fold(x.title).split(/\s+/).filter((w) => w.length >= 4 && !/falso|falsa|larga|largo|grande|primera|primero/.test(w)).some((w) => q.includes(w))) ?? null;
+        };
+        const spanD = (e: (typeof encs)[number]) => Math.round((parseDate(e.endDate).getTime() - parseDate(e.startDate).getTime()) / 86400000) + 1;
+        if (encs.length && /encuentro|encounter/.test(q) && /un solo dia|single day|de un dia/.test(q)) {
+          const singles = encs.filter((e) => spanD(e) === 1);
+          return ans("L07", singles.length
+            ? s(`De un solo día fue ${singles.map((e) => e.title).join(", ")}: ${singles.length === 1 ? "abarca" : "abarcan"} solo su día.`, `Lasting a single day: ${singles.map((e) => e.title).join(", ")}: ${singles.length === 1 ? "it spans" : "they span"} only their day.`)
+            : s("Ningún encuentro guardado fue de un solo día.", "No stored encounter lasted a single day."));
+        }
+        if (encs.length && /con quien fue cada|who was each|who were the encounters with|de cada encuentro/.test(q)) {
+          return ans("L07", s(`Cada encuentro con su gente: ${encs.map((e) => `${e.title}, con ${e.partnerName}`).join("; ")}.`, `Each encounter with its person: ${encs.map((e) => `${e.title}, with ${e.partnerName}`).join("; ")}.`));
+        }
+        const encN = encByName();
+        if (encN) {
+          const inside = j.sessions.filter((x) => x.date >= encN.startDate && x.date <= encN.endDate);
+          if (/cuanto duro|how long/.test(q)) {
+            return ans("L07", s(`${encN.title} duró ${spanD(encN)} ${spanD(encN) === 1 ? "día" : "días"}: del ${fmtDate(encN.startDate, lang)} al ${fmtDate(encN.endDate, lang)}.`, `${encN.title} lasted ${spanD(encN)} ${spanD(encN) === 1 ? "day" : "days"}: from ${fmtDate(encN.startDate, lang)} to ${fmtDate(encN.endDate, lang)}.`));
+          }
+          if (/cuando termino|when did .* end|termino el|ended/.test(q)) {
+            return ans("L07", s(`${encN.title} terminó el ${fmtDate(encN.endDate, lang)}: empezó el ${fmtDate(encN.startDate, lang)}.`, `${encN.title} ended on ${fmtDate(encN.endDate, lang)}: it began on ${fmtDate(encN.startDate, lang)}.`));
+          }
+          if (/sesiones dentro|sessions inside|trajo sesiones|hold sessions/.test(q)) {
+            return ans("L07", inside.length
+              ? s(`Sí: ${encN.title} trajo ${inside.length} ${inside.length === 1 ? "sesión" : "sesiones"} dentro: ${inside.map((x) => `la del ${fmtDate(x.date, lang)}`).join("; ")}.`, `Yes: ${encN.title} held ${inside.length} ${inside.length === 1 ? "session" : "sessions"} inside: ${inside.map((x) => `the one on ${fmtDate(x.date, lang)}`).join("; ")}.`)
+              : s(`No: ${encN.title} no trajo sesiones dentro; sus días no guardan ninguna sesión.`, `No: ${encN.title} held no sessions inside; its days store no session.`));
+          }
+        }
+      }
+      {
         /* El sin contar, segunda boca (cacería 203): la
            resta también corre por lugar, por mes y con
            «aparte de», y lo que queda tras quitar una
@@ -3399,9 +3435,9 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       const inM = texts.filter((t) => t.date && Number(t.date.slice(5, 7)) === mi + 1);
       if (inM.length) return ans("L16", s(
         `El texto de ${MON[mi][0]} dice: ${inM.map((t) => `${quote(t.text)} (${fmtDate(t.date as string, lang)})`).join("; ")}`,
-        `The ${MON[mi][1]} text says: ${inM.map((t) => `${quote(t.text)} (${fmtDate(t.date as string, lang)})`).join("; ")}`,
+        `The ${MON[mi][1][0].toUpperCase() + MON[mi][1].slice(1)} text says: ${inM.map((t) => `${quote(t.text)} (${fmtDate(t.date as string, lang)})`).join("; ")}`,
       ));
-      return ans("L16", s(`En ${MON[mi][0]} no hay ningún texto guardado.`, `There is no stored text in ${MON[mi][1]}.`));
+      return ans("L16", s(`En ${MON[mi][0]} no hay ningún texto guardado.`, `There is no stored text in ${MON[mi][1][0].toUpperCase() + MON[mi][1].slice(1)}.`));
     }
   }
 

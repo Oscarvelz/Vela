@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.279",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The encounter, from inside",
+      es: "El encuentro, por dentro",
+    },
+    points: {
+      en: ["An encounter now opens: how many days it lasted, who each one was with, which sessions it held inside, when it ended, and which ones lasted a single day; the month in the month-text answer is capitalized in English."],
+      es: ["El encuentro ya se abre: cuántos días duró, con quién fue cada uno, qué sesiones trajo dentro, cuándo terminó y cuáles fueron de un solo día; el mes en la respuesta del texto del mes lleva mayúscula en inglés."],
+    },
+  },
+  {
     version: "2.2.278",
     date: "2026-12-12",
     level: "minor",

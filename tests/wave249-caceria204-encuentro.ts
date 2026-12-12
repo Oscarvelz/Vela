@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuánto duró el viaje?","es"); c("duró viaje",/Viaje falso duró 2 días/.test(a.text),a.text.slice(0,180));
+a=ask("How long was the trip?","en"); c("trip long",/Viaje falso lasted 2 days/.test(a.text),a.text.slice(0,180));
+a=ask("¿Cuál fue el encuentro más largo?","es"); c("más largo firme",/empate/.test(a.text),a.text.slice(0,140));
+a=ask("Which encounter was the longest?","en"); c("longest firm",/tie/.test(a.text),a.text.slice(0,140));
+a=ask("¿La cena larga trajo sesiones dentro?","es"); c("cena dentro",/no trajo sesiones dentro/.test(a.text),a.text.slice(0,180));
+a=ask("Did the long dinner hold sessions inside?","en"); c("dinner inside",/held no sessions inside/.test(a.text),a.text.slice(0,180));
+a=ask("¿Qué encuentros fueron de un solo día?","es"); c("un día",/Cena larga falsa/.test(a.text),a.text.slice(0,160));
+a=ask("Which encounters lasted a single day?","en"); c("single day",/Cena larga falsa/.test(a.text),a.text.slice(0,160));
+a=ask("¿Con quién fue cada encuentro?","es"); c("cada encuentro",/Viaje falso, con Marta Inventada/.test(a.text)&&/Escapada falsa, con Rosa Ficticia/.test(a.text),a.text.slice(0,240));
+a=ask("Who was each encounter with?","en"); c("each encounter",/Viaje falso, with Marta Inventada/.test(a.text),a.text.slice(0,240));
+a=ask("¿El viaje cuándo terminó?","es"); c("viaje terminó",/terminó el sáb, 3 oct 2026|3 oct 2026/.test(a.text),a.text.slice(0,180));
+a=ask("When did the trip end?","en"); c("trip end",/ended on Sat, Oct 3, 2026/.test(a.text),a.text.slice(0,180));
+console.log(`wave249-caceria204-encuentro: ${b}/${n}`);
