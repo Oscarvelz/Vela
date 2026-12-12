@@ -591,6 +591,33 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El entre (cacería 200): entre dos sesiones
+           nombradas por su orden, el siguiente tras un
+           encuentro, el anterior a la última y el tramo
+           hasta hoy se leen de las fechas guardadas. */
+        const sortedS = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
+        const daysB = (d1: string, d2: string) => Math.round((parseDate(d2).getTime() - parseDate(d1).getTime()) / 86400000);
+        if (sortedS.length >= 2 && /entre la primera y la segunda|between the first and the second/.test(q)) {
+          return ans("L04", s(`Entre la primera y la segunda pasaron ${daysB(sortedS[0].date, sortedS[1].date)} días: la primera el ${fmtDate(sortedS[0].date, lang)} y la segunda el ${fmtDate(sortedS[1].date, lang)}.`, `Between the first and the second, ${daysB(sortedS[0].date, sortedS[1].date)} days passed: the first on ${fmtDate(sortedS[0].date, lang)} and the second on ${fmtDate(sortedS[1].date, lang)}.`));
+        }
+        if (sortedS.length && /desde la primera hasta hoy|from the first one to today|from the first to today/.test(q)) {
+          return ans("L04", s(`Desde la primera, el ${fmtDate(sortedS[0].date, lang)}, hasta hoy pasaron ${daysB(sortedS[0].date, today)} días.`, `From the first one, on ${fmtDate(sortedS[0].date, lang)}, to today, ${daysB(sortedS[0].date, today)} days passed.`));
+        }
+        if (sortedS.length >= 2 && /antes de la ultima, cual fue|before the last one, which was it|antes de la ultima cual|before the last, which/.test(q)) {
+          const prev = sortedS[sortedS.length - 2];
+          return ans("L02", s(`Antes de la última fue la del ${fmtDate(prev.date, lang)}${prev.partnerName ? `, con ${prev.partnerName}` : ""}.`, `Before the last one was the one on ${fmtDate(prev.date, lang)}${prev.partnerName ? `, with ${prev.partnerName}` : ""}.`));
+        }
+        if (sortedS.length && /despues del viaje|after the trip|despues de la escapada|after the getaway|despues de la cena|after the dinner/.test(q) && /siguiente|next/.test(q)) {
+          const enc = (j.encounters ?? []).find((e) => /viaje|trip|getaway|escapada/.test(q) ? /viaje|escapada/.test(fold(e.title)) : /cena|dinner/.test(q) ? /cena/.test(fold(e.title)) : false);
+          if (enc) {
+            const next = sortedS.find((x) => x.date > enc.endDate);
+            return ans("L02", next
+              ? s(`Después de ${enc.title}, la siguiente fue la del ${fmtDate(next.date, lang)}${next.partnerName ? `, con ${next.partnerName}` : ""}.`, `After ${enc.title}, the next one was on ${fmtDate(next.date, lang)}${next.partnerName ? `, with ${next.partnerName}` : ""}.`)
+              : s(`Después de ${enc.title} no hay otra sesión guardada.`, `After ${enc.title} there is no other stored session.`));
+          }
+        }
+      }
+      {
         /* La duración por alcance (cacería 198): la duración
            tiene lector propio: su promedio, la última, el
            umbral, la moda y la comparación por lugar o por
@@ -9215,7 +9242,8 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
       const tM = Number(today.slice(5, 7));
       const push = (y: number, m: number, name: string, nameEn: string) => {
         const key = `${y}-${String(m).padStart(2, "0")}`;
-        if (!out.some((o) => o.name === name)) out.push({ name, phrase: `en ${name}`, phraseEn: `in ${nameEn}`, window: true, list: j.sessions.filter((x) => x.date.startsWith(key)) });
+        const capEn = nameEn[0].toUpperCase() + nameEn.slice(1);
+        if (!out.some((o) => o.name === name)) out.push({ name: s(name, capEn), phrase: `en ${name}`, phraseEn: `in ${capEn}`, window: true, list: j.sessions.filter((x) => x.date.startsWith(key)) });
       };
       MONTHS_ES.forEach((mn, i) => { if (wordIn(q, mn)) push(tY, i + 1, mn, MONTHS_EN[i]); });
       MONTHS_EN.forEach((mn, i) => { if (wordIn(q, fold(mn))) push(tY, i + 1, MONTHS_ES[i], mn); });

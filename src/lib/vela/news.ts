@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.275",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Between, read straight",
+      es: "El entre, leído derecho",
+    },
+    points: {
+      en: ["Between the first and the second now answers that gap, the next one after a named encounter and the one before the last answer by date, the stretch from the first to today is counted, and month comparisons speak one language at a time."],
+      es: ["Entre la primera y la segunda ya contesta ese tramo, la siguiente tras un encuentro nombrado y la anterior a la última contestan por fecha, el tramo desde la primera hasta hoy se cuenta, y la comparación entre meses habla una sola lengua por vez."],
+    },
+  },
+  {
     version: "2.2.274",
     date: "2026-12-12",
     level: "minor",

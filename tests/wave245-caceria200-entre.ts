@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuánto pasó entre la primera y la segunda?","es"); c("primera segunda",/pasaron 14 días/.test(a.text),a.text.slice(0,200));
+a=ask("How long between the first and the second?","en"); c("first second",/14 days passed/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuánto hubo entre las dos últimas?","es"); c("dos últimas firme",/pasaron 2 días/.test(a.text),a.text.slice(0,160));
+a=ask("How long between the last two?","en"); c("last two firm",/2 days passed/.test(a.text),a.text.slice(0,160));
+a=ask("¿Después del viaje, cuándo fue la siguiente?","es"); c("tras viaje",/siguiente fue la del vie, 16 oct 2026|16 oct 2026/.test(a.text),a.text.slice(0,200));
+a=ask("After the trip, when was the next one?","en"); c("after trip",/next one was on Fri, Oct 16, 2026/.test(a.text),a.text.slice(0,200));
+a=ask("¿Antes de la última, cuál fue?","es"); c("antes última",/fue la del mié, 25 nov 2026/.test(a.text),a.text.slice(0,180));
+a=ask("Before the last one, which was it?","en"); c("before last",/was the one on Wed, Nov 25, 2026/.test(a.text),a.text.slice(0,180));
+a=ask("¿Cuánto pasó desde la primera hasta hoy?","es"); c("hasta hoy",/pasaron 118 días/.test(a.text),a.text.slice(0,180));
+a=ask("How long from the first one to today?","en"); c("to today",/118 days passed/.test(a.text),a.text.slice(0,180));
+a=ask("Did the pace pick up between October and November?","en"); c("meses EN",/in October there are 4 sessions and in November there are 8: November has 4 more/.test(a.text),a.text.slice(0,220));
+a=ask("¿Entre octubre y noviembre, cuál tuvo más?","es"); c("meses ES",/noviembre/.test(a.text)&&/8/.test(a.text),a.text.slice(0,220));
+console.log(`wave245-caceria200-entre: ${b}/${n}`);
