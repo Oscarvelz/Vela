@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.254",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What comes back, by month",
+      es: "Lo que vuelve, por mes",
+    },
+    points: {
+      en: ["Stories now answer by month, by the month a session came from and by the coming days, and the exclusion answer no longer repeats the names it excludes."],
+      es: ["Las Historias ya contestan por mes, por el mes de origen de una sesión y por los días que vienen, y la respuesta de exclusión ya no repite los nombres que excluye."],
+    },
+  },
+  {
     version: "2.2.253",
     date: "2026-12-12",
     level: "minor",

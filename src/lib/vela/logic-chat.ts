@@ -634,7 +634,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (/todas tienen|do all/.test(q)) return ans("L04", soloS.length ? s(`No: ${soloS.length} no traen a nadie.`, `No: ${soloS.length} hold no one.`) : s("Sí: todas las sesiones guardadas traen a alguien; ninguna es a solas.", "Yes: every stored session holds someone; none is solo."));
           return ans("L04", soloS.length ? s(`Sí: hay ${soloS.length} a solas.`, `Yes: there are ${soloS.length} solo ones.`) : s("No: ninguna fue a solas; todas traen a alguien.", "No: none was on your own; every one holds someone."));
         }
-        const exclNames = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(sessions.map((v) => v.partnerName))].filter((n) => n && nameIn(q, n));
+        const exclNames = [...new Set([...j.partners, ...(j.people ?? []).map((p) => p.name), ...sessions.map((v) => v.partnerName)])].filter((n) => n && nameIn(q, n));
         if (exclNames.length >= 2 && /no fue con|not with/.test(q) && /con quien|who was|quien fue/.test(q)) {
           const rest = sessions.filter((x) => !exclNames.some((n) => x.partnerName === n || x.partnerName.split(" ")[0] === n.split(" ")[0]));
           const byP = new Map<string, number>();
@@ -3418,7 +3418,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
 
 function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "recuerdo", "recuerdos", "memories", "came back", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
+  const gate = has(q, "aniversario", "anniversary", "fecha elegida", "chosen date", "fechas elegidas", "chosen dates", "cumpleanos", "birthday", "hijo", "hija", "child", "children", "daughter", "historia", "historias", "istoria", "story", "stories", "stori", "recuerdo", "recuerdos", "recuerda", "memories", "remember", "came back", "come back", "volvio", "cumple meses", "hitting months", "lately", "silenciad", "muted", "hito", "milestone", "resurg", "resurface", "fecha importante", "important date", "cumple anos", "llevamos juntos", "been together", "years together")
     || (lang === "en" && wordIn(q, "son"))
     || (has(q, "fecha", "date") && has(q, "viene", "vienen", "proxima", "proximas", "upcoming", "comes", "coming", "cae", "falls", "deberiamos", "should we", "celebr", "muestrame", "show me", "marcadas", "marked", "no olvidar", "not to forget"));
   if (!gate) return null;
@@ -3622,10 +3622,53 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
       : s("Ninguna persona está silenciada en las Historias.", "No person is muted in Stories."));
   }
   if (wordIn(q, "historia") || wordIn(q, "historias") || wordIn(q, "istoria") || wordIn(q, "istorias") || has(q, "story", "stories", "stori", "storis")
-    || (has(q, "recuerdo", "recuerdos", "memoria", "memorias", "memories", "memory", "momento", "momentos") && has(q, "resurg", "resurfac", "came back", "come back", "hoy", "today", "semana", "week", "ultima", "ultimo", "last"))
-    || (has(q, "resurg", "resurfac") && has(q, "hoy", "today", "semana", "week", "ultima", "ultimo", "last"))) {
+    || (has(q, "recuerdo", "recuerdos", "recuerda", "memoria", "memorias", "memories", "memory", "remember", "momento", "momentos") && has(q, "resurg", "resurfac", "came back", "come back", "hoy", "today", "semana", "week", "ultima", "ultimo", "last", "trae", "bring", "este mes", "this month", "volvio", "volver"))
+    || (has(q, "resurg", "resurfac") && has(q, "hoy", "today", "semana", "week", "ultima", "ultimo", "last", "lately"))
+    || (has(q, "volvio", "come back", "came back") && has(q, "agosto", "august", "este mes", "this month"))
+    || (has(q, "cumple meses", "hitting months") && has(q, "dias", "days"))) {
     if (has(q, "hubo", "habia", "there was", "was there", "a month ago", "hace un mes", "last month", "mes pasado", "resurgira", "resurgiran", "will resurface", "mes que viene", "next month")) return null;
     const muted = j.settings.storiesMuted;
+    if (has(q, "lately", "ultimamente") && has(q, "resurg", "resurfac")) {
+      return fro("L04", s("«Últimamente» no nombra una ventana exacta, y ninguna ventana se adivina: dime un día, una semana o un mes y te lo leo.", "\"Lately\" names no exact window, and no window is guessed: give me a day, a week or a month and I will read it."));
+    }
+    /* El mes de lo que vuelve (cacería 178): la Historia se
+       lee también por mes, por días próximos de meses
+       cumplidos y por el mes de origen de una sesión. */
+    if (has(q, "este mes", "this month")) {
+      const foundM: { day: string; story: (ReturnType<typeof findStories>)[number] }[] = [];
+      const first = `${today.slice(0, 8)}01`;
+      for (let d = first; d <= today; d = addDays(d, 1)) for (const story of findStories(j.sessions, d, muted)) foundM.push({ day: d, story });
+      return ans("L15", foundM.length
+        ? s(`Este mes resurgió ${foundM.length === 1 ? "una Historia" : `${foundM.length} Historias`}: ${foundM.map((f) => `el ${fmtDate(f.day, lang)} volvió la sesión del ${fmtDate(f.story.date, lang)}`).join("; ")}.`, `This month ${foundM.length === 1 ? "one Story resurfaced" : `${foundM.length} Stories resurfaced`}: ${foundM.map((f) => `on ${fmtDate(f.day, lang)} the session of ${fmtDate(f.story.date, lang)} came back`).join("; ")}.`)
+        : s("Este mes no ha resurgido ninguna Historia.", "No Story has resurfaced this month."));
+    }
+    if (has(q, "cumple meses", "hitting months")) {
+      const foundN: { day: string; story: (ReturnType<typeof findStories>)[number] }[] = [];
+      for (let i = 0; i <= 7; i += 1) {
+        const day = addDays(today, i);
+        for (const story of findStories(j.sessions, day, muted)) foundN.push({ day, story });
+      }
+      return ans("L15", foundN.length
+        ? s(`Por estos días cumple meses ${foundN.length === 1 ? "una Historia" : `${foundN.length} Historias`}: ${foundN.map((f) => `el ${fmtDate(f.day, lang)} vuelve la sesión del ${fmtDate(f.story.date, lang)}`).join("; ")}.`, `These days ${foundN.length === 1 ? "one Story" : `${foundN.length} Stories`} hit a month mark: ${foundN.map((f) => `on ${fmtDate(f.day, lang)} the session of ${fmtDate(f.story.date, lang)} comes back`).join("; ")}.`)
+        : s("Nada cumple meses por estos días: ninguna Historia resurge en la semana que viene.", "Nothing hits a month mark these days: no Story resurfaces in the coming week."));
+    }
+    {
+      const MON: [string, string][] = [["enero", "january"], ["febrero", "february"], ["marzo", "march"], ["abril", "april"], ["mayo", "may"], ["junio", "june"], ["julio", "july"], ["agosto", "august"], ["septiembre", "september"], ["octubre", "october"], ["noviembre", "november"], ["diciembre", "december"]];
+      const mi = MON.findIndex(([a, b]) => q.includes(a) || q.includes(b));
+      if (mi >= 0 && has(q, "volvio", "come back", "came back", "aparecer", "appear")) {
+        const fromM = j.sessions.filter((x) => Number(x.date.slice(5, 7)) === mi + 1);
+        let hitB: { day: string; story: (ReturnType<typeof findStories>)[number] } | null = null;
+        for (const x of fromM) {
+          for (let d = addDays(x.date, 1); d <= today; d = addDays(d, 1)) {
+            const st = findStories(j.sessions, d, muted).filter((st2) => st2.date === x.date);
+            if (st.length) hitB = { day: d, story: st[0] };
+          }
+        }
+        if (fromM.length) return ans("L15", hitB
+          ? s(`Sí: lo de ${MON[mi][0]} volvió. La sesión del ${fmtDate(hitB.story.date, lang)} resurgió el ${fmtDate(hitB.day, lang)}.`, `Yes: the ${MON[mi][1]} one came back. The session of ${fmtDate(hitB.story.date, lang)} resurfaced on ${fmtDate(hitB.day, lang)}.`)
+          : s(`Lo de ${MON[mi][0]} no ha vuelto todavía: ninguna sesión de ese mes ha resurgido en su fecha.`, `The ${MON[mi][1]} one has not come back yet: no session from that month has resurfaced on its date.`));
+      }
+    }
     /* La semana de lo que resurge: el mismo lector,
        día a día sobre la semana en curso (cacería 90). */
     if (has(q, "semana", "week")) {
