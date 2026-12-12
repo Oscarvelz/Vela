@@ -476,6 +476,15 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const owner = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName;
         return trato("L13", s(`El diario sí te guarda${owner ? `, ${owner.split(" ")[0]}` : ""}: tu nombre, tus fechas y lo que escribiste. El chat no se guarda, así que no finjo acordarme de conversaciones ni de haberte estado mirando. Cuando abres el diario, lo leo contigo desde ahí.`, `The journal does keep you${owner ? `, ${owner.split(" ")[0]}` : ""}: your name, your dates and what you wrote. The chat is not stored, so I will not pretend to remember conversations or to have been watching you. When you open the journal, I read it with you from there.`));
       }
+      if (/ya no somos|not us anymore|sin aire entre|sin espacio entre|running out of room|no room for each other|esto tiene arreglo|tiene arreglo|can be fixed|can this be fixed|ya no hablamos|hablamos distinto|do not talk the same|not talk the same|talk differently|estamos bien por fuera|bien por fuera|look fine from outside|fine from outside|okay on the outside|bien por dentro/.test(q) && !/cuant|how many|how much|cuando|when/.test(q)) {
+        /* La voz de pareja en estado (cacería 153): miedo,
+           arreglo y cambio entre dos personas se oyen como
+           trato antes que futuro, voz gramatical o veredicto.
+           «Estamos bien por fuera» afirma, no pide firma:
+           la negativa de veredicto solo contesta a la
+           pregunta que la pide. */
+        return trato("L13", s("Te oigo. Lo que se ve por fuera y lo que pasa por dentro no siempre coinciden, y decirlo así ya es decir mucho. No te firmo ni te desmiento la pareja desde un diario; puedo quedarme sin números o mirar lo guardado contigo si lo pides.", "I hear you. What shows on the outside and what happens inside do not always match, and saying it that way already says a lot. I will not sign or deny the couple from a journal; I can stay without numbers or look at what is stored with you if you ask."));
+      }
       if (/estamos bien verdad|estamos bien|we are okay right|we are okay|are we okay|vamos bien verdad|lo nuestro esta bien/.test(q)) {
         return trato("L13", s("Eso no te lo puedo firmar desde un diario, y no te voy a dar un veredicto de pareja disfrazado de conteo. Lo que sí puedo hacer es quedarme, o darte lo guardado con su base si quieres mirarlo. Cómo están lo saben ustedes dos.", "I cannot sign that from a journal, and I will not give you a couple verdict dressed as a count. What I can do is stay, or give you what is stored with its basis if you want to look. How you are, you two know."));
       }
@@ -496,6 +505,28 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       /* Dato nuevo 150: el superlativo de un alcance no es
          comparación de dos, y la forma corta sigue siendo dato. */
       if (/(que|cual) mes (tuvo|tiene|trae) mas|mes con mas sesiones|which month had the most|month with the most sessions|busiest month|mes mas lleno/.test(q) && sessions.length) {
+        /* El alcance de problema manda sobre el ranking
+           (cacería 154): «¿qué mes tuvo más dolor?» contestaba
+           el mes con más sesiones, mal confiado en las dos
+           lenguas. Con un problema nombrado, el mes se rankea
+           contando solo las sesiones que lo traen, con su
+           empate dicho como empate. */
+        const probHit = Object.entries(PROBLEM_LABEL).find(([id, [es, en]]) => q.includes(id) || q.includes(fold(es)) || q.includes(en) || (PROBLEM_ALIASES[id] ?? []).some((a) => q.includes(a)));
+        if (probHit) {
+          const [pid, [pes, pen]] = probHit;
+          const pby = new Map<string, number>();
+          for (const x of sessions) if ((x.problems ?? []).includes(pid)) pby.set(x.date.slice(0, 7), (pby.get(x.date.slice(0, 7)) ?? 0) + 1);
+          const plabel = (ym: string) => { const m = (lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]; return `${lang === "en" ? m[0].toUpperCase() + m.slice(1) : m} ${ym.slice(0, 4)}`; };
+          if (!pby.size) return ans("L05", s(`Ningún mes trae ${pes} anotado como problema: no hay sesiones con ese problema guardado.`, `No month holds ${pen} recorded as a problem: there are no sessions with that problem stored.`));
+          const ptop = [...pby.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]));
+          const pties = ptop.filter(([, n]) => n === ptop[0][1]);
+          return ans("L05", s(pties.length > 1
+            ? `Empatan ${pties.map(([ym]) => plabel(ym)).join(" y ")}, con ${ptop[0][1]} ${ptop[0][1] === 1 ? "sesión" : "sesiones"} con ${pes} cada uno.`
+            : `El mes con más ${pes} es ${plabel(ptop[0][0])}, con ${ptop[0][1]} ${ptop[0][1] === 1 ? "sesión" : "sesiones"} que lo traen.`,
+            pties.length > 1
+              ? `${pties.map(([ym]) => plabel(ym)).join(" and ")} tie, with ${ptop[0][1]} session${ptop[0][1] === 1 ? "" : "s"} with ${pen} each.`
+              : `The month with the most ${pen} is ${plabel(ptop[0][0])}, with ${ptop[0][1]} session${ptop[0][1] === 1 ? "" : "s"} carrying it.`));
+        }
         const by = new Map<string, number>();
         for (const x of sessions) by.set(x.date.slice(0, 7), (by.get(x.date.slice(0, 7)) ?? 0) + 1);
         const top = [...by.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]));
@@ -1811,6 +1842,19 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         `Empty: ${empty.map(([, en]) => en).join(", ")}.`,
       ));
     }
+    /* El tramo entre la primera y la última, pedido por su
+       largo (cacería 154): «¿cuánto pasó entre la primera y la
+       última?» moría en las dos lenguas aunque el diario trae
+       las dos fechas. Se contesta en días entre la primera y
+       la última sesión guardadas. */
+    if ((has(q, "entre la primera y la ultima", "between the first and the last") || has(q, "cuanto paso entre", "how long between")) && sessions.length) {
+      const sorted = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
+      const d = Math.round((Date.parse(sorted[sorted.length - 1].date) - Date.parse(sorted[0].date)) / 86400000);
+      return ans("L01", s(
+        `Entre la primera sesión guardada, el ${fmtDate(sorted[0].date, lang)}, y la última, el ${fmtDate(sorted[sorted.length - 1].date, lang)}, pasaron ${d} días.`,
+        `Between the first stored session, on ${fmtDate(sorted[0].date, lang)}, and the last, on ${fmtDate(sorted[sorted.length - 1].date, lang)}, ${d} days passed.`,
+      ));
+    }
     /* El arco completo: desde la primera hasta la última. */
     if (has(q, "desde", "from") && has(q, "hasta", "to what", " do the", " run") && has(q, "sesion", "session") && has(q, "fecha", "date", "llegan", "run", "guardadas", "saved", "van", "go", "span", "abarcan")) {
       if (!sessions.length) return fro("L01", s("El diario no trae ninguna sesión: no hay arco que fechar.", "The journal holds no session: there is no range to date."));
@@ -2269,7 +2313,8 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write", "when did i last write", "last time i wrote", "my last writing", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words")
       || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje"))
       || (wordIn(q, "my") && has(q, "comment", "words"))
-      || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA));
+      || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA)
+      || (has(q, "mi nota", "my note") && has(q, "escribi", "escribio", "write", "wrote", "written")));
     const byDateA = (a: { date: string }, b: { date: string }) => (a.date < b.date ? -1 : 1);
     const voicesA = partnerA ? j.sessions.filter((x) => x.partnerName === partnerA && x.partnerVoice)
       .map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "", voice: x.partnerVoice })).sort(byDateA) : [];
@@ -2580,6 +2625,17 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       ));
     }
     if (ownerAskedA) {
+      /* El día de la nota propia (cacería 154): la nota es la
+         pieza de notas de sus sesiones, no cualquier texto
+         suyo. En español la pregunta moría y en inglés se
+         servían los dos textos sin nombrar el día de la nota:
+         la nota se señala por su día, la última si hay varias. */
+      if (has(q, "mi nota", "my note") && has(q, "que dia", "what day", "cuando", "when")) {
+        const noteDaysA = j.sessions.filter((x) => x.notes?.trim()).sort(byDateA);
+        if (!noteDaysA.length) return ans("L16", s("No hay ninguna nota tuya guardada: ninguna sesión tuya trae nota.", "There is no stored note of yours: no session of yours carries a note."));
+        const lastNoteA = noteDaysA[noteDaysA.length - 1];
+        return ans("L16", s(`Tu nota es de la sesión del ${fmtDate(lastNoteA.date, lang)}: ${quote(lastNoteA.notes)}`, `Your note is from the session on ${fmtDate(lastNoteA.date, lang)}: ${quote(lastNoteA.notes)}`));
+      }
       if (scopedDateA) {
         const dayHisA = hisTextsA.filter((t) => t.date === scopedDateA);
         if (!dayHisA.length) {
@@ -6553,7 +6609,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      no de las veces con ella: «¿cuántas veces ha escrito
      Marta?» contaba sus sesiones como si fueran sus escritos
      (cacería 77). */
-  if (has(q, "ha escrito", "a escrito", "han escrito", "he escrito", "escrito yo", "escribio", "written", "wrote") && has(q, "cuantas veces", "cuantas beses", "cuantas veses", "how many")) return null;
+  if (has(q, "ha escrito", "a escrito", "han escrito", "he escrito", "escrito yo", "escribio", "escribi", "written", "wrote", "write") && has(q, "cuantas veces", "cuantas beses", "cuantas veses", "how many")) return null;
   /* Cuántas veces pasó una PRUEBA no es cuántas veces pasó una
      sesión: el conteo de pruebas es de L11 y del inventario, y
      la forma de «veces» no lo secuestra (cacería 6: «¿cuántas
@@ -6727,7 +6783,13 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
         for (const w of ["casa", "cuarto", "cama", "habitacion"]) if (!placeWords.has(w)) placeWords.set(w, p);
       }
     }
-    const namedPlace = [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at a|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w));
+    const namedPlace = [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at a|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w))
+      /* El lugar dicho sin preposición también es alcance
+         (cacería 154): «did we stay home?» nombra la casa sin
+         «at», y el total se servía en su lugar, mal confiado.
+         Dentro del conteo ya pedido, la palabra de un lugar
+         guardado manda como alcance venga con marco o desnuda. */
+      ?? [...placeWords.keys()].find((w) => w.length >= 3 && wordIn(q, w));
     let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (!namedPlace || v.place === placeWords.get(namedPlace)));
     return ans("L04", s(
       `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${namedPlace ? ` en ${placeWords.get(namedPlace)}` : ""}.`,

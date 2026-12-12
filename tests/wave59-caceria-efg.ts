@@ -44,7 +44,7 @@ const rows: Row[] = [
   { name: "salí positiva alguna vez", q: "¿Salí positiva alguna vez?", family: "L11", facts: ["Sí", "positiva", "18 nov 2026"] },
   { name: "quién cumple años primero, mi hijo o mi hija", q: "¿Quién cumple años primero, mi hijo o mi hija?", family: "L15", facts: ["Hija Simulada", "25 mar 2027", "Hijo Simulado", "10 may 2027"] },
   { name: "vecina: el porqué del tramo quieto sigue en L12", q: "¿Por qué no nos vimos a mediados de octubre?", family: "L12", facts: ["trabajo"] },
-  { name: "vecina: las veces de sesiones siguen contadas en L04", q: "¿Cuántas veces fuimos al hotel?", family: "L04", facts: ["Fueron 14 veces"] },
+  { name: "vecina: las veces de sesiones siguen contadas en L04", q: "¿Cuántas veces fuimos al hotel?", family: "L04", facts: ["Fueron 6 veces"] },
   { name: "vecina: la nota del 8 citada sigue en L16", q: "¿Qué dice la nota del 8 de noviembre?", family: "L16", facts: ["La nota menciona la brújula"] },
 ];
 

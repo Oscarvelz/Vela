@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.233",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The couple's voice, in both languages",
+      es: "La voz de pareja, en las dos lenguas",
+    },
+    points: {
+      en: ["Fear, fixing and change between two people are heard as a person in English too, and looking fine from outside is a statement, not a request for a verdict."],
+      es: ["El miedo, el arreglo y el cambio entre dos personas se oyen como persona también en inglés, y estar bien por fuera es una afirmación, no un pedido de veredicto."],
+    },
+  },
+  {
     version: "2.2.232",
     date: "2026-12-11",
     level: "minor",
