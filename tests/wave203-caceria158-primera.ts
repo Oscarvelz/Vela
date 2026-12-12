@@ -1,0 +1,21 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo fue la primera vez que discutimos?","es"); c("discusión ES",/no lo guarda el diario/.test(a.text),a.text.slice(0,120));
+a=ask("When was the first time we argued?","en"); c("argued EN",/does not store that/.test(a.text),a.text.slice(0,120));
+a=ask("¿Desde cuándo no lloro?","es"); c("desde cuándo llorar",/no lo guarda el diario/.test(a.text),a.text.slice(0,120));
+a=ask("Since when have I not cried?","en"); c("since when cried",/does not store that/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo empecé a extrañarla?","es"); c("empecé ES",/no lo guarda el diario/.test(a.text)&&!/nace el 1 de agosto/.test(a.text),a.text.slice(0,120));
+a=ask("When did I start missing her?","en"); c("start EN",/does not store that/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo fue la primera vez que nos vimos?","es"); c("vernos con alcance",/primera sesión guardada/.test(a.text)&&/antes de que el diario existiera/.test(a.text),a.text.slice(0,140));
+a=ask("When was the first time we met?","en"); c("met con alcance",/first stored session/.test(a.text)&&/before the journal existed/.test(a.text),a.text.slice(0,140));
+a=ask("¿Desde cuándo estamos así?","es"); c("estamos así",a.family==="L13"&&a.status==="answer",a.text.slice(0,120));
+a=ask("Since when have we been like this?","en"); c("like this",a.family==="L13"&&a.status==="answer",a.text.slice(0,120));
+a=ask("¿Cuándo cambió todo?","es"); c("cambió todo",a.family==="L13"&&a.status==="answer",a.text.slice(0,120));
+a=ask("When did everything change?","en"); c("everything change",a.family==="L13"&&a.status==="answer",a.text.slice(0,120));
+/* Vecinos */
+a=ask("¿Cuándo fue la primera sesión?","es"); c("primera sesión sigue",a.family==="L02"&&/3 ago 2026/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo fue la última vez que lloré?","es"); c("última llorar sigue ausencia",/no lo guarda el diario/.test(a.text),a.text.slice(0,100));
+console.log(`wave203-caceria158-primera: ${b}/${n}`);

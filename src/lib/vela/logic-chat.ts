@@ -492,6 +492,24 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            respuesta honesta nombra la ausencia. */
         return ans("L13", s("Eso no lo guarda el diario: no hay ninguna marca de fingir, así que no tengo una cuenta honesta que darte. El total de sesiones no es eso, y no te lo sirvo como si lo fuera.", "The journal does not store that: there is no mark for pretending, so I have no honest count to give you. The session total is not that, and I will not serve it as if it were."));
       }
+      if (/empece a extran|empece a sentir|empece a llorar|empece a estar|start missing|started missing|start feeling|started feeling|when did i start/.test(q)) {
+        /* El comienzo de un estado sentido (cacería 158): no se
+           guarda, y el nacimiento del diario no es esa fecha. */
+        return ans("L13", s("Eso no lo guarda el diario: los comienzos de lo que sientes no quedan anotados, así que no tengo una fecha honesta que darte. El día en que nace el diario es otra cosa, y no te lo sirvo como si fuera ese comienzo.", "The journal does not store that: the beginnings of what you feel are not noted, so I have no honest date to give you. The day the journal begins is something else, and I will not serve it as if it were that beginning."));
+      }
+      if (/desde cuando no lloro|desde cuando no rei|since when have i not cried|desde cuando lloro|desde cuando sueno/.test(q)) {
+        return ans("L13", s("Eso no lo guarda el diario: no hay marcas de llorar o de no llorar, así que no tengo un desde cuándo honesto que darte.", "The journal does not store that: there are no marks of crying or not crying, so I have no honest since-when to give you."));
+      }
+      if (/desde cuando estamos asi|desde cuando estamos como|desde cuando esta esto asi|since when have we been like|since when are we like|desde cuando somos asi/.test(q)) {
+        /* El estado de la pareja sin fecha (cacería 158): se oye
+           como persona; ningún dial fecha cuándo empezó. */
+        return trato("L13", s("Te oigo. No tengo una fecha para esto, porque ningún diario fecha cuándo una pareja empieza a estar así, y no te voy a inventar una. Puedo quedarme contigo en esto, sin números.", "I hear you. I have no date for this, because no journal dates when a couple starts being like this, and I will not invent one for you. I can stay with you in this, without numbers."));
+      }
+      if (/cuando cambio todo|when did everything change|cuando cambio lo nuestro|when did it all change/.test(q)) {
+        /* El cambio sin comparación (cacería 158): no pide dos
+           alcances; pide ser oído. Sin fecha inventada. */
+        return trato("L13", s("Te oigo. Si sientes que todo cambió, no necesitas dos alcances ni una medida para que pese. No tengo una fecha guardada para ese cambio y no te la invento; puedo quedarme contigo en esto, sin números.", "I hear you. If you feel everything changed, you need no two scopes and no measure for it to weigh. I have no stored date for that change and I will not invent one; I can stay with you in this, without numbers."));
+      }
       if (/mas feliz|happiest|mejor noche|best night|discut\w* peor|peor discut|argue worst|argued worst|extrane mas|miss her most|missed her most|miss him most/.test(q)) {
         /* El superlativo de lo no guardado (cacería 157): ningún
            dial guarda la felicidad por día, las discusiones ni
@@ -6263,7 +6281,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
      soñar o reír no son sesiones, y servir la última sesión
      como su fecha es mal confiado. La misma ausencia honesta
      de la puerta de conteo vive también en esta puerta. */
-  if ((isLast || isFirstVez) && /llor|cried|cry|son[ae]|dream|rei\b|laugh|fingi|pretend|dije su nombre|said her name|said his name/.test(q) && !/vimos|vernos|la vi|lo vi|estuvimos|fuimos|tuvimos|quedamos|encontramos|saw|met|went|stayed|were together/.test(q)) {
+  if ((isLast || isFirstVez) && /llor|cried|cry|son[ae]|dream|rei\b|laugh|fingi|pretend|discut|argu|dije su nombre|said her name|said his name/.test(q) && !/vimos|vernos|la vi|lo vi|estuvimos|fuimos|tuvimos|quedamos|encontramos|saw|met|went|stayed|were together/.test(q)) {
     return ans("L02", s("Eso no lo guarda el diario: no hay ninguna marca de eso, así que no tengo una fecha honesta que darte. La última sesión es otra cosa, y no te la sirvo como si fuera esa fecha.", "The journal does not store that: there is no mark of it, so I have no honest date to give you. The last session is something else, and I will not serve it as if it were that date."));
   }
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
@@ -6292,6 +6310,14 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
       `La ${isLast ? "última" : "primera"} sesión ${negField.es} fue el ${fmtDate(pick.date, lang)}, con ${pick.partnerName}.`,
       `The ${isLast ? "last" : "first"} session ${negField.en} was on ${fmtDate(pick.date, lang)}, with ${pick.partnerName}.`,
     ));
+  }
+  /* La primera vez de la pareja, con su alcance (cacería 158):
+     la primera sesión guardada se nombra como lo que es, no
+     como el primer encuentro de la vida: la pareja se conoce
+     desde antes del diario. */
+  if (isFirstVez && /nos vimos|nos conocimos|primer encuentro|we met|first meeting|first time we saw/.test(q)) {
+    const firstS = asc[0];
+    if (firstS) return ans("L02", s(`La primera sesión guardada es del ${fmtDate(firstS.date, lang)}${firstS.partnerName ? `, con ${firstS.partnerName}` : ""}. Eso es lo primero que el diario vio; cuándo se conocieron ustedes fue antes de que el diario existiera, y no lo sabe.`, `The first stored session is from ${fmtDate(firstS.date, lang)}${firstS.partnerName ? `, with ${firstS.partnerName}` : ""}. That is the first the journal saw; when you two met was before the journal existed, and it does not know.`));
   }
   /* A qué encuentro pertenece la sesión de un día: la sesión trae
      su encuentro guardado, y eso es lo que se pregunta. */

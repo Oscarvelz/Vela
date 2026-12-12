@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.238",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The first time, with its scope",
+      es: "La primera vez, con su alcance",
+    },
+    points: {
+      en: ["The first argument is no longer answered with the first session, the first stored session is named as what it is and not as when you met, and when a feeling began is not the journal's birthday."],
+      es: ["La primera discusión ya no se contesta con la primera sesión, la primera sesión guardada se nombra como lo que es y no como cuándo se conocieron, y el comienzo de un sentimiento no es el nacimiento del diario."],
+    },
+  },
+  {
     version: "2.2.237",
     date: "2026-12-11",
     level: "minor",
