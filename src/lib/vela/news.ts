@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.251",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The euphemism counts too",
+      es: "El eufemismo también cuenta",
+    },
+    points: {
+      en: ["Doing it counts the sessions, her liking is read from her own voice and never from your rating, last night names what is stored, and a short good? answers with the stored rating."],
+      es: ["Hacerlo cuenta las sesiones, el gusto de ella se lee de su propia voz y nunca de tu nota, lo de anoche nombra lo guardado, y un «¿estuvo bueno?» corto contesta con la nota guardada."],
+    },
+  },
+  {
     version: "2.2.250",
     date: "2026-12-11",
     level: "minor",

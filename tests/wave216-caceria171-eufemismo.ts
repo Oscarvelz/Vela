@@ -1,0 +1,16 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("how many times did we do it?","en"); c("do it",/16/.test(a.text)&&!/does not store/.test(a.text),a.text.slice(0,110));
+a=ask("¿Cuántas veces lo hicimos?","es"); c("hicimos sigue",/16/.test(a.text),a.text.slice(0,80));
+a=ask("¿Le gustó la última vez?","es"); c("gusto ES de ella",/su satisfacción en 5/.test(a.text)&&/su dial/.test(a.text),a.text.slice(0,150));
+a=ask("Did she like it last time?","en"); c("gusto EN de ella",/her satisfaction at 5/.test(a.text),a.text.slice(0,150));
+a=ask("¿Y eso de anoche qué fue?","es"); c("anoche qué fue",/Cena larga falsa/.test(a.text),a.text.slice(0,140));
+a=ask("What was that last night?","en"); c("that last night",/Cena larga falsa/.test(a.text),a.text.slice(0,140));
+a=ask("¿Estuvo bueno el último?","es"); c("estuvo bueno",/nota general de 5/.test(a.text)&&/el juicio/.test(a.text),a.text.slice(0,150));
+a=ask("Was the last one good?","en"); c("was it good",/overall rating of 5/.test(a.text),a.text.slice(0,150));
+a=ask("¿Y hoy?","es"); c("hoy ES",/no hay sesión guardada/.test(a.text)&&/día 5/.test(a.text),a.text.slice(0,150));
+a=ask("And today?","en"); c("hoy EN",/no stored session/.test(a.text)&&/day 5/.test(a.text),a.text.slice(0,150));
+console.log(`wave216-caceria171-eufemismo: ${b}/${n}`);

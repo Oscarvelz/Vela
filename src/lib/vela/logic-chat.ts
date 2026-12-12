@@ -674,6 +674,38 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El eufemismo y el juicio corto (cacería 171): el
+           gusto de ella se lee de SU voz, no de la nota del
+           dueño; lo de anoche nombra lo guardado; «¿estuvo
+           bueno?» se contesta con la nota guardada, sin
+           veredicto propio; y «¿y hoy?» lee el día de hoy
+           contra lo guardado. */
+        if (/le gusto|did she like|did she enjoy|le encanto/.test(q) && /ultima|last/.test(q)) {
+          const lv = [...sessions].filter((x) => x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+          if (lv?.partnerVoice) return ans("L16", s(`Según su voz guardada en la última sesión, la del ${fmtDate(lv.date, lang)}, ${lv.partnerName} puso su satisfacción en ${lv.partnerVoice.satisfaction} y su nota general en ${lv.partnerVoice.overall}. Es su dial, no el tuyo.`, `By her stored voice in the last session, on ${fmtDate(lv.date, lang)}, ${lv.partnerName} set her satisfaction at ${lv.partnerVoice.satisfaction} and her overall at ${lv.partnerVoice.overall}. That is her dial, not yours.`));
+          return ans("L16", s("Su gusto no está guardado: sin su voz en el diario no hay dial de ella que leer, y tu nota no es su gusto.", "Her liking is not stored: without her voice in the journal there is no dial of hers to read, and your rating is not her liking."));
+        }
+        if (/eso de anoche|that last night|que fue lo de anoche|what was that/.test(q)) {
+          const y = new Date(parseDate(today).getTime() - 86400000).toISOString().slice(0, 10);
+          const ee = (j.encounters ?? []).filter((e) => e.startDate <= y && y <= (e.endDate ?? e.startDate));
+          const ss = sessions.filter((x) => x.date === y);
+          if (ee.length) return ans("L07", s(`Lo de anoche fue el encuentro «${ee[0].title}», guardado del ${fmtDate(ee[0].startDate, lang)} al ${fmtDate(ee[0].endDate ?? ee[0].startDate, lang)}, con ${ee[0].partnerName}.`, `Last night's was the encounter "${ee[0].title}", stored from ${fmtDate(ee[0].startDate, lang)} to ${fmtDate(ee[0].endDate ?? ee[0].startDate, lang)}, with ${ee[0].partnerName}.`));
+          if (ss.length) return ans("L02", s(`Lo de anoche fue la sesión del ${fmtDate(y, lang)}, con ${ss[0].partnerName || "a solas"}.`, `Last night's was the session of ${fmtDate(y, lang)}, with ${ss[0].partnerName || "solo"}.`));
+          return ans("L02", s(`De anoche no hay nada guardado: ni sesión ni encuentro.`, `Nothing is stored from last night: no session and no encounter.`));
+        }
+        if (/estuvo bueno|fue bueno|was the last one good|was it good/.test(q) && /ultimo|ultima|last/.test(q)) {
+          const last = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+          if (last) return ans("L14", s(`La última sesión, la del ${fmtDate(last.date, lang)} con ${last.partnerName || "a solas"}, trae tu nota general de ${last.overall}. Es la nota guardada; el juicio de si estuvo bueno es tuyo.`, `The last session, on ${fmtDate(last.date, lang)} with ${last.partnerName || "solo"}, carries your overall rating of ${last.overall}. That is the stored rating; whether it was good is your call.`));
+        }
+        if (/^\s*(y hoy|and today|hoy|today)\s*\??\s*$/.test(q.trim())) {
+          const ssT = sessions.filter((x) => x.date === today);
+          const pkT = pickTracker(j, q);
+          const snapT = pkT.tracker && pkT.tracker.enabled && pkT.tracker.starts.length ? cycleSnapshot(pkT.tracker, today) : null;
+          const whoT = pkT.tracker?.partnerName ?? "";
+          return ans("L01", s(`Hoy, ${fmtDate(today, lang)}: ${ssT.length ? `hay ${ssT.length} sesión guardada` : "no hay sesión guardada"}${snapT ? `, y el ciclo de ${whoT} va por su día ${snapT.day}` : ""}.`, `Today, ${fmtDate(today, lang)}: ${ssT.length ? `there ${ssT.length === 1 ? "is 1 stored session" : `are ${ssT.length} stored sessions`}` : "there is no stored session"}${snapT ? `, and ${whoT}'s cycle is on its day ${snapT.day}` : ""}.`));
+        }
+      }
+      {
         /* El fragmento con lectura única guardada (cacería
            170): la boca real pregunta en fragmentos, y cuando
            el fragmento solo puede leerse de una manera contra
@@ -7193,7 +7225,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
        confiado. La respuesta es la ausencia honesta; el total
        solo se sirve cuando la pregunta es por las sesiones o
        por el total mismo. */
-    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
     /* El «fuera de casa» niega el alcance (cacería 160): la
