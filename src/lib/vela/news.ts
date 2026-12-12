@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.235",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What is not stored is not counted",
+      es: "Lo que no se guarda no se cuenta",
+    },
+    points: {
+      en: ["Pretending is not something the journal stores, so it is no longer answered with the session total; a concrete hurt and not recognizing yourself are heard as a person in both languages."],
+      es: ["Fingir no es algo que el diario guarde, así que ya no se contesta con el total de sesiones; un agravio concreto y no reconocerse se oyen como persona en las dos lenguas."],
+    },
+  },
+  {
     version: "2.2.234",
     date: "2026-12-11",
     level: "minor",

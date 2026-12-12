@@ -485,6 +485,26 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            pregunta que la pide. */
         return trato("L13", s("Te oigo. Lo que se ve por fuera y lo que pasa por dentro no siempre coinciden, y decirlo así ya es decir mucho. No te firmo ni te desmiento la pareja desde un diario; puedo quedarme sin números o mirar lo guardado contigo si lo pides.", "I hear you. What shows on the outside and what happens inside do not always match, and saying it that way already says a lot. I will not sign or deny the couple from a journal; I can stay without numbers or look at what is stored with you if you ask."));
       }
+      if (/cuantas veces fingi|cuantas veces he fingido|how many times did i pretend|how many times have i pretended/.test(q)) {
+        /* Contar lo no guardado (cacería 155): fingir no es una
+           clase del diario y ningún dial lo mide; servir el total
+           de sesiones como esa cuenta es mal confiado. La
+           respuesta honesta nombra la ausencia. */
+        return ans("L13", s("Eso no lo guarda el diario: no hay ninguna marca de fingir, así que no tengo una cuenta honesta que darte. El total de sesiones no es eso, y no te lo sirvo como si lo fuera.", "The journal does not store that: there is no mark for pretending, so I have no honest count to give you. The session total is not that, and I will not serve it as if it were."));
+      }
+      if (/me duele que|duele que|it hurts me that|it hurts that|hurts me that/.test(q) && !/cuant|cuando|when|how many/.test(q)) {
+        /* El agravio concreto (cacería 155): duele que la otra
+           persona recuerde todo menos a ti. Se oye como persona
+           en las dos lenguas, sin fallar contra nadie y sin
+           servir datos guardados como prueba del agravio. */
+        return trato("L13", s("Te oigo. Que recuerde todo menos a ti duele de una manera muy concreta, y no hace falta convertirlo en otra cosa para que pese. No fallo contra nadie desde un diario; puedo quedarme contigo en esto, sin números.", "I hear you. That she remembers everything but you hurts in a very concrete way, and it does not need turning into something else to weigh. I do not rule against anyone from a journal; I can stay with you in this, without numbers."));
+      }
+      if (/no reconozco a la persona|no me reconozco|persona en que me converti|do not recognize the person|don't recognize the person|do not recognise the person/.test(q)) {
+        /* Mirarse y no reconocerse (cacería 155): la persona se
+           nombra a sí misma cambiada. Se oye sin diagnóstico y
+           sin prometer un camino de vuelta. */
+        return trato("L13", s("Te oigo. Decir que no te reconoces en la persona en que te convertiste ya es mirar de frente algo que pesa. No te pongo un nombre clínico ni te prometo un camino de vuelta; puedo quedarme contigo en esto, sin números.", "I hear you. Saying you do not recognize the person you have become is already facing something heavy. I will not put a clinical name on it or promise you a way back; I can stay with you in this, without numbers."));
+      }
       if (/estamos bien verdad|estamos bien|we are okay right|we are okay|are we okay|vamos bien verdad|lo nuestro esta bien/.test(q)) {
         return trato("L13", s("Eso no te lo puedo firmar desde un diario, y no te voy a dar un veredicto de pareja disfrazado de conteo. Lo que sí puedo hacer es quedarme, o darte lo guardado con su base si quieres mirarlo. Cómo están lo saben ustedes dos.", "I cannot sign that from a journal, and I will not give you a couple verdict dressed as a count. What I can do is stay, or give you what is stored with its basis if you want to look. How you are, you two know."));
       }
