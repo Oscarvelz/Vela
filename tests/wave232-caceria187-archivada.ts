@@ -1,0 +1,13 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Con Ana cuántas fueron?","es"); c("con Ana",/fueron 1 sesión/.test(a.text),a.text.slice(0,120));
+a=ask("How many were with Ana?","en"); c("with Ana",/there were 1 session/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo fue lo de Ana?","es"); c("lo de Ana",/6 nov 2026/.test(a.text),a.text.slice(0,130));
+a=ask("When was the Ana one?","en"); c("Ana one",/Nov 6, 2026/.test(a.text),a.text.slice(0,130));
+a=ask("¿Con Marta cuántas fueron?","es"); c("con Marta",/fueron 11 sesiones/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo fue lo de Marta?","es"); c("lo de Marta",/11 sesiones/.test(a.text)&&/27 nov 2026/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cuántas sesiones con Ana hay?","es"); c("L03 sigue",/Hay 1 sesión con Ana Archivada/.test(a.text),a.text.slice(0,110));
+console.log(`wave232-caceria187-archivada: ${b}/${n}`);

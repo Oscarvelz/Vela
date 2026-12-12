@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.262",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The archived person's sessions still read",
+      es: "Las sesiones de la persona archivada también se leen",
+    },
+    points: {
+      en: ["Asking how many sessions were with her, or when hers was, now answers for every stored person, archived or not: archiving hides her from statistics, not from her own stored history."],
+      es: ["Preguntar cuántas sesiones fueron con ella, o cuándo fue lo suyo, ya contesta para toda persona guardada, archivada o no: archivar la saca de las estadísticas, no de su propia historia guardada."],
+    },
+  },
+  {
     version: "2.2.261",
     date: "2026-12-12",
     level: "minor",

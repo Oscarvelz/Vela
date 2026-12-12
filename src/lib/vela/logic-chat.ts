@@ -550,6 +550,25 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     }
   }
       {
+      {
+        /* La persona en forma corta (cacería 187): «¿con Ana
+           cuántas fueron?» y «¿cuándo fue lo de Ana?» nombran
+           a la persona sin la palabra sesión; la archivada
+           también guarda sus sesiones y se leen igual. */
+        const allNames = [...new Set([...j.partners, ...j.people.map((p) => p.name), ...sessions.map((x) => x.partnerName)].filter(Boolean))];
+        const pName = allNames.find((nm) => nameIn(q, nm));
+        if (pName) {
+          const mine = sessions.filter((x) => x.partnerName === pName);
+          if (/cuantas fueron|cuantos fueron|how many were/.test(q) && /\bcon\b|\bwith\b/.test(q) && !/without|sin |not with|no fueron/.test(q)) {
+            return ans("L04", s(`Con ${pName} fueron ${mine.length} ${mine.length === 1 ? "sesión" : "sesiones"}.`, `With ${pName} there were ${mine.length} session${mine.length === 1 ? "" : "s"}.`));
+          }
+          if (/cuando fue lo de|when was the .* one|lo de ella|lo de el/.test(q) || (/cuando fue/.test(q) && /lo de/.test(q))) {
+            const ds = [...mine].sort((a, b) => a.date.localeCompare(b.date));
+            if (ds.length === 1) return ans("L02", s(`Lo de ${pName} fue una sesión: el ${fmtDate(ds[0].date, lang)}.`, `The ${pName} one was one session: on ${fmtDate(ds[0].date, lang)}.`));
+            if (ds.length > 1) return ans("L02", s(`Lo de ${pName} son ${ds.length} sesiones: la primera el ${fmtDate(ds[0].date, lang)} y la última el ${fmtDate(ds[ds.length - 1].date, lang)}.`, `The ${pName} ones are ${ds.length} sessions: the first on ${fmtDate(ds[0].date, lang)} and the last on ${fmtDate(ds[ds.length - 1].date, lang)}.`));
+          }
+        }
+      }
         /* El alcance negado (cacería 161): la negación es la mitad
            del alcance. El complemento se resta del total y se
            nombra con las dos cifras; el mes vacío y el lugar que
