@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.248",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Street words, clean answers",
+      es: "Palabras de la calle, respuestas limpias",
+    },
+    points: {
+      en: ["The everyday words for the act and for a condom now reach the same stored data, fragments count too, and her rating for the last time is that time's rating; every answer stays clean and warm."],
+      es: ["Las palabras de todos los días para el acto y para el condón ya llegan al mismo dato guardado, los fragmentos también cuentan, y la nota de ella en la última vez es la de esa vez; toda respuesta sale limpia y cálida."],
+    },
+  },
+  {
     version: "2.2.247",
     date: "2026-12-11",
     level: "minor",

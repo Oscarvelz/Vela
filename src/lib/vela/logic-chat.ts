@@ -699,6 +699,29 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (tm.length) return ans("L12", s(`Por viaje hay ${tm.length} marca${tm.length === 1 ? "" : "s"}: ${tm.map(qCard).join("; ")}.`, `For travel there ${tm.length === 1 ? "is 1 mark" : `are ${tm.length} marks`}: ${tm.map(qCard).join("; ")}.`));
         }
       }
+      {
+        /* La boca real (ley de Oscar, 2026-12-11; cacería 168):
+           la palabra de la calle nombra las mismas clases
+           guardadas y se contesta limpio. El acto con su nombre
+           de calle es la sesión; el gorrito es el condón; y la
+           nota de ella en la última sesión es la de esa vez, no
+           su media. */
+        const withCondom = sessions.filter((x) => (x.contraception ?? []).includes("condom"));
+        if (/sin gorrito|sin condon|do it raw|did it raw|sin preservativo|no condom|without a condom/.test(q) && /cuantas|cuantos|how many|veces|times/.test(q)) {
+          return ans("L04", s(`Sin condón fueron ${sessions.length - withCondom.length} de ${sessions.length}; con condón, ${withCondom.length}.`, `Without a condom there were ${sessions.length - withCondom.length} of ${sessions.length}; with a condom, ${withCondom.length}.`));
+        }
+        if (/gorrito|rubber|condon|condom/.test(q) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 5 && !/sin |without|no |cuantas|cuantos|how many|veces|times/.test(q)) {
+          return ans("L04", s(`Con condón fueron ${withCondom.length} de ${sessions.length}.`, `With a condom there were ${withCondom.length} of ${sessions.length}.`));
+        }
+        if (/que nota me puso|what did she rate|como me califico|how did she rate/.test(q) && /ultimo|ultima|last/.test(q)) {
+          const lv = [...sessions].filter((x) => x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+          if (lv?.partnerVoice) return ans("L16", s(`En la última sesión, la del ${fmtDate(lv.date, lang)}, ${lv.partnerName} te puso un ${lv.partnerVoice.overall} en la nota general. Es la nota de esa vez, no su media.`, `In the last session, on ${fmtDate(lv.date, lang)}, ${lv.partnerName} rated you ${lv.partnerVoice.overall} overall. That is that time's rating, not her average.`));
+        }
+        if (/last fuck|ultimo polvo|who did i screw|screw last|con quien cogi la ultima/.test(q) && sessions.length) {
+          const last = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
+          return ans("L02", s(`La última sesión fue el ${fmtDate(last.date, lang)}, con ${last.partnerName || "a solas"}, en ${last.place || "sin lugar guardado"}.`, `The last session was on ${fmtDate(last.date, lang)}, with ${last.partnerName || "solo"}, at ${last.place || "no stored place"}.`));
+        }
+      }
       if (/cuantos dias van|dias van del ciclo|how many days into|days into the cycle|en que dia va el ciclo|what day of the cycle/.test(q)) {
         /* Los días que van del ciclo son del ciclo (cacería
            164): la cuenta de sesiones se servía como si
@@ -7114,7 +7137,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
        confiado. La respuesta es la ausencia honesta; el total
        solo se sirve cuando la pregunta es por las sesiones o
        por el total mismo. */
-    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
     /* El «fuera de casa» niega el alcance (cacería 160): la
