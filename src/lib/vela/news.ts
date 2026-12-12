@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.243",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Where a word lives",
+      es: "Dónde vive una palabra",
+    },
+    points: {
+      en: ["The text a word appears in is now found across both hands, the word that repeats in your own writing is counted, and your word is checked against hers as your word, not as the verb of the question."],
+      es: ["El texto en que aparece una palabra ya se busca en las dos manos, la palabra que se repite en lo tuyo se cuenta, y tu palabra se busca en lo de ella como tu palabra, no como el verbo de la pregunta."],
+    },
+  },
+  {
     version: "2.2.242",
     date: "2026-12-11",
     level: "minor",

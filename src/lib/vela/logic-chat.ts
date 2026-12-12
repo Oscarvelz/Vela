@@ -581,6 +581,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           return ans("L04", s(`El diario solo trae estos lugares: ${stored.join(", ")}. De la lista de la app no aparece nunca: ${missing.join(", ")}.`, `The journal only holds these places: ${stored.join(", ")}. From the app's list, these never appear: ${missing.join(", ")}.`));
         }
       }
+      {
+        /* La palabra buscada, segunda boca (cacería 163): en qué
+           texto aparece una palabra se busca en las dos manos;
+           la palabra que se repite en lo propio se cuenta; y
+           «mi palabra» es la palabra propia, no el verbo de la
+           pregunta. */
+        const ownerNm = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
+        const ownTxts = sessions.flatMap((x) => [...(x.ownWords ? [{ date: x.date, text: x.ownWords, author: ownerNm }] : []), ...(x.notes ? [{ date: x.date, text: x.notes, author: ownerNm }] : [])]);
+        const herTxtsAll = sessions.filter((x) => x.partnerVoice).map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "", author: x.partnerName })).filter((v) => v.text);
+        const allTxts = [...ownTxts, ...herTxtsAll];
+        const frameW = new Set(["texto", "text", "aparece", "appear", "appears", "donde", "where", "esta", "este", "that", "this", "what", "cual", "which", "palabra", "word", "words", "ella", "hers", "mio", "mine", "repite", "repeats", "repeat", "busca", "sobre", "about", "quiero", "saber", "know", "quieres", "tiene", "have", "does", "para", "with", "from", "vive", "lives", "guardado", "guardada", "stored", "algun", "alguno", "ningun"]);
+        const contentW = (qq: string) => [...new Set(fold(qq).replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/))].filter((w) => w.length >= 4 && !frameW.has(w));
+        if (/en que texto aparece|en que texto esta|in what text does|in which text does/.test(q)) {
+          const ws = contentW(q);
+          const hits = allTxts.filter((t) => ws.some((w) => fold(t.text).includes(w)));
+          if (ws.length && hits.length) return ans("L16", s(`La palabra aparece en ${hits.map((t) => `${"«"+t.text+"»"} de ${t.author} (${fmtDate(t.date, lang)})`).join("; ")}.`, `The word appears in ${hits.map((t) => `${"«"+t.text+"»"} by ${t.author} (${fmtDate(t.date, lang)})`).join("; ")}.`));
+          if (ws.length) return ans("L16", s(`Ningún texto guardado trae «${ws[0]}»: ni tuyo ni de la otra mano.`, `No stored text holds "${ws[0]}": neither yours nor the other hand's.`));
+        }
+        if (/que palabra se repite|what word repeats|palabra que mas se repite|word that repeats/.test(q) && /mio|mine|my/.test(q)) {
+          const freq = new Map<string, number>();
+          for (const t of ownTxts) for (const w of fold(t.text).replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/)) if (w.length >= 4 && !frameW.has(w)) freq.set(w, (freq.get(w) ?? 0) + 1);
+          const reps = [...freq.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]);
+          if (reps.length) return ans("L16", s(`En lo tuyo se repite: ${reps.map(([w, n]) => `«${w}» (${n})`).join(", ")}.`, `In yours, these repeat: ${reps.map(([w, n]) => `"${w}" (${n})`).join(", ")}.`));
+          return ans("L16", s("En lo tuyo ninguna palabra de asunto se repite: cada texto trae las suyas.", "In yours no content word repeats: each text holds its own."));
+        }
+        if (/mi palabra aparece en lo de ella|does my word appear in hers|mi palabra esta en lo de ella|is my word in hers/.test(q)) {
+          const herJoined = fold(herTxtsAll.map((t) => t.text).join(" "));
+          const myWords = [...new Set(ownTxts.flatMap((t) => fold(t.text).replace(/[^a-záéíóúñü ]/g, " ").split(/\s+/)))].filter((w) => w.length >= 4 && !frameW.has(w));
+          const shared = myWords.filter((w) => herJoined.includes(w));
+          const mineOnly = myWords.filter((w) => !herJoined.includes(w));
+          if (shared.length) return ans("L16", s(`Sí: de tus palabras, en lo de ella aparece: ${shared.map((w) => `«${w}»`).join(", ")}.`, `Yes: of your words, in hers there appears: ${shared.map((w) => `"${w}"`).join(", ")}.`));
+          return ans("L16", s(`No: tu palabra propia (${mineOnly.map((w) => `«${w}»`).join(", ")}) no aparece en lo de ella; lo de ella trae las suyas.`, `No: your own word (${mineOnly.map((w) => `"${w}"`).join(", ")}) does not appear in hers; hers holds its own.`));
+        }
+      }
       if (/encuentro|encounter/.test(q) && /mes|month/.test(q) && j.encounters.length) {
         /* Los encuentros por mes (cacería 160): se agrupan por
            su mes de inicio, con su cuenta. */
