@@ -1789,8 +1789,13 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         `What was deleted cannot be known from the deletion marker: ${counts.deleted} markers remain and no content.`,
       ));
     }
-    /* Qué está vacío: la lista de clases en cero, o ninguna. */
-    if (has(q, "vacio", "vacia", "empty", "esta vacio", "is empty")) {
+    /* Qué está vacío: la lista de clases en cero, o ninguna.
+       La palabra sola no basta (cacería 152): «llegamos vacíos»
+       habla de la pareja, no del diario, y el censo lo robaba en
+       las dos lenguas. El censo exige marco de dato: una clase
+       nombrada, la palabra de las clases, el diario nombrado o
+       la forma de la pregunta por lo vacío. */
+    if (has(q, "vacio", "vacia", "empty", "esta vacio", "is empty") && (classHits >= 1 || has(q, "clase", "clases", "class", "classes", "categoria", "categorias", "categories", "que esta vacio", "que esta vacia", "what is empty", "which is empty", "diario", "journal"))) {
       const table: [string, string, number][] = [
         ["sesiones", "sessions", counts.sessions], ["encuentros", "encounters", counts.encounters],
         ["parejas", "partners", counts.partners], ["personas de la lista", "people on the list", counts.people],
@@ -2059,10 +2064,14 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const named = [...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.partners, ...(j.encounters ?? []).map((e) => e.title)].filter(Boolean).some((n) => nameIn(q, n));
     const visit = /saludar|pasaba|paso a|passing by|just visiting|vine a ver|came to see|solo vine|just came/.test(q);
     const dependent = /^\s*[¿?]*(y )?(con ella|con el|con eso|eso|ella|and her|and him|with her|with him|that one)[? ]*$/.test(q);
-    const longState = words.length <= 22 && /\b(yo|me|mi|estoy|tengo|llevo|siento|quiero|puedo|i|my|me|feel|feeling|have had|been)\b/.test(q) && /sensacion|siento|sentir|cuerpo|pecho|corazon|cabeza|cansad|triste|miedo|raro|rara|vacio|nudo|peso|dormir|sueno|ganas|feeling|feel|body|chest|heart|head|tired|sad|afraid|strange|empty|knot|weight|sleep/.test(q);
+    const longState = words.length <= 22 && /\b(yo|me|mi|nos|nosotros|estoy|tengo|llevo|siento|quiero|puedo|i|my|me|we|us|feel|feeling|have had|been)\b/.test(q) && /sensacion|siento|sentir|cuerpo|pecho|corazon|cabeza|cansad|triste|miedo|raro|rara|vacio|nudo|peso|dormir|sueno|ganas|feeling|feel|body|chest|heart|head|tired|sad|afraid|strange|empty|knot|weight|sleep/.test(q);
     const recordState = !/[?¿]/.test(question) && /me pesa|pesa hoy|no dicen todo|no dice todo|no cuentan todo|se siente|me duele ver|me cuesta abrir|feels heavy|do not say everything|does not say everything|not the whole story|hard to open|hurts to see/.test(q);
     const humanAnchor = /\b(yo|me|mi|te|tu|nos|nosotros|i|my|you|we|us)\b|que hago|me cuentas|viene ahora|comes next|recomiendas|recommend|tell me|cuentame|que tal estas|how are/.test(q);
-    const questionOk = !/[?¿]/.test(question) || humanAnchor;
+    /* El miedo a que esto no vuelva (cacería 152) es persona con
+       forma de pregunta: sin clase guardada y sin pregunta de dato,
+       la red lo recibe en vez de dejarlo morir en la frontera. */
+    const returnWorry = /ya no vuelve|no vuelve|nunca vuelve|never comes back|does not come back|doesnt come back|wont come back/.test(q) && !storedNoun;
+    const questionOk = !/[?¿]/.test(question) || humanAnchor || returnWorry;
     const hardStored = /sesion|session|encuentro|encounter|ciclo|cycle|seguidor|tracker|aniversario|anniversary|cumpleanos|birthday|embarazo|pregnan|prueba|test|promedio|average|total/.test(q);
     const feltOutside = !/[?¿]/.test(question) && /\b(yo|me|mi|estoy|tengo|siento|i|my)\b/.test(q) && /preocupad|ansios|triste|miedo|nervios|agobiad|worried|anxious|sad|afraid|nervous|overwhelmed/.test(q) && !/contrasena|password|\bpin\b|clave|secret/.test(q);
     const lostState = /no se ni|no se por donde|do not know where|dont know where|not know where to start/.test(q);

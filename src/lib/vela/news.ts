@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.232",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Empty is about you, not the classes",
+      es: "Vacío habla de ti, no de las clases",
+    },
+    points: {
+      en: ["Saying you arrive empty is heard as a person, not answered with a census of classes, and asking if this will not come back no longer falls outside."],
+      es: ["Decir que llegas vacío se oye como persona y no se contesta con un censo de clases, y preguntar si esto ya no vuelve ya no cae fuera."],
+    },
+  },
+  {
     version: "2.2.231",
     date: "2026-12-11",
     level: "minor",
