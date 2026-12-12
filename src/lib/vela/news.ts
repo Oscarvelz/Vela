@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.253",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The extremes in street words",
+      es: "Los extremos en palabras de la calle",
+    },
+    points: {
+      en: ["The shortest, the total time, the over-an-hour threshold, the first-to-last span and the marathon now answer in both languages, and a month can be asked for as a summary: its stored facts, with no grade."],
+      es: ["La más corta, el tiempo total, el umbral de la hora, el arco de la primera a la última y la maratón ya contestan en las dos lenguas, y el mes se puede pedir en resumen: sus hechos guardados, sin nota."],
+    },
+  },
+  {
     version: "2.2.252",
     date: "2026-12-12",
     level: "minor",

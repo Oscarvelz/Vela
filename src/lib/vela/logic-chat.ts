@@ -863,6 +863,79 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El mes en resumen (cacería 177): la forma humana
+           de pedir el balance del mes trae sus hechos sin
+           nota ni comparación; el mes que no ha empezado lo
+           dice; «mejor mes» se contesta con la cuenta mayor
+           nombrada como cuenta; y «qué hubo ayer» nombra
+           también el encuentro de ese día. */
+        const MONTHS_ALL: [string, string][] = [["enero", "january"], ["febrero", "february"], ["marzo", "march"], ["abril", "april"], ["mayo", "may"], ["junio", "june"], ["julio", "july"], ["agosto", "august"], ["septiembre", "september"], ["octubre", "october"], ["noviembre", "november"], ["diciembre", "december"]];
+        const monthSummary = (y: number, m: number) => {
+          const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+          const ms = sessions.filter((x) => x.date.startsWith(key));
+          const me = (j.encounters ?? []).filter((e) => e.startDate.startsWith(key));
+          const mins = ms.reduce((a, x) => a + x.durationMins, 0);
+          const ppl = [...new Set(ms.map((x) => x.partnerName).filter(Boolean))];
+          return s(`En ${MONTHS_ALL[m][0]} de ${y}: ${ms.length} sesiones${ppl.length ? ` (${ppl.join(", ")})` : ""}, ${me.length} encuentros y ${mins} minutos anotados. Eso es lo guardado del mes, sin nota: cómo fue de verdad lo sabes tú.`, `In ${MONTHS_ALL[m][1][0].toUpperCase() + MONTHS_ALL[m][1].slice(1)} ${y}: ${ms.length} sessions${ppl.length ? ` (${ppl.join(", ")})` : ""}, ${me.length} encounters and ${mins} logged minutes. That is the month as stored, with no grade: how it really was is yours to say.`);
+        };
+        if (/mejor mes|best month/.test(q) && !/ciclo|cycle/.test(q)) {
+          const byM = new Map<string, number>();
+          for (const x of sessions) byM.set(x.date.slice(0, 7), (byM.get(x.date.slice(0, 7)) ?? 0) + 1);
+          const top = [...byM.entries()].sort((a, b) => b[1] - a[1])[0];
+          if (top) return ans("L05", s(`Por cuenta, el mes con más sesiones es ${MONTHS_ALL[Number(top[0].slice(5, 7)) - 1][0]} de ${top[0].slice(0, 4)}, con ${top[1]}. «Mejor» como calidad no lo guarda el diario: eso lo sabes tú.`, `By count, the month with the most sessions is ${MONTHS_ALL[Number(top[0].slice(5, 7)) - 1][1][0].toUpperCase() + MONTHS_ALL[Number(top[0].slice(5, 7)) - 1][1].slice(1)} ${top[0].slice(0, 4)}, with ${top[1]}. "Best" as quality is not something the journal stores: that is yours to say.`));
+        }
+        const namedM = MONTHS_ALL.findIndex(([a, b]) => q.includes(a) || q.includes(b));
+        if (namedM >= 0 && /que tal|how was|how is|como va|que hubo|what was there|como fue/.test(q)) {
+          const yr = Number(today.slice(0, 4));
+          const key = `${yr}-${String(namedM + 1).padStart(2, "0")}`;
+          if (key > today.slice(0, 7)) return ans("L05", s(`De ${MONTHS_ALL[namedM][0]} todavía no hay nada guardado: el diario llega hasta el ${fmtDate(today, lang)}.`, `Nothing is stored for ${MONTHS_ALL[namedM][1][0].toUpperCase() + MONTHS_ALL[namedM][1].slice(1)} yet: the journal reaches ${fmtDate(today, lang)}.`));
+          return ans("L05", monthSummary(yr, namedM));
+        }
+        if (/mes pasado que hubo|last month, what was there|que hubo el mes pasado/.test(q)) {
+          const ty = Number(today.slice(0, 4)), tm = Number(today.slice(5, 7));
+          return ans("L05", monthSummary(tm === 1 ? ty - 1 : ty, tm === 1 ? 11 : tm - 2));
+        }
+        if (/que hubo ayer|what happened yesterday|que paso ayer/.test(q)) {
+          const y = new Date(parseDate(today).getTime() - 86400000).toISOString().slice(0, 10);
+          const ss = sessions.filter((x) => x.date === y);
+          const ee = (j.encounters ?? []).filter((e) => e.startDate <= y && y <= (e.endDate ?? e.startDate));
+          const parts: string[] = [];
+          if (ss.length) parts.push(s(`la sesión con ${ss[0].partnerName || "a solas"}`, `the session with ${ss[0].partnerName || "solo"}`));
+          if (ee.length) parts.push(s(`el encuentro «${ee[0].title}» con ${ee[0].partnerName}`, `the encounter "${ee[0].title}" with ${ee[0].partnerName}`));
+          if (parts.length) return ans("L04", s(`Ayer hubo ${parts.join(" y ")}.`, `Yesterday there was ${parts.join(" and ")}.`));
+          return ans("L04", s(`Ayer no hubo nada guardado: ni sesión ni encuentro.`, `Nothing is stored for yesterday: no session and no encounter.`));
+        }
+      }
+      {
+        /* Los extremos en la calle (cacería 176): el
+           superlativo corto, la suma, el umbral y el arco
+           tienen lector en las dos lenguas, y la maratón es
+           la más larga. */
+        const withDur = sessions.filter((x) => x.durationMins > 0);
+        if (withDur.length && /maraton|marathon/.test(q)) {
+          const mx = [...withDur].sort((a, b) => b.durationMins - a.durationMins)[0];
+          return ans("L05", s(`La maratón fue la del ${fmtDate(mx.date, lang)}, con ${mx.partnerName || "a solas"}: ${mx.durationMins} minutos, la más larga guardada.`, `The marathon was the one on ${fmtDate(mx.date, lang)}, with ${mx.partnerName || "solo"}: ${mx.durationMins} minutes, the longest stored.`));
+        }
+        if (withDur.length && /mas cortita|mas corta|mas breve|shortest|mas cortas/.test(q) && !/quiet|marca|mark|encuentro|encounter/.test(q)) {
+          const mn = [...withDur].sort((a, b) => a.durationMins - b.durationMins)[0];
+          return ans("L05", s(`La más corta duró ${mn.durationMins} minutos: fue el ${fmtDate(mn.date, lang)}, con ${mn.partnerName || "a solas"}.`, `The shortest lasted ${mn.durationMins} minutes: it was on ${fmtDate(mn.date, lang)}, with ${mn.partnerName || "solo"}.`));
+        }
+        if (/cuanto suman|suman todas|suman en tiempo|cuanto tiempo suman/.test(q)) {
+          const tot = sessions.reduce((a, x) => a + x.durationMins, 0);
+          return ans("L05", s(`Las sesiones suman ${tot} minutos en tiempo anotado.`, `The sessions add up to ${tot} minutes of logged time.`));
+        }
+        if (/pasamos la hora|pasaron la hora|go over an hour|over an hour|mas de una hora|more than an hour/.test(q) && withDur.length) {
+          const mx = Math.max(...withDur.map((x) => x.durationMins));
+          const over = withDur.filter((x) => x.durationMins > 60).length;
+          return ans("L05", s(over ? `Sí: ${over} pasaron de la hora.` : `No: ninguna pasó de la hora. La más larga llegó a ${mx} minutos.`, over ? `Yes: ${over} went over an hour.` : `No: none went over an hour. The longest reached ${mx} minutes.`));
+        }
+        if (/de la primera a la ultima|from the first to the last/.test(q) && /cuanto|how long|paso|pasaron/.test(q) && sessions.length > 1) {
+          const ord = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+          const span = Math.round((parseDate(ord[ord.length - 1].date).getTime() - parseDate(ord[0].date).getTime()) / 86400000);
+          return ans("L05", s(`De la primera a la última pasaron ${span} días: la primera fue el ${fmtDate(ord[0].date, lang)} y la última el ${fmtDate(ord[ord.length - 1].date, lang)}.`, `From the first to the last, ${span} days passed: the first was on ${fmtDate(ord[0].date, lang)} and the last on ${fmtDate(ord[ord.length - 1].date, lang)}.`));
+        }
+      }
+      {
         /* Lo que viene (cacería 175): el vencimiento sin
            horario guardado recibe su ausencia honesta (la
            prueba no se programa en el diario); cuánto falta

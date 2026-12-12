@@ -1,0 +1,18 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Qué tal fue noviembre?","es"); c("noviembre",/8 sesiones/.test(a.text)&&/sin nota/.test(a.text),a.text.slice(0,160));
+a=ask("How was November?","en"); c("november",/8 sessions/.test(a.text),a.text.slice(0,140));
+a=ask("¿Y octubre qué tal?","es"); c("octubre",/4 sesiones/.test(a.text)&&/1 encuentros/.test(a.text),a.text.slice(0,150));
+a=ask("How was October?","en"); c("october",/4 sessions/.test(a.text),a.text.slice(0,130));
+a=ask("¿Cuál fue nuestro mejor mes?","es"); c("mejor mes",/noviembre de 2026, con 8/.test(a.text)&&/calidad no lo guarda/.test(a.text),a.text.slice(0,170));
+a=ask("What was our best month?","en"); c("best month",/November 2026, with 8/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cómo va diciembre?","es"); c("diciembre futuro",/todavía no hay nada guardado/.test(a.text),a.text.slice(0,130));
+a=ask("How is December going?","en"); c("december",/Nothing is stored for December yet/.test(a.text),a.text.slice(0,130));
+a=ask("¿Qué hubo ayer?","es"); c("ayer",/Cena larga falsa/.test(a.text),a.text.slice(0,130));
+a=ask("What happened yesterday?","en"); c("yesterday",/Cena larga falsa/.test(a.text),a.text.slice(0,130));
+a=ask("¿Y el mes pasado qué hubo?","es"); c("mes pasado",/octubre de 2026: 4 sesiones/.test(a.text),a.text.slice(0,140));
+a=ask("And last month, what was there?","en"); c("last month",/October 2026: 4 sessions/.test(a.text),a.text.slice(0,140));
+console.log(`wave222-caceria177-mes: ${b}/${n}`);
