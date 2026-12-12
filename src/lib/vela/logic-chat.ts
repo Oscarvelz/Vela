@@ -937,6 +937,57 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           return ans("L04", s(`Ayer no hubo nada guardado: ni sesión ni encuentro.`, `Nothing is stored for yesterday: no session and no encounter.`));
         }
       }
+  /* El detalle de SUS notas (cacería 185): su dial es de
+     su voz, no del dueño ni de la coincidencia. La última
+     vez trae sus cinco diales; su mayor se busca en sus
+     momentos con voz; su media es la de su nota general. */
+  {
+    const herForm = (/ella|she|her/.test(q) || /me puso|me califica|me dio/.test(q)) && /nota|rating|calific|rate|puso|give|gave|diales|dials/.test(q) && !/coincid|agree|brecha|gap|las dos|both|media de los|diferimos|differ|than mine|than hers|higher than|above hers|above mine|mas alta que|mas alto que|en cuantos momentos|in how many moments|cuantos momentos|how many moments/.test(q) && !findDateIn(q, Number(today.slice(0, 4)));
+    if (herForm) {
+      const byCount = [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
+        .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length);
+      const namedV = [...j.partners, ...byCount].find((nm) => nm && nameIn(q, nm));
+      const who = namedV ?? byCount[0];
+      const vs = j.sessions.filter((x) => x.partnerName === who && x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date));
+      if (who && vs.length) {
+        const hers = vs.map((x) => x.partnerVoice!);
+        const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
+        const dials = (v: (typeof hers)[number]) => s(
+          `intensidad ${v.intensity}, conexión ${v.connection}, satisfacción ${v.satisfaction}, energía ${v.energy} y nota general ${v.overall}`,
+          `intensity ${v.intensity}, connection ${v.connection}, satisfaction ${v.satisfaction}, energy ${v.energy} and overall ${v.overall}`);
+        if (/siempre califica|califica siempre|siempre.*nota|always rate|always rates|rate.*always/.test(q)) {
+          const total = j.sessions.filter((x) => x.partnerName === who).length;
+          return ans("L14", s(`No: ${who} dejó su voz en ${vs.length} de sus ${total} sesiones.`, `No: ${who} left her voice in ${vs.length} of her ${total} sessions.`));
+        }
+        if (/menos de cinco|less than five|below five/.test(q)) {
+          const low = vs.filter((x) => x.partnerVoice!.overall < 5);
+          return ans("L14", low.length
+            ? s(`Sí: en ${low.length} de sus ${vs.length} momentos con voz su nota general fue menos de cinco: ${low.map((x) => `${fmtDate(x.date, lang)} (${x.partnerVoice!.overall})`).join(", ")}.`, `Yes: in ${low.length} of her ${vs.length} moments with a voice her overall was less than five: ${low.map((x) => `${fmtDate(x.date, lang)} (${x.partnerVoice!.overall})`).join(", ")}.`)
+            : s(`No: en sus ${vs.length} momentos con voz su nota general nunca bajó de cinco.`, `No: in her ${vs.length} moments with a voice her overall never went below five.`));
+        }
+        if (/mas alta|highest|mayor nota|su nota mayor/.test(q)) {
+          const mx = Math.max(...hers.map((v) => v.overall));
+          const hits = vs.filter((x) => x.partnerVoice!.overall === mx);
+          return ans("L14", s(`Su nota general más alta es ${mx}: la puso en ${hits.length} ${hits.length === 1 ? "sesión" : "sesiones"}, la primera el ${fmtDate(hits[0].date, lang)}. Es su dial, de sus ${vs.length} momentos con voz.`, `Her highest overall is ${mx}: she gave it in ${hits.length} session${hits.length === 1 ? "" : "s"}, the first on ${fmtDate(hits[0].date, lang)}. That is her dial, from her ${vs.length} moments with a voice.`));
+        }
+        if (/ultima vez|last time/.test(q) && /nota|rating|calific|diales|dials|cinco|fives/.test(q)) {
+          const lv = vs[vs.length - 1];
+          const v = lv.partnerVoice!;
+          if (/todos cincos|all fives|todo cinco/.test(q)) {
+            const all5 = [v.intensity, v.connection, v.satisfaction, v.energy, v.overall].every((n) => n === 5);
+            return ans("L14", all5
+              ? s(`Sí: la última vez, el ${fmtDate(lv.date, lang)}, sus cinco diales fueron 5.`, `Yes: last time, on ${fmtDate(lv.date, lang)}, all five of her dials were 5.`)
+              : s(`No: la última vez, el ${fmtDate(lv.date, lang)}, sus diales fueron ${dials(v)}.`, `No: last time, on ${fmtDate(lv.date, lang)}, her dials were ${dials(v)}.`));
+          }
+          return ans("L14", s(`La última vez, el ${fmtDate(lv.date, lang)}, ${who} puso: ${dials(v)}. Es su voz, no la tuya.`, `Last time, on ${fmtDate(lv.date, lang)}, ${who} gave: ${dials(v)}. That is her voice, not yours.`));
+        }
+        if (/en general|overall|como me califica|how does she rate/.test(q)) {
+          const avg = hers.reduce((a, v) => a + v.overall, 0) / hers.length;
+          return ans("L14", s(`${who} te califica, en su nota general, con una media de ${fmtN(Math.round(avg * 10) / 10)} en sus ${vs.length} momentos con voz. Es su dial, no el tuyo.`, `${who} rates you, on her overall, at an average of ${fmtN(Math.round(avg * 10) / 10)} across her ${vs.length} moments with a voice. That is her dial, not yours.`));
+        }
+      }
+    }
+  }
       {
         /* Los extremos en la calle (cacería 176): el
            superlativo corto, la suma, el umbral y el arco

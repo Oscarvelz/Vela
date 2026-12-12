@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.260",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Her ratings, in detail",
+      es: "Las notas de ella, al detalle",
+    },
+    points: {
+      en: ["Her ratings now answer in detail from her own voice: her five dials last time, whether she ever gave less than five, her average, her highest and in which session, and that she rates only when her voice is there."],
+      es: ["Sus notas ya contestan al detalle desde su propia voz: sus cinco diales la última vez, si alguna vez puso menos de cinco, su media, su nota más alta y en qué sesión, y que solo califica cuando su voz está."],
+    },
+  },
+  {
     version: "2.2.259",
     date: "2026-12-12",
     level: "minor",

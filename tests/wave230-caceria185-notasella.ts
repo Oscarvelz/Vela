@@ -1,0 +1,18 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Qué notas me puso ella la última vez?","es"); c("última ella",/27 nov 2026/.test(a.text)&&/nota general 5/.test(a.text),a.text.slice(0,170));
+a=ask("What ratings did she give me last time?","en"); c("last ratings",/Nov 27, 2026/.test(a.text)&&/overall 5/.test(a.text),a.text.slice(0,160));
+a=ask("¿Ella me puso todos cincos la última vez?","es"); c("todos cincos",/^Sí/.test(a.text),a.text.slice(0,110));
+a=ask("Did she give me all fives last time?","en"); c("all fives",/Yes/.test(a.text),a.text.slice(0,110));
+a=ask("¿Alguna vez me puso menos de cinco?","es"); c("menos de cinco",/en 2 de sus 4 momentos/.test(a.text),a.text.slice(0,150));
+a=ask("Did she ever give me less than five?","en"); c("less than five",/in 2 of her 4 moments/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cómo me califica ella en general?","es"); c("califica general",/media de 4,5/.test(a.text),a.text.slice(0,150));
+a=ask("How does she rate me overall?","en"); c("rate overall",/average of 4.5/.test(a.text),a.text.slice(0,150));
+a=ask("¿En qué sesión me puso su nota más alta?","es"); c("su más alta",/más alta es 5/.test(a.text)&&/13 nov 2026/.test(a.text)&&!/7 sesiones/.test(a.text),a.text.slice(0,170));
+a=ask("In which session did she give her highest?","en"); c("her highest",/highest overall is 5/.test(a.text)&&/Nov 13, 2026/.test(a.text),a.text.slice(0,160));
+a=ask("¿Ella califica siempre?","es"); c("siempre",/dejó su voz en 4 de sus 11 sesiones/.test(a.text),a.text.slice(0,130));
+a=ask("Does she always rate?","en"); c("always rate",/left her voice in 4 of her 11 sessions/.test(a.text),a.text.slice(0,130));
+console.log(`wave230-caceria185-notasella: ${b}/${n}`);
