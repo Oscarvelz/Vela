@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.278",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The subtraction, by every scope",
+      es: "La resta, por todo alcance",
+    },
+    points: {
+      en: ["Not counting now subtracts by place, by month and with apart-from too, and what remains after removing a class is named; the month in the story answer is capitalized in English."],
+      es: ["El sin contar ya resta también por lugar, por mes y con aparte de, y lo que queda tras quitar una clase se nombra; el mes en la respuesta de las Historias lleva mayúscula en inglés."],
+    },
+  },
+  {
     version: "2.2.277",
     date: "2026-12-12",
     level: "minor",

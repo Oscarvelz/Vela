@@ -591,6 +591,39 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El sin contar, segunda boca (cacería 203): la
+           resta también corre por lugar, por mes y con
+           «aparte de», y lo que queda tras quitar una
+           clase se nombra. */
+        const total = j.sessions.length;
+        const exclForm = /sin contar|quitando|sin las de|sin los de|without|not counting|taking out|aparte de|apart from|fuera de|outside/.test(q);
+        if (exclForm && total) {
+          if (/encuentro|encounters/.test(q) && /que queda|what is left|what's left/.test(q)) {
+            return ans("L01", s(`Sin contar los encuentros quedan las sesiones: ${total} guardadas. Los encuentros son ${j.encounters?.length ?? 0} y van por su propia cuenta.`, `Not counting the encounters, the sessions remain: ${total} stored. The encounters are ${j.encounters?.length ?? 0} and keep their own count.`));
+          }
+          const placeHit = [...new Set(j.sessions.map((x) => x.place).filter(Boolean))].find((p) => wordIn(q, p as string) || (p === "home" && /casa|hogar/.test(q)));
+          if (placeHit && /sin contar|quitando|sin las de|without|taking out|not counting/.test(q) && !/no fueron|not with|sin proteccion|sin nada|sin metodo|fuera de|outside/.test(q)) {
+            const n = j.sessions.filter((x) => x.place === placeHit).length;
+            return ans("L03", s(`Sin las de ${placeHit} quedan ${total - n} de ${total}: las de ${placeHit} son ${n}.`, `Without the ${placeHit} ones, ${total - n} of ${total} remain: the ${placeHit} ones are ${n}.`));
+          }
+          const mi203 = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m)) : MONTHS_EN.findIndex((m) => wordIn(q, m));
+          const thisMonth = /este mes|this month/.test(q);
+          if (mi203 >= 0 || thisMonth) {
+            const key = thisMonth ? today.slice(0, 7) : `${today.slice(0, 4)}-${String(mi203 + 1).padStart(2, "0")}`;
+            const n = j.sessions.filter((x) => x.date.startsWith(key)).length;
+            const label = thisMonth ? s("este mes", "this month") : s(MONTHS_ES[mi203], MONTHS_EN[mi203][0].toUpperCase() + MONTHS_EN[mi203].slice(1));
+            return ans("L03", s(`Sin las de ${label} quedan ${total - n} de ${total}: las de ${label} son ${n}.`, `Without ${label}'s, ${total - n} of ${total} remain: ${label}'s are ${n}.`));
+          }
+          if (/aparte de|apart from/.test(q)) {
+            const person = (j.partners ?? []).find((p) => nameIn(q, p)) ?? [...new Set(j.sessions.map((x) => x.partnerName).filter(Boolean))].find((p) => nameIn(q, p as string));
+            if (person) {
+              const n = j.sessions.filter((x) => x.partnerName === person).length;
+              return ans("L03", s(`Aparte de las de ${person} quedan ${total - n} de ${total}: las de ${person} son ${n}.`, `Apart from ${person}'s, ${total - n} of ${total} remain: ${person}'s are ${n}.`));
+            }
+          }
+        }
+      }
+      {
         /* La nota por valor (cacería 202): cuántas veces
            se puso cada valor de la nota general, si un
            valor se puso alguna vez, y si las notas son
@@ -4316,8 +4349,8 @@ function askDates(q: string, raw: string, j: Journal, lang: Lang, today: string,
           }
         }
         if (fromM.length) return ans("L15", hitB
-          ? s(`Sí: lo de ${MON[mi][0]} volvió. La sesión del ${fmtDate(hitB.story.date, lang)} resurgió el ${fmtDate(hitB.day, lang)}.`, `Yes: the ${MON[mi][1]} one came back. The session of ${fmtDate(hitB.story.date, lang)} resurfaced on ${fmtDate(hitB.day, lang)}.`)
-          : s(`Lo de ${MON[mi][0]} no ha vuelto todavía: ninguna sesión de ese mes ha resurgido en su fecha.`, `The ${MON[mi][1]} one has not come back yet: no session from that month has resurfaced on its date.`));
+          ? s(`Sí: lo de ${MON[mi][0]} volvió. La sesión del ${fmtDate(hitB.story.date, lang)} resurgió el ${fmtDate(hitB.day, lang)}.`, `Yes: the ${MON[mi][1][0].toUpperCase() + MON[mi][1].slice(1)} one came back. The session of ${fmtDate(hitB.story.date, lang)} resurfaced on ${fmtDate(hitB.day, lang)}.`)
+          : s(`Lo de ${MON[mi][0]} no ha vuelto todavía: ninguna sesión de ese mes ha resurgido en su fecha.`, `The ${MON[mi][1][0].toUpperCase() + MON[mi][1].slice(1)} one has not come back yet: no session from that month has resurfaced on its date.`));
       }
     }
     /* La semana de lo que resurge: el mismo lector,
