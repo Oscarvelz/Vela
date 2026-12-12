@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.252",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Twisted dictation and the body's street words",
+      es: "El dictado torcido y la calle del cuerpo",
+    },
+    points: {
+      en: ["Misspelled street words now reach their data, smash and raw dog count like their clean names, wiped out counts the tiredness, her bleeding answers honestly, and the pill and care answer in street Spanish too."],
+      es: ["Las palabras de la calle mal dictadas ya llegan a su dato, el cansancio con nombre inglés cuenta, el sangrado de ella contesta con honestidad, y la pastilla y el cuidado contestan también en español de la calle."],
+    },
+  },
+  {
     version: "2.2.251",
     date: "2026-12-12",
     level: "minor",

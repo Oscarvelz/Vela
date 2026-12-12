@@ -1,0 +1,16 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántas fueron con pastillita?","es"); c("pastillita",/Con píldora fue 1 sesión de 16/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuántas con forro?","es"); c("forro",/Con condón fueron 5 de 16/.test(a.text),a.text.slice(0,120));
+a=ask("¿Ella se cuida con pastillas?","es"); c("se cuida",/no guarda un método fijo/.test(a.text)&&/1 sesión/.test(a.text),a.text.slice(0,150));
+a=ask("Is she on the pill?","en"); c("on the pill",/does not store a standing method/.test(a.text),a.text.slice(0,150));
+a=ask("¿Siempre nos cuidamos?","es"); c("siempre ES",/No siempre: 10 de 16/.test(a.text),a.text.slice(0,130));
+a=ask("Do we always play it safe?","en"); c("siempre EN",/Not always: 10 of 16/.test(a.text),a.text.slice(0,130));
+a=ask("¿Y las del mes pasado?","es"); c("mes pasado",/octubre de 2026, fueron 4/.test(a.text),a.text.slice(0,150));
+a=ask("And last month?","en"); c("last month",/October 2026, were 4/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cuántas a la mala, sin nada?","es"); c("a la mala",/fueron 10 de 16/.test(a.text),a.text.slice(0,120));
+a=ask("How many risky ones, with nothing?","en"); c("risky",/were 10 of 16/.test(a.text),a.text.slice(0,120));
+console.log(`wave219-caceria174-pastilla: ${b}/${n}`);

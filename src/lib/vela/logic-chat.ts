@@ -127,10 +127,10 @@ const isComparison = (q: string, raw: string, j: Journal) => {
  * gemela. El generador ya protege la forma limpia: la
  * caída de la s de «days» es la propia «day», palabra de
  * ruta, y no entra en el mapa. */
-const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name", "miedo", "scared", "privado", "private", "duermes", "sleep", "robaron", "stolen", "sabes", "know", "dia", "atraso", "frase", "passphrase", "diario", "journal"];
+const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name", "miedo", "scared", "privado", "private", "duermes", "sleep", "robaron", "stolen", "sabes", "know", "dia", "atraso", "frase", "passphrase", "diario", "journal", "polvo", "polvos", "cuantas", "cuantos", "cuando", "when", "night", "anoche", "gorrito", "condon", "metodo", "sangrado", "dolor", "cansancio"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir", "cuanto", "cuanta", "olor", "polo", "noche"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
@@ -164,7 +164,11 @@ function repairDictation(q: string): string {
    * reparación lo junta antes de reparar las deformadas: tras
    * día, semana, mes o año, «a go» no lee de otra manera. */
   const joined = q.replace(/\b(days?|weeks?|months?|years?) a go\b/g, "$1 ago");
-  return joined.replace(DEFORMED_RE, (m) => DEFORMED.get(m) ?? m);
+  /* La grafía fonética de la calle (cacería 172): la k por la
+     c y la noche sin gh no son deformaciones de un paso, y la
+     boca real las trae así. */
+  const phonetic = joined.replace(/\bkuantas\b/g, "cuantas").replace(/\bkuantos\b/g, "cuantos").replace(/\bkuando\b/g, "cuando").replace(/\bkual\b/g, "cual").replace(/\bnite\b/g, "night");
+  return phonetic.replace(DEFORMED_RE, (m) => DEFORMED.get(m) ?? m);
 }
 
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {
@@ -647,7 +651,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const probOf = (qq: string): [string, string, string] | null => {
           for (const [id, [es, en]] of Object.entries(PROBLEM_LABEL)) if (qq.includes(id) || qq.includes(fold(es)) || qq.includes(en) || (PROBLEM_ALIASES[id] ?? []).some((a) => qq.includes(a))) return [id, es, en];
           if (/dolieron|dolió|dolio|hurt/.test(qq)) return ["pain", "dolor", "pain"];
-          if (/tiredness|tired/.test(qq)) return ["fatigue", "cansancio", "fatigue"];
+          if (/tiredness|tired|wiped out/.test(qq)) return ["fatigue", "cansancio", "fatigue"];
+          if (/sangr|bleed|bled/.test(qq)) return ["bleeding", "sangrado", "bleeding"];
           return null;
         };
         const probHit2 = probOf(q);
@@ -656,7 +661,11 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           const noneN = sessions.filter((x) => !(x.problems ?? []).length).length;
           return ans("L05", s(`Guardados: ${counts.map((c) => `${c.lab} ${c.n}`).join(", ")}; y ${noneN} sesiones sin ningún problema.`, `Stored: ${counts.map((c) => `${c.lab} ${c.n}`).join(", ")}; and ${noneN} sessions with no problem at all.`));
         }
-        if (probHit2 && /alguna vez|was there ever|ever been|hubo alguna vez/.test(q) && !/cuantas|cuantos|how many|mes|month/.test(q)) {
+        if (probHit2 && /cuantas|cuantos|how many/.test(q) && !/dolieron|dolio|hurt|de verdad|really|con quien|who|cuando|when|con dolor|con cansancio|con estres|con sangrado|with pain|with fatigue|with stress|with bleeding|hubo|was there|were there/.test(q)) {
+          const n2 = sessions.filter((x) => (x.problems ?? []).includes(probHit2[0])).length;
+          return ans("L05", s(`El problema ${probHit2[1]} aparece en ${n2} sesiones.`, `The problem ${probHit2[2]} appears in ${n2} sessions.`));
+        }
+        if (probHit2 && /alguna vez|was there ever|ever been|hubo alguna vez|\bever\b/.test(q) && !/cuantas|cuantos|how many|mes|month/.test(q)) {
           const [pid, pes, pen] = probHit2;
           const n = sessions.filter((x) => (x.problems ?? []).includes(pid)).length;
           return ans("L05", s(n ? `Sí: ${pes} aparece en ${n} ${n === 1 ? "sesión" : "sesiones"}.` : `No: ninguna sesión trae ${pes} anotado; no lo hubo nunca en lo guardado.`, n ? `Yes: ${pen} appears in ${n} session${n === 1 ? "" : "s"}.` : `No: no session holds ${pen} recorded; it never happened in what is stored.`));
@@ -666,6 +675,12 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           const rows = sessions.filter((x) => (x.problems ?? []).includes(pid)).sort((a, b) => a.date.localeCompare(b.date));
           if (rows.length) return ans("L05", s(`El ${pes} fue con: ${rows.map((x) => `${x.partnerName || "a solas"} (${fmtDate(x.date, lang)})`).join(", ")}.`, `The ${pen} was with: ${rows.map((x) => `${x.partnerName || "solo"} (${fmtDate(x.date, lang)})`).join(", ")}.`));
           return ans("L05", s(`No hay ${pes} guardado con nadie.`, `There is no ${pen} stored with anyone.`));
+        }
+        if (probHit2 && /cuando|when/.test(q) && /ultima vez|last/.test(q)) {
+          const rows = sessions.filter((x) => (x.problems ?? []).includes(probHit2[0]));
+          const lastP = [...rows].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+          if (lastP) return ans("L05", s(`La última vez con ${probHit2[1]} fue el ${fmtDate(lastP.date, lang)}, con ${lastP.partnerName || "a solas"}.`, `The last time with ${probHit2[2]} was on ${fmtDate(lastP.date, lang)}, with ${lastP.partnerName || "solo"}.`));
+          return ans("L05", s(`Ninguna sesión trae ${probHit2[1]}: no hay una última vez que nombrar.`, `No session carries ${probHit2[2]}: there is no last time to name.`));
         }
         if (probHit2 && /cuantas|cuantos|how many/.test(q) && /dolieron|dolio|hurt|de verdad|really/.test(q)) {
           const [pid, pes, pen] = probHit2;
@@ -763,6 +778,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            nota de ella en la última sesión es la de esa vez, no
            su media. */
         const withCondom = sessions.filter((x) => (x.contraception ?? []).includes("condom"));
+        /* La pastilla y el cuidado, en la calle (cacería 174):
+           el método con su nombre de todos los días cuenta
+           igual; cuidarse siempre se contesta con la cuenta;
+           y el mes pasado como fragmento trae sus sesiones. */
+        if (/pastillita|pastillas|pastilla|\bpill\b/.test(q) && /cuantas|cuantos|how many|se cuida|on the pill|con /.test(q)) {
+          const pillN = sessions.filter((x) => (x.contraception ?? []).includes("pill")).length;
+          if (/se cuida|on the pill/.test(q)) return ans("L03", s(`El diario no guarda un método fijo de ella: la píldora aparece anotada en ${pillN} sesión. Eso es lo que hay; un cuidado continuo no está escrito.`, `The journal does not store a standing method of hers: the pill is noted in ${pillN} session. That is what there is; ongoing use is not written.`));
+          return ans("L03", s(`Con píldora fue ${pillN} sesión de ${sessions.length}.`, `With the pill there was ${pillN} session of ${sessions.length}.`));
+        }
+        if (/con forro/.test(q) && /cuantas|cuantos|how many/.test(q)) {
+          return ans("L03", s(`Con condón fueron ${withCondom.length} de ${sessions.length}.`, `With a condom there were ${withCondom.length} of ${sessions.length}.`));
+        }
+        if (/siempre nos cuidamos|nos cuidamos siempre|always play it safe|siempre se cuidan/.test(q)) {
+          const noneN = sessions.filter((x) => !(x.contraception ?? []).length).length;
+          return ans("L03", s(`No siempre: ${noneN} de ${sessions.length} fueron sin ningún método. Cuidarse a veces sí está guardado; siempre, no.`, `Not always: ${noneN} of ${sessions.length} were with no method at all. Sometimes is stored; always is not.`));
+        }
+        if (/a la mala|risky ones/.test(q) && /sin nada|with nothing|cuantas|how many/.test(q)) {
+          const noneN = sessions.filter((x) => !(x.contraception ?? []).length).length;
+          return ans("L04", s(`Sin nada fueron ${noneN} de ${sessions.length}.`, `With nothing there were ${noneN} of ${sessions.length}.`));
+        }
+        if (/las del mes pasado|and last month|last month\?|del mes pasado\?/.test(q) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 6 && !/ciclo|cycle|marca|mark|quieto|quiet|murio|died/.test(q)) {
+          const ty = Number(today.slice(0, 4)), tm = Number(today.slice(5, 7));
+          const pm = tm === 1 ? 12 : tm - 1, py = tm === 1 ? ty - 1 : ty;
+          const inPm = sessions.filter((x) => x.date.startsWith(`${py}-${String(pm).padStart(2, "0")}`));
+          return ans("L03", s(`Las del mes pasado, ${MONTHS_ES[pm - 1]} de ${py}, fueron ${inPm.length}${inPm.length ? `: ${inPm.map((x) => `${fmtDate(x.date, lang)} con ${x.partnerName || "a solas"}`).join("; ")}` : ""}.`, `Last month's, ${MONTHS_EN[pm - 1][0].toUpperCase() + MONTHS_EN[pm - 1].slice(1)} ${py}, were ${inPm.length}${inPm.length ? `: ${inPm.map((x) => `${fmtDate(x.date, lang)} with ${x.partnerName || "solo"}`).join("; ")}` : ""}.`));
+        }
+        /* El fragmento de anoche (cacería 172): «¿y el de
+           anoche?» y «last night?» nombran lo guardado de
+           anoche sin verbo. */
+        if ((/el de anoche|de anoche/.test(q) || /^\s*(last night|anoche)\s*\??\s*$/.test(q.trim())) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 6) {
+          const y = new Date(parseDate(today).getTime() - 86400000).toISOString().slice(0, 10);
+          const ee = (j.encounters ?? []).filter((e) => e.startDate <= y && y <= (e.endDate ?? e.startDate));
+          const ss = sessions.filter((x) => x.date === y);
+          if (ee.length) return ans("L07", s(`El de anoche fue el encuentro «${ee[0].title}», con ${ee[0].partnerName}.`, `Last night's was the encounter "${ee[0].title}", with ${ee[0].partnerName}.`));
+          if (ss.length) return ans("L02", s(`Lo de anoche fue la sesión del ${fmtDate(y, lang)}, con ${ss[0].partnerName || "a solas"}.`, `Last night's was the session of ${fmtDate(y, lang)}, with ${ss[0].partnerName || "solo"}.`));
+          return ans("L02", s(`De anoche no hay nada guardado.`, `Nothing is stored from last night.`));
+        }
         /* El orgasmo no se guarda (cacería 169): una nota alta
            de la segunda voz no es un sí, y servir la sesión no
            contesta la pregunta. Ausencia honesta en las dos
@@ -795,19 +847,55 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           const bed = sessions.filter((x) => /bedroom|cuarto|cama/.test(fold(x.place ?? ""))).length;
           return ans("L04", s(bed ? `En el cuarto fueron ${bed} de ${sessions.length}.` : `Ninguna sesión trae el cuarto como lugar: los lugares guardados son hotel (${sessions.filter((x) => x.place === "hotel").length}) y casa (${sessions.filter((x) => x.place === "home").length}).`, bed ? `In the bedroom there were ${bed} of ${sessions.length}.` : `No session carries the bedroom as its place: the stored places are hotel (${sessions.filter((x) => x.place === "hotel").length}) and home (${sessions.filter((x) => x.place === "home").length}).`));
         }
-        if (/sin gorrito|sin condon|do it raw|did it raw|sin preservativo|no condom|without a condom/.test(q) && /cuantas|cuantos|how many|veces|times/.test(q)) {
+        if (/sin gorrito|sin condon|do it raw|did it raw|raw dog|rawdog|sin preservativo|no condom|without a condom/.test(q) && /cuantas|cuantos|how many|veces|times/.test(q)) {
           return ans("L04", s(`Sin condón fueron ${sessions.length - withCondom.length} de ${sessions.length}; con condón, ${withCondom.length}.`, `Without a condom there were ${sessions.length - withCondom.length} of ${sessions.length}; with a condom, ${withCondom.length}.`));
         }
         if (/gorrito|rubber|condon|condom/.test(q) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 5 && !/sin |without|no |cuantas|cuantos|how many|veces|times/.test(q)) {
           return ans("L04", s(`Con condón fueron ${withCondom.length} de ${sessions.length}.`, `With a condom there were ${withCondom.length} of ${sessions.length}.`));
         }
-        if (/que nota me puso|what did she rate|como me califico|how did she rate/.test(q) && /ultimo|ultima|last/.test(q)) {
+        if (/que nota me puso|what did she rate|como me califico|how did she rate|puso nota|did she rate/.test(q) && /ultimo|ultima|last|polvo|polbo|smash|fuck|sesion|session/.test(q)) {
           const lv = [...sessions].filter((x) => x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
           if (lv?.partnerVoice) return ans("L16", s(`En la última sesión, la del ${fmtDate(lv.date, lang)}, ${lv.partnerName} te puso un ${lv.partnerVoice.overall} en la nota general. Es la nota de esa vez, no su media.`, `In the last session, on ${fmtDate(lv.date, lang)}, ${lv.partnerName} rated you ${lv.partnerVoice.overall} overall. That is that time's rating, not her average.`));
         }
-        if (/last fuck|ultimo polvo|who did i screw|screw last|con quien cogi la ultima/.test(q) && sessions.length) {
+        if (/last fuck|ultimo polvo|who did i screw|screw last|con quien cogi la ultima|who did i smash|smash last|ultimo polbo|con quien fue el ultimo polbo/.test(q) && sessions.length) {
           const last = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
           return ans("L02", s(`La última sesión fue el ${fmtDate(last.date, lang)}, con ${last.partnerName || "a solas"}, en ${last.place || "sin lugar guardado"}.`, `The last session was on ${fmtDate(last.date, lang)}, with ${last.partnerName || "solo"}, at ${last.place || "no stored place"}.`));
+        }
+      }
+      {
+        /* Lo que viene (cacería 175): el vencimiento sin
+           horario guardado recibe su ausencia honesta (la
+           prueba no se programa en el diario); cuánto falta
+           para que baje se contesta con los días hasta el
+           próximo periodo proyectado; qué viene en el ciclo
+           nombra la próxima ventana; y «falta mucho para»
+           una fecha guardada trae su cuenta atrás. */
+        if (/toca.*prueba|next test due|time for a test|time for the test/.test(q)) {
+          const tt = [...(j.pregnancyTests ?? [])];
+          const tot = tt.reduce((acc, t) => acc + (t.count || 1), 0);
+          return ans("L11", s(`El diario no guarda un horario que diga cuándo toca una prueba: las pruebas se anotan cuando pasan, no se programan. Guardadas hay ${tot} dichas en ${tt.length} eventos.`, `The journal stores no schedule that says when a test is due: tests are noted when they happen, not scheduled. Stored are ${tot} stated in ${tt.length} events.`));
+        }
+        const pkV = pickTracker(j, q);
+        if (pkV.tracker && pkV.tracker.enabled && pkV.tracker.starts.length) {
+          const snpV = cycleSnapshot(pkV.tracker, today);
+          if (/cuanto falta para que le baje|cuanto falta para.*regla|how long until her period|how long until.*period|cuando le baja|when is her period due/.test(q)) {
+            return ans("L08", s(`Para el próximo periodo de ${pkV.tracker.partnerName} faltan ${snpV.daysToPeriod} días: la proyección lo pone el ${fmtDate(snpV.nextPeriod ?? "", lang)}. Es proyección del programa, no un hecho.`, `${snpV.daysToPeriod} days remain until ${pkV.tracker.partnerName}'s next period: the projection puts it on ${fmtDate(snpV.nextPeriod ?? "", lang)}. It is the program's projection, not a fact.`));
+          }
+          if (/que viene.*ciclo|what comes next.*cycle|que sigue.*ciclo|what is next.*cycle/.test(q)) {
+            return ans("L08", s(`Lo que viene en el ciclo de ${pkV.tracker.partnerName}: la ventana fértil abre el ${fmtDate(snpV.fertileStart ?? "", lang)}, la ovulación se proyecta el ${fmtDate(snpV.ovulation ?? "", lang)} y el próximo periodo el ${fmtDate(snpV.nextPeriod ?? "", lang)}. Son proyecciones del programa.`, `What comes next in ${pkV.tracker.partnerName}'s cycle: the fertile window opens on ${fmtDate(snpV.fertileStart ?? "", lang)}, ovulation is projected on ${fmtDate(snpV.ovulation ?? "", lang)} and the next period on ${fmtDate(snpV.nextPeriod ?? "", lang)}. They are the program's projections.`));
+          }
+        }
+        if (/falta mucho para/.test(q)) {
+          const dates = [...(j.settings.anniversaries ?? [])];
+          const hit = (/cumple|birthday/.test(q) ? dates.find((d) => /cumple|birthday/.test(fold(d.label)) && (!d.personName || q.includes(fold(d.personName.split(" ")[0])))) : undefined)
+            ?? dates.find((d) => q.includes(fold(d.label)) || (d.personName && (q.includes(fold(d.personName)) || q.includes(fold(d.personName.split(" ")[0])))));
+          if (hit) {
+            const yr = Number(today.slice(0, 4));
+            let next = `${yr}-${hit.monthDay}`;
+            if (next < today) next = `${yr + 1}-${hit.monthDay}`;
+            const days = Math.round((parseDate(next).getTime() - parseDate(today).getTime()) / 86400000);
+            return ans("L15", s(`Para «${hit.label}» faltan ${days} días: cae el ${fmtDate(next, lang)}${hit.year ? ` y cumple ${Number(next.slice(0, 4)) - hit.year} años` : ""}.`, `${days} days remain until "${hit.label}": it falls on ${fmtDate(next, lang)}${hit.year ? `, turning ${Number(next.slice(0, 4)) - hit.year}` : ""}.`));
+          }
         }
       }
       if (/cuantos dias van|dias van del ciclo|how many days into|days into the cycle|en que dia va el ciclo|what day of the cycle/.test(q)) {
@@ -7225,7 +7313,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
        confiado. La respuesta es la ausencia honesta; el total
        solo se sirve cuando la pregunta es por las sesiones o
        por el total mismo. */
-    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it|smash|smashed/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
     /* El «fuera de casa» niega el alcance (cacería 160): la

@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo fue el último polbo?","es"); c("polbo",/27 nov 2026/.test(a.text),a.text.slice(0,110));
+a=ask("¿Kuántos polvos van?","es"); c("kuántos",/16/.test(a.text),a.text.slice(0,100));
+a=ask("wen was the last fuck","en"); c("wen",/Nov 27, 2026/.test(a.text),a.text.slice(0,110));
+a=ask("how many times did we smash?","en"); c("smash",/16/.test(a.text)&&!/does not store/.test(a.text),a.text.slice(0,110));
+a=ask("who did i smash last?","en"); c("smash last",/Marta Inventada/.test(a.text),a.text.slice(0,110));
+a=ask("¿Y sin gorrito kuántas?","es"); c("kuántas gorrito",/11/.test(a.text),a.text.slice(0,110));
+a=ask("how many times raw dog?","en"); c("raw dog",/11/.test(a.text)&&!/does not store/.test(a.text),a.text.slice(0,110));
+a=ask("¿Ella puso nota en el polbo?","es"); c("nota polbo",/un 5 en la nota general/.test(a.text),a.text.slice(0,130));
+a=ask("did she rate the smash?","en"); c("rate smash",/rated you 5/.test(a.text),a.text.slice(0,130));
+a=ask("¿Y el de anoche?","es"); c("de anoche",/Cena larga falsa/.test(a.text),a.text.slice(0,110));
+a=ask("last nite?","en"); c("nite",/Cena larga falsa/.test(a.text),a.text.slice(0,110));
+console.log(`wave217-caceria172-torcida: ${b}/${n}`);
