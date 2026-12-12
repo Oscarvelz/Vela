@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.276",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A named day, answered whole",
+      es: "Un día nombrado, contestado entero",
+    },
+    points: {
+      en: ["A named day now answers everything stored on it in both languages: its session, its encounter and its marked dates, and tomorrow or Monday answer with what falls on them, the anniversary included."],
+      es: ["Un día nombrado ya contesta todo lo guardado en él en las dos lenguas: su sesión, su encuentro y sus fechas marcadas, y mañana o el lunes contestan con lo que cae en ellos, el aniversario incluido."],
+    },
+  },
+  {
     version: "2.2.275",
     date: "2026-12-12",
     level: "minor",

@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿El 3 de agosto qué hubo?","es"); c("3 agosto",/fue con Marta Inventada/.test(a.text)&&/45 minutos/.test(a.text),a.text.slice(0,220));
+a=ask("What happened on August 3?","en"); c("aug 3",/was with Marta Inventada/.test(a.text)&&/45 minutes/.test(a.text),a.text.slice(0,220));
+a=ask("¿El 27 qué pasó?","es"); c("el 27",/fue con Marta Inventada/.test(a.text),a.text.slice(0,200));
+a=ask("What happened on the 27th?","en"); c("27th",/was with Marta Inventada/.test(a.text),a.text.slice(0,200));
+a=ask("¿Mañana hay algo marcado?","es"); c("mañana",/Aniversario inventado/.test(a.text),a.text.slice(0,220));
+a=ask("Is anything marked tomorrow?","en"); c("tomorrow",/Aniversario inventado/.test(a.text),a.text.slice(0,220));
+a=ask("¿El lunes qué toca?","es"); c("lunes",/Aniversario inventado/.test(a.text),a.text.slice(0,220));
+a=ask("What falls on Monday?","en"); c("monday",/Aniversario inventado/.test(a.text),a.text.slice(0,220));
+a=ask("¿El 25 de diciembre hay algo?","es"); c("25 dic",/no hay nada guardado/.test(a.text),a.text.slice(0,200));
+a=ask("Is there anything on December 25?","en"); c("dec 25",/nothing stored/.test(a.text),a.text.slice(0,200));
+a=ask("¿Qué día cae nuestro aniversario?","es"); c("aniversario firme",/30 nov 2026/.test(a.text),a.text.slice(0,160));
+a=ask("What day does our anniversary fall on?","en"); c("anniversary firm",/Nov 30, 2026/.test(a.text),a.text.slice(0,160));
+console.log(`wave246-caceria201-fecha: ${b}/${n}`);

@@ -591,6 +591,56 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La fecha suelta (cacería 201): un día nombrado
+           contesta lo de ese día (su sesión, su encuentro,
+           su fecha marcada) en las dos lenguas, y mañana o
+           el lunes contestan lo que cae en ese día. */
+        const markedOn = (ds: string): string[] => {
+          const out: string[] = [];
+          for (const a of j.settings.anniversaries ?? []) if (a.monthDay === ds.slice(5)) out.push(a.label);
+          for (const m of (j as { quietDays?: { from: string; to: string; reason?: string }[] }).quietDays ?? []) if (ds >= m.from && ds <= m.to) out.push(s("marca de días quietos", "quiet-days mark"));
+          return out;
+        };
+        const dayCard = (ds: string): string => {
+          const ss = j.sessions.filter((x) => x.date === ds);
+          const ee = (j.encounters ?? []).filter((x) => ds >= x.startDate && ds <= x.endDate);
+          const mk = markedOn(ds);
+          if (ss.length === 1 && !ee.length && (!mk.length || /que paso|que hubo|what happened/.test(q))) {
+            const x = ss[0];
+            return s(`La sesión del ${fmtDate(ds, lang)} fue con ${x.partnerName || "nadie más"}, en ${x.place}, duró ${x.durationMins} minutos y su nota general fue ${x.overall}.`, `The session on ${fmtDate(ds, lang)} was with ${x.partnerName || "no one else"}, at ${x.place}, lasted ${x.durationMins} minutes and its overall rating was ${x.overall}.`);
+          }
+          const parts: string[] = [];
+          for (const x of ss) parts.push(s(`la sesión con ${x.partnerName || "nadie más"}, en ${x.place}, de ${x.durationMins} minutos y nota general ${x.overall}`, `the session with ${x.partnerName || "no one else"}, at ${x.place}, ${x.durationMins} minutes and overall rating ${x.overall}`));
+          for (const e of ee) parts.push(s(`el encuentro ${e.title}`, `the encounter ${e.title}`));
+          for (const m of mk) parts.push(s(`la fecha marcada «${m}»`, `the marked date "${m}"`));
+          return parts.length
+            ? s(`El ${fmtDate(ds, lang)} hay guardado: ${parts.join("; ")}.`, `On ${fmtDate(ds, lang)} there is stored: ${parts.join("; ")}.`)
+            : s(`El ${fmtDate(ds, lang)} no hay nada guardado: ni sesión, ni encuentro, ni fecha marcada.`, `On ${fmtDate(ds, lang)} there is nothing stored: no session, no encounter, no marked date.`);
+        };
+        const isDayQ = /que hubo|que paso|hay algo|hubo algo|what happened|is there anything|is anything|was there anything|que toca|what falls|marcado|marked/.test(q);
+        if (isDayQ && /manana|tomorrow/.test(q)) {
+          const tmr = new Date(parseDate(today).getTime() + 86400000).toISOString().slice(0, 10);
+          return ans("L15", dayCard(tmr));
+        }
+        if (isDayQ && /el lunes|on monday/.test(q)) {
+          const t0 = parseDate(today);
+          const add = ((1 - t0.getDay()) + 7) % 7 || 7;
+          const mon = new Date(t0.getTime() + add * 86400000).toISOString().slice(0, 10);
+          return ans("L15", dayCard(mon));
+        }
+        if (isDayQ) {
+          const dm = /el (\d{1,2}) de ([a-záéíóú]+)|on the (\d{1,2})(?:st|nd|rd|th)|on ([a-z]+) (\d{1,2})|el (\d{1,2})\b/.exec(q);
+          if (dm) {
+            let ds: string | null = null;
+            if (dm[1] && dm[2]) { const mi = MONTHS_ES.findIndex((m) => fold(dm[2]) === m) ; if (mi >= 0) ds = `${today.slice(0, 4)}-${String(mi + 1).padStart(2, "0")}-${dm[1].padStart(2, "0")}`; }
+            else if (dm[3]) ds = `${today.slice(0, 7)}-${dm[3].padStart(2, "0")}`;
+            else if (dm[4] && dm[5]) { const mi = MONTHS_EN.findIndex((m) => fold(dm[4]) === m); if (mi >= 0) ds = `${today.slice(0, 4)}-${String(mi + 1).padStart(2, "0")}-${dm[5].padStart(2, "0")}`; }
+            else if (dm[6]) ds = `${today.slice(0, 7)}-${dm[6].padStart(2, "0")}`;
+            if (ds) return ans("L02", dayCard(ds));
+          }
+        }
+      }
+      {
         /* El entre (cacería 200): entre dos sesiones
            nombradas por su orden, el siguiente tras un
            encuentro, el anterior a la última y el tramo
