@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.263",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Her name scopes in English too",
+      es: "Su nombre también acota en inglés",
+    },
+    points: {
+      en: ["A named person now scopes her own facts in both languages: her last session, whether it was at a hotel, the rating you gave it, and whether any of her sessions had a problem."],
+      es: ["Una persona nombrada ya acota sus propios datos en las dos lenguas: su última sesión, si fue en hotel, la nota que le pusiste y si alguna de sus sesiones tuvo problema."],
+    },
+  },
+  {
     version: "2.2.262",
     date: "2026-12-12",
     level: "minor",

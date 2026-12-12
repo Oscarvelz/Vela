@@ -449,7 +449,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const winners = counts.map((n, i) => ({ n, i })).filter((x) => x.n === top).map((x) => lang === "es" ? namesEs[x.i] : namesEn[x.i]);
         return ans("L13", s(`Por la fecha de la sesión guardada, no por cuándo se tecleó: ${winners.length > 1 ? "hay empate entre " : "gana el "}${winners.join(" y ")}, con ${top} de ${sessions.length} sesiones. Es conteo del registro, no una costumbre que te imponga.`, `By the stored session date, not by when it was typed: ${winners.length > 1 ? "there is a tie between " : ""}${winners.join(" and ")}${winners.length > 1 ? "" : " leads"}, with ${top} of ${sessions.length} sessions. That is a count of the record, not a habit imposed on you.`));
       }
-      if (/cuando fue lo ultimo|when was the last one|lo ultimo guardado|latest thing stored/.test(q)) {
+      if (/cuando fue lo ultimo|when was the last one|lo ultimo guardado|latest thing stored/.test(q) && ![...j.partners, ...j.people.map((p) => p.name), ...sessions.map((x) => x.partnerName)].some((nm) => nm && nameIn(q, nm))) {
         const lastS = [...sessions].sort((a, b) => b.date.localeCompare(a.date))[0];
         const lastE = [...(j.encounters ?? [])].sort((a, b) => (b.endDate || b.startDate).localeCompare(a.endDate || a.startDate))[0];
         if (!lastS && !lastE) return ans("L13", s("Todavía no hay sesiones ni encuentros guardados.", "There are no stored sessions or encounters yet."));
@@ -559,6 +559,29 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const pName = allNames.find((nm) => nameIn(q, nm));
         if (pName) {
           const mine = sessions.filter((x) => x.partnerName === pName);
+          /* Su última, su nota, su lugar y sus problemas
+             (cacería 188): la persona nombrada acota también
+             en la forma inglesa con «one» y en las preguntas
+             de un solo dato. */
+          const mineSorted = [...mine].sort((a, b) => a.date.localeCompare(b.date));
+          const herLast = mineSorted[mineSorted.length - 1];
+          if (herLast && /last one with|ultima con|last with/.test(q)) {
+            return ans("L02", s(`La sesión del ${fmtDate(herLast.date, lang)} fue con ${pName}, en ${herLast.place}, duró ${herLast.durationMins} minutos y su nota general fue ${herLast.overall}.`, `The session on ${fmtDate(herLast.date, lang)} was with ${pName}, at ${herLast.place}, lasted ${herLast.durationMins} minutes and its overall rating was ${herLast.overall}.`));
+          }
+          if (herLast && /fue en hotel|fue en casa|at a hotel|at home|was the .* one at/.test(q) && !/cuantas|how many/.test(q)) {
+            const placeWord = /hotel/.test(q) ? "hotel" : "home";
+            const yes = herLast.place === placeWord;
+            return ans("L02", s(`${yes ? "Sí" : "No"}: la última con ${pName} fue en ${herLast.place}, el ${fmtDate(herLast.date, lang)}.`, `${yes ? "Yes" : "No"}: the last one with ${pName} was at ${herLast.place}, on ${fmtDate(herLast.date, lang)}.`));
+          }
+          if (herLast && /que nota le puse a la de|what did i rate the|que nota tuvo la de/.test(q)) {
+            return ans("L02", s(`A la última de ${pName}, el ${fmtDate(herLast.date, lang)}, le pusiste un ${herLast.overall} de nota general.`, `The last one with ${pName}, on ${fmtDate(herLast.date, lang)}, got an overall ${herLast.overall} from you.`));
+          }
+          if (/hubo algun problema|any problem with|hubo problema|problemas con/.test(q)) {
+            const wp = mineSorted.filter((x) => x.problems.length);
+            return ans("L04", wp.length
+              ? s(`Con ${pName} hubo problema en ${wp.length} de sus ${mine.length} sesiones: ${wp.map((x) => `el ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`, `With ${pName} there was a problem in ${wp.length} of her ${mine.length} sessions: ${wp.map((x) => `on ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`)
+              : s(`Con ${pName} no hay problema anotado en sus ${mine.length} sesiones.`, `With ${pName} no problem is noted in her ${mine.length} sessions.`));
+          }
           if (/cuantas fueron|cuantos fueron|how many were/.test(q) && /\bcon\b|\bwith\b/.test(q) && !/without|sin |not with|no fueron/.test(q)) {
             return ans("L04", s(`Con ${pName} fueron ${mine.length} ${mine.length === 1 ? "sesión" : "sesiones"}.`, `With ${pName} there were ${mine.length} session${mine.length === 1 ? "" : "s"}.`));
           }

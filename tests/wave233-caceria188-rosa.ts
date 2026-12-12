@@ -1,0 +1,15 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("When was the last one with Rosa?","en"); c("last one Rosa",/Nov 25, 2026/.test(a.text)&&/Rosa Ficticia/.test(a.text),a.text.slice(0,140));
+a=ask("¿Cuándo fue la última con Rosa?","es"); c("última Rosa",/25 nov 2026/.test(a.text),a.text.slice(0,120));
+a=ask("¿La de Rosa fue en hotel?","es"); c("fue en hotel",/^No/.test(a.text)&&/home/.test(a.text),a.text.slice(0,120));
+a=ask("Was the Rosa one at a hotel?","en"); c("at a hotel",/^No/.test(a.text),a.text.slice(0,120));
+a=ask("¿Qué nota le puse a la de Rosa?","es"); c("nota Rosa",/un 3 de nota general/.test(a.text),a.text.slice(0,130));
+a=ask("What did I rate the Rosa one?","en"); c("rate Rosa",/overall 3/.test(a.text),a.text.slice(0,130));
+a=ask("¿Con Rosa hubo algún problema?","es"); c("problema Rosa",/hubo problema en 3 de sus 4 sesiones/.test(a.text),a.text.slice(0,170));
+a=ask("Was there any problem with Rosa?","en"); c("problem Rosa",/problem in 3 of her 4 sessions/.test(a.text),a.text.slice(0,170));
+a=ask("¿Cuánto duró la más larga con Rosa?","es"); c("larga sigue",/60 minutos/.test(a.text),a.text.slice(0,110));
+console.log(`wave233-caceria188-rosa: ${b}/${n}`);
