@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.259",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Asking about a pregnancy is not announcing one",
+      es: "Preguntar por un embarazo no es anunciarlo",
+    },
+    points: {
+      en: ["Asking whether she is pregnant, in Spanish, now answers from the journal like its English twin, instead of being heard as a news announcement; announcing it keeps its own warm answer."],
+      es: ["Preguntar si ella está embarazada ya contesta desde el diario como su gemelo inglés, en vez de oírse como un anuncio; anunciarlo conserva su respuesta cálida propia."],
+    },
+  },
+  {
     version: "2.2.258",
     date: "2026-12-12",
     level: "minor",

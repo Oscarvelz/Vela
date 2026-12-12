@@ -1,0 +1,12 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+const p2 = await import("./piso2/piso2-logico");
+const P2 = p2.journalFor("P");
+const TODAY2 = "2026-12-04";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P2); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY2);
+let a=ask("¿Lucía está embarazada?","es"); c("pregunta ES",a.family==="L11"&&/Lucía/.test(a.text)&&/Elena Archivada/.test(a.text),a.text.slice(0,150));
+a=ask("Is Lucía pregnant?","en"); c("question EN",a.family==="L11"&&/Elena Archivada/.test(a.text),a.text.slice(0,150));
+a=ask("Lucía está embarazada.","es"); c("anuncio sigue",a.family==="L13"&&/Qué noticia/.test(a.text),a.text.slice(0,110));
+a=ask("¿Quién está embarazada según el diario?","es"); c("quién sigue",a.family==="L11"&&/Elena Archivada/.test(a.text),a.text.slice(0,110));
+console.log(`wave229-caceria184-embarazo: ${b}/${n}`);

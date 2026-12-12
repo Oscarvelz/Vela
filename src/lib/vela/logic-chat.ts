@@ -1286,7 +1286,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       if (/donde guardo que viene un bebe|donde se guarda.*bebe|where do i store that a baby|where do i put.*baby/.test(q)) {
         return trato("L13", s("El embarazo no tiene casilla propia en Vela: se lee de las palabras guardadas en el diario. Escríbelo en una nota o en un momento, con la prueba si la hay, y de ahí lo leo. Decírmelo en este chat no lo guarda, y no te invento una fecha probable.", "Pregnancy has no box of its own in Vela: it is read from the words stored in the journal. Write it in a note or a moment, with the test if there is one, and I will read it from there. Telling me in this chat does not store it, and I will not invent a due date."));
       }
-      if (named && /esta embarazada|is pregnant|quedo embarazada|got pregnant/.test(q) && !/segun|according|que dice el diario|what does the journal/.test(q)) {
+      if (named && /esta embarazada|is pregnant|quedo embarazada|got pregnant/.test(q) && !/segun|according|que dice el diario|what does the journal/.test(q) && !/¿|\?/.test(question)) {
         return trato("L13", s(
           `Qué noticia. Esto que me dices ahora no lo guarda el chat, y no te contesto con lo que el diario traiga de otra persona. Cuando quieras, escríbelo en una nota o un momento del diario y de ahí lo leo; sin consejo médico por mi parte y sin fecha inventada.`,
           `What news. What you tell me now is not stored by this chat, and I will not answer you with what the journal holds about someone else. Whenever you want, write it in a note or a moment in the journal and I will read it from there; no medical advice from me and no invented date.`,
