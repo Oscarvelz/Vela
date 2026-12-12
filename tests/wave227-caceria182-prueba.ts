@@ -1,0 +1,13 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántas pruebas van?","es"); c("pruebas van",/^El diario trae 2 eventos de pruebas/.test(a.text),a.text.slice(0,130));
+a=ask("How many tests so far?","en"); c("tests so far",/2 test events/.test(a.text),a.text.slice(0,120));
+a=ask("¿Quién se hizo la última prueba?","es"); c("quién prueba",/no guarda quién/.test(a.text)&&/26 nov 2026/.test(a.text),a.text.slice(0,150));
+a=ask("Who took the last test?","en"); c("who test",/does not store who/.test(a.text),a.text.slice(0,140));
+a=ask("¿Cuántas sesiones van?","es"); c("sesiones van sigue",/16 sesiones/.test(a.text),a.text.slice(0,90));
+a=ask("¿Cuándo fue la última prueba?","es"); c("última sigue",/26 nov 2026/.test(a.text),a.text.slice(0,110));
+a=ask("¿Alguna prueba salió positiva?","es"); c("positiva sigue",/0 salieron positivas/.test(a.text),a.text.slice(0,110));
+console.log(`wave227-caceria182-prueba: ${b}/${n}`);

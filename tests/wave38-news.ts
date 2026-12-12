@@ -46,7 +46,7 @@ check("newsBetween respects both bounds", newsBetween("2.2.54", "2.2.61").map((n
  * and since 2.2.76 the unseen minor stretch closes it as one
  * summary card (wave52 pins its shape). */
 check("the announcement series offers every unseen major note, then the minor stretch in one card",
-  announcementsFor("2.2.27", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.67,2.2.64,2.2.62,2.2.60,2.2.54,2.2.33–2.2.256" &&
+  announcementsFor("2.2.27", APP_VERSION).map((n: { version: string }) => n.version).join(",") === "2.2.213,2.2.212,2.2.171,2.2.169,2.2.164,2.2.146,2.2.91,2.2.76,2.2.67,2.2.64,2.2.62,2.2.60,2.2.54,2.2.33–2.2.257" &&
   announcementsFor(APP_VERSION, APP_VERSION).length === 0);
 check("the fold shows the recent notes, plus any note not yet seen",
   visibleNews(null).length === Math.min(NEWS_KEEP, NEWS.length) &&

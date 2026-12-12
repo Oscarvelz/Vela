@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.257",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "How many tests so far, in Spanish too",
+      es: "Cuántas pruebas van, también en español",
+    },
+    points: {
+      en: ["Asking how many tests so far in Spanish no longer answers with the session total: the count belongs to the tests, and who took the last test is answered honestly, since the test does not store a person."],
+      es: ["Preguntar cuántas pruebas van ya no contesta con el total de sesiones: la cuenta es de las pruebas, y quién se hizo la última se contesta con honestidad, porque la prueba no guarda persona."],
+    },
+  },
+  {
     version: "2.2.256",
     date: "2026-12-12",
     level: "minor",

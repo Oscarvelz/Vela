@@ -5536,6 +5536,14 @@ function askPregnancy(q: string, raw: string, j: Journal, lang: Lang, today: str
       const negCount = neg.reduce((acc, t) => acc + (t.count || 1), 0);
       return ans("L11", s(`Hay ${negCount} pruebas negativas dichas, en ${neg.length} evento${neg.length === 1 ? "" : "s"}.`, `There are ${negCount} stated negative tests, in ${neg.length} event${neg.length === 1 ? "" : "s"}.`));
     }
+    if (has(q, "quien", "who") && has(q, "ultima", "last")) {
+      /* Quién se la hizo no se guarda con la prueba
+         (cacería 182): la ausencia se nombra, con su
+         fecha y su resultado. */
+      const ev = tests[tests.length - 1];
+      if (!ev) return ans("L11", s("El diario no trae ninguna prueba de embarazo dicha.", "The journal carries no stated pregnancy test."));
+      return ans("L11", s(`La prueba no guarda quién se la hizo: la última dicha fue el ${dstr(ev.date)} y salió ${resLabel(ev.result)}, sin persona anotada.`, `The test does not store who took it: the last stated one was on ${dstr(ev.date)} and came out ${resLabel(ev.result)}, with no person noted.`));
+    }
     if (has(q, "ultima", "last")) {
       const ev = tests[tests.length - 1];
       if (!ev) return ans("L11", s("El diario no trae ninguna prueba de embarazo dicha.", "The journal carries no stated pregnancy test."));
@@ -8947,7 +8955,11 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      sesiones sin decirlas: son formas de este lector (cacería 4). */
   const exclForm = has(q, "sin contar", "excepto", "excluyendo", "not counting", "without counting", "excluding", "except", "si no cuento", "if i don't count", "if we don't count")
     || (has(q, "sin el", "sin la", "sin los", "sin las", "sin este", "sin esta", "without the") && has(q, "cuantas", "cuantos", "how many", "total", "cuanto"));
-  const vanForm = has(q, "cuantas", "cuantos", "how many") && wordIn(q, "van");
+  /* El «van» nombra sesiones solo cuando ninguna otra
+     clase trae su nombre (cacería 182): «¿cuántas pruebas
+     van?» es de las pruebas, y su cuenta la da el censo. */
+  const vanForm = has(q, "cuantas", "cuantos", "how many") && wordIn(q, "van")
+    && !has(q, "prueba", "test", "encuentro", "encounter", "hijo", "hija", "children", "aniversario", "anniversar", "seguidor", "tracker", "propuesta", "proposal", "persona", "people", "pareja", "partner");
   /* La forma desnuda que trae su dato («¿y este mes?», «¿y en
      total?» tras la conjunción) es la pregunta entera: un alcance
      solo, sin verbo (cacería 4). */
