@@ -1,0 +1,16 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Cuál fue la racha más larga sin nada?","es"); c("sequía ES",/sequía más larga fue de 18 días/.test(a.text)&&/17 ago 2026/.test(a.text)&&/4 sept 2026/.test(a.text),a.text.slice(0,160));
+a=ask("What was the longest dry spell?","en"); c("dry spell",/longest dry spell was 18 days/.test(a.text),a.text.slice(0,150));
+a=ask("And the busiest stretch?","en"); c("busiest",/busiest stretch: 6 sessions in 7 days/.test(a.text),a.text.slice(0,170));
+a=ask("¿Y la racha más seguida?","es"); c("más seguida",/tramo más movido: 6 sesiones en 7 días/.test(a.text),a.text.slice(0,160));
+a=ask("Has the pace slowed down?","en"); c("pace slowed",/^No/.test(a.text)&&/7.7 days/.test(a.text),a.text.slice(0,170));
+a=ask("¿Ha bajado el ritmo?","es"); c("bajado ritmo",/^No/.test(a.text)&&/7,7 días/.test(a.text),a.text.slice(0,170));
+a=ask("¿Seguido o de vez en cuando?","es"); c("seguido o vez",/cada 7,7 días/.test(a.text),a.text.slice(0,150));
+a=ask("Often or once in a while?","en"); c("often or",/every 7.7 days/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cada cuánto nos vemos?","es"); c("ritmo medio firme",/7,7 días en promedio/.test(a.text),a.text.slice(0,120));
+a=ask("¿Estamos en racha?","es"); c("racha firme",/racha más larga es de 3 días/.test(a.text),a.text.slice(0,120));
+console.log(`wave234-caceria189-ritmo: ${b}/${n}`);

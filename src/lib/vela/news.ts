@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.264",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The rhythm read in the right direction",
+      es: "El ritmo leído en su dirección",
+    },
+    points: {
+      en: ["The longest dry spell now answers the longest gap with no session (18 days), the busiest stretch and whether the pace has slowed answer from the stored gaps, and the everyday word for often is no longer misheard as the cycle tracker."],
+      es: ["La sequía más larga ya contesta el hueco mayor sin sesión (18 días), el tramo más movido y si el ritmo bajó contestan desde los huecos guardados, y la palabra común de seguido ya no se oye como el seguidor del ciclo."],
+    },
+  },
+  {
     version: "2.2.263",
     date: "2026-12-12",
     level: "minor",

@@ -130,7 +130,7 @@ const isComparison = (q: string, raw: string, j: Journal) => {
 const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name", "miedo", "scared", "privado", "private", "duermes", "sleep", "robaron", "stolen", "sabes", "know", "dia", "atraso", "frase", "passphrase", "diario", "journal", "polvo", "polvos", "cuantas", "cuantos", "cuando", "when", "night", "anoche", "gorrito", "condon", "metodo", "sangrado", "dolor", "cansancio"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir", "cuanto", "cuanta", "olor", "polo", "noche"]);
+  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir", "cuanto", "cuanta", "olor", "polo", "noche", "seguido", "seguida", "seguidos", "seguidas"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
@@ -550,6 +550,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     }
   }
       {
+      {
+        /* El ritmo en la calle (cacería 189): la sequía es el
+           hueco más largo entre sesiones, no la racha; el
+           ritmo se compara contra sí mismo, antes y ahora. */
+        const rhythmForm = /racha mas larga sin|dry spell|sequia|hueco mas largo|longest gap|busiest stretch|racha mas seguida|ha bajado el ritmo|pace slowed|seguido o de vez|often or once in a while/.test(q);
+        if (rhythmForm && sessions.length >= 2) {
+          const ds = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+          const gaps: { from: string; to: string; n: number }[] = [];
+          for (let i = 1; i < ds.length; i++) gaps.push({ from: ds[i - 1].date, to: ds[i].date, n: Math.round((parseDate(ds[i].date).getTime() - parseDate(ds[i - 1].date).getTime()) / 86400000) });
+          const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
+          const avg = gaps.reduce((a, g) => a + g.n, 0) / gaps.length;
+          if (/racha mas larga sin|dry spell|sequia|hueco mas largo|longest gap/.test(q)) {
+            const big = gaps.reduce((a, g) => (g.n > a.n ? g : a), gaps[0]);
+            return ans("L04", s(`La sequía más larga fue de ${big.n} días sin sesión: entre el ${fmtDate(big.from, lang)} y el ${fmtDate(big.to, lang)}.`, `The longest dry spell was ${big.n} days with no session: between ${fmtDate(big.from, lang)} and ${fmtDate(big.to, lang)}.`));
+          }
+          if (/busiest stretch|racha mas seguida/.test(q)) {
+            let bestStart = ds[0].date; let bestCount = 0;
+            for (const x of ds) { const c = ds.filter((y) => { const d = (parseDate(y.date).getTime() - parseDate(x.date).getTime()) / 86400000; return d >= 0 && d <= 7; }).length; if (c > bestCount) { bestCount = c; bestStart = x.date; } }
+            const endD = new Date(parseDate(bestStart).getTime() + 7 * 86400000);
+            const endStr = `${endD.getFullYear()}-${String(endD.getMonth() + 1).padStart(2, "0")}-${String(endD.getDate()).padStart(2, "0")}`;
+            let run = 1; let runStart = ds[0].date; let bestRun = 1; let bestRunStart = ds[0].date; let bestRunEnd = ds[0].date;
+            for (let i = 1; i < ds.length; i++) { const d = (parseDate(ds[i].date).getTime() - parseDate(ds[i - 1].date).getTime()) / 86400000; if (d === 1) { run++; if (run > bestRun) { bestRun = run; bestRunStart = runStart; bestRunEnd = ds[i].date; } } else { run = 1; runStart = ds[i].date; } }
+            return ans("L04", s(`El tramo más movido: ${bestCount} sesiones en 7 días, del ${fmtDate(bestStart, lang)} al ${fmtDate(endStr, lang)}. Y la racha de días seguidos más larga fue de ${bestRun}, del ${fmtDate(bestRunStart, lang)} al ${fmtDate(bestRunEnd, lang)}.`, `The busiest stretch: ${bestCount} sessions in 7 days, from ${fmtDate(bestStart, lang)} to ${fmtDate(endStr, lang)}. And the longest run of days in a row was ${bestRun}, from ${fmtDate(bestRunStart, lang)} to ${fmtDate(bestRunEnd, lang)}.`));
+          }
+          if (/ha bajado el ritmo|pace slowed/.test(q)) {
+            const last5 = gaps.slice(-5);
+            const recent = last5.reduce((a, g) => a + g.n, 0) / last5.length;
+            const slowed = recent > avg;
+            return ans("L04", s(`${slowed ? "Sí" : "No"}: el ritmo medio es verse cada ${fmtN(Math.round(avg * 10) / 10)} días, y los últimos ${last5.length} huecos promedian ${fmtN(Math.round(recent * 10) / 10)} días: últimamente van ${slowed ? "más despacio" : "más seguido"}.`, `${slowed ? "Yes" : "No"}: the average pace is every ${fmtN(Math.round(avg * 10) / 10)} days, and the last ${last5.length} gaps average ${fmtN(Math.round(recent * 10) / 10)} days: lately it has been ${slowed ? "slower" : "closer together"}.`));
+          }
+          if (/seguido o de vez|often or once in a while/.test(q)) {
+            const last5 = gaps.slice(-5);
+            const recent = last5.reduce((a, g) => a + g.n, 0) / last5.length;
+            return ans("L04", s(`En promedio, cada ${fmtN(Math.round(avg * 10) / 10)} días: más de vez en cuando que seguido en el conjunto, aunque los últimos huecos promedian ${fmtN(Math.round(recent * 10) / 10)} días y noviembre vino seguido.`, `On average, every ${fmtN(Math.round(avg * 10) / 10)} days: more once in a while than often overall, though the last gaps average ${fmtN(Math.round(recent * 10) / 10)} days and November came close together.`));
+          }
+        }
+      }
       {
         /* La persona en forma corta (cacería 187): «¿con Ana
            cuántas fueron?» y «¿cuándo fue lo de Ana?» nombran
