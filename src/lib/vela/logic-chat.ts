@@ -639,6 +639,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           return ans("L04", s(`No hay ninguna fuera de ${exclNames.join(" y ")}: todas fueron con una de las dos.`, `There is none outside ${exclNames.join(" and ")}: every one was with one of the two.`));
         }
       }
+      {
+        /* Las formas llanas del problema (cacería 166): si
+           alguna vez hubo, qué problemas hay y cuántas
+           dolieron se leen de la misma cuenta que las demás
+           formas ya sirven. */
+        const probOf = (qq: string): [string, string, string] | null => {
+          for (const [id, [es, en]] of Object.entries(PROBLEM_LABEL)) if (qq.includes(id) || qq.includes(fold(es)) || qq.includes(en) || (PROBLEM_ALIASES[id] ?? []).some((a) => qq.includes(a))) return [id, es, en];
+          if (/dolieron|dolió|dolio|hurt/.test(qq)) return ["pain", "dolor", "pain"];
+          if (/tiredness|tired/.test(qq)) return ["fatigue", "cansancio", "fatigue"];
+          return null;
+        };
+        const probHit2 = probOf(q);
+        if (/que problemas hay|que problemas estan guardados|what problems are stored|what problems are there/.test(q)) {
+          const counts = Object.entries(PROBLEM_LABEL).map(([id, [es, en]]) => ({ lab: s(es, en), n: sessions.filter((x) => (x.problems ?? []).includes(id)).length })).filter((c) => c.n > 0);
+          const noneN = sessions.filter((x) => !(x.problems ?? []).length).length;
+          return ans("L05", s(`Guardados: ${counts.map((c) => `${c.lab} ${c.n}`).join(", ")}; y ${noneN} sesiones sin ningún problema.`, `Stored: ${counts.map((c) => `${c.lab} ${c.n}`).join(", ")}; and ${noneN} sessions with no problem at all.`));
+        }
+        if (probHit2 && /alguna vez|was there ever|ever been|hubo alguna vez/.test(q) && !/cuantas|cuantos|how many|mes|month/.test(q)) {
+          const [pid, pes, pen] = probHit2;
+          const n = sessions.filter((x) => (x.problems ?? []).includes(pid)).length;
+          return ans("L05", s(n ? `Sí: ${pes} aparece en ${n} ${n === 1 ? "sesión" : "sesiones"}.` : `No: ninguna sesión trae ${pes} anotado; no lo hubo nunca en lo guardado.`, n ? `Yes: ${pen} appears in ${n} session${n === 1 ? "" : "s"}.` : `No: no session holds ${pen} recorded; it never happened in what is stored.`));
+        }
+        if (probHit2 && /con quien|who was|with whom/.test(q)) {
+          const [pid, pes, pen] = probHit2;
+          const rows = sessions.filter((x) => (x.problems ?? []).includes(pid)).sort((a, b) => a.date.localeCompare(b.date));
+          if (rows.length) return ans("L05", s(`El ${pes} fue con: ${rows.map((x) => `${x.partnerName || "a solas"} (${fmtDate(x.date, lang)})`).join(", ")}.`, `The ${pen} was with: ${rows.map((x) => `${x.partnerName || "solo"} (${fmtDate(x.date, lang)})`).join(", ")}.`));
+          return ans("L05", s(`No hay ${pes} guardado con nadie.`, `There is no ${pen} stored with anyone.`));
+        }
+        if (probHit2 && /cuantas|cuantos|how many/.test(q) && /dolieron|dolio|hurt|de verdad|really/.test(q)) {
+          const [pid, pes, pen] = probHit2;
+          const n = sessions.filter((x) => (x.problems ?? []).includes(pid)).length;
+          return ans("L05", s(`Con ${pes} anotado: ${n} ${n === 1 ? "sesión" : "sesiones"}.`, `With ${pen} recorded: ${n} session${n === 1 ? "" : "s"}.`));
+        }
+      }
       if (/cuantos dias van|dias van del ciclo|how many days into|days into the cycle|en que dia va el ciclo|what day of the cycle/.test(q)) {
         /* Los días que van del ciclo son del ciclo (cacería
            164): la cuenta de sesiones se servía como si

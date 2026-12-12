@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.246",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The plain problem questions",
+      es: "Las preguntas llanas del problema",
+    },
+    points: {
+      en: ["Whether there was ever bleeding, what problems are stored and how many really hurt now answer from the record, and a problem names who it was with."],
+      es: ["Si alguna vez hubo sangrado, qué problemas hay guardados y cuántas dolieron ya contestan desde el registro, y un problema nombra con quién fue."],
+    },
+  },
+  {
     version: "2.2.245",
     date: "2026-12-11",
     level: "minor",
