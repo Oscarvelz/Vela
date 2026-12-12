@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo nos sentimos más conectados?","es"); c("conectados",/marca 4 en todas/.test(a.text),a.text.slice(0,200));
+a=ask("When did we feel most connected?","en"); c("connected",/reads 4 in every stored session/.test(a.text),a.text.slice(0,200));
+a=ask("¿La conexión ha cambiado?","es"); c("cambiado",/se mantiene/.test(a.text),a.text.slice(0,220));
+a=ask("Has the connection changed?","en"); c("changed",/holds steady/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuál fue la más intensa?","es"); c("intensa",/mayor intensidad fue 5, en 1 sesión/.test(a.text),a.text.slice(0,200));
+a=ask("Which was the most intense?","en"); c("intense",/highest intensity was 5, in 1 session/.test(a.text),a.text.slice(0,200));
+a=ask("¿La intensidad subió o bajó?","es"); c("subió bajó",/primera mitad promedia 4,1 y la segunda 4/.test(a.text),a.text.slice(0,220));
+a=ask("Did the intensity go up or down?","en"); c("up down",/first half averages 4.1 and the second 4/.test(a.text),a.text.slice(0,220));
+a=ask("¿Y la energía, cómo va?","es"); c("energía va",/promedio 4, entre 4 y 4/.test(a.text),a.text.slice(0,200));
+a=ask("And the energy, how is it?","en"); c("energy",/average 4, between 4 and 4/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuándo hubo menos conexión?","es"); c("menos conexión",/marca 4 en todas/.test(a.text),a.text.slice(0,200));
+a=ask("When was there the least connection?","en"); c("least",/reads 4 in every stored session/.test(a.text),a.text.slice(0,200));
+console.log(`wave241-caceria196-diales: ${b}/${n}`);

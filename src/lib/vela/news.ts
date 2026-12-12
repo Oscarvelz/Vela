@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.271",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The feeling dials are read too",
+      es: "Los diales del sentir también se leen",
+    },
+    points: {
+      en: ["Connection, intensity and energy now answer as the dials they are: their highest and lowest stored readings, whether they rose, fell or held, and how they stand, with a tie named when the dial never moved."],
+      es: ["Conexión, intensidad y energía ya contestan como los diales que son: su lectura guardada más alta y más baja, si subieron, bajaron o se mantuvieron, y cómo van, con su empate nombrado cuando el dial no se movió."],
+    },
+  },
+  {
     version: "2.2.270",
     date: "2026-12-12",
     level: "minor",

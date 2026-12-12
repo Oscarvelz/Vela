@@ -591,6 +591,45 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* Los diales del sentir (cacería 196): conexión,
+           intensidad y energía se leen como diales: su
+           cima, su suelo, su cambio y su estado, desde los
+           valores guardados, con su empate si no se movió. */
+        const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
+        const dialOf = (q: string): { key: "connection" | "intensity" | "energy"; es: string; en: string } | null =>
+          /conexi|conectad|connected|connection/.test(q) ? { key: "connection", es: "conexión", en: "connection" }
+          : /intens/.test(q) ? { key: "intensity", es: "intensidad", en: "intensity" }
+          : /energia|energía|energy/.test(q) ? { key: "energy", es: "energía", en: "energy" } : null;
+        const dial = dialOf(q);
+        if (dial && j.sessions.length) {
+          const vals = j.sessions.map((x) => ({ d: x.date, v: x[dial.key] as number }));
+          const max = Math.max(...vals.map((x) => x.v)); const min = Math.min(...vals.map((x) => x.v));
+          const avg = vals.reduce((a, x) => a + x.v, 0) / vals.length;
+          if (/ha cambiado|has the .* changed|has .* changed|subio o bajo|go up or down|gone up or down/.test(q)) {
+            const half = Math.floor(vals.length / 2);
+            const a1 = vals.slice(0, half).reduce((a, x) => a + x.v, 0) / Math.max(1, half);
+            const a2 = vals.slice(half).reduce((a, x) => a + x.v, 0) / Math.max(1, vals.length - half);
+            const dir = Math.abs(a2 - a1) < 0.05 ? s("se mantiene", "holds steady") : a2 > a1 ? s("subió", "rose") : s("bajó", "fell");
+            return ans("L05", s(`En lo guardado, la ${dial.es} ${dir}: la primera mitad promedia ${fmtN(Math.round(a1 * 10) / 10)} y la segunda ${fmtN(Math.round(a2 * 10) / 10)}, sobre ${vals.length} sesiones.`, `In what is stored, the ${dial.en} ${dir}: the first half averages ${fmtN(Math.round(a1 * 10) / 10)} and the second ${fmtN(Math.round(a2 * 10) / 10)}, over ${vals.length} sessions.`));
+          }
+          if (/mas conectad|most connected|mas intens|most intense|mas energia|most energy|mayor conexion|highest connection/.test(q)) {
+            const tops = vals.filter((x) => x.v === max);
+            return ans("L05", tops.length === vals.length
+              ? s(`La ${dial.es} marca ${max} en todas las sesiones guardadas: no hay una cima distinta, el dial no se movió.`, `The ${dial.en} reads ${max} in every stored session: there is no distinct peak, the dial never moved.`)
+              : s(`La mayor ${dial.es} fue ${max}, en ${tops.length} ${tops.length === 1 ? "sesión" : "sesiones"}: la primera el ${fmtDate(tops[0].d, lang)}.`, `The highest ${dial.en} was ${max}, in ${tops.length} ${tops.length === 1 ? "session" : "sessions"}: the first on ${fmtDate(tops[0].d, lang)}.`));
+          }
+          if (/menos conexion|least connection|menor conexion|menos intens|least intense|menor intens|menos energia|least energy/.test(q)) {
+            const lows = vals.filter((x) => x.v === min);
+            return ans("L05", lows.length === vals.length
+              ? s(`La ${dial.es} marca ${min} en todas las sesiones guardadas: no hay un suelo distinto, el dial no se movió.`, `The ${dial.en} reads ${min} in every stored session: there is no distinct floor, the dial never moved.`)
+              : s(`La menor ${dial.es} fue ${min}, en ${lows.length} ${lows.length === 1 ? "sesión" : "sesiones"}: la primera el ${fmtDate(lows[0].d, lang)}.`, `The lowest ${dial.en} was ${min}, in ${lows.length} ${lows.length === 1 ? "session" : "sessions"}: the first on ${fmtDate(lows[0].d, lang)}.`));
+          }
+          if (/como va|how is it|how is the|como esta/.test(q)) {
+            return ans("L05", s(`La ${dial.es} va así en lo guardado: promedio ${fmtN(Math.round(avg * 10) / 10)}, entre ${min} y ${max}, en ${vals.length} sesiones.`, `The ${dial.en} stands like this in what is stored: average ${fmtN(Math.round(avg * 10) / 10)}, between ${min} and ${max}, over ${vals.length} sessions.`));
+          }
+        }
+      }
+      {
         /* La cuenta de a uno (cacería 195): la sesión guarda
            un solo nombre de otra persona; eso se dice entero,
            y las personas distintas se cuentan por nombre. */
