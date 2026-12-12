@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.237",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The same absence at every door",
+      es: "La misma ausencia en todas las puertas",
+    },
+    points: {
+      en: ["The last time you cried or dreamed is no longer answered with the last session, and the happiest day or the best night now say honestly that no dial stores them."],
+      es: ["La última vez que lloraste o soñaste ya no se contesta con la última sesión, y el día más feliz o la mejor noche dicen con honestidad que ningún dial los guarda."],
+    },
+  },
+  {
     version: "2.2.236",
     date: "2026-12-11",
     level: "minor",

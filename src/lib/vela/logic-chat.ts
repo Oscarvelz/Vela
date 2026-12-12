@@ -492,6 +492,13 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            respuesta honesta nombra la ausencia. */
         return ans("L13", s("Eso no lo guarda el diario: no hay ninguna marca de fingir, así que no tengo una cuenta honesta que darte. El total de sesiones no es eso, y no te lo sirvo como si lo fuera.", "The journal does not store that: there is no mark for pretending, so I have no honest count to give you. The session total is not that, and I will not serve it as if it were."));
       }
+      if (/mas feliz|happiest|mejor noche|best night|discut\w* peor|peor discut|argue worst|argued worst|extrane mas|miss her most|missed her most|miss him most/.test(q)) {
+        /* El superlativo de lo no guardado (cacería 157): ningún
+           dial guarda la felicidad por día, las discusiones ni
+           la nostalgia, así que no hay un día que nombrar. La
+           ausencia se dice, no se deja caer a la frontera. */
+        return ans("L05", s("Eso no lo guarda el diario: ningún dial anota eso por día, así que no tengo un día honesto que nombrarte. Las notas de las sesiones son otra cosa, y no te las sirvo como si midieran esto.", "The journal does not store that: no dial notes it by day, so I have no honest day to name you. The sessions' ratings are something else, and I will not serve them as if they measured this."));
+      }
       if (/me duele que|duele que|it hurts me that|it hurts that|hurts me that/.test(q) && !/cuant|cuando|when|how many/.test(q)) {
         /* El agravio concreto (cacería 155): duele que la otra
            persona recuerde todo menos a ti. Se oye como persona
@@ -6252,6 +6259,13 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
   const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last")) || bookPointer;
   const isFirstVez = has(q, "primera vez", "first time");
+  /* La última vez de lo no guardado (cacería 157): llorar,
+     soñar o reír no son sesiones, y servir la última sesión
+     como su fecha es mal confiado. La misma ausencia honesta
+     de la puerta de conteo vive también en esta puerta. */
+  if ((isLast || isFirstVez) && /llor|cried|cry|son[ae]|dream|rei\b|laugh|fingi|pretend|dije su nombre|said her name|said his name/.test(q) && !/vimos|vernos|la vi|lo vi|estuvimos|fuimos|tuvimos|quedamos|encontramos|saw|met|went|stayed|were together/.test(q)) {
+    return ans("L02", s("Eso no lo guarda el diario: no hay ninguna marca de eso, así que no tengo una fecha honesta que darte. La última sesión es otra cosa, y no te la sirvo como si fuera esa fecha.", "The journal does not store that: there is no mark of it, so I have no honest date to give you. The last session is something else, and I will not serve it as if it were that date."));
+  }
   if (!date && !person && !title && !numMatch && !ord && !isLast && !isFirstVez) return null;
   /* La vez señalada por un campo que FALTA («la última vez que no
      pusimos nota», «la última sesión sin lugar»): la negación es
