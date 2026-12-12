@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.265",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Your profile, read as data",
+      es: "Tu perfil, leído como dato",
+    },
+    points: {
+      en: ["Your profile now answers as data: the name you have on it, when it was created, and how it addresses you; and it says plainly that your date of birth is not stored."],
+      es: ["Tu perfil ya contesta como dato: el nombre que tienes puesto, desde cuándo es y cómo te trata; y dice claro que tu fecha de nacimiento no se guarda."],
+    },
+  },
+  {
     version: "2.2.264",
     date: "2026-12-12",
     level: "minor",

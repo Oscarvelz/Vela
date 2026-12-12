@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Qué nombre tengo puesto en el perfil?","es"); c("nombre perfil",/«Yo Inventado»/.test(a.text),a.text.slice(0,120));
+a=ask("What name do I have on my profile?","en"); c("profile name",/"Yo Inventado"/.test(a.text),a.text.slice(0,120));
+a=ask("¿Desde cuándo es mi perfil?","es"); c("desde cuándo",/14 nov 2023/.test(a.text),a.text.slice(0,130));
+a=ask("Since when is my profile?","en"); c("since when",/Nov 14, 2023/.test(a.text),a.text.slice(0,130));
+a=ask("¿Cómo me tratas, de tú o de usted?","es"); c("trato",/sin marcar género/.test(a.text),a.text.slice(0,130));
+a=ask("How do you address me?","en"); c("address",/without marking gender/.test(a.text),a.text.slice(0,130));
+a=ask("¿Qué sabe mi perfil de mí?","es"); c("sabe perfil",/De ti el diario guarda esto/.test(a.text),a.text.slice(0,130));
+a=ask("What does my profile know about me?","en"); c("profile knows",/stores about you/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo nací yo según la app?","es"); c("nací",/no guarda tu fecha de nacimiento/.test(a.text),a.text.slice(0,150));
+a=ask("When was I born according to the app?","en"); c("born",/does not store your date of birth/.test(a.text),a.text.slice(0,150));
+a=ask("¿En qué idioma te hablo según mi ajuste?","es"); c("idioma firme",/idioma de la app es español/.test(a.text),a.text.slice(0,100));
+console.log(`wave235-caceria190-perfil: ${b}/${n}`);

@@ -551,6 +551,30 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   }
       {
       {
+        /* Mi perfil como dato (cacería 190): el nombre puesto,
+           el nacimiento del perfil y el trato guardado se
+           leen del perfil; la fecha de nacimiento de la
+           persona no se guarda y se dice así. */
+        const prof = j.profile;
+        if (prof && /que nombre tengo puesto|nombre tengo en el perfil|what name do i have|name on my profile|nombre tengo puesto/.test(q)) {
+          return ans("L01", s(`En tu perfil tienes puesto «${prof.displayName}».`, `On your profile you have "${prof.displayName}".`));
+        }
+        if (prof && /desde cuando es mi perfil|since when is my profile|cuando se creo mi perfil|when was my profile created|cuando nacio mi perfil/.test(q)) {
+          const d = new Date(prof.createdAt);
+          const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          return ans("L01", s(`Tu perfil es del ${fmtDate(ds, lang)}: esa es la fecha guardada de su creación.`, `Your profile dates from ${fmtDate(ds, lang)}: that is its stored creation date.`));
+        }
+        if (prof && /como me tratas|de tu o de usted|how do you address me|do you address me|tu o usted/.test(q)) {
+          const t = prof.speakAs === "man" ? s("de tú, en masculino, como lo tienes guardado", "as tú, in the masculine, as you have it stored")
+            : prof.speakAs === "woman" ? s("de tú, en femenino, como lo tienes guardado", "as tú, in the feminine, as you have it stored")
+            : s("de tú, sin marcar género, como lo tienes guardado", "as tú, without marking gender, as you have it stored");
+          return ans("L01", s(`Te trato ${t} en tu ajuste de trato.`, `I address you ${t} in your treatment setting.`));
+        }
+        if (/cuando naci yo|when was i born|mi fecha de nacimiento|my birth date|my date of birth/.test(q)) {
+          return ans("L01", s(`La app no guarda tu fecha de nacimiento: eso no está en el diario. Lo que sí tiene fecha es tu perfil${prof ? `, creado el ${fmtDate(`${new Date(prof.createdAt).getFullYear()}-${String(new Date(prof.createdAt).getMonth() + 1).padStart(2, "0")}-${String(new Date(prof.createdAt).getDate()).padStart(2, "0")}`, lang)}` : ""}, que es otra cosa.`, `The app does not store your date of birth: that is not in the journal. What does carry a date is your profile${prof ? `, created on ${fmtDate(`${new Date(prof.createdAt).getFullYear()}-${String(new Date(prof.createdAt).getMonth() + 1).padStart(2, "0")}-${String(new Date(prof.createdAt).getDate()).padStart(2, "0")}`, lang)}` : ""}, which is a different thing.`));
+        }
+      }
+      {
         /* El ritmo en la calle (cacería 189): la sequía es el
            hueco más largo entre sesiones, no la racha; el
            ritmo se compara contra sí mismo, antes y ahora. */
@@ -2477,7 +2501,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      lo guardado: su nombre asentado, sus sesiones,
      sus escritos, sus encuentros y sus seguidores
      (cacería 92). */
-  if (has(q, "guardado de mi", "guardados de mi", "sabe el diario de mi", "datos mios", "datos de mi", "stored about me", "know about me", "saved about me", "hay guardado de mi", "guarda de mi")) {
+  if (has(q, "guardado de mi", "guardados de mi", "sabe el diario de mi", "sabe mi perfil de mi", "datos mios", "datos de mi", "stored about me", "know about me", "saved about me", "hay guardado de mi", "guarda de mi")) {
     const ownerRec = (j.people ?? []).find((p) => p.role === "owner");
     const sortedMine = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
     const myWritings = sortedMine.filter((x) => x.ownWords.trim() || x.notes.trim());
