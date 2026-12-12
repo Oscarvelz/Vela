@@ -591,6 +591,35 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El lugar, por dentro (cacería 193): los lugares se
+           leen como lugares: su reparto, la última, la más
+           larga y lo de fuera de casa. */
+        const placeCount = new Map<string, number>();
+        for (const x of j.sessions) if (x.place) placeCount.set(x.place, (placeCount.get(x.place) ?? 0) + 1);
+        const placeList = [...placeCount.entries()].sort((a, b) => b[1] - a[1]);
+        if (placeList.length && /que lugares hay guardados|what places are stored|lugares hay guardados|places are stored/.test(q)) {
+          return ans("L04", s(`Los lugares guardados en las sesiones son: ${placeList.map(([p, n]) => `${p}, ${n}`).join("; ")}.`, `The places stored in the sessions are: ${placeList.map(([p, n]) => `${p}, ${n}`).join("; ")}.`));
+        }
+        if (placeList.length && /siempre en los mismos sitios|always in the same places|mismos lugares|same places/.test(q)) {
+          return ans("L04", s(`En lo guardado, sí: solo aparecen ${placeList.length} lugares: ${placeList.map(([p, n]) => `${p} (${n})`).join(" y ")}.`, `In what is stored, yes: only ${placeList.length} places appear: ${placeList.map(([p, n]) => `${p} (${n})`).join(" and ")}.`));
+        }
+        if (placeList.length && /sitio raro|unusual place|lugar raro|strange place/.test(q)) {
+          return ans("L04", s(`El diario guarda el nombre del lugar, no si fue raro: los lugares que aparecen son ${placeList.map(([p]) => p).join(" y ")}, y ninguno trae una marca de raro.`, `The journal stores the place's name, not whether it was unusual: the places that appear are ${placeList.map(([p]) => p).join(" and ")}, and none carries an unusual mark.`));
+        }
+        if (j.sessions.length && /la ultima donde fue|and the last one, where|ultima donde|last one, where|where was the last/.test(q)) {
+          const last = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
+          return ans("L02", s(`La última fue en ${last.place}, el ${fmtDate(last.date, lang)}.`, `The last one was at ${last.place}, on ${fmtDate(last.date, lang)}.`));
+        }
+        if (j.sessions.length && /donde fue la mas larga|where was the longest/.test(q)) {
+          const lg = [...j.sessions].filter((x) => x.durationMins).sort((a, b) => (b.durationMins ?? 0) - (a.durationMins ?? 0))[0];
+          if (lg) return ans("L05", s(`La más larga fue en ${lg.place}: duró ${lg.durationMins} minutos, el ${fmtDate(lg.date, lang)}, con ${lg.partnerName}.`, `The longest one was at ${lg.place}: it lasted ${lg.durationMins} minutes, on ${fmtDate(lg.date, lang)}, with ${lg.partnerName}.`));
+        }
+        if (j.sessions.length && /cuantas fueron fuera(?! del| de la)|how many were out\b/.test(q) && !/hotel/.test(q)) {
+          const out = j.sessions.filter((x) => x.place !== "home").length;
+          return ans("L04", s(`Fuera de casa fueron ${out} de ${j.sessions.length}: las que no guardan casa como lugar.`, `${out} of ${j.sessions.length} were away from home: those whose stored place is not home.`));
+        }
+      }
+      {
         /* Los seguidores por dentro (cacería 191): el censo de
            seguidores, el elegido y el que está en pausa se
            leen de los seguidores, no del día del elegido. */

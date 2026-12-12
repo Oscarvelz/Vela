@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.268",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Places, read as places",
+      es: "Los lugares, leídos como lugares",
+    },
+    points: {
+      en: ["Places now answer as places: which ones are stored and how often, whether it is always the same ones, where the last one and the longest one were, and how many were away from home."],
+      es: ["Los lugares ya contestan como lugares: cuáles hay guardados y cuántas veces, si son siempre los mismos, dónde fue la última y la más larga, y cuántas fueron fuera de casa."],
+    },
+  },
+  {
     version: "2.2.267",
     date: "2026-12-12",
     level: "minor",
