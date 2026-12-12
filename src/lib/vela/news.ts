@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.255",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Notes in street words",
+      es: "Las notas en la calle",
+    },
+    points: {
+      en: ["A month's note is quoted in both languages, the first thing jotted down serves the first text rather than the first session, what she wrote is served in English too, and the day and the week answer by their parts: daytime, night, small hours, weekends and weekdays."],
+      es: ["La nota de un mes se cita en las dos lenguas, lo primero apuntado sirve el primer texto y no la primera sesión, lo que ella escribió se sirve también en inglés, y el día y la semana contestan por partes: de día, de noche, de madrugada, en fin de semana y entre semana."],
+    },
+  },
+  {
     version: "2.2.254",
     date: "2026-12-12",
     level: "minor",

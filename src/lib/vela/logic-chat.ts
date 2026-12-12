@@ -739,7 +739,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           const h = sessions.filter((x) => x.place === "hotel").length;
           return ans("L04", s(`En hotel fueron ${h} de ${sessions.length}.`, `At a hotel there were ${h} of ${sessions.length}.`));
         }
-        if (fragWords <= 5 && /la primera|the first one|la primera vez no|el primero/.test(q) && !/cuando|when|mes|month/.test(q)) {
+        if (fragWords <= 5 && /la primera|the first one|la primera vez no|el primero/.test(q) && !/cuando|when|mes|month|apunt|jot|escrib|wrote|anot/.test(q)) {
           const first = [...sessions].sort((a, b) => a.date.localeCompare(b.date))[0];
           if (first) return ans("L02", s(`La primera fue el ${fmtDate(first.date, lang)}, con ${first.partnerName || "a solas"}, en ${first.place || "sin lugar guardado"}.`, `The first one was on ${fmtDate(first.date, lang)}, with ${first.partnerName || "solo"}, at ${first.place || "no stored place"}.`));
         }
@@ -860,6 +860,37 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         if (/last fuck|ultimo polvo|who did i screw|screw last|con quien cogi la ultima|who did i smash|smash last|ultimo polbo|con quien fue el ultimo polbo/.test(q) && sessions.length) {
           const last = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
           return ans("L02", s(`La última sesión fue el ${fmtDate(last.date, lang)}, con ${last.partnerName || "a solas"}, en ${last.place || "sin lugar guardado"}.`, `The last session was on ${fmtDate(last.date, lang)}, with ${last.partnerName || "solo"}, at ${last.place || "no stored place"}.`));
+        }
+      }
+      {
+        /* La hora y la semana partidas (cacería 180): la
+           franja del día y el fin de semana cuentan contra
+           la hora y la fecha guardadas; la madrugada vacía
+           se nombra vacía. La noche va desde las 18, la
+           franja que la propia app usa al contar la hora
+           usual. */
+        const hourOf = (x: (typeof sessions)[number]) => x.time ? Number(x.time.slice(0, 2)) : -1;
+        const withTime = sessions.filter((x) => hourOf(x) >= 0);
+        if (/de madrugada|small hours|madrugada alguna/.test(q) && /alguna|any|cuantas|how many|fueron|were/.test(q)) {
+          const n = withTime.filter((x) => hourOf(x) < 6).length;
+          return ans("L05", s(`De madrugada, entre las 0 y las 6, fueron ${n} de ${sessions.length}.`, `In the small hours, between 0 and 6, there were ${n} of ${sessions.length}.`));
+        }
+        if (/fueron de dia|were during the day|de dia cuantas|how many were during the day|fueron durante el dia/.test(q)) {
+          const n = withTime.filter((x) => hourOf(x) >= 6 && hourOf(x) < 18).length;
+          return ans("L05", s(`De día, entre las 6 y las 18, fueron ${n} de ${sessions.length}.`, `During the day, between 6 and 18, there were ${n} of ${sessions.length}.`));
+        }
+        if (/ultima fue de noche|was the last one at night|fue de noche la ultima/.test(q) && sessions.length) {
+          const last = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
+          const h = hourOf(last);
+          return ans("L05", s(h >= 18 || h < 6 ? `Sí: la última, el ${fmtDate(last.date, lang)}, fue a las ${last.time}, de noche.` : `No: la última, el ${fmtDate(last.date, lang)}, fue a las ${last.time}, fuera de la noche.`, h >= 18 || h < 6 ? `Yes: the last one, on ${fmtDate(last.date, lang)}, was at ${last.time}, at night.` : `No: the last one, on ${fmtDate(last.date, lang)}, was at ${last.time}, not at night.`));
+        }
+        if (/fin de semana|weekend/.test(q) && /cuantas|how many|caen|fall|fueron|were/.test(q)) {
+          const n = sessions.filter((x) => { const d = parseDate(x.date).getDay(); return d === 0 || d === 6; }).length;
+          return ans("L05", s(`En fin de semana caen ${n} de ${sessions.length}.`, `On weekends fall ${n} of ${sessions.length}.`));
+        }
+        if (/entre semana|on weekdays|weekdays/.test(q) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 7) {
+          const n = sessions.filter((x) => { const d = parseDate(x.date).getDay(); return d >= 1 && d <= 5; }).length;
+          return ans("L05", s(`Entre semana fueron ${n} de ${sessions.length}.`, `On weekdays there were ${n} of ${sessions.length}.`));
         }
       }
       {
@@ -2041,6 +2072,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      La interpretación del texto y el texto sin identificar siguen
      saliendo por esta puerta. */
   const textIdentified = (findDateIn(q, Number(today.slice(0, 4))) !== null
+    || MONTHS_ES.some((m) => q.includes(m)) || MONTHS_EN.some((m) => q.includes(m))
+    || (has(q, "escribio", "wrote", "written") && has(q, " ella ", " she ", " her "))
     || has(q, "ultima vez", "last time")
     || j.encounters.some((e) => q.includes(fold(e.title)))
     || has(q, "marca de viaje", "marca del viaje", "travel mark", "marca de trabajo", "work mark", "marca del trabajo")
@@ -2744,6 +2777,22 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
   const texts = storedTexts(j);
   const quote = (t: string) => `«${t}»`;
 
+  /* La nota de un mes nombrado (cacería 179): pedir el
+     texto de un mes es localizarlo y citarlo, en las dos
+     lenguas, no doctrina sin cita. */
+  {
+    const MON: [string, string][] = [["enero", "january"], ["febrero", "february"], ["marzo", "march"], ["abril", "april"], ["mayo", "may"], ["junio", "june"], ["julio", "july"], ["agosto", "august"], ["septiembre", "september"], ["octubre", "october"], ["noviembre", "november"], ["diciembre", "december"]];
+    const mi = MON.findIndex(([a, b]) => q.includes(a) || q.includes(b));
+    if (mi >= 0 && has(q, "nota", "note") && !/\b([1-9]|[12][0-9]|3[01])\b/.test(q) && !has(q, "nota general", "overall", "sesion del", "session of", "del dia", "of the day", "primera palabra", "first word", "palabra de la nota", "word of the note")) {
+      const inM = texts.filter((t) => t.date && Number(t.date.slice(5, 7)) === mi + 1);
+      if (inM.length) return ans("L16", s(
+        `El texto de ${MON[mi][0]} dice: ${inM.map((t) => `${quote(t.text)} (${fmtDate(t.date as string, lang)})`).join("; ")}`,
+        `The ${MON[mi][1]} text says: ${inM.map((t) => `${quote(t.text)} (${fmtDate(t.date as string, lang)})`).join("; ")}`,
+      ));
+      return ans("L16", s(`En ${MON[mi][0]} no hay ningún texto guardado.`, `There is no stored text in ${MON[mi][1]}.`));
+    }
+  }
+
   /* Buscar una palabra en el texto guardado. */
   const wordMatch = raw.match(/[«"']([^»"']{2,})[»"']/) ?? raw.match(/\bpalabra\s+([a-záéíóúñü]+)/i) ?? raw.match(/\bword\s+([a-z]+)/i)
     ?? (has(q, "donde", "where") ? (raw.match(/\bdice\s+([a-záéíóúñü]{3,})/i) ?? raw.match(/\bsays?\s+([a-z]{3,})/i)) : null);
@@ -2798,7 +2847,8 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
      como sus escritos, servir su único texto como si
      fuera el de su última vez, y negar los textos del
      dueño era la clase. */
-  const writeVerbA = has(q, "escribio", "escribi", "escriv", "ha escrito", "a escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written")
+  const writeVerbA = has(q, "escribio", "escribi", "escriv", "ha escrito", "a escrito", "han escrito", "he escrito", "quedo escrito", "queda escrito", "wrote", "written", "jot", "jotted", "deje en mi nota", "left in my note")
+    || /\bapunte\b|\bapunto\b/.test(q)
     || (has(q, "write") && has(q, "did", "what", "who"));
   /* Sus notas son la otra mitad de su voz: cómo valoró cada
      sesión vive en su marca, y ninguna puerta lo leía
@@ -2830,10 +2880,12 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
       : undefined);
     const ownerAskedA = !namedA && !partnerA && (has(q, "escribi yo", "que escribi", "he escrito yo", "puse yo", "deje yo", "did i write", "what did i write", "what did i put", "did i leave", "i wrote", "have i written", "cuando escribi", "when did i write", "when did i last write", "last time i wrote", "my last writing", "mis palabras", "mi comentario", "my words", "my comment", "my saved words", "donde estan mis palabras", "where are my words")
-      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje"))
+      || (wordIn(q, "yo") && has(q, "escribi", "he escrito", "puse", "deje", "apunte"))
+      || (/\bapunte\b/.test(q) && has(q, "primera vez", "que"))
+      || (has(q, "jot") && has(q, "did i", "what did i", "first time"))
       || (wordIn(q, "my") && has(q, "comment", "words"))
       || (has(q, "el dueno", "del dueno", "the owner") && writeVerbA)
-      || (has(q, "mi nota", "my note") && has(q, "escribi", "escribio", "write", "wrote", "written")));
+      || (has(q, "mi nota", "my note") && has(q, "escribi", "escribio", "write", "wrote", "written", "deje", "puse", "apunte", "jot", "left", "dice", "say", "says", "hay en", "is in")));
     const byDateA = (a: { date: string }, b: { date: string }) => (a.date < b.date ? -1 : 1);
     const voicesA = partnerA ? j.sessions.filter((x) => x.partnerName === partnerA && x.partnerVoice)
       .map((x) => ({ date: x.date, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "", voice: x.partnerVoice })).sort(byDateA) : [];
@@ -6845,6 +6897,10 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
   const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last")) || bookPointer;
   const isFirstVez = has(q, "primera vez", "first time");
+  /* La primera escritura es de L16 (cacería 179): apuntar
+     o anotar la primera vez pide el primer texto, no la
+     primera sesión. */
+  if (isFirstVez && /apunt|jot|escrib|wrote|anot/.test(q)) return null;
   /* La última vez de lo no guardado (cacería 157): llorar,
      soñar o reír no son sesiones, y servir la última sesión
      como su fecha es mal confiado. La misma ausencia honesta
