@@ -674,6 +674,30 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El fragmento con lectura única guardada (cacería
+           170): la boca real pregunta en fragmentos, y cuando
+           el fragmento solo puede leerse de una manera contra
+           lo guardado, esa lectura se sirve. «¿Y ella?» no
+           entra: sin turno anterior es indecidible y su
+           frontera es honesta. */
+        const fragWords = q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length;
+        if (fragWords <= 6 && /cuantas en total|how many in total/.test(q.trim()) && !/persona|person|encuentro|encounter|quieto|quiet|sesiones|hay/.test(q)) {
+          return ans("L03", s(`Hay ${sessions.length} sesiones en total.`, `There are ${sessions.length} sessions in total.`));
+        }
+        if (fragWords <= 6 && /sin nada|without anything|with nothing/.test(q) && !/dias|days|quieto|quiet/.test(q)) {
+          const none = sessions.filter((x) => !(x.contraception ?? []).length).length;
+          return ans("L04", s(`Sin ningún método fueron ${none} de ${sessions.length}.`, `With no method at all there were ${none} of ${sessions.length}.`));
+        }
+        if (fragWords <= 7 && /en hotel|at a hotel|en un hotel/.test(q) && /cuantas|how many/.test(q) && q.search(/en hotel|at a hotel|en un hotel/) < q.search(/cuantas|how many/)) {
+          const h = sessions.filter((x) => x.place === "hotel").length;
+          return ans("L04", s(`En hotel fueron ${h} de ${sessions.length}.`, `At a hotel there were ${h} of ${sessions.length}.`));
+        }
+        if (fragWords <= 5 && /la primera|the first one|la primera vez no|el primero/.test(q) && !/cuando|when|mes|month/.test(q)) {
+          const first = [...sessions].sort((a, b) => a.date.localeCompare(b.date))[0];
+          if (first) return ans("L02", s(`La primera fue el ${fmtDate(first.date, lang)}, con ${first.partnerName || "a solas"}, en ${first.place || "sin lugar guardado"}.`, `The first one was on ${fmtDate(first.date, lang)}, with ${first.partnerName || "solo"}, at ${first.place || "no stored place"}.`));
+        }
+      }
+      {
         /* Los quietos, segunda boca (cacería 167): el porqué de
            un tramo sin nada se contesta con la razón guardada
            de la marca que lo cubre; la razón a medida nombra

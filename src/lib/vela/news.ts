@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.250",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Fragments with one reading are served",
+      es: "El fragmento con una sola lectura se sirve",
+    },
+    points: {
+      en: ["How many in total, at a hotel, with nothing, and the first one now answer as fragments; a fragment with no possible reading keeps its honest boundary."],
+      es: ["Cuántas en total, en hotel, sin nada y la primera ya contestan como fragmentos; el fragmento sin lectura posible conserva su frontera honesta."],
+    },
+  },
+  {
     version: "2.2.249",
     date: "2026-12-11",
     level: "minor",
