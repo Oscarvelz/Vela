@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.234",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "November, with its capital",
+      es: "Noviembre, con su mayúscula",
+    },
+    points: {
+      en: ["The windowed writing reader names English months with their capital, like every other reader."],
+      es: ["El lector de escritura por ventana nombra los meses en inglés con su mayúscula, como todos los demás."],
+    },
+  },
+  {
     version: "2.2.233",
     date: "2026-12-11",
     level: "minor",

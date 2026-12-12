@@ -2350,7 +2350,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       if (wordIn(q, esMesA) || wordIn(q, enMesA)) {
         const yA = mmA > Number(today.slice(5, 7)) ? Number(today.slice(0, 4)) - 1 : Number(today.slice(0, 4));
         const nextA = mmA === 12 ? `${yA + 1}-01-01` : `${yA}-${String(mmA + 1).padStart(2, "0")}-01`;
-        monthWinA = { from: `${yA}-${String(mmA).padStart(2, "0")}-01`, to: addDays(nextA, -1), labelEs: `En ${esMesA}`, labelEn: `In ${enMesA}` };
+        monthWinA = { from: `${yA}-${String(mmA).padStart(2, "0")}-01`, to: addDays(nextA, -1), labelEs: `En ${esMesA}`, labelEn: `In ${enMesA[0].toUpperCase()}${enMesA.slice(1)}` };
         break;
       }
     }
