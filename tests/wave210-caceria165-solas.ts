@@ -1,0 +1,21 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Alguna fue a solas?","es"); c("alguna ES",/^No:/.test(a.text),a.text.slice(0,120));
+a=ask("Was any of them on my own?","en"); c("any EN",/^No:/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuántas fueron solo mías?","es"); c("cuántas ES",/fueron 0 de 16/.test(a.text),a.text.slice(0,120));
+a=ask("How many were solo?","en"); c("cuántas EN",/Solo were 0 of 16/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cuándo fue la última a solas?","es"); c("última ES",/ninguna sesión a solas/.test(a.text),a.text.slice(0,130));
+a=ask("When was the last solo one?","en"); c("última EN",/no stored solo session/.test(a.text),a.text.slice(0,130));
+a=ask("¿Con quién fue la que no fue con Marta ni con Rosa?","es"); c("exclusión ES",/Ana Archivada \(1\)/.test(a.text),a.text.slice(0,140));
+a=ask("Who was the one that was not with Marta or Rosa?","en"); c("exclusión EN",/Ana Archivada \(1\)/.test(a.text),a.text.slice(0,140));
+a=ask("¿Todas tienen a alguien?","es"); c("todas ES",/^Sí:/.test(a.text),a.text.slice(0,120));
+a=ask("Do all of them have someone?","en"); c("todas EN",/^Yes:/.test(a.text),a.text.slice(0,120));
+a=ask("¿Hay alguna sin persona?","es"); c("sin persona ES",/^No:/.test(a.text),a.text.slice(0,120));
+a=ask("Is there any without a person?","en"); c("sin persona EN",/^No:/.test(a.text),a.text.slice(0,120));
+/* Vecinos: la capital del viernes (asiento de la línea sobre la 240) */
+a=ask("How many were on Fridays?","en"); c("Fridays capital",/on Fridays/.test(a.text),a.text.slice(0,110));
+a=ask("What weekday falls most?","en"); c("weekday capital",/is Friday/.test(a.text),a.text.slice(0,110));
+console.log(`wave210-caceria165-solas: ${b}/${n}`);
