@@ -2423,7 +2423,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       .filter((n) => n && fold(n) !== fold(ownerA));
     const namedA = rosterNameIn(q, rosterA);
     const partnerRoleA = (j.people ?? []).find((p) => p.role === "partner")?.name;
-    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she") || has(q, "su comentario", "her comment", "su voz", "her voice", "mi pareja", "my partner", "mi novia", "my girlfriend"))
+    const partnerA = namedA ?? ((wordIn(q, "ella") || wordIn(q, "she") || wordIn(q, "her") || has(q, "su comentario", "her comment", "su voz", "her voice", "mi pareja", "my partner", "mi novia", "my girlfriend"))
       ? (partnerRoleA ?? (j.settings.defaultPartner || undefined)
         ?? [...new Set(j.sessions.filter((x) => x.partnerVoice).map((x) => x.partnerName))]
           .sort((a, b) => j.sessions.filter((x) => x.partnerName === b && x.partnerVoice).length - j.sessions.filter((x) => x.partnerName === a && x.partnerVoice).length)[0])
@@ -2553,6 +2553,23 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
       const contentA = topicOfA(q);
       const hisHitsA = hisTextsA.filter((t) => contentA.some((w) => carriesA(t.text, w)));
       const herHitsA = herTextsA.filter((t) => contentA.some((w) => carriesA(t.text, w)));
+      /* Sin mano nombrada, la búsqueda corre por todas las
+         voces guardadas (cacería 162): «¿quién escribió
+         puerto?» no nombra a nadie, y limitar la búsqueda a
+         la mano resuelta por pronombre negaba la palabra que
+         sí vive en el texto de la otra mano. */
+      if (!partnerA && contentA.length && !hisHitsA.length && !herHitsA.length) {
+        const allVoicesA = j.sessions.filter((x) => x.partnerVoice).map((x) => ({ date: x.date, author: x.partnerName, text: x.partnerVoice?.ownWords || x.partnerVoice?.notes || "" })).filter((v) => v.text);
+        const hitsByAuthorA = new Map<string, { date: string; text: string }[]>();
+        for (const v of allVoicesA) if (contentA.some((w) => carriesA(v.text, w))) hitsByAuthorA.set(v.author, [...(hitsByAuthorA.get(v.author) ?? []), v]);
+        if (hitsByAuthorA.size === 1) {
+          const [authorA, hitsA] = [...hitsByAuthorA.entries()][0];
+          return ans("L16", s(`La escribió ${authorA}: ${hitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`, `${authorA} wrote it: ${hitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`));
+        }
+        if (hitsByAuthorA.size > 1) {
+          return fro("L16", s("Esa palabra vive en textos de más de una mano: la autoría no se decide con esa palabra sola.", "That word lives in texts of more than one hand: authorship is not decided by that word alone."));
+        }
+      }
       if (hisHitsA.length && !herHitsA.length) {
         return ans("L16", s(
           `La escribió ${ownerA}: ${hisHitsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}`,
@@ -2579,6 +2596,8 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
     }
     const countA = has(q, "cuantas veces", "cuantas beses", "cuantas veses", "cuantos textos", "how many times", "how many texts", "how many tims");
     const lastA = has(q, "ultima vez", "last time", "when did i last write", "my last writing", "last write", "ultima escritura");
+    const firstA = has(q, "primera vez", "first time");
+    const wordsOfA = (ts: { text: string }[]) => ts.reduce((n, t) => n + (t.text.trim() ? t.text.trim().split(/\s+/).length : 0), 0);
     if (partnerA && has(q, "ha escrito mas", "escribio mas", "written more", "wrote more")) {
       /* La comparación de las dos manos pone las dos
          medidas una contra otra y decide con su
@@ -2641,6 +2660,16 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
         return ans("L16", s(
           `${partnerA} no escribió sobre ${ownerA}: sus palabras guardadas no lo nombran${herTextsA.length ? `; su texto dice: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}` : ""}.`,
           `${partnerA} did not write about ${ownerA}: her stored words never name him${herTextsA.length ? `; her text says: ${herTextsA.map((t) => `${quote(t.text)} (${fmtDate(t.date, lang)})`).join("; ")}` : ""}.`));
+      }
+      if (/cuantas palabras|how many words/.test(q)) {
+        /* Las palabras se cuentan, no los textos (cacería 162). */
+        return ans("L16", s(`${partnerA} escribió ${wordsOfA(herTextsA)} palabras en ${herTextsA.length} texto${herTextsA.length === 1 ? "" : "s"}.`, `${partnerA} wrote ${wordsOfA(herTextsA)} words in ${herTextsA.length} text${herTextsA.length === 1 ? "" : "s"}.`));
+      }
+      if (firstA && herTextsA.length) {
+        /* La primera vez nombra el primer texto, no la lista
+           entera (cacería 162). */
+        const ftA = herTextsA[0];
+        return ans("L16", s(`La primera vez, el ${fmtDate(ftA.date, lang)}, ${partnerA} escribió: ${quote(ftA.text)}`, `The first time, on ${fmtDate(ftA.date, lang)}, ${partnerA} wrote: ${quote(ftA.text)}`));
       }
       if (has(q, "primera sesion", "first session")) {
         const firstSesA = [...j.sessions].filter((x) => x.partnerName === partnerA).sort(byDateA)[0];
@@ -2794,8 +2823,15 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
           return ans("L16", s(`Tu escritura más reciente es del ${fmtDate(lastHisA.date, lang)}: ${quote(lastHisA.text)}`, `Your most recent writing is from ${fmtDate(lastHisA.date, lang)}: ${quote(lastHisA.text)}`));
         }
       }
+      if (/cuantas palabras|how many words/.test(q)) {
+        return ans("L16", s(`${ownerA} escribió ${wordsOfA(hisTextsA)} palabras en ${hisTextsA.length} texto${hisTextsA.length === 1 ? "" : "s"}.`, `${ownerA} wrote ${wordsOfA(hisTextsA)} words in ${hisTextsA.length} text${hisTextsA.length === 1 ? "" : "s"}.`));
+      }
       if (countA) {
         return ans("L16", s(`${ownerA} escribió ${hisTextsA.length} texto${hisTextsA.length === 1 ? "" : "s"} guardado${hisTextsA.length === 1 ? "" : "s"}.`, `${ownerA} wrote ${hisTextsA.length} stored text${hisTextsA.length === 1 ? "" : "s"}.`));
+      }
+      if (firstA && hisTextsA.length) {
+        const ftHisA = hisTextsA[0];
+        return ans("L16", s(`La primera vez, el ${fmtDate(ftHisA.date, lang)}, ${ownerA} escribió: ${quote(ftHisA.text)}`, `The first time, on ${fmtDate(ftHisA.date, lang)}, ${ownerA} wrote: ${quote(ftHisA.text)}`));
       }
       if (!hisTextsA.length) {
         return ans("L16", s(`${ownerA} no escribió ningún texto guardado.`, `${ownerA} wrote no stored text.`));

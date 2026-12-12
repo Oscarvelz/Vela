@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.242",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The word finds its hand",
+      es: "La palabra encuentra su mano",
+    },
+    points: {
+      en: ["Asking who wrote a word now searches every stored voice, the hands compare in English too, the first time names the first text, and words are counted as words, not texts."],
+      es: ["Preguntar quién escribió una palabra ya busca en todas las voces guardadas, las manos se comparan también en inglés, la primera vez nombra el primer texto, y las palabras se cuentan como palabras, no como textos."],
+    },
+  },
+  {
     version: "2.2.241",
     date: "2026-12-11",
     level: "minor",
