@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántas fueron de a uno solo?","es"); c("a uno",/a solas, fueron 0 de 16/.test(a.text),a.text.slice(0,150));
+a=ask("How many were just one?","en"); c("just one",/were 0 of 16/.test(a.text),a.text.slice(0,150));
+a=ask("¿Alguna fue de más de dos?","es"); c("más de dos",/Ninguna sesión guarda más de un nombre/.test(a.text),a.text.slice(0,200));
+a=ask("Was any with more than two?","en"); c("more two",/No session stores more than one name/.test(a.text),a.text.slice(0,200));
+a=ask("¿Siempre de a dos?","es"); c("siempre dos",/las 16 sesiones nombran a una sola otra persona/.test(a.text),a.text.slice(0,200));
+a=ask("Always just the two of us?","en"); c("always two",/all 16 sessions name a single other person/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántas con más gente?","es"); c("más gente",/una sola otra persona por sesión/.test(a.text),a.text.slice(0,200));
+a=ask("How many with more people?","en"); c("more people",/single other person per session/.test(a.text),a.text.slice(0,200));
+a=ask("¿Alguna vez tres?","es"); c("tres",/de a tres o con más gente no hay nada guardado/.test(a.text),a.text.slice(0,200));
+a=ask("Ever three of us?","en"); c("three",/nothing is stored/.test(a.text),a.text.slice(0,200));
+a=ask("¿Con cuántas personas distintas he estado en el diario?","es"); c("distintas",/aparecen 3 personas distintas/.test(a.text)&&/Marta Inventada \(11\)/.test(a.text),a.text.slice(0,220));
+a=ask("How many different people appear with me in the journal?","en"); c("different",/3 different people appear/.test(a.text),a.text.slice(0,200));
+console.log(`wave240-caceria195-grupo: ${b}/${n}`);

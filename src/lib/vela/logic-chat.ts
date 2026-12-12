@@ -591,6 +591,30 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La cuenta de a uno (cacería 195): la sesión guarda
+           un solo nombre de otra persona; eso se dice entero,
+           y las personas distintas se cuentan por nombre. */
+        const soloN = j.sessions.filter((x) => !x.partnerName).length;
+        const withN = j.sessions.length - soloN;
+        if (/personas distintas|different people|cuantas personas distintas/.test(q)) {
+          const pc = new Map<string, number>();
+          for (const x of j.sessions) if (x.partnerName) pc.set(x.partnerName, (pc.get(x.partnerName) ?? 0) + 1);
+          const list = [...pc.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} (${n})`).join(", ");
+          return ans("L01", s(`En el diario aparecen ${pc.size} personas distintas junto a ti: ${list}.`, `${pc.size} different people appear with you in the journal: ${list}.`));
+        }
+        if (/mas de dos|more than two|alguna vez tres|ever three|con mas gente|with more people|tres personas|three of us/.test(q)) {
+          return ans("L04", s(`Ninguna sesión guarda más de un nombre: el diario anota una sola otra persona por sesión, así que de a tres o con más gente no hay nada guardado.`, `No session stores more than one name: the journal notes a single other person per session, so of threes or more people nothing is stored.`));
+        }
+        if (/siempre de a dos|always just the two|de a dos siempre/.test(q)) {
+          return ans("L04", soloN === 0
+            ? s(`En lo guardado, sí: las ${j.sessions.length} sesiones nombran a una sola otra persona cada una; ninguna es a solas y ninguna guarda más nombres.`, `In what is stored, yes: all ${j.sessions.length} sessions name a single other person each; none is solo and none stores more names.`)
+            : s(`No del todo: ${withN} nombran a una otra persona y ${soloN} fueron a solas.`, `Not quite: ${withN} name one other person and ${soloN} were solo.`));
+        }
+        if (/de a uno solo|just one\?|fueron de a uno|how many were just/.test(q)) {
+          return ans("L04", s(`De a uno solo, a solas, fueron ${soloN} de ${j.sessions.length}.`, `Just one, solo, were ${soloN} of ${j.sessions.length}.`));
+        }
+      }
+      {
         /* El año (cacería 194): el año se lee entero: su
            cuenta en las dos lenguas, el año pasado con su
            cero honesto, su primer mes, su gente, lo marcado

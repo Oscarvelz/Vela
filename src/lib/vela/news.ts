@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.270",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "How many in each session, answered plainly",
+      es: "Cuántos en cada sesión, con respuesta llana",
+    },
+    points: {
+      en: ["How many people each session held now answers from what is stored: the journal notes one other person per session, solo sessions count as their own figure, and the different people who appear are counted by name."],
+      es: ["Cuánta gente hubo en cada sesión ya contesta desde lo guardado: el diario anota una sola otra persona por sesión, las sesiones a solas cuentan con su cifra, y las personas distintas que aparecen se cuentan por nombre."],
+    },
+  },
+  {
     version: "2.2.269",
     date: "2026-12-12",
     level: "minor",
