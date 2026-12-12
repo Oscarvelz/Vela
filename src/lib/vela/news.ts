@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.240",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Away from home is not home",
+      es: "Fuera de casa no es en casa",
+    },
+    points: {
+      en: ["Sleeping away from home no longer returns the at-home count, the weekday that falls most and the Fridays are counted, and the encounters are grouped by their month."],
+      es: ["Dormir fuera de casa ya no devuelve la cuenta de en casa, el día de semana que más cae y los viernes se cuentan, y los encuentros se agrupan por su mes."],
+    },
+  },
+  {
     version: "2.2.239",
     date: "2026-12-11",
     level: "minor",

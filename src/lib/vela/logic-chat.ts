@@ -525,6 +525,35 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            ausencia se dice, no se deja caer a la frontera. */
         return ans("L05", s("Eso no lo guarda el diario: ningún dial anota eso por día, así que no tengo un día honesto que nombrarte. Las notas de las sesiones son otra cosa, y no te las sirvo como si midieran esto.", "The journal does not store that: no dial notes it by day, so I have no honest day to name you. The sessions' ratings are something else, and I will not serve them as if they measured this."));
       }
+  {
+    const WD_ES = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+    const WD_EN = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const wdOf = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay();
+    if (/que dia de la semana cae mas|que dia cae mas|what weekday falls most|which weekday falls most|dia de semana con mas sesiones/.test(q) && j.sessions.length) {
+      const by = new Map<number, number>();
+      for (const x of j.sessions) by.set(wdOf(x.date), (by.get(wdOf(x.date)) ?? 0) + 1);
+      const top = [...by.entries()].sort((a, b) => b[1] - a[1]);
+      const ties = top.filter(([, n]) => n === top[0][1]);
+      const nm = (i: number) => (lang === "es" ? WD_ES[i] : WD_EN[i]);
+      return ans("L04", s(
+        ties.length > 1 ? `Empatan ${ties.map(([i]) => nm(i)).join(" y ")}, con ${top[0][1]} sesiones cada uno.` : `El día de la semana que más cae es el ${nm(top[0][0])}, con ${top[0][1]} sesiones.`,
+        ties.length > 1 ? `${ties.map(([i]) => nm(i)).join(" and ")} tie, with ${top[0][1]} sessions each.` : `The weekday that falls most often is ${nm(top[0][0])}, with ${top[0][1]} sessions.`));
+    }
+    const wdHit = WD_ES.findIndex((w, i) => wordIn(q, w) || wordIn(q, WD_EN[i]) || wordIn(q, `${WD_EN[i]}s`));
+    if (wdHit >= 0 && /cuantas|cuantos|how many/.test(q) && j.sessions.length && !/hace|pasado|pasada|ago|last|anterior|hubo|were there/.test(q)) {
+      const n = j.sessions.filter((x) => wdOf(x.date) === wdHit).length;
+      return ans("L04", s(`Fueron ${n} en ${WD_ES[wdHit]}.`, `There were ${n} on ${WD_EN[wdHit]}s.`));
+    }
+  }
+      if (/encuentro|encounter/.test(q) && /mes|month/.test(q) && j.encounters.length) {
+        /* Los encuentros por mes (cacería 160): se agrupan por
+           su mes de inicio, con su cuenta. */
+        const eby = new Map<string, number>();
+        for (const e of j.encounters) eby.set(e.startDate.slice(0, 7), (eby.get(e.startDate.slice(0, 7)) ?? 0) + 1);
+        const erows = [...eby.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        const elab = (ym: string) => { const m = (lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]; return `${lang === "en" ? m[0].toUpperCase() + m.slice(1) : m} ${ym.slice(0, 4)}`; };
+        return ans("L07", s(`Los encuentros fueron en ${erows.map(([ym, n]) => `${elab(ym)} (${n})`).join(", ")}.`, `The encounters were in ${erows.map(([ym, n]) => `${elab(ym)} (${n})`).join(", ")}.`));
+      }
       if (/me duele que|duele que|it hurts me that|it hurts that|hurts me that/.test(q) && !/cuant|cuando|when|how many/.test(q)) {
         /* El agravio concreto (cacería 155): duele que la otra
            persona recuerde todo menos a ti. Se oye como persona
@@ -6748,6 +6777,10 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
       `Their rhythm is seeing each other every ${meanTxt} days on average: ${ss.length} sessions between ${fmtDate(ss[0].date, lang)} and ${fmtDate(ss[ss.length - 1].date, lang)}, and the last gap was ${lastGap} days, ${pace}.`,
     ));
   }
+  /* El día de semana y los encuentros por mes (cacería 160):
+     el día que más cae y las veces en un día nombrado se cuentan
+     sobre las fechas guardadas; los encuentros se agrupan por
+     su mes de inicio. */
   /* El conteo de veces del censo: «¿cuántas veces <alcance>?», con la
      ventana, el mes nombrado, el lugar o la persona como alcance, y
      también la forma con sesiones en voz de pareja («¿cuántas
@@ -6868,10 +6901,15 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
-    let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (!namedPlace || v.place === placeWords.get(namedPlace)));
+    /* El «fuera de casa» niega el alcance (cacería 160): la
+       palabra «casa» sin su «fuera» invertía la cifra, y el 8 de
+       casa se servía como si fuera el de fuera. */
+    const negHome = /fuera de (la )?casa|away from home|not at home|outside (the )?house/.test(q);
+    const homeVal = negHome ? [...placeWords.values()].find((p) => fold(p) === "home") : undefined;
+    let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (negHome ? v.place !== homeVal : (!namedPlace || v.place === placeWords.get(namedPlace))));
     return ans("L04", s(
-      `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${namedPlace ? ` en ${placeWords.get(namedPlace)}` : ""}.`,
-      `There were ${list.length} times${scopeLabel}${person ? ` with ${person}` : ""}${namedPlace ? ` at ${placeWords.get(namedPlace)}` : ""}.`,
+      `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${negHome ? " fuera de casa" : (namedPlace ? ` en ${placeWords.get(namedPlace)}` : "")}.`,
+      `There were ${list.length} times${scopeLabel}${person ? ` with ${person}` : ""}${negHome ? " away from home" : (namedPlace ? ` at ${placeWords.get(namedPlace)}` : "")}.`,
     ));
   }
   /* ── Regla de tiempo: la ventana relativa manda sobre su conteo ── */
