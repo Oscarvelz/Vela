@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.277",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Ratings, by value",
+      es: "Las notas, por valor",
+    },
+    points: {
+      en: ["Ratings now read by value and by dial: how many fives you have given, whether you ever gave a one, what rating the connection carries, and whether you always rate high, from the stored distribution."],
+      es: ["Las notas ya se leen por valor y por dial: cuántos cincos has puesto, si alguna vez pusiste un uno, qué nota lleva la conexión y si pones notas altas siempre, desde la distribución guardada."],
+    },
+  },
+  {
     version: "2.2.276",
     date: "2026-12-12",
     level: "minor",

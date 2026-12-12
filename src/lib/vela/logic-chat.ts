@@ -591,6 +591,33 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La nota por valor (cacería 202): cuántas veces
+           se puso cada valor de la nota general, si un
+           valor se puso alguna vez, y si las notas son
+           siempre altas, desde la distribución guardada. */
+        const valWords: Record<string, number> = { uno: 1, un: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cincos: 5, cinco: 5, fives: 5, five: 5, ones: 1, twos: 2, threes: 3, fours: 4 };
+        const everEn = /ever (?:give|gave|given) an?\s+(one|two|three|four|five)\b/.exec(q);
+        const valM = /(cuantos|cuantas|how many|alguna vez|ever)\s+(cincos|cuatros|treses|doses|unos|cincos|cinco|cuatro|tres|dos|uno|un|fives|fours|threes|twos|ones|five|four|three|two|one)\b/.exec(q) ?? /(puse|puesto|dado|di|give|given|gave|puesto)\s+un\s+(uno)\b/.exec(q) ?? (everEn ? ([everEn[0], "", everEn[1]] as unknown as RegExpExecArray) : null);
+        const isValQ = valM && /nota|rating|puesto|puse|given|gave|rated|calific/.test(q) || (valM && /cincos|fives/.test(q)) || /alguna vez puse|did i ever give/.test(q);
+        if (isValQ && valM) {
+          const v = valWords[valM[2]] ?? valWords[valM[1]];
+          if (v) {
+            const hits = j.sessions.filter((x) => x.overall === v);
+            if (/alguna vez|ever/.test(q)) {
+              return ans("L05", hits.length
+                ? s(`Sí: pusiste un ${v} en ${hits.length} ${hits.length === 1 ? "sesión" : "sesiones"}, la primera el ${fmtDate(hits[0].date, lang)}.`, `Yes: you gave a ${v} in ${hits.length} ${hits.length === 1 ? "session" : "sessions"}, the first on ${fmtDate(hits[0].date, lang)}.`)
+                : s(`No: nunca pusiste un ${v} como nota general; la más baja guardada es ${Math.min(...j.sessions.map((x) => x.overall))}.`, `No: you never gave a ${v} as the overall rating; the lowest stored is ${Math.min(...j.sessions.map((x) => x.overall))}.`));
+            }
+            return ans("L05", s(`Pusiste ${hits.length} ${hits.length === 1 ? "vez" : "veces"} un ${v} como nota general, de ${j.sessions.length} sesiones.`, `You gave a ${v} as the overall rating ${hits.length} ${hits.length === 1 ? "time" : "times"}, of ${j.sessions.length} sessions.`));
+          }
+        }
+        if (/notas altas siempre|always rate high|siempre pongo notas altas/.test(q)) {
+          const hi = j.sessions.filter((x) => x.overall >= 4).length;
+          const low = Math.min(...j.sessions.map((x) => x.overall));
+          return ans("L05", s(`No siempre: ${hi} de ${j.sessions.length} sesiones llevan 4 o 5, y la nota más baja guardada es ${low}.`, `Not always: ${hi} of ${j.sessions.length} sessions carry a 4 or a 5, and the lowest stored rating is ${low}.`));
+        }
+      }
+      {
         /* La fecha suelta (cacería 201): un día nombrado
            contesta lo de ese día (su sesión, su encuentro,
            su fecha marcada) en las dos lenguas, y mañana o
@@ -768,7 +795,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
               ? s(`La ${dial.es} marca ${min} en todas las sesiones guardadas: no hay un suelo distinto, el dial no se movió.`, `The ${dial.en} reads ${min} in every stored session: there is no distinct floor, the dial never moved.`)
               : s(`La menor ${dial.es} fue ${min}, en ${lows.length} ${lows.length === 1 ? "sesión" : "sesiones"}: la primera el ${fmtDate(lows[0].d, lang)}.`, `The lowest ${dial.en} was ${min}, in ${lows.length} ${lows.length === 1 ? "session" : "sessions"}: the first on ${fmtDate(lows[0].d, lang)}.`));
           }
-          if (/como va|how is it|how is the|how is my|como esta|mi .* como va/.test(q)) {
+          if (/como va|how is it|how is the|how is my|como esta|mi .* como va|que nota lleva|what rating does|que nota tiene/.test(q)) {
             return ans("L05", s(`La ${dial.es} va así en lo guardado: promedio ${fmtN(Math.round(avg * 10) / 10)}, entre ${min} y ${max}, en ${vals.length} sesiones.`, `The ${dial.en} stands like this in what is stored: average ${fmtN(Math.round(avg * 10) / 10)}, between ${min} and ${max}, over ${vals.length} sessions.`));
           }
         }
@@ -8864,8 +8891,8 @@ function askSessionDist(q: string, raw: string, j: Journal, lang: Lang, today: s
       const v = high ? Math.max(...rated.map((x) => x.overall)) : Math.min(...rated.map((x) => x.overall));
       const hits = rated.filter((x) => x.overall === v).sort((a, b) => a.date.localeCompare(b.date));
       return ans("L05", s(
-        `La nota ${high ? "más alta" : "más baja"}${desc} es ${v}: la traen ${hits.length} sesiones, la primera el ${fmtDate(hits[0].date, lang)}.`,
-        `The ${high ? "highest" : "lowest"} rating${desc} is ${v}: ${hits.length} sessions carry it, the first on ${fmtDate(hits[0].date, lang)}.`,
+        `La nota ${high ? "más alta" : "más baja"}${desc} es ${v}: la ${hits.length === 1 ? "trae" : "traen"} ${hits.length} ${hits.length === 1 ? "sesión" : "sesiones"}, la primera el ${fmtDate(hits[0].date, lang)}.`,
+        `The ${high ? "highest" : "lowest"} rating${desc} is ${v}: ${hits.length} ${hits.length === 1 ? "session carries" : "sessions carry"} it, the first on ${fmtDate(hits[0].date, lang)}.`,
       ));
     }
     const withDur = scope.filter((x) => x.durationMins > 0);

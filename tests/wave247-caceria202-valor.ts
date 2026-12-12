@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Qué nota le doy en satisfacción en promedio?","es"); c("satisfacción firme",/satisfacción promedio es 4,1/.test(a.text),a.text.slice(0,120));
+a=ask("What do I rate satisfaction on average?","en"); c("satisfaction firm",/average satisfaction is 4.1/.test(a.text),a.text.slice(0,120));
+a=ask("¿La conexión qué nota lleva?","es"); c("conexión nota",/conexión va así en lo guardado: promedio 4/.test(a.text),a.text.slice(0,200));
+a=ask("What rating does the connection carry?","en"); c("connection rating",/connection stands like this/.test(a.text)&&/average 4/.test(a.text),a.text.slice(0,200));
+a=ask("¿Alguna vez puse un uno?","es"); c("un uno",/No: nunca pusiste un 1/.test(a.text),a.text.slice(0,200));
+a=ask("Did I ever give a one?","en"); c("a one",/No: you never gave a 1/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántos cincos he puesto?","es"); c("cincos",/Pusiste 7 veces un 5/.test(a.text),a.text.slice(0,160));
+a=ask("How many fives have I given?","en"); c("fives",/gave a 5 as the overall rating 7 times/.test(a.text),a.text.slice(0,160));
+a=ask("¿La nota más baja cuál fue?","es"); c("más baja",/la trae 1 sesión/.test(a.text),a.text.slice(0,180));
+a=ask("What was the lowest rating?","en"); c("lowest",/1 session carries it/.test(a.text),a.text.slice(0,180));
+a=ask("¿Pongo notas altas siempre?","es"); c("notas altas",/No siempre: 13 de 16/.test(a.text),a.text.slice(0,180));
+a=ask("Do I always rate high?","en"); c("rate high",/Not always: 13 of 16/.test(a.text),a.text.slice(0,180));
+console.log(`wave247-caceria202-valor: ${b}/${n}`);
