@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.236",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A count needs a stored object",
+      es: "Una cuenta necesita un objeto guardado",
+    },
+    points: {
+      en: ["Asking how many times you dreamed, cried or laughed no longer gets the session total: if no dial stores it, the answer says so honestly."],
+      es: ["Preguntar cuántas veces soñaste, lloraste o reíste ya no recibe el total de sesiones: si ningún dial lo guarda, la respuesta lo dice con honestidad."],
+    },
+  },
+  {
     version: "2.2.235",
     date: "2026-12-11",
     level: "minor",

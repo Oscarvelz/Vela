@@ -6810,6 +6810,16 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
          Dentro del conteo ya pedido, la palabra de un lugar
          guardado manda como alcance venga con marco o desnuda. */
       ?? [...placeWords.keys()].find((w) => w.length >= 3 && wordIn(q, w));
+    /* La cuenta exige objeto guardado (cacería 156): sin
+       persona, sin lugar, sin ventana y sin verbo de sesión, el
+       objeto de la pregunta no es una clase del diario (soñar,
+       llorar, decir su nombre, reír) y servir el total es mal
+       confiado. La respuesta es la ausencia honesta; el total
+       solo se sirve cuando la pregunta es por las sesiones o
+       por el total mismo. */
+    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+      return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
+    }
     let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (!namedPlace || v.place === placeWords.get(namedPlace)));
     return ans("L04", s(
       `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${namedPlace ? ` en ${placeWords.get(namedPlace)}` : ""}.`,
