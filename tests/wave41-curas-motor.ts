@@ -38,7 +38,7 @@ function check(name: string, ok: boolean, detail = "") {
 
 const src = readFileSync("src/lib/vela/logic-chat.ts");
 check("the delivered engine stands in canon, byte for byte",
-  createHash("sha256").update(src).digest("hex").startsWith("22dc8ac8ffc9ba93"));
+  createHash("sha256").update(src).digest("hex").startsWith("bda4d61a5d392ea9"));
 /* Sucesión asentada: el pin de arriba nació con la entrega de la
  * 2.2.65 (66bf59287828e2b8…). La 2.2.68 (Regla de los 50, segunda
  * corrida, tanda 1) lo movió a 13daeabcc847351b, la 2.2.69

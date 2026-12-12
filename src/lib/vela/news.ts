@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.249",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "What no dial records stays unrecorded",
+      es: "Lo que ningún dial registra queda sin registrar",
+    },
+    points: {
+      en: ["Whether she came is not stored and is never answered yes from a rating; bareback and its street names give both protection counts, last night answers from what is stored, and a place fragment answers honestly."],
+      es: ["Si ella se vino no se guarda y nunca se contesta que sí desde una nota; el sexo sin protección y sus nombres de la calle dan las dos cuentas, anoche contesta desde lo guardado, y un fragmento de lugar contesta con honestidad."],
+    },
+  },
+  {
     version: "2.2.248",
     date: "2026-12-11",
     level: "minor",

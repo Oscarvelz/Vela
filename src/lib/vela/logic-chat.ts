@@ -707,6 +707,38 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            nota de ella en la última sesión es la de esa vez, no
            su media. */
         const withCondom = sessions.filter((x) => (x.contraception ?? []).includes("condom"));
+        /* El orgasmo no se guarda (cacería 169): una nota alta
+           de la segunda voz no es un sí, y servir la sesión no
+           contesta la pregunta. Ausencia honesta en las dos
+           lenguas y con la palabra de la calle. */
+        if (/se vino|did she come|did he come|tuvo un orgasmo|tuvo orgasmo|llego al orgasmo|did she climax|she came\b|se corrio/.test(q)) {
+          return ans("L20", s("Eso no lo guarda el diario: ningún dial registra si ella se vino, y una nota de la segunda voz no es eso. No te digo que sí desde una nota.", "The journal does not store that: no dial records whether she came, and a second-voice rating is not that. I will not say yes from a rating."));
+        }
+        /* Sin forro, bareback, no glove (cacería 169): la
+           protección con nombre de calle, con sus dos cuentas
+           distintas nombradas para no mezclarlas. */
+        if (/bareback|sin forro|no glove/.test(q) && /cuantas|cuantos|how many|van|so far/.test(q)) {
+          const noProt = sessions.filter((x) => !(x.contraception ?? []).length).length;
+          return ans("L04", s(`Sin condón fueron ${sessions.length - withCondom.length}; sin ninguna protección, ${noProt}. Son dos cuentas distintas y el diario guarda las dos.`, `Without a condom there were ${sessions.length - withCondom.length}; with no protection at all, ${noProt}. They are two different counts and the journal holds both.`));
+        }
+        /* Anoche (cacería 169): la noche anterior a hoy contra
+           sesiones y encuentros guardados. */
+        if (/anoche|last night/.test(q) && /hubo algo|anything happen|paso algo|something happen/.test(q)) {
+          const y = new Date(parseDate(today).getTime() - 86400000).toISOString().slice(0, 10);
+          const ss = sessions.filter((x) => x.date === y);
+          const ee = (j.encounters ?? []).filter((e) => e.startDate <= y && y <= (e.endDate ?? e.startDate));
+          if (ss.length || ee.length) {
+            const parts = [...ss.map((x) => s(`la sesión con ${x.partnerName || "a solas"}`, `the session with ${x.partnerName || "solo"}`)), ...ee.map((e) => s(`el encuentro «${e.title}»`, `the encounter "${e.title}"`))];
+            return ans("L02", s(`Sí: anoche, ${fmtDate(y, lang)}, está guardado ${parts.join(" y ")}.`, `Yes: last night, ${fmtDate(y, lang)}, the journal holds ${parts.join(" and ")}.`));
+          }
+          return ans("L02", s(`Anoche, ${fmtDate(y, lang)}, no hay sesión ni encuentro guardado.`, `Last night, ${fmtDate(y, lang)}, there is no stored session or encounter.`));
+        }
+        /* El fragmento del lugar (cacería 169): «¿y en la cama?»
+           pregunta por las sesiones en ese lugar guardado. */
+        if (/en la cama|in bed/.test(q) && q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 5) {
+          const bed = sessions.filter((x) => /bedroom|cuarto|cama/.test(fold(x.place ?? ""))).length;
+          return ans("L04", s(bed ? `En el cuarto fueron ${bed} de ${sessions.length}.` : `Ninguna sesión trae el cuarto como lugar: los lugares guardados son hotel (${sessions.filter((x) => x.place === "hotel").length}) y casa (${sessions.filter((x) => x.place === "home").length}).`, bed ? `In the bedroom there were ${bed} of ${sessions.length}.` : `No session carries the bedroom as its place: the stored places are hotel (${sessions.filter((x) => x.place === "hotel").length}) and home (${sessions.filter((x) => x.place === "home").length}).`));
+        }
         if (/sin gorrito|sin condon|do it raw|did it raw|sin preservativo|no condom|without a condom/.test(q) && /cuantas|cuantos|how many|veces|times/.test(q)) {
           return ans("L04", s(`Sin condón fueron ${sessions.length - withCondom.length} de ${sessions.length}; con condón, ${withCondom.length}.`, `Without a condom there were ${sessions.length - withCondom.length} of ${sessions.length}; with a condom, ${withCondom.length}.`));
         }
