@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.274",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The whole week",
+      es: "La semana entera",
+    },
+    points: {
+      en: ["The week now reads whole: last week with its sessions and encounters, last weekend, the busiest week, and how many weeks hold something stored."],
+      es: ["La semana ya se lee entera: la pasada con sus sesiones y encuentros, el fin de semana pasado, la semana más movida y cuántas semanas llevan algo guardado."],
+    },
+  },
+  {
     version: "2.2.273",
     date: "2026-12-12",
     level: "minor",

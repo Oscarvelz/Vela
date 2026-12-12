@@ -1239,6 +1239,44 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La semana entera (cacería 199): la semana pasada,
+           la más movida, el fin de semana pasado y las
+           semanas con algo guardado, con la semana de la
+           app (domingo a sábado). */
+        if (/semana|week/.test(q) && j.sessions.length) {
+          const t0 = parseDate(today);
+          const sun = new Date(t0); sun.setDate(t0.getDate() - t0.getDay());
+          const wkStart = (d: Date) => { const x = new Date(d); x.setDate(d.getDate() - d.getDay()); return x; };
+          const inWeek = (date: string, start: Date) => { const d = parseDate(date); return d >= start && d < new Date(start.getTime() + 7 * 86400000); };
+          const thisSun = wkStart(t0);
+          const lastSun = new Date(thisSun.getTime() - 7 * 86400000);
+          if (/fin de semana pasado|last weekend/.test(q)) {
+            const sat = new Date(thisSun.getTime() - 86400000);
+            const sunD = thisSun;
+            const ss = j.sessions.filter((x) => x.date === sat.toISOString().slice(0, 10) || x.date === sunD.toISOString().slice(0, 10));
+            const ee = (j.encounters ?? []).filter((x) => x.startDate <= sunD.toISOString().slice(0, 10) && x.endDate >= sat.toISOString().slice(0, 10));
+            return ans("L05", ss.length || ee.length
+              ? s(`Sí: el fin de semana pasado hubo ${ss.length} ${ss.length === 1 ? "sesión" : "sesiones"}${ee.length ? ` y ${ee.length} ${ee.length === 1 ? "encuentro" : "encuentros"} (${ee.map((x) => x.title).join(", ")})` : ""}.`, `Yes: last weekend held ${ss.length} ${ss.length === 1 ? "session" : "sessions"}${ee.length ? ` and ${ee.length} ${ee.length === 1 ? "encounter" : "encounters"} (${ee.map((x) => x.title).join(", ")})` : ""}.`)
+              : s("El fin de semana pasado no hubo nada guardado.", "Last weekend held nothing stored."));
+          }
+          if (/semana pasada|last week/.test(q) && /hubo|was there|algo|anything|paso|happened/.test(q)) {
+            const ss = j.sessions.filter((x) => inWeek(x.date, lastSun));
+            const ee = (j.encounters ?? []).filter((x) => inWeek(x.startDate, lastSun));
+            return ans("L05", ss.length || ee.length
+              ? s(`Sí: la semana pasada hubo ${ss.length} ${ss.length === 1 ? "sesión" : "sesiones"}${ee.length ? ` y ${ee.length} ${ee.length === 1 ? "encuentro" : "encuentros"}` : ""}, entre el ${fmtDate(lastSun.toISOString().slice(0, 10), lang)} y el ${fmtDate(new Date(lastSun.getTime() + 6 * 86400000).toISOString().slice(0, 10), lang)}.`, `Yes: last week held ${ss.length} ${ss.length === 1 ? "session" : "sessions"}${ee.length ? ` and ${ee.length} ${ee.length === 1 ? "encounter" : "encounters"}` : ""}, between ${fmtDate(lastSun.toISOString().slice(0, 10), lang)} and ${fmtDate(new Date(lastSun.getTime() + 6 * 86400000).toISOString().slice(0, 10), lang)}.`)
+              : s("La semana pasada no hubo nada guardado.", "Last week held nothing stored."));
+          }
+          if (/semana fue la mas movida|semana mas movida|week was the busiest|busiest week/.test(q)) {
+            const byW = new Map<string, number>();
+            for (const x of j.sessions) { const k = wkStart(parseDate(x.date)).toISOString().slice(0, 10); byW.set(k, (byW.get(k) ?? 0) + 1); }
+            const best = [...byW.entries()].sort((a, b) => b[1] - a[1])[0];
+            return ans("L05", s(`La semana más movida fue la del ${fmtDate(best[0], lang)}: ${best[1]} sesiones en esa semana.`, `The busiest week was the one starting ${fmtDate(best[0], lang)}: ${best[1]} sessions in that week.`));
+          }
+          if (/cuantas semanas|how many weeks/.test(q) && /guardado|stored|algo|something|llevan|hold|tienen|have/.test(q)) {
+            const byW = new Set(j.sessions.map((x) => wkStart(parseDate(x.date)).toISOString().slice(0, 10)));
+            return ans("L05", s(`${byW.size} semanas llevan algo guardado: en ${byW.size} semanas distintas hay al menos una sesión.`, `${byW.size} weeks hold something stored: in ${byW.size} different weeks there is at least one session.`));
+          }
+        }
         /* El mes en resumen (cacería 177): la forma humana
            de pedir el balance del mes trae sus hechos sin
            nota ni comparación; el mes que no ha empezado lo

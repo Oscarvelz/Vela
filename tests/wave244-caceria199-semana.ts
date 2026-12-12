@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántas van esta semana?","es"); c("esta semana firme",/hay 0 sesiones/.test(a.text),a.text.slice(0,120));
+a=ask("How many this week?","en"); c("this week firm",/are 0 sessions/.test(a.text),a.text.slice(0,120));
+a=ask("¿La semana pasada hubo algo?","es"); c("pasada",/hubo 4 sesiones/.test(a.text),a.text.slice(0,220));
+a=ask("Was there anything last week?","en"); c("last week",/held 4 sessions/.test(a.text),a.text.slice(0,220));
+a=ask("¿Qué semana fue la más movida?","es"); c("movida",/4 sesiones en esa semana/.test(a.text),a.text.slice(0,180));
+a=ask("Which week was the busiest?","en"); c("busiest",/4 sessions in that week/.test(a.text),a.text.slice(0,180));
+a=ask("¿Y entre semana cuántas caen?","es"); c("entre semana",/fueron 13 de 16/.test(a.text),a.text.slice(0,140));
+a=ask("And on weekdays, how many fall?","en"); c("weekdays",/there were 13 of 16/.test(a.text),a.text.slice(0,140));
+a=ask("¿El fin de semana pasado hubo algo?","es"); c("finde pasado",/1 encuentro \(Cena larga falsa\)/.test(a.text),a.text.slice(0,200));
+a=ask("Was there anything last weekend?","en"); c("last weekend",/1 encounter \(Cena larga falsa\)/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántas semanas llevan algo guardado?","es"); c("semanas guardado",/^11 semanas llevan algo guardado/.test(a.text),a.text.slice(0,160));
+a=ask("How many weeks hold something stored?","en"); c("weeks stored",/^11 weeks hold something stored/.test(a.text),a.text.slice(0,160));
+console.log(`wave244-caceria199-semana: ${b}/${n}`);
