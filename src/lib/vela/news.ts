@@ -52,6 +52,34 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.245",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Alone is a stored fact too",
+      es: "A solas también es un dato guardado",
+    },
+    points: {
+      en: ["Solo sessions are counted and dated as what they are, the session that was with neither of two named people names the third, and the weekday is capitalized in English."],
+      es: ["Las sesiones a solas se cuentan y se fechan como lo que son, la sesión que no fue con ninguna de dos personas nombradas nombra a la tercera, y el día de semana va con mayúscula en inglés."],
+    },
+  },
+  {
+    version: "2.2.244",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The plain cycle questions",
+      es: "Las preguntas llanas del ciclo",
+    },
+    points: {
+      en: ["Days into the cycle are the cycle's days, the last stored period answers in Spanish too, a delay answers in English too, when the next one is expected names its projected date, and the chosen tracker's starts are counted."],
+      es: ["Los días que van del ciclo son los días del ciclo, la última regla guardada contesta también en español, el atraso contesta también en inglés, cuándo se espera la próxima nombra su fecha proyectada, y los inicios del seguidor elegido se cuentan."],
+    },
+  },
+  {
     version: "2.2.243",
     date: "2026-12-11",
     level: "minor",

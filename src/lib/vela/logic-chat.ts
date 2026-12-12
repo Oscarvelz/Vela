@@ -534,7 +534,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       for (const x of j.sessions) by.set(wdOf(x.date), (by.get(wdOf(x.date)) ?? 0) + 1);
       const top = [...by.entries()].sort((a, b) => b[1] - a[1]);
       const ties = top.filter(([, n]) => n === top[0][1]);
-      const nm = (i: number) => (lang === "es" ? WD_ES[i] : WD_EN[i]);
+      const nm = (i: number) => (lang === "es" ? WD_ES[i] : WD_EN[i][0].toUpperCase() + WD_EN[i].slice(1));
       return ans("L04", s(
         ties.length > 1 ? `Empatan ${ties.map(([i]) => nm(i)).join(" y ")}, con ${top[0][1]} sesiones cada uno.` : `El día de la semana que más cae es el ${nm(top[0][0])}, con ${top[0][1]} sesiones.`,
         ties.length > 1 ? `${ties.map(([i]) => nm(i)).join(" and ")} tie, with ${top[0][1]} sessions each.` : `The weekday that falls most often is ${nm(top[0][0])}, with ${top[0][1]} sessions.`));
@@ -542,7 +542,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     const wdHit = WD_ES.findIndex((w, i) => wordIn(q, w) || wordIn(q, WD_EN[i]) || wordIn(q, `${WD_EN[i]}s`));
     if (wdHit >= 0 && /cuantas|cuantos|how many/.test(q) && j.sessions.length && !/hace|pasado|pasada|ago|last|anterior|hubo|were there/.test(q)) {
       const n = j.sessions.filter((x) => wdOf(x.date) === wdHit).length;
-      return ans("L04", s(`Fueron ${n} en ${WD_ES[wdHit]}.`, `There were ${n} on ${WD_EN[wdHit]}s.`));
+      return ans("L04", s(`Fueron ${n} en ${WD_ES[wdHit]}.`, `There were ${n} on ${WD_EN[wdHit][0].toUpperCase() + WD_EN[wdHit].slice(1)}s.`));
     }
   }
       {
@@ -613,6 +613,41 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           const mineOnly = myWords.filter((w) => !herJoined.includes(w));
           if (shared.length) return ans("L16", s(`Sí: de tus palabras, en lo de ella aparece: ${shared.map((w) => `«${w}»`).join(", ")}.`, `Yes: of your words, in hers there appears: ${shared.map((w) => `"${w}"`).join(", ")}.`));
           return ans("L16", s(`No: tu palabra propia (${mineOnly.map((w) => `«${w}»`).join(", ")}) no aparece en lo de ella; lo de ella trae las suyas.`, `No: your own word (${mineOnly.map((w) => `"${w}"`).join(", ")}) does not appear in hers; hers holds its own.`));
+        }
+      }
+      {
+        /* A solas y la exclusión (cacería 165): la sesión sin
+           persona es un dato guardado, y la que no fue con dos
+           nombres nombra a la tercera, no la comparación de
+           las dos excluidas. */
+        const soloS = sessions.filter((x) => !x.partnerName?.trim());
+        if (/a solas|solo mias|fueron solo|were solo|solo one|on my own|sin persona|without a person|tienen a alguien|have someone/.test(q) && /sesion|session|fueron|fue|were|was|hay|alguna|any|cuantas|how many|ultima|last|todas|all/.test(q)) {
+          if (/\bultima\b|\blast\b/.test(q)) {
+            const ls = [...soloS].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+            return ans("L04", ls ? s(`La última a solas fue el ${fmtDate(ls.date, lang)}.`, `The last solo one was on ${fmtDate(ls.date, lang)}.`) : s("No hay ninguna sesión a solas guardada: todas traen a alguien. La última sesión no fue a solas.", "There is no stored solo session: every one holds someone. The last session was not solo."));
+          }
+          if (/cuantas|how many/.test(q)) return ans("L04", s(`A solas fueron ${soloS.length} de ${sessions.length}: ninguna trae persona en ${sessions.length - soloS.length}.`, `Solo were ${soloS.length} of ${sessions.length}: ${sessions.length - soloS.length} hold a person.`));
+          if (/todas tienen|do all/.test(q)) return ans("L04", soloS.length ? s(`No: ${soloS.length} no traen a nadie.`, `No: ${soloS.length} hold no one.`) : s("Sí: todas las sesiones guardadas traen a alguien; ninguna es a solas.", "Yes: every stored session holds someone; none is solo."));
+          return ans("L04", soloS.length ? s(`Sí: hay ${soloS.length} a solas.`, `Yes: there are ${soloS.length} solo ones.`) : s("No: ninguna fue a solas; todas traen a alguien.", "No: none was on your own; every one holds someone."));
+        }
+        const exclNames = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(sessions.map((v) => v.partnerName))].filter((n) => n && nameIn(q, n));
+        if (exclNames.length >= 2 && /no fue con|not with/.test(q) && /con quien|who was|quien fue/.test(q)) {
+          const rest = sessions.filter((x) => !exclNames.some((n) => x.partnerName === n || x.partnerName.split(" ")[0] === n.split(" ")[0]));
+          const byP = new Map<string, number>();
+          for (const x of rest) byP.set(x.partnerName || s("(a solas)", "(solo)"), (byP.get(x.partnerName || s("(a solas)", "(solo)")) ?? 0) + 1);
+          if (rest.length) return ans("L04", s(`La que no fue con ${exclNames.join(" ni con ")} fue con ${[...byP.entries()].map(([p, n]) => `${p} (${n})`).join(", ")}.`, `The one that was not with ${exclNames.join(" or ")} was with ${[...byP.entries()].map(([p, n]) => `${p} (${n})`).join(", ")}.`));
+          return ans("L04", s(`No hay ninguna fuera de ${exclNames.join(" y ")}: todas fueron con una de las dos.`, `There is none outside ${exclNames.join(" and ")}: every one was with one of the two.`));
+        }
+      }
+      if (/cuantos dias van|dias van del ciclo|how many days into|days into the cycle|en que dia va el ciclo|what day of the cycle/.test(q)) {
+        /* Los días que van del ciclo son del ciclo (cacería
+           164): la cuenta de sesiones se servía como si
+           contara días. */
+        const pk = pickTracker(j, q);
+        if (pk.tracker && pk.tracker.enabled && pk.tracker.starts.length) {
+          const snp = cycleSnapshot(pk.tracker, today);
+          const own2 = pk.tracker.partnerName || s("la persona elegida", "the selected person");
+          return ans("L08", s(`Van ${snp.day} días del ciclo de ${own2}: empezó el ${fmtDate(snp.cycleStart ?? "", lang)} y hoy es su día ${snp.day}.`, `The cycle of ${own2} is ${snp.day} days in: it started on ${fmtDate(snp.cycleStart ?? "", lang)} and today is its day ${snp.day}.`));
         }
       }
       if (/encuentro|encounter/.test(q) && /mes|month/.test(q) && j.encounters.length) {
@@ -5651,7 +5686,8 @@ function pickTracker(j: Journal, q: string) {
 function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const cycleWord = has(q, "ciclo", "cycle", "cicle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
-    || (has(q, "regla") && has(q, "cuando", "viene", "llega", "llego", "vino", "baja", "toca", "falta"));
+    || (has(q, "regla") && has(q, "cuando", "viene", "llega", "llego", "vino", "baja", "toca", "falta", "empezo", "inicio", "comenzo", "guardada", "stored"))
+    || has(q, "se espera la proxima", "cuando se espera", "when is the next one", "next one expected", "cuando viene la proxima");
   /* «¿Me vino hoy?» pregunta si el ciclo empieza hoy: no trae
      la palabra ciclo y moría en la frontera genérica (cacería
      6, residuo asentado en dos diarios). Su brazo vive abajo,
@@ -5661,7 +5697,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* El atraso es la pregunta con que este territorio
      se pregunta de verdad: se contesta contra el ciclo
      guardado, con su espera o con sus días (cacería 90). */
-  const lateForm = has(q, "atraso", "retraso", "atrasada", "retrasada", "am i late", "is it late", "period is late", "my period is late", "estoy atrasada", "voy atrasada");
+  const lateForm = has(q, "atraso", "retraso", "atrasada", "retrasada", "am i late", "is it late", "period is late", "my period is late", "estoy atrasada", "voy atrasada", "is there a delay", "any delay", "is there any delay", "is she late", "delayed", "hay atraso", "hay retraso");
   if (!cycleWord && !cameForm && !lateForm) return null;
   if (has(q, "sesion", "session")) return null;
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
@@ -5673,7 +5709,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* Contar la clase de seguidores es inventario (L01), no lectura
      del ciclo: «¿cuántos seguidores hay?» no pregunta por una fase.
      Contar los inicios tampoco es de hoy: es medida o inventario. */
-  if (has(q, "seguidor", "seguidores", "tracker", "trackers", "inicios", "starts") && has(q, "cuantos", "cuantas", "how many", " hay ", "are there", "is there", "hay algun", "hay alguna", "are all", "todos los", "all the") && !has(q, "fase", "phase", "hoy", "today", "periodo", "period", "fertil", "fertile", "ovul")) return null;
+  if (has(q, "seguidor", "seguidores", "tracker", "trackers", "inicios", "starts") && has(q, "cuantos", "cuantas", "how many", " hay ", "are there", "is there", "hay algun", "hay alguna", "are all", "todos los", "all the") && !has(q, "fase", "phase", "hoy", "today", "periodo", "period", "fertil", "fertile", "ovul") && !(has(q, "inicios", "starts") && has(q, "elegido", "chosen", "selected", "guarda", "holds", "hold"))) return null;
   /* La historia de los ciclos es de L09 y lo anotado día a día es de
      L10: este territorio cede en cuanto la pregunta los nombra. */
   if (has(q, "anteriores", "previous", "pasados", "past cycles", "historial", "history")) return null;
@@ -5731,6 +5767,20 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   }
   const snap = cycleSnapshot(tracker, today);
   const dstr0 = (ds: string | null) => (ds ? fmtDate(ds, lang) : "");
+  /* Los inicios del seguidor elegido se cuentan (cacería
+     164): son su medida guardada, no inventario de la clase. */
+  if (has(q, "inicios", "starts") && has(q, "cuantos", "cuantas", "how many", "guarda", "holds", "hold")) {
+    return ans("L08", s(
+      `El seguidor elegido, el de ${owner}, guarda ${tracker.starts.length} inicios.`,
+      `The chosen tracker, ${owner}'s, holds ${tracker.starts.length} starts.`));
+  }
+  /* «¿Cuándo se espera la próxima?» trae la misma fecha que
+     el atraso nombra (cacería 164). */
+  if (has(q, "se espera la proxima", "cuando se espera", "when is the next one", "next one expected", "cuando viene la proxima")) {
+    return ans("L08", s(
+      `La próxima regla de ${owner} se espera el ${dstr0(snap.nextPeriod)}: es la proyección del programa desde el último inicio guardado, no un hecho.`,
+      `The next period of ${owner} is expected on ${dstr0(snap.nextPeriod)}: it is the program's projection from the last stored start, not a fact.`));
+  }
   if (lateForm) {
     const d = snap.daysToPeriod;
     return ans("L08", d !== null && d > 0
