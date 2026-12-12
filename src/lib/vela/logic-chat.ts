@@ -596,23 +596,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            cima, su suelo, su cambio y su estado, desde los
            valores guardados, con su empate si no se movió. */
         const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
-        const dialOf = (q: string): { key: "connection" | "intensity" | "energy"; es: string; en: string } | null =>
+        const dialOf = (q: string): { key: "connection" | "intensity" | "energy" | "satisfaction" | "overall"; es: string; en: string } | null =>
           /conexi|conectad|connected|connection/.test(q) ? { key: "connection", es: "conexión", en: "connection" }
           : /intens/.test(q) ? { key: "intensity", es: "intensidad", en: "intensity" }
-          : /energia|energía|energy/.test(q) ? { key: "energy", es: "energía", en: "energy" } : null;
+          : /energia|energía|energy/.test(q) ? { key: "energy", es: "energía", en: "energy" }
+          : /satisf/.test(q) ? { key: "satisfaction", es: "satisfacción", en: "satisfaction" }
+          : /nota general|overall rating|overall/.test(q) ? { key: "overall", es: "nota general", en: "overall rating" } : null;
         const dial = dialOf(q);
+        if (dial?.key === "satisfaction" && /quien queda mas|who ends up more|ella o yo|her or me/.test(q)) {
+          const paired = j.sessions.filter((x) => x.partnerVoice);
+          if (paired.length) {
+            const mine = paired.reduce((a, x) => a + x.satisfaction, 0) / paired.length;
+            const hers = paired.reduce((a, x) => a + (x.partnerVoice?.satisfaction ?? 0), 0) / paired.length;
+            return ans("L05", s(`En los ${paired.length} momentos con las dos voces, tu satisfacción promedia ${fmtN(Math.round(mine * 10) / 10)} y la de ella ${fmtN(Math.round(hers * 10) / 10)}: cada dial mide la sesión en su propia mano, y cuál de los dos queda más satisfecho lo juzgas tú con las dos cifras.`, `In the ${paired.length} moments with both voices, your satisfaction averages ${fmtN(Math.round(mine * 10) / 10)} and hers ${fmtN(Math.round(hers * 10) / 10)}: each dial measures the session in its own hand, and which of you ends up more satisfied is yours to judge with both figures.`));
+          }
+        }
+        if (dial?.key === "satisfaction" && /(ella|she|her).*(siempre|always)|siempre.*satisf|always.*satisf/.test(q)) {
+          const vs = j.sessions.filter((x) => x.partnerVoice);
+          if (vs.length) {
+            const fives = vs.filter((x) => x.partnerVoice?.satisfaction === 5).length;
+            return ans("L05", s(`Su satisfacción, en su voz, fue 5 en ${fives} de sus ${vs.length} momentos; en los demás marcó ${Math.min(...vs.map((x) => x.partnerVoice?.satisfaction ?? 5))}: no siempre el máximo.`, `Her satisfaction, in her voice, was 5 in ${fives} of her ${vs.length} moments; in the others she marked ${Math.min(...vs.map((x) => x.partnerVoice?.satisfaction ?? 5))}: not always the top.`));
+          }
+        }
         if (dial && j.sessions.length) {
           const vals = j.sessions.map((x) => ({ d: x.date, v: x[dial.key] as number }));
           const max = Math.max(...vals.map((x) => x.v)); const min = Math.min(...vals.map((x) => x.v));
           const avg = vals.reduce((a, x) => a + x.v, 0) / vals.length;
-          if (/ha cambiado|has the .* changed|has .* changed|subio o bajo|go up or down|gone up or down/.test(q)) {
+          if (/ha cambiado|has the .* changed|has .* changed|subio o bajo|go up or down|gone up or down|ha bajado|gone down|ha subido|gone up/.test(q)) {
             const half = Math.floor(vals.length / 2);
             const a1 = vals.slice(0, half).reduce((a, x) => a + x.v, 0) / Math.max(1, half);
             const a2 = vals.slice(half).reduce((a, x) => a + x.v, 0) / Math.max(1, vals.length - half);
             const dir = Math.abs(a2 - a1) < 0.05 ? s("se mantiene", "holds steady") : a2 > a1 ? s("subió", "rose") : s("bajó", "fell");
             return ans("L05", s(`En lo guardado, la ${dial.es} ${dir}: la primera mitad promedia ${fmtN(Math.round(a1 * 10) / 10)} y la segunda ${fmtN(Math.round(a2 * 10) / 10)}, sobre ${vals.length} sesiones.`, `In what is stored, the ${dial.en} ${dir}: the first half averages ${fmtN(Math.round(a1 * 10) / 10)} and the second ${fmtN(Math.round(a2 * 10) / 10)}, over ${vals.length} sessions.`));
           }
-          if (/mas conectad|most connected|mas intens|most intense|mas energia|most energy|mayor conexion|highest connection/.test(q)) {
+          if (/mas conectad|most connected|mas intens|most intense|mas energia|most energy|mayor conexion|highest connection|mas satisfech|most satisfied|quede mas|quedo mas/.test(q)) {
             const tops = vals.filter((x) => x.v === max);
             return ans("L05", tops.length === vals.length
               ? s(`La ${dial.es} marca ${max} en todas las sesiones guardadas: no hay una cima distinta, el dial no se movió.`, `The ${dial.en} reads ${max} in every stored session: there is no distinct peak, the dial never moved.`)
@@ -624,7 +641,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
               ? s(`La ${dial.es} marca ${min} en todas las sesiones guardadas: no hay un suelo distinto, el dial no se movió.`, `The ${dial.en} reads ${min} in every stored session: there is no distinct floor, the dial never moved.`)
               : s(`La menor ${dial.es} fue ${min}, en ${lows.length} ${lows.length === 1 ? "sesión" : "sesiones"}: la primera el ${fmtDate(lows[0].d, lang)}.`, `The lowest ${dial.en} was ${min}, in ${lows.length} ${lows.length === 1 ? "session" : "sessions"}: the first on ${fmtDate(lows[0].d, lang)}.`));
           }
-          if (/como va|how is it|how is the|como esta/.test(q)) {
+          if (/como va|how is it|how is the|how is my|como esta|mi .* como va/.test(q)) {
             return ans("L05", s(`La ${dial.es} va así en lo guardado: promedio ${fmtN(Math.round(avg * 10) / 10)}, entre ${min} y ${max}, en ${vals.length} sesiones.`, `The ${dial.en} stands like this in what is stored: average ${fmtN(Math.round(avg * 10) / 10)}, between ${min} and ${max}, over ${vals.length} sessions.`));
           }
         }

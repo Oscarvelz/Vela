@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Quién queda más satisfecho, ella o yo?","es"); c("quién más",/tu satisfacción promedia 4 y la de ella 4,5/.test(a.text),a.text.slice(0,260));
+a=ask("Who ends up more satisfied, her or me?","en"); c("who more",/your satisfaction averages 4 and hers 4.5/.test(a.text),a.text.slice(0,260));
+a=ask("¿Mi satisfacción cómo va?","es"); c("mi satisfacción",/promedio 4,1/.test(a.text),a.text.slice(0,200));
+a=ask("How is my satisfaction doing?","en"); c("my satisfaction",/average 4.1/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuándo quedé más satisfecho?","es"); c("más satisfecho",/mayor satisfacción fue 5/.test(a.text),a.text.slice(0,200));
+a=ask("When was I most satisfied?","en"); c("most satisfied",/highest satisfaction was 5/.test(a.text),a.text.slice(0,200));
+a=ask("¿Ella queda satisfecha siempre?","es"); c("ella siempre",/fue 5 en 2 de sus 4 momentos/.test(a.text),a.text.slice(0,220));
+a=ask("Is she always satisfied?","en"); c("she always",/was 5 in 2 of her 4 moments/.test(a.text),a.text.slice(0,220));
+a=ask("¿Mi nota general ha bajado?","es"); c("nota bajado",/nota general/.test(a.text)&&/mitad promedia/.test(a.text),a.text.slice(0,240));
+a=ask("Has my overall rating gone down?","en"); c("overall down",/overall rating/.test(a.text)&&/first half averages/.test(a.text),a.text.slice(0,240));
+a=ask("¿Qué nota me doy en promedio?","es"); c("promedio firme",/nota general promedio es 4,2/.test(a.text),a.text.slice(0,120));
+a=ask("What do I rate myself on average?","en"); c("average firm",/average overall rating is 4.2/.test(a.text),a.text.slice(0,120));
+console.log(`wave242-caceria197-satisfaccion: ${b}/${n}`);

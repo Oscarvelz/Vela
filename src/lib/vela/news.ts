@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.272",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Satisfaction, yours and hers",
+      es: "La satisfacción, la tuya y la de ella",
+    },
+    points: {
+      en: ["Satisfaction now reads like the other dials, and in both hands: who averages more satisfied over the moments with two voices, whether she is always satisfied in her own voice, and whether your overall rating rose or fell."],
+      es: ["La satisfacción ya se lee como los demás diales, y en las dos manos: quién promedia más satisfecho en los momentos con dos voces, si ella queda satisfecha siempre en su propia voz, y si tu nota general subió o bajó."],
+    },
+  },
+  {
     version: "2.2.271",
     date: "2026-12-12",
     level: "minor",
