@@ -545,6 +545,42 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       return ans("L04", s(`Fueron ${n} en ${WD_ES[wdHit]}.`, `There were ${n} on ${WD_EN[wdHit]}s.`));
     }
   }
+      {
+        /* El alcance negado (cacería 161): la negación es la mitad
+           del alcance. El complemento se resta del total y se
+           nombra con las dos cifras; el mes vacío y el lugar que
+           nunca aparece se leen del registro, no de la frontera. */
+        const negMark = /no fueron|no fue|sin |without|not with|not at|fuera de|outside|nunca|never/.test(q);
+        if (negMark && /cuantas|cuantos|how many/.test(q) && sessions.length) {
+          const ppl = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(sessions.map((v) => v.partnerName))].find((n) => nameIn(q, n));
+          const placeHit = /casa|home/.test(q) ? "home" : /hotel/.test(q) ? "hotel" : [...new Set(sessions.map((v) => v.place))].find((p) => p && wordIn(q, fold(p)));
+          if (ppl && (/no fueron con|not with|fueron sin|were without|sin /.test(q))) {
+            const withN = sessions.filter((v) => v.partnerName === ppl).length;
+            return ans("L03", s(`No fueron con ${ppl} ${sessions.length - withN} sesiones. Con ${ppl} fueron ${withN}, de ${sessions.length} en total.`, `${sessions.length - withN} sessions were not with ${ppl}. With ${ppl} there were ${withN}, of ${sessions.length} in total.`));
+          }
+          if (placeHit && (/no fueron en|not at|fueron sin|were without|fueron fuera de|were outside|outside a|no fueron/.test(q))) {
+            const inN = sessions.filter((v) => v.place === placeHit).length;
+            const lab = placeHit === "home" ? s("casa", "home") : placeHit;
+            return ans("L04", s(`No fueron en ${lab} ${sessions.length - inN} sesiones. En ${lab} fueron ${inN}, de ${sessions.length} en total.`, `${sessions.length - inN} sessions were not at ${lab}. At ${lab} there were ${inN}, of ${sessions.length} in total.`));
+          }
+        }
+        if (/que mes no tuvo ninguna|que mes no tiene ninguna|what month had none|which month had none/.test(q) && sessions.length) {
+          const sorted = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+          const have = new Set(sessions.map((x) => x.date.slice(0, 7)));
+          const empty: string[] = [];
+          let cur = sorted[0].date.slice(0, 7);
+          const end = today.slice(0, 7);
+          while (cur <= end) { if (!have.has(cur)) empty.push(cur); const [yy, mm] = cur.split("-").map(Number); cur = mm === 12 ? `${yy + 1}-01` : `${yy}-${String(mm + 1).padStart(2, "0")}`; }
+          const lab = (ym: string) => { const m = (lang === "es" ? MONTHS_ES : MONTHS_EN)[Number(ym.slice(5)) - 1]; return `${lang === "en" ? m[0].toUpperCase() + m.slice(1) : m} ${ym.slice(0, 4)}`; };
+          return ans("L04", s(empty.length ? `Sin ninguna: ${empty.map(lab).join(", ")}, entre el primer mes guardado y este mes.` : "Entre el primer mes guardado y este mes, todos los meses tienen al menos una sesión: no hay ningún mes vacío en ese tramo.", empty.length ? `With none: ${empty.map(lab).join(", ")}, between the first stored month and this month.` : "Between the first stored month and this month, every month holds at least one session: there is no empty month in that span."));
+        }
+        if (/que lugar no aparece|lugar que nunca aparece|what place never appears|which place never appears/.test(q)) {
+          const stored = [...new Set(sessions.map((v) => v.place).filter(Boolean))];
+          const catalog = ["Bedroom", "Living room", "Shower", "Car", "Hotel", "Outdoors", "Office", "Other"];
+          const missing = catalog.filter((cp) => !stored.some((sp) => fold(sp) === fold(cp)));
+          return ans("L04", s(`El diario solo trae estos lugares: ${stored.join(", ")}. De la lista de la app no aparece nunca: ${missing.join(", ")}.`, `The journal only holds these places: ${stored.join(", ")}. From the app's list, these never appear: ${missing.join(", ")}.`));
+        }
+      }
       if (/encuentro|encounter/.test(q) && /mes|month/.test(q) && j.encounters.length) {
         /* Los encuentros por mes (cacería 160): se agrupan por
            su mes de inicio, con su cuenta. */

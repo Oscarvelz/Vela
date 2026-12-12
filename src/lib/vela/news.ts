@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.241",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The negated scope counts too",
+      es: "El alcance negado también cuenta",
+    },
+    points: {
+      en: ["Sessions not with someone or not at a place are now counted as the complement they ask for, and the empty month and the place that never appears are read from the record."],
+      es: ["Las sesiones que no fueron con alguien o en un lugar ya se cuentan como el complemento que se pide, y el mes vacío y el lugar que nunca aparece se leen del registro."],
+    },
+  },
+  {
     version: "2.2.240",
     date: "2026-12-11",
     level: "minor",
