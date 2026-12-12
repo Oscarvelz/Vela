@@ -575,6 +575,31 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* Los seguidores por dentro (cacería 191): el censo de
+           seguidores, el elegido y el que está en pausa se
+           leen de los seguidores, no del día del elegido. */
+        const trackers = j.settings.cycles ?? [];
+        const tName = (t: (typeof trackers)[number]) => t.partnerName || s("sin nombre puesto", "no name set");
+        if (trackers.length && /que seguidores trae|cuantos ciclos se siguen|what trackers|how many cycles are tracked|cuantos seguidores hay|que seguidores hay/.test(q)) {
+          const list = trackers.map((t) => `${tName(t)} (${t.starts.length} ${lang === "es" ? "inicios" : "starts"})`).join(", ");
+          return ans("L01", s(`El diario trae ${trackers.length} seguidores: ${list}.`, `The journal holds ${trackers.length} trackers: ${list}.`));
+        }
+        if (trackers.length && /que seguidor es el elegido|which tracker is the chosen/.test(q)) {
+          const sel = trackers.find((t) => t.id === j.settings.cycleSelected) ?? trackers[0];
+          return ans("L01", s(`El seguidor elegido es el de ${tName(sel)}, con ${sel.starts.length} inicios guardados.`, `The chosen tracker is ${tName(sel)}'s, with ${sel.starts.length} stored starts.`));
+        }
+        if (trackers.length && /en pausa|is paused|esta pausad/.test(q)) {
+          const paused = trackers.find((t) => Object.values(t.reasons ?? {}).some((r) => r?.id === "pregnant"));
+          if (paused) return ans("L01", s(`El que está en pausa es el de ${tName(paused)}: su último inicio, el ${fmtDate(paused.starts[paused.starts.length - 1], lang)}, trae el embarazo anotado, y su lectura se detiene ahí.`, `The paused one is ${tName(paused)}'s: its last start, on ${fmtDate(paused.starts[paused.starts.length - 1], lang)}, carries the noted pregnancy, and its reading stops there.`));
+          return ans("L01", s("Ningún seguidor está en pausa por embarazo anotado.", "No tracker is paused by a noted pregnancy."));
+        }
+        const namedT = trackers.find((t) => t.partnerName && nameIn(q, t.partnerName));
+        if (namedT && /seguidor de|tracker of|tracker show|que marca|what does/.test(q)) {
+          const sel = namedT.id === j.settings.cycleSelected;
+          return ans("L01", s(`El seguidor de ${tName(namedT)} trae ${namedT.starts.length} inicios guardados, el último el ${fmtDate(namedT.starts[namedT.starts.length - 1], lang)}${sel ? ", y es el elegido" : ""}.`, `${tName(namedT)}'s tracker holds ${namedT.starts.length} stored starts, the last on ${fmtDate(namedT.starts[namedT.starts.length - 1], lang)}${sel ? ", and it is the chosen one" : ""}.`));
+        }
+      }
+      {
         /* El ritmo en la calle (cacería 189): la sequía es el
            hueco más largo entre sesiones, no la racha; el
            ritmo se compara contra sí mismo, antes y ahora. */

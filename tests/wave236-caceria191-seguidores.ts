@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Qué seguidores trae el diario?","es"); c("censo",/trae 3 seguidores/.test(a.text)&&/Marta Inventada \(5 inicios\)/.test(a.text)&&/Lucía Inventada \(2 inicios\)/.test(a.text),a.text.slice(0,220));
+a=ask("What trackers does the journal hold?","en"); c("census",/holds 3 trackers/.test(a.text),a.text.slice(0,160));
+a=ask("¿El de quién está en pausa?","es"); c("pausa",/en pausa es el de Lucía Inventada/.test(a.text),a.text.slice(0,200));
+a=ask("Whose tracker is paused?","en"); c("paused",/paused one is Lucía Inventada/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántos ciclos se siguen?","es"); c("cuántos",/trae 3 seguidores/.test(a.text),a.text.slice(0,120));
+a=ask("How many cycles are tracked?","en"); c("how many",/holds 3 trackers/.test(a.text),a.text.slice(0,120));
+a=ask("¿El seguidor de Marta qué marca?","es"); c("de Marta",/trae 5 inicios guardados/.test(a.text)&&/es el elegido/.test(a.text),a.text.slice(0,200));
+a=ask("What does Marta tracker show?","en"); c("Marta tracker",/holds 5 stored starts/.test(a.text),a.text.slice(0,200));
+a=ask("¿Qué seguidor es el elegido?","es"); c("elegido",/elegido es el de Marta Inventada/.test(a.text),a.text.slice(0,150));
+a=ask("Which tracker is the chosen one?","en"); c("chosen",/chosen tracker is Marta Inventada/.test(a.text),a.text.slice(0,150));
+a=ask("¿El embarazo pausó algún seguidor?","es"); c("embarazo firme",/embarazo anotado/.test(a.text),a.text.slice(0,120));
+a=ask("¿Cómo va el ciclo hoy?","es"); c("ciclo firme",a.family==="L08",a.family);
+console.log(`wave236-caceria191-seguidores: ${b}/${n}`);

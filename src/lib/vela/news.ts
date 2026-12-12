@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.266",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The trackers, from the inside",
+      es: "Los seguidores, por dentro",
+    },
+    points: {
+      en: ["Questions about the trackers themselves now answer from the trackers: how many the journal holds and whose they are, which one is chosen, and which one is paused by a noted pregnancy, instead of serving the chosen cycle's day."],
+      es: ["Las preguntas sobre los seguidores ya contestan desde los seguidores: cuántos trae el diario y de quiénes son, cuál es el elegido y cuál está en pausa por un embarazo anotado, en vez de servir el día del ciclo elegido."],
+    },
+  },
+  {
     version: "2.2.265",
     date: "2026-12-12",
     level: "minor",
