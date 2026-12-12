@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.239",
+    date: "2026-12-11",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Place and length of what is not stored",
+      es: "Lugar y duración de lo que no se guarda",
+    },
+    points: {
+      en: ["Where you first argued is no longer answered with the first session's hotel, and how long an argument lasted or who you dreamed about now say honestly that the journal does not store them."],
+      es: ["Dónde discutieron por primera vez ya no se contesta con el hotel de la primera sesión, y cuánto duró una discusión o con quién soñaste dicen con honestidad que el diario no los guarda."],
+    },
+  },
+  {
     version: "2.2.238",
     date: "2026-12-11",
     level: "minor",

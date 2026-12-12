@@ -492,6 +492,14 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
            respuesta honesta nombra la ausencia. */
         return ans("L13", s("Eso no lo guarda el diario: no hay ninguna marca de fingir, así que no tengo una cuenta honesta que darte. El total de sesiones no es eso, y no te lo sirvo como si lo fuera.", "The journal does not store that: there is no mark for pretending, so I have no honest count to give you. The session total is not that, and I will not serve it as if it were."));
       }
+      if (/donde discut|donde llor|donde son[ae]|donde rei|where did we argue|where did i argue|where did i cry|where did i dream|cuanto duro (la |nuestra |esa )?(discusion|pelea|peor)|how long did our worst|how long did the argument|how long did the fight|cuanto tarde en dormirme|how long did it take me to fall asleep|con quien sone|quien sone anoche|who did i dream|when did i last dream|when did i last cry|when did i last laugh|cuando sone por ultima vez|cuando llore por ultima vez/.test(q)) {
+        /* El lugar, la duración y la persona de lo no guardado
+           (cacerías 157 y 159): discutir, llorar, soñar y tardar
+           en dormirse no son sesiones; ninguna de sus puertas
+           (lugar, duración, persona, última vez) sirve la sesión
+           en su lugar, y ninguna muere sin decir la ausencia. */
+        return ans("L02", s("Eso no lo guarda el diario: no hay ninguna marca de eso, así que no tengo una respuesta honesta que darte. Las sesiones guardadas son otra cosa, y no te las sirvo como si fueran eso.", "The journal does not store that: there is no mark of it, so I have no honest answer to give you. The stored sessions are something else, and I will not serve them as if they were that."));
+      }
       if (/empece a extran|empece a sentir|empece a llorar|empece a estar|start missing|started missing|start feeling|started feeling|when did i start/.test(q)) {
         /* El comienzo de un estado sentido (cacería 158): no se
            guarda, y el nacimiento del diario no es esa fecha. */
