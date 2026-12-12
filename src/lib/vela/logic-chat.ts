@@ -988,6 +988,47 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
       }
     }
   }
+  /* El acuerdo entre las dos voces (cacería 186): contar
+     el acuerdo, nombrar el desacuerdo y comparar las
+     medias pareadas es lectura de los momentos con las
+     dos voces, en las dos lenguas. */
+  {
+    const paired = j.sessions.filter((x) => x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date));
+    const agreeForm = /coincid|agree|disagree|desacuerdo|no coincid|de acuerdo|in agreement/.test(q);
+    const higherForm = /quien.*(mas alta|califica mas|pone la nota mas)|who rates higher|rates higher of|califica mejor que|rate me better|rates me better/.test(q);
+    if (paired.length && (agreeForm || higherForm)) {
+      const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
+      const dialKeys = ["intensity", "connection", "satisfaction", "energy", "overall"] as const;
+      if (/cuando no coincid|when did we disagree|cuando.*desacuerdo|no coincidimos cu/.test(q)) {
+        const dis = paired.filter((x) => x.overall !== x.partnerVoice!.overall);
+        return ans("L14", dis.length
+          ? s(`No coincidieron en la nota general en ${dis.length} de los ${paired.length} momentos con las dos voces: ${dis.map((x) => `el ${fmtDate(x.date, lang)} (tú ${x.overall}, ella ${x.partnerVoice!.overall})`).join("; ")}.`, `You disagreed on the overall in ${dis.length} of the ${paired.length} paired moments: ${dis.map((x) => `on ${fmtDate(x.date, lang)} (you ${x.overall}, her ${x.partnerVoice!.overall})`).join("; ")}.`)
+          : s(`Coincidieron en la nota general en los ${paired.length} momentos con las dos voces.`, `You agreed on the overall in all ${paired.length} paired moments.`));
+      }
+      if (/mas de acuerdo|agree most|most in agreement/.test(q)) {
+        const scored = paired.map((x) => ({ x, n: dialKeys.filter((k) => x[k] === x.partnerVoice![k]).length }));
+        const best = Math.max(...scored.map((r) => r.n));
+        const tops = scored.filter((r) => r.n === best);
+        return ans("L14", s(`Donde más coincidieron fue el ${fmtDate(tops[0].x.date, lang)}: ${best} de los 5 diales iguales${tops.length > 1 ? ` (hay ${tops.length} sesiones con ese acuerdo)` : ""}.`, `You agreed most on ${fmtDate(tops[0].x.date, lang)}: ${best} of the 5 dials the same${tops.length > 1 ? ` (${tops.length} sessions share that agreement)` : ""}.`));
+      }
+      if (/califica mejor que|rate me better|rates me better/.test(q)) {
+        const myAvg = paired.reduce((a, x) => a + x.overall, 0) / paired.length;
+        const herAvg = paired.reduce((a, x) => a + x.partnerVoice!.overall, 0) / paired.length;
+        return ans("L14", s(`Por las cifras de los ${paired.length} momentos con las dos voces, no: tu nota general media es ${fmtN(Math.round(myAvg * 10) / 10)} y la suya ${fmtN(Math.round(herAvg * 10) / 10)}. Cada dial mide la sesión en su mano; si eso es «mejor» lo juzgas tú.`, `By the figures of the ${paired.length} paired moments, no: your overall average is ${fmtN(Math.round(myAvg * 10) / 10)} and hers ${fmtN(Math.round(herAvg * 10) / 10)}. Each dial measures the session in its own hand; whether that is "better" is your call.`));
+      }
+      if (higherForm) {
+        const myMax = Math.max(...paired.map((x) => x.overall));
+        const herMax = Math.max(...paired.map((x) => x.partnerVoice!.overall));
+        return ans("L14", myMax === herMax
+          ? s(`En los ${paired.length} momentos con las dos voces, las dos manos llegan igual de alto en la nota general: la más alta que puse es ${myMax} y la suya también es ${herMax}. No es un concurso: es el mismo techo en las dos voces.`, `In the ${paired.length} paired moments, both hands reach just as high on the overall: the highest I gave is ${myMax} and hers is also ${herMax}. It is not a contest: it is the same ceiling in both voices.`)
+          : s(`En los ${paired.length} momentos con las dos voces, la nota general más alta es ${Math.max(myMax, herMax)} (${myMax > herMax ? "tuya" : "de ella"}); la otra mano llega a ${Math.min(myMax, herMax)}.`, `In the ${paired.length} paired moments, the highest overall is ${Math.max(myMax, herMax)} (${myMax > herMax ? "yours" : "hers"}); the other hand reaches ${Math.min(myMax, herMax)}.`));
+      }
+      if (/cuantas veces coincid|how many times did we agree|coincidimos siempre|always agree|coincidimos en|agree on/.test(q)) {
+        const ag = paired.filter((x) => x.overall === x.partnerVoice!.overall).length;
+        return ans("L14", s(`En la nota general coincidieron ${ag} veces de ${paired.length} momentos con las dos voces.`, `On the overall you agreed ${ag} times out of ${paired.length} paired moments.`));
+      }
+    }
+  }
       {
         /* Los extremos en la calle (cacería 176): el
            superlativo corto, la suma, el umbral y el arco

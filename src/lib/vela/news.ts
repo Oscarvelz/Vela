@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.261",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The agreement between the two voices",
+      es: "El acuerdo entre las dos voces",
+    },
+    points: {
+      en: ["The agreement between the two voices now answers in both languages: how many times you agreed, when you disagreed, the session where you agreed most, who reaches higher, and how the paired averages compare."],
+      es: ["El acuerdo entre las dos voces ya contesta en las dos lenguas: cuántas veces coincidieron, cuándo no, la sesión de mayor acuerdo, quién llega más alto y cómo se comparan las medias de los momentos pareados."],
+    },
+  },
+  {
     version: "2.2.260",
     date: "2026-12-12",
     level: "minor",

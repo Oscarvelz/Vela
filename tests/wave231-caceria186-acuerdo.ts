@@ -1,0 +1,18 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const J=structuredClone(P); J.profile.displayName="Yo Inventado";
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...J,settings:{...J.settings,language:l}},l,TODAY);
+let a=ask("¿Coincidimos siempre en la nota?","es"); c("siempre",/coincidieron 2 veces de 4/.test(a.text),a.text.slice(0,130));
+a=ask("Do we always agree on the rating?","en"); c("always agree",/agreed 2 times out of 4/.test(a.text),a.text.slice(0,130));
+a=ask("¿Cuándo no coincidimos?","es"); c("cuándo no",/30 oct 2026/.test(a.text)&&/22 nov 2026/.test(a.text),a.text.slice(0,170));
+a=ask("When did we disagree?","en"); c("disagree",/Oct 30, 2026/.test(a.text)&&/Nov 22, 2026/.test(a.text),a.text.slice(0,170));
+a=ask("¿Quién pone la nota más alta de los dos?","es"); c("más alta dos",/igual de alto/.test(a.text),a.text.slice(0,140));
+a=ask("Who rates higher of the two of us?","en"); c("rates higher",/just as high/.test(a.text),a.text.slice(0,150));
+a=ask("¿Ella me califica mejor que yo a ella?","es"); c("mejor que",/media es 5/.test(a.text)&&/suya 4,5/.test(a.text),a.text.slice(0,160));
+a=ask("Does she rate me better than I rate her?","en"); c("better than",/average is 5/.test(a.text)&&/hers 4.5/.test(a.text),a.text.slice(0,160));
+a=ask("¿En qué sesión estuvimos más de acuerdo?","es"); c("más de acuerdo",/22 nov 2026/.test(a.text)&&/4 de los 5 diales/.test(a.text),a.text.slice(0,150));
+a=ask("In which session did we agree most?","en"); c("agree most",/Nov 22, 2026/.test(a.text)&&/4 of the 5 dials/.test(a.text),a.text.slice(0,150));
+a=ask("¿Cuántas veces coincidimos?","es"); c("cuántas coincidimos",/coincidieron 2 veces de 4/.test(a.text),a.text.slice(0,130));
+a=ask("How many times did we agree?","en"); c("how many agree",/agreed 2 times out of 4/.test(a.text),a.text.slice(0,130));
+console.log(`wave231-caceria186-acuerdo: ${b}/${n}`);
