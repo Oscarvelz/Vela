@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.292",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Your ratings, counted and in time",
+      es: "Tus notas, contadas y en el tiempo",
+    },
+    points: {
+      en: ["Your ratings now read whole: your average with each person served together as data with no table, how many of each value you gave, your best rating with its date, and whether your rating has been going up between halves. The refusal to rank people stands in both languages."],
+      es: ["Tus notas ya se leen enteras: tu promedio con cada persona servido junto como dato y sin tabla, cuántas de cada valor pusiste, tu mejor nota con su fecha y si tu nota ha ido subiendo entre mitades. La negativa a hacer tabla entre personas se mantiene en las dos lenguas."],
+    },
+  },
+  {
     version: "2.2.291",
     date: "2026-12-12",
     level: "minor",

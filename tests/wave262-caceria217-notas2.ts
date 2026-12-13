@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuál es mi nota promedio con cada una?","es"); c("cada una",/Marta Inventada: 4,64/.test(a.text)&&/Rosa Ficticia: 3/.test(a.text)&&/Ana Archivada: 4/.test(a.text),a.text.slice(0,260));
+a=ask("What is my average rating with each one?","en"); c("each",/Marta Inventada: 4.64/.test(a.text),a.text.slice(0,260));
+a=ask("¿Con quién doy notas más altas?","es"); c("tabla es",/Esa tabla no la hago/.test(a.text),a.text.slice(0,140));
+a=ask("Who do I rate highest with?","en"); c("table en",/I do not make that table/.test(a.text),a.text.slice(0,140));
+a=ask("¿Mi nota ha ido subiendo?","es"); c("subiendo",/4,13/.test(a.text)&&/4,25/.test(a.text)&&/subiendo/.test(a.text),a.text.slice(0,220));
+a=ask("Has my rating been going up?","en"); c("going up",/going up/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuál fue mi mejor nota y cuándo?","es"); c("mejor",/mejor nota general es 5/.test(a.text)&&/7 veces/.test(a.text),a.text.slice(0,200));
+a=ask("What was my best rating and when?","en"); c("best",/best overall rating is 5/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántos cuatros he puesto?","es"); c("cuatros",/Pusiste 6 veces un 4/.test(a.text),a.text.slice(0,160));
+a=ask("How many fours have I given?","en"); c("fours",/rating 6 times/.test(a.text),a.text.slice(0,160));
+a=ask("¿Alguna vez puse la nota más baja posible?","es"); c("baja firme",/nota más baja es 2/.test(a.text),a.text.slice(0,140));
+a=ask("Did I ever give the lowest possible rating?","en"); c("lowest firm",/lowest rating is 2/.test(a.text),a.text.slice(0,140));
+console.log(`wave262-caceria217-notas2: ${b}/${n}`);

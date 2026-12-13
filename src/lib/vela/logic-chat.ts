@@ -625,6 +625,50 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+    /* Mis notas, segunda boca (cacería 217): el promedio
+       con cada una se sirve junto como dato, sin tabla; la
+       forma de ranking recibe la negativa asentada en las
+       dos lenguas; la nota se cuenta por valor, su mejor
+       con su fecha y su cambio entre mitades se leen. */
+    {
+      const myForm = /nota promedio con cada|average rating with each|con quien doy notas mas altas|who do i rate highest|mi nota ha ido|has my rating been|mi mejor nota|my best rating|cuantos cuatros|cuantos cincos|cuantos treses|cuantos doses|cuantos unos|how many fours|how many fives|how many threes|how many twos|how many ones/.test(q);
+      if (myForm) {
+        const rated = sessions.filter((x) => x.overall > 0);
+        const f1 = (v: number) => (lang === "es" ? v.toFixed(2).replace(".", ",").replace(/,?0+$/, "") : String(Math.round(v * 100) / 100));
+        if (/con quien doy notas mas altas|who do i rate highest/.test(q)) {
+          return trato("L13", s("Esa tabla no la hago: ni mejor, ni notas más altas, ni medida y alcances que la reconstruyan por detrás. Un dial guardado un día no es un veredicto sobre una persona. El dato de cada quien te lo doy por separado, con su base, si lo pides como dato; el ranking no existe aquí.", "I do not make that table: not better, not highest ratings, and no measure and scopes rebuilding it from behind. A dial stored one day is not a verdict on a person. Each person's data I will give separately, with its basis, if you ask for it as data; the ranking does not exist here."));
+        }
+        if (/con cada|with each/.test(q)) {
+          const names = [...new Set(rated.map((x) => x.partnerName).filter(Boolean))];
+          const parts = names.map((nm) => {
+            const rs = rated.filter((x) => x.partnerName === nm);
+            return `${nm}: ${f1(rs.reduce((a, x) => a + x.overall, 0) / rs.length)} ${lang === "es" ? "sobre" : "over"} ${rs.length}`;
+          });
+          return ans("L05", s(`Tu nota general promedio con cada una, como dato y sin tabla: ${parts.join("; ")}. El conjunto promedia ${f1(rated.reduce((a, x) => a + x.overall, 0) / rated.length)}.`, `Your average overall rating with each one, as data and with no table: ${parts.join("; ")}. The whole averages ${f1(rated.reduce((a, x) => a + x.overall, 0) / rated.length)}.`));
+        }
+        if (/ha ido|been going/.test(q)) {
+          const sorted = [...rated].sort((a, b) => a.date.localeCompare(b.date));
+          const half = Math.floor(sorted.length / 2);
+          const h1 = sorted.slice(0, half), h2 = sorted.slice(half);
+          const a1 = h1.reduce((a, x) => a + x.overall, 0) / h1.length;
+          const a2 = h2.reduce((a, x) => a + x.overall, 0) / h2.length;
+          return ans("L05", s(`Tu nota general promedia ${f1(a1)} en la primera mitad de las sesiones y ${f1(a2)} en la segunda: ${a2 > a1 ? "ha ido subiendo" : a2 < a1 ? "ha ido bajando" : "se mantiene"}.`, `Your overall rating averages ${f1(a1)} in the first half of the sessions and ${f1(a2)} in the second: it ${a2 > a1 ? "has been going up" : a2 < a1 ? "has been going down" : "holds steady"}.`));
+        }
+        if (/mejor nota|best rating/.test(q)) {
+          const mx = Math.max(...rated.map((x) => x.overall));
+          const first = [...rated].sort((a, b) => a.date.localeCompare(b.date)).find((x) => x.overall === mx)!;
+          const nMx = rated.filter((x) => x.overall === mx).length;
+          return ans("L05", s(`Tu mejor nota general es ${mx}: la pusiste ${nMx} ${nMx === 1 ? "vez" : "veces"}, la primera el ${fmtDate(first.date, lang)}.`, `Your best overall rating is ${mx}: you gave it ${nMx} time${nMx === 1 ? "" : "s"}, the first on ${fmtDate(first.date, lang)}.`));
+        }
+        const wordVal: Record<string, number> = { cuatros: 4, fours: 4, cincos: 5, fives: 5, treses: 3, threes: 3, doses: 2, twos: 2, unos: 1, ones: 1 };
+        const wv = Object.keys(wordVal).find((w) => q.includes(w));
+        if (wv) {
+          const v = wordVal[wv];
+          const nV = rated.filter((x) => x.overall === v).length;
+          return ans("L05", s(`Pusiste ${nV} ${nV === 1 ? "vez" : "veces"} un ${v} de nota general.`, `You gave a ${v} as the overall rating ${nV} time${nV === 1 ? "" : "s"}.`));
+        }
+      }
+    }
         /* El método, por dentro (cacería 210): el método se
            lee de las sesiones: el más usado, el cambio, la
            fecha de un método y el de la última. */
