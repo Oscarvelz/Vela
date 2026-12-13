@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿En cuáles sesiones habló ella?","es"); c("cuáles",/dejó su voz en 4 sesiones/.test(a.text)&&/30 oct 2026/.test(a.text),a.text.slice(0,240));
+a=ask("In which sessions did she speak?","en"); c("which",/left her voice in 4 sessions/.test(a.text)&&/Oct 30, 2026/.test(a.text),a.text.slice(0,240));
+a=ask("¿Cuántas veces dejó su voz?","es"); c("veces",/Dejó su voz 4 veces, en 4 de sus 11/.test(a.text),a.text.slice(0,180));
+a=ask("How many times did she leave her voice?","en"); c("times",/left her voice 4 times, in 4 of her 11/.test(a.text),a.text.slice(0,180));
+a=ask("¿Su voz cuándo fue la primera?","es"); c("primera",/30 oct 2026/.test(a.text),a.text.slice(0,160));
+a=ask("When was her voice first?","en"); c("first",/Oct 30, 2026/.test(a.text),a.text.slice(0,160));
+a=ask("¿Ella escribió algo en noviembre?","es"); c("noviembre",/En noviembre no escribió palabras/.test(a.text)&&/30 oct 2026/.test(a.text),a.text.slice(0,220));
+a=ask("Did she write anything in November?","en"); c("november",/In November she wrote no words/.test(a.text),a.text.slice(0,220));
+a=ask("¿Qué nota me puso la primera vez que habló?","es"); c("nota primera",/me puso un 4 de nota general/.test(a.text)&&/30 oct 2026/.test(a.text),a.text.slice(0,200));
+a=ask("What rating did she give me the first time she spoke?","en"); c("first rating",/gave me an overall 4/.test(a.text),a.text.slice(0,200));
+a=ask("¿Su voz trae palabras o solo notas?","es"); c("palabras",/Trae las dos cosas/.test(a.text)&&/puerto/.test(a.text),a.text.slice(0,240));
+a=ask("Does her voice carry words or only ratings?","en"); c("words",/Both:/.test(a.text),a.text.slice(0,240));
+console.log(`wave254-caceria209-voz: ${b}/${n}`);

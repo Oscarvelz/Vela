@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.284",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Her voice, from inside",
+      es: "Su voz, por dentro",
+    },
+    points: {
+      en: ["Her voice now opens from inside: in which sessions she spoke, how many times, when her voice first appeared and the rating she gave that first time, whether it carries words or only ratings, and whether she wrote in a named month, answered from her own stored moments."],
+      es: ["Su voz ya se abre por dentro: en cuáles sesiones habló, cuántas veces, cuándo apareció su voz por primera vez y la nota que puso esa vez, si trae palabras o solo notas, y si escribió en un mes nombrado, contestado desde sus propios momentos guardados."],
+    },
+  },
+  {
     version: "2.2.283",
     date: "2026-12-12",
     level: "minor",

@@ -591,6 +591,51 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* Su voz, por dentro (cacería 209): la voz de la
+           pareja se lee de sus propios momentos: en cuáles
+           habló, cuántas veces, su primera vez con su nota,
+           y si trae palabras o solo notas. */
+        const voiceForm = /en cuales sesiones hablo|in which sessions did she speak|cuantas veces dejo su voz|how many times did she leave her voice|su voz cuando fue la primera|when was her voice first|escribio algo en|did she write anything in|que nota me puso la primera vez que hablo|what rating did she give me the first time she spoke|su voz trae palabras|does her voice carry words/.test(q);
+        if (voiceForm) {
+          const voiceOf = (x: (typeof sessions)[number]) => x.partnerVoice as { overall?: number; ownWords?: string } | undefined;
+          const byPartner = new Map<string, (typeof sessions)[]>();
+          for (const x of [...sessions].sort((a, b) => a.date.localeCompare(b.date))) if (voiceOf(x)) { const l = byPartner.get(x.partnerName) ?? []; l.push(x); byPartner.set(x.partnerName, l); }
+          const top = [...byPartner.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+          if (top) {
+            const [pname, vs] = top;
+            if (/en cuales sesiones hablo|in which sessions did she speak/.test(q)) {
+              return ans("L14", s(`${pname} dejó su voz en ${vs.length} sesiones: ${vs.map((x) => fmtDate(x.date, lang)).join(", ")}.`, `${pname} left her voice in ${vs.length} sessions: ${vs.map((x) => fmtDate(x.date, lang)).join(", ")}.`));
+            }
+            if (/cuantas veces dejo su voz|how many times did she leave her voice/.test(q)) {
+              const hers = sessions.filter((x) => x.partnerName === pname).length;
+              return ans("L14", s(`Dejó su voz ${vs.length} veces, en ${vs.length} de sus ${hers} sesiones.`, `She left her voice ${vs.length} times, in ${vs.length} of her ${hers} sessions.`));
+            }
+            if (/su voz cuando fue la primera|when was her voice first/.test(q)) {
+              return ans("L14", s(`Su voz apareció por primera vez en la sesión del ${fmtDate(vs[0].date, lang)}.`, `Her voice first appeared in the session on ${fmtDate(vs[0].date, lang)}.`));
+            }
+            if (/que nota me puso la primera vez que hablo|what rating did she give me the first time she spoke/.test(q)) {
+              const fv = voiceOf(vs[0]);
+              return ans("L14", s(`La primera vez que habló, el ${fmtDate(vs[0].date, lang)}, ${pname} me puso un ${fv?.overall ?? 0} de nota general: es su nota, de su voz.`, `The first time she spoke, on ${fmtDate(vs[0].date, lang)}, ${pname} gave me an overall ${fv?.overall ?? 0}: it is her rating, from her voice.`));
+            }
+            if (/su voz trae palabras|does her voice carry words/.test(q)) {
+              const withWords = vs.filter((x) => (voiceOf(x)?.ownWords ?? "").trim().length > 0);
+              return ans("L14", s(withWords.length ? `Trae las dos cosas: notas en ${vs.length} sesiones y palabras en ${withWords.length}: ${withWords.map((x) => `«${voiceOf(x)?.ownWords}» (${fmtDate(x.date, lang)})`).join("; ")}.` : `Solo notas: su voz trae diales en ${vs.length} sesiones y ninguna palabra escrita.`, withWords.length ? `Both: ratings in ${vs.length} sessions and words in ${withWords.length}: "${voiceOf(withWords[0])?.ownWords}" (${fmtDate(withWords[0].date, lang)}).` : `Only ratings: her voice carries dials in ${vs.length} sessions and no written words.`));
+            }
+            if (/escribio algo en|did she write anything in/.test(q)) {
+              const mi = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m)) : MONTHS_EN.findIndex((m) => wordIn(q, m));
+              if (mi >= 0) {
+                const inM = vs.filter((x) => Number(x.date.slice(5, 7)) === mi + 1 && (voiceOf(x)?.ownWords ?? "").trim().length > 0);
+                const allW = vs.filter((x) => (voiceOf(x)?.ownWords ?? "").trim().length > 0);
+                const label = s(MONTHS_ES[mi], MONTHS_EN[mi][0].toUpperCase() + MONTHS_EN[mi].slice(1));
+                return ans("L14", inM.length
+                  ? s(`Sí: en ${label} escribió «${voiceOf(inM[0])?.ownWords}» (${fmtDate(inM[0].date, lang)}).`, `Yes: in ${label} she wrote "${voiceOf(inM[0])?.ownWords}" (${fmtDate(inM[0].date, lang)}).`)
+                  : s(`En ${label} no escribió palabras: ${allW.length ? `su único texto guardado es de ${fmtDate(allW[0].date, lang)}: «${voiceOf(allW[0])?.ownWords}»` : "no trae ningún texto guardado"}.`, `In ${label} she wrote no words: ${allW.length ? `her only stored text is from ${fmtDate(allW[0].date, lang)}: "${voiceOf(allW[0])?.ownWords}"` : "she holds no stored text"}.`));
+              }
+            }
+          }
+        }
+      }
+      {
         /* Los problemas, tercera boca (cacería 208): el
            problema se lee por su fecha, su persona y su
            mes; la última vez CON problema es la última
