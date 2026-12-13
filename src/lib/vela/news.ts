@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.295",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The subtraction, by every scope",
+      es: "La resta, por cada alcance",
+    },
+    points: {
+      en: ["Leaving things out now subtracts by every scope: by place, by person, by month and by encounter, and “apart from her, who else” lists the others instead of only subtracting."],
+      es: ["Quitar ya resta por cada alcance: por lugar, por persona, por mes y por encuentro, y «aparte de ella, ¿con quién más?» lista a las demás en vez de solo restar."],
+    },
+  },
+  {
     version: "2.2.294",
     date: "2026-12-12",
     level: "minor",

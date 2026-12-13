@@ -950,7 +950,16 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         const exclForm = /sin contar|quitando|sin las de|sin los de|without|not counting|taking out|aparte de|apart from|fuera de|outside/.test(q);
         if (exclForm && total) {
           if (/encuentro|encounters/.test(q) && /que queda|what is left|what's left/.test(q)) {
-            return ans("L01", s(`Sin contar los encuentros quedan las sesiones: ${total} guardadas. Los encuentros son ${j.encounters?.length ?? 0} y van por su propia cuenta.`, `Not counting the encounters, the sessions remain: ${total} stored. The encounters are ${j.encounters?.length ?? 0} and keep their own count.`));
+            const nIn = j.sessions.filter((x) => x.encounterId).length;
+            return ans("L01", s(`Sin contar las que caen dentro de encuentros (${nIn}), quedan ${total - nIn} sesiones sueltas de ${total}. Los encuentros son ${j.encounters?.length ?? 0} y van por su propia cuenta.`, `Not counting the ones inside encounters (${nIn}), ${total - nIn} loose sessions remain of ${total}. The encounters are ${j.encounters?.length ?? 0} and keep their own count.`));
+          }
+          if (/fuera de|outside/.test(q)) {
+            const miF = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m)) : MONTHS_EN.findIndex((m) => wordIn(q, m));
+            if (miF >= 0) {
+              const key = `${today.slice(0, 4)}-${String(miF + 1).padStart(2, "0")}`;
+              const n = j.sessions.filter((x) => x.date.startsWith(key)).length;
+              return ans("L03", s(`Fuera de ${MONTHS_ES[miF]} van ${total - n}: en ${MONTHS_ES[miF]} hay ${n}, de ${total} en total.`, `Outside ${MONTHS_EN[miF][0].toUpperCase() + MONTHS_EN[miF].slice(1)} there are ${total - n}: in that month there are ${n}, of ${total} in total.`));
+            }
           }
           const placeHit = [...new Set(j.sessions.map((x) => x.place).filter(Boolean))].find((p) => wordIn(q, p as string) || (p === "home" && /casa|hogar/.test(q)));
           if (placeHit && /sin contar|quitando|sin las de|without|taking out|not counting/.test(q) && !/no fueron|not with|sin proteccion|sin nada|sin metodo|fuera de|outside/.test(q)) {
@@ -968,6 +977,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (/aparte de|apart from/.test(q)) {
             const person = (j.partners ?? []).find((p) => nameIn(q, p)) ?? [...new Set(j.sessions.map((x) => x.partnerName).filter(Boolean))].find((p) => nameIn(q, p as string));
             if (person) {
+              if (/con quien mas|who else/.test(q)) {
+                const others = [...new Set(j.sessions.map((x) => x.partnerName).filter((nm) => nm && nm !== person))].map((nm) => ({ nm: nm as string, n: j.sessions.filter((x) => x.partnerName === nm).length }));
+                return ans("L03", s(`Aparte de ${person} hubo: ${others.map((o) => `${o.nm} (${o.n} ${o.n === 1 ? "sesión" : "sesiones"})`).join(" y ")}.`, `Apart from ${person} there was: ${others.map((o) => `${o.nm} (${o.n} session${o.n === 1 ? "" : "s"})`).join(" and ")}.`));
+              }
               const n = j.sessions.filter((x) => x.partnerName === person).length;
               return ans("L03", s(`Aparte de las de ${person} quedan ${total - n} de ${total}: las de ${person} son ${n}.`, `Apart from ${person}'s, ${total - n} of ${total} remain: ${person}'s are ${n}.`));
             }
@@ -1550,6 +1563,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           }
         }
       }
+        /* La resta, segunda boca (cacería 220): quitando,
+           fuera de, aparte de y sin contar restan por
+           lugar, por persona, por mes y por encuentro. */
+        {
+          const subForm = /quitando|leaving out|fuera de|outside|aparte de|apart from|sin contar|not counting/.test(q);
+          if (subForm && sessions.length) {
+            const total = sessions.length;
+            if (/encuentro|encounter/.test(q)) {
+              const inEnc = new Set<string>();
+              for (const e of j.encounters ?? []) for (const x of sessions) if (x.encounterId === e.id) inEnc.add(x.date + x.partnerName);
+              const nIn = sessions.filter((x) => x.encounterId).length;
+              return ans("L03", s(`Sin contar las que caen dentro de encuentros (${nIn}), quedan ${total - nIn} sesiones sueltas de ${total}.`, `Not counting the ones inside encounters (${nIn}), ${total - nIn} loose sessions remain of ${total}.`));
+            }
+            const ppl = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(sessions.map((v) => v.partnerName))].find((n) => n && nameIn(q, n));
+            if (ppl && /aparte|apart/.test(q)) {
+              const others = [...new Set(sessions.map((v) => v.partnerName).filter((nm) => nm && nm !== ppl))].map((nm) => ({ nm: nm as string, n: sessions.filter((v) => v.partnerName === nm).length }));
+              return ans("L03", s(`Aparte de ${ppl} hubo: ${others.map((o) => `${o.nm} (${o.n} ${o.n === 1 ? "sesión" : "sesiones"})`).join(" y ")}.`, `Apart from ${ppl} there was: ${others.map((o) => `${o.nm} (${o.n} session${o.n === 1 ? "" : "s"})`).join(" and ")}.`));
+            }
+            const mNames: [RegExp, number][] = [[/enero|january/, 1], [/febrero|february/, 2], [/marzo|march/, 3], [/abril|april/, 4], [/mayo|\bmay\b/, 5], [/junio|june/, 6], [/julio|july/, 7], [/agosto|august/, 8], [/septiembre|setiembre|september/, 9], [/octubre|october/, 10], [/noviembre|november/, 11], [/diciembre|december/, 12]];
+            const mh = mNames.find(([re]) => re.test(q));
+            if (mh && /fuera|outside/.test(q)) {
+              const inM = sessions.filter((x) => Number(x.date.slice(5, 7)) === mh[1]).length;
+              const mEs = MONTHS_ES[mh[1] - 1], mEn = MONTHS_EN[mh[1] - 1];
+              return ans("L03", s(`Fuera de ${mEs} van ${total - inM}: en ${mEs} hay ${inM}, de ${total} en total.`, `Outside ${mEn} there are ${total - inM}: in ${mEn} there are ${inM}, of ${total} in total.`));
+            }
+            if (ppl && /quitando|leaving out/.test(q)) {
+              const withN = sessions.filter((v) => v.partnerName === ppl).length;
+              return ans("L03", s(`Quitando las de ${ppl} (${withN}), quedan ${total - withN} de ${total} sesiones.`, `Leaving out ${ppl}'s (${withN}), ${total - withN} of ${total} sessions remain.`));
+            }
+            const placeHit = /casa|home/.test(q) ? "home" : /hotel/.test(q) ? "hotel" : undefined;
+            if (placeHit && /quitando|leaving out/.test(q)) {
+              const inN = sessions.filter((v) => v.place === placeHit).length;
+              const lab = placeHit === "home" ? s("casa", "home") : placeHit;
+              return ans("L03", s(`Quitando las de ${lab} (${inN}), quedan ${total - inN} de ${total} sesiones.`, `Leaving out the ${lab} ones (${inN}), ${total - inN} of ${total} sessions remain.`));
+            }
+          }
+        }
         /* El alcance negado (cacería 161): la negación es la mitad
            del alcance. El complemento se resta del total y se
            nombra con las dos cifras; el mes vacío y el lugar que

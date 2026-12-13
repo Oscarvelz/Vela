@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("Quitando las del hotel, ¿cuántas quedan?","es"); c("hotel",/quedan 8 de 16/.test(a.text),a.text.slice(0,160));
+a=ask("Leaving out the hotel ones, how many are left?","en"); c("hotel en",/8 of 16 sessions remain/.test(a.text),a.text.slice(0,160));
+a=ask("Aparte de Marta, ¿con quién más hubo?","es"); c("aparte",/Rosa Ficticia \(4/.test(a.text)&&/Ana Archivada \(1/.test(a.text),a.text.slice(0,200));
+a=ask("Apart from Marta, who else was there?","en"); c("apart",/Rosa Ficticia/.test(a.text),a.text.slice(0,200));
+a=ask("Fuera de noviembre, ¿cuántas van?","es"); c("fuera",/Fuera de noviembre van 8/.test(a.text),a.text.slice(0,160));
+a=ask("Outside November, how many are there?","en"); c("outside",/Outside November there are 8/.test(a.text),a.text.slice(0,160));
+a=ask("Sin contar los encuentros, ¿qué queda?","es"); c("encuentros",/quedan 12 sesiones sueltas/.test(a.text),a.text.slice(0,180));
+a=ask("Not counting the encounters, what is left?","en"); c("encounters",/12 loose sessions remain/.test(a.text),a.text.slice(0,180));
+a=ask("Quitando las de Rosa, ¿cuántas quedan?","es"); c("rosa",/quedan 12 de 16/.test(a.text),a.text.slice(0,160));
+a=ask("Leaving out Rosa ones, how many are left?","en"); c("rosa en",/12 of 16/.test(a.text),a.text.slice(0,160));
+a=ask("Sin las de casa, ¿cuántas son?","es"); c("casa firme",/quedan 8 de 16|Sin contar las de/.test(a.text),a.text.slice(0,140));
+a=ask("Without the home ones, how many are there?","en"); c("home firm",/8 of 16/.test(a.text),a.text.slice(0,140));
+console.log(`wave265-caceria220-resta2: ${b}/${n}`);
