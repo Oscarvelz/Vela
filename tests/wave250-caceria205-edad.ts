@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuántos años tiene Marta?","es"); c("marta edad",/tiene 29 años/.test(a.text),a.text.slice(0,180));
+a=ask("How old is Marta?","en"); c("marta age",/is 29/.test(a.text),a.text.slice(0,180));
+a=ask("¿Y yo cuántos tengo según el diario?","es"); c("yo edad",/no guarda tu edad/.test(a.text),a.text.slice(0,160));
+a=ask("And how old am I, per the journal?","en"); c("my age firm",/does not store your age/.test(a.text),a.text.slice(0,160));
+a=ask("¿Quién es mayor, Marta o Rosa?","es"); c("mayor",/no está guardado/.test(a.text)&&!/11 sesiones/.test(a.text),a.text.slice(0,200));
+a=ask("Who is older, Marta or Rosa?","en"); c("older",/is not/.test(a.text)&&!/11 sessions/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuándo cumple años Rosa?","es"); c("rosa cumple",/no guarda la fecha de nacimiento de Rosa/.test(a.text),a.text.slice(0,180));
+a=ask("When is Rosa birthday?","en"); c("rosa birthday",/does not store Rosa/.test(a.text),a.text.slice(0,180));
+a=ask("¿La hija cuántos cumple este año?","es"); c("hija cumple",/cumple 8 años/.test(a.text),a.text.slice(0,160));
+a=ask("How old does the daughter turn this year?","en"); c("daughter turns",/turns 8 this year/.test(a.text),a.text.slice(0,160));
+a=ask("¿Alguien cumple años en diciembre?","es"); c("diciembre",/Marta Inventada/.test(a.text)&&/Hija Inventada/.test(a.text),a.text.slice(0,240));
+a=ask("Does anyone have a birthday in December?","en"); c("december",/Marta Inventada/.test(a.text)&&/Hija Inventada/.test(a.text),a.text.slice(0,240));
+console.log(`wave250-caceria205-edad: ${b}/${n}`);

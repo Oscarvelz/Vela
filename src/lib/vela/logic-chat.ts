@@ -591,6 +591,67 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La edad de cada quien (cacería 205): la edad se
+           deriva de la fecha de nacimiento guardada, y
+           donde no hay fecha, la ausencia es honesta. */
+        const ageForm = /cuantos anos tiene|how old is|cuantos tengo|how old am i|quien es mayor|who is older|cuando cumple anos|when is .* birthday|cuantos cumple|how old does|alguien cumple anos|anyone have a birthday|birthday in/.test(q);
+        if (ageForm) {
+          const ty = Number(today.slice(0, 4));
+          const births: { name: string; date: string }[] = [];
+          for (const a of j.settings.anniversaries ?? []) {
+            if (a.year && /cumple|birthday/.test(fold(a.label))) births.push({ name: a.personName ?? a.label, date: `${a.year}-${a.monthDay}` });
+          }
+          for (const kd of j.settings.children ?? []) {
+            births.push({ name: kd.name, date: kd.birthdate });
+          }
+          const ageAt = (bd: string, on: string) => { const [by, bm, bdd] = bd.split("-").map(Number); const [oy, om, od] = on.split("-").map(Number); let a = oy - by; if (om < bm || (om === bm && od < bdd)) a -= 1; return a; };
+          const firstOf = (nm: string) => nm.split(/\s+/)[0];
+          if (/alguien cumple anos en|anyone have a birthday in|birthday in/.test(q)) {
+            const mi = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m)) : MONTHS_EN.findIndex((m) => wordIn(q, m));
+            if (mi >= 0) {
+              const inM = births.filter((b) => Number(b.date.slice(5, 7)) === mi + 1);
+              const label = s(MONTHS_ES[mi], MONTHS_EN[mi][0].toUpperCase() + MONTHS_EN[mi].slice(1));
+              return ans("L15", inM.length
+                ? s(`Sí: en ${label} cumple años ${inM.map((b) => `${b.name} (el ${fmtDate(`${ty}-${b.date.slice(5)}`, lang)}, cumple ${ty - Number(b.date.slice(0, 4))})`).join(" y ")}.`, `Yes: in ${label}, ${inM.map((b) => `${b.name} has a birthday (on ${fmtDate(`${ty}-${b.date.slice(5)}`, lang)}, turning ${ty - Number(b.date.slice(0, 4))})`).join(" and ")}.`)
+                : s(`En ${label} no hay ningún cumpleaños guardado.`, `No birthday is stored in ${label}.`));
+            }
+          }
+          if (/quien es mayor|who is older/.test(q)) {
+            const named = births.filter((b) => nameIn(q, b.name));
+            const people = [...(j.partners ?? []).map((p) => typeof p === "string" ? p : p.name), ...(j.people ?? []).map((p) => p.name)].filter((nm) => nm && nameIn(q, nm));
+            if (named.length >= 2) {
+              const sorted = [...named].sort((a, b) => a.date.localeCompare(b.date));
+              return ans("L15", s(`${sorted[0].name} es mayor: nació el ${fmtDate(sorted[0].date, lang)}; ${sorted[1].name} nació el ${fmtDate(sorted[1].date, lang)}.`, `${sorted[0].name} is older: born on ${fmtDate(sorted[0].date, lang)}; ${sorted[1].name} was born on ${fmtDate(sorted[1].date, lang)}.`));
+            }
+            if (named.length === 1 && people.length >= 2) {
+              const other = people.find((nm) => firstOf(nm) !== firstOf(named[0].name)) ?? "";
+              return ans("L15", s(`No se puede decir con lo guardado: el nacimiento de ${named[0].name} sí está (${fmtDate(named[0].date, lang)}), pero el de ${other} no está guardado, y la edad no se deduce de las sesiones.`, `It cannot be told from what is stored: ${named[0].name}'s birth is stored (${fmtDate(named[0].date, lang)}), but ${other}'s is not, and age is not deduced from sessions.`));
+            }
+          }
+          if (/cuantos tengo|how old am i/.test(q)) {
+            return ans("L13", s("El diario no guarda tu edad ni tu fecha de nacimiento, y no la deduzco de un aniversario, de tus hijos ni de tu forma de escribir.", "The journal does not store your age or birth date, and I do not deduce it from an anniversary, your children or your form of writing."));
+          }
+          const kidRole = /hija|daughter/.test(q) ? "daughter" : /hijo|son/.test(q) ? "son" : null;
+          const kidB = kidRole ? (j.settings.children ?? []).find((kd) => kd.refAs === kidRole) : null;
+          if (kidB && /cuantos cumple|how old does/.test(q)) {
+            const bd = kidB.birthdate;
+            const nm = kidB.name;
+            return ans("L15", s(`${nm} cumple ${ty - Number(bd.slice(0, 4))} años este año: nació el ${fmtDate(bd, lang)}.`, `${nm} turns ${ty - Number(bd.slice(0, 4))} this year: born on ${fmtDate(bd, lang)}.`));
+          }
+          const personB = births.find((b) => nameIn(q, b.name));
+          if (personB) {
+            if (/cuando cumple|when is .* birthday/.test(q)) {
+              return ans("L15", s(`${personB.name} cumple años el ${fmtDate(`${ty}-${personB.date.slice(5)}`, lang)}: cumple ${ty - Number(personB.date.slice(0, 4))}.`, `${personB.name}'s birthday is ${fmtDate(`${ty}-${personB.date.slice(5)}`, lang)}: turning ${ty - Number(personB.date.slice(0, 4))}.`));
+            }
+            return ans("L15", s(`${personB.name} tiene ${ageAt(personB.date, today)} años: nació el ${fmtDate(personB.date, lang)} y cumple ${ageAt(personB.date, today) + 1} el ${fmtDate(`${ty}-${personB.date.slice(5)}`, lang)}.`, `${personB.name} is ${ageAt(personB.date, today)}: born on ${fmtDate(personB.date, lang)}, turning ${ageAt(personB.date, today) + 1} on ${fmtDate(`${ty}-${personB.date.slice(5)}`, lang)}.`));
+          }
+          const namedPerson = [...(j.partners ?? []).map((p) => typeof p === "string" ? p : p.name), ...(j.people ?? []).map((p) => p.name)].find((nm) => nm && nameIn(q, nm));
+          if (namedPerson && /cuantos anos tiene|how old is|cuando cumple|when is .* birthday/.test(q)) {
+            return ans("L13", s(`El diario no guarda la fecha de nacimiento de ${namedPerson}, así que su edad no se puede leer de lo guardado.`, `The journal does not store ${namedPerson}'s birth date, so their age cannot be read from what is stored.`));
+          }
+        }
+      }
+      {
         /* El encuentro por dentro (cacería 204): su
            duración en días, su gente, sus sesiones de
            dentro y su fin se leen del encuentro guardado. */

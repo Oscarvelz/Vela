@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.280",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Each person's age, from its date",
+      es: "La edad de cada quien, desde su fecha",
+    },
+    points: {
+      en: ["Age is now derived from the stored birth date: how old a person is, when their birthday falls, who is older when both dates are stored, and who has a birthday in a month; where no date is stored, the answer says so instead of guessing from sessions."],
+      es: ["La edad ya se deriva de la fecha de nacimiento guardada: cuántos años tiene cada quien, cuándo cumple, quién es mayor cuando las dos fechas están guardadas y quién cumple en un mes; donde no hay fecha guardada, la respuesta lo dice en vez de adivinar desde las sesiones."],
+    },
+  },
+  {
     version: "2.2.279",
     date: "2026-12-12",
     level: "minor",
