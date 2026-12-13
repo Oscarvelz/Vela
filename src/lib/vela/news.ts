@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.289",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The archived one, as a person with her session",
+      es: "La archivada, como persona con su sesión",
+    },
+    points: {
+      en: ["The archived person now reads as a person: when her only session was, that she left no voice in it, whether there was a problem, the rating you gave her, and where it was, answered from her stored session."],
+      es: ["La persona archivada ya se lee como persona: cuándo fue su única sesión, que no dejó su voz en ella, si hubo problema, la nota que le diste y dónde fue, contestado desde su sesión guardada."],
+    },
+  },
+  {
     version: "2.2.288",
     date: "2026-12-12",
     level: "minor",

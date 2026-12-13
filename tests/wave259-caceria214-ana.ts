@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo fue lo único con Ana?","es"); c("único",/una sesión: el vie, 6 nov 2026/.test(a.text),a.text.slice(0,160));
+a=ask("When was the only one with Ana?","en"); c("only firm",/one session/.test(a.text),a.text.slice(0,140));
+a=ask("¿Ana dejó su voz en lo suyo?","es"); c("voz",/no dejó su voz en lo suyo/.test(a.text),a.text.slice(0,180));
+a=ask("Did Ana leave her voice in hers?","en"); c("voice",/left no voice in hers/.test(a.text),a.text.slice(0,180));
+a=ask("¿Con Ana hubo problema?","es"); c("problema firme",/no hay problema anotado/.test(a.text),a.text.slice(0,140));
+a=ask("With Ana was there a problem?","en"); c("problem",/no problem is noted/.test(a.text),a.text.slice(0,160));
+a=ask("¿Ana sale en algún encuentro?","es"); c("encuentro firme",/no sale en ningún encuentro/.test(a.text),a.text.slice(0,140));
+a=ask("Is Ana in any encounter?","en"); c("encounter firm",/no stored encounter/.test(a.text),a.text.slice(0,140));
+a=ask("¿Qué nota le di con Ana?","es"); c("nota",/le diste un 4 de nota general/.test(a.text),a.text.slice(0,180));
+a=ask("What did I rate with Ana?","en"); c("rate",/gave an overall 4/.test(a.text),a.text.slice(0,180));
+a=ask("¿Lo de Ana fue en casa o en hotel?","es"); c("lugar",/Lo de Ana Archivada fue en home/.test(a.text),a.text.slice(0,160));
+a=ask("Was the Ana one at home or at a hotel?","en"); c("place",/was at home/.test(a.text),a.text.slice(0,160));
+console.log(`wave259-caceria214-ana: ${b}/${n}`);

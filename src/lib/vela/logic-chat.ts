@@ -1315,7 +1315,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (herLast && /last one with|ultima con|last with/.test(q)) {
             return ans("L02", s(`La sesión del ${fmtDate(herLast.date, lang)} fue con ${pName}, en ${herLast.place}, duró ${herLast.durationMins} minutos y su nota general fue ${herLast.overall}.`, `The session on ${fmtDate(herLast.date, lang)} was with ${pName}, at ${herLast.place}, lasted ${herLast.durationMins} minutes and its overall rating was ${herLast.overall}.`));
           }
-          if (herLast && /fue en hotel|fue en casa|at a hotel|at home|was the .* one at/.test(q) && !/cuantas|how many/.test(q)) {
+          if (herLast && /fue en hotel|fue en casa|at a hotel|at home|was the .* one at/.test(q) && !/cuantas|how many|o en hotel|or at a hotel/.test(q)) {
             const placeWord = /hotel/.test(q) ? "hotel" : "home";
             const yes = herLast.place === placeWord;
             return ans("L02", s(`${yes ? "Sí" : "No"}: la última con ${pName} fue en ${herLast.place}, el ${fmtDate(herLast.date, lang)}.`, `${yes ? "Yes" : "No"}: the last one with ${pName} was at ${herLast.place}, on ${fmtDate(herLast.date, lang)}.`));
@@ -1323,7 +1323,31 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (herLast && /que nota le puse a la de|what did i rate the|que nota tuvo la de/.test(q)) {
             return ans("L02", s(`A la última de ${pName}, el ${fmtDate(herLast.date, lang)}, le pusiste un ${herLast.overall} de nota general.`, `The last one with ${pName}, on ${fmtDate(herLast.date, lang)}, got an overall ${herLast.overall} from you.`));
           }
-          if (/hubo algun problema|any problem with|hubo problema|problemas con/.test(q) && !/siempre|always/.test(q)) {
+          /* Ana por su nombre (cacería 214): lo único, su
+             voz en lo suyo, su nota y su lugar entre dos. */
+          if (/dejo su voz|leave her voice|left her voice/.test(q)) {
+            const withV = mine.filter((x) => x.partnerVoice);
+            return ans("L14", s(withV.length
+              ? `${pName} dejó su voz en ${withV.length} de sus ${mine.length} sesiones.`
+              : `${pName} no dejó su voz en lo suyo: ninguna de sus ${mine.length} sesiones trae su voz anotada.`, withV.length
+              ? `${pName} left her voice in ${withV.length} of her ${mine.length} sessions.`
+              : `${pName} left no voice in hers: none of her ${mine.length} sessions carries her noted voice.`));
+          }
+          if (/que nota le di|what did i rate/.test(q) && mine.length) {
+            const rated = mine.filter((x) => x.overall > 0);
+            const avg = rated.length ? rated.reduce((a, x) => a + x.overall, 0) / rated.length : 0;
+            const f1 = (v: number) => (lang === "es" ? v.toFixed(2).replace(".", ",").replace(/,?0+$/, "") : String(Math.round(v * 100) / 100));
+            return ans("L05", s(mine.length === 1
+              ? `Con ${pName} le diste un ${mine[0].overall} de nota general, en su única sesión (${fmtDate(mine[0].date, lang)}).`
+              : `Con ${pName} tu nota general promedia ${f1(avg)}, sobre ${rated.length} sesiones con valoración.`, mine.length === 1
+              ? `With ${pName} you gave an overall ${mine[0].overall}, in her only session (${fmtDate(mine[0].date, lang)}).`
+              : `With ${pName} your overall rating averages ${f1(avg)}, over ${rated.length} rated sessions.`));
+          }
+          if (/fue en casa o en hotel|at home or at a hotel/.test(q) && mineSorted.length) {
+            const only = mineSorted[mineSorted.length - 1];
+            return ans("L02", s(`Lo de ${pName} fue en ${only.place}: su sesión del ${fmtDate(only.date, lang)}.`, `The ${pName} one was at ${only.place}: her session on ${fmtDate(only.date, lang)}.`));
+          }
+          if (/hubo algun problema|any problem with|hubo problema|problemas con|was there a problem/.test(q) && !/siempre|always/.test(q)) {
             const wp = mineSorted.filter((x) => x.problems.length);
             return ans("L04", wp.length
               ? s(`Con ${pName} hubo problema en ${wp.length} de sus ${mine.length} sesiones: ${wp.map((x) => `el ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`, `With ${pName} there was a problem in ${wp.length} of her ${mine.length} sessions: ${wp.map((x) => `on ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`)
@@ -1392,7 +1416,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (/cuantas fueron|cuantos fueron|how many were/.test(q) && /\bcon\b|\bwith\b/.test(q) && !/without|sin |not with|no fueron/.test(q)) {
             return ans("L04", s(`Con ${pName} fueron ${mine.length} ${mine.length === 1 ? "sesión" : "sesiones"}.`, `With ${pName} there were ${mine.length} session${mine.length === 1 ? "" : "s"}.`));
           }
-          if (/cuando fue lo de|when was the .* one|lo de ella|lo de el/.test(q) || (/cuando fue/.test(q) && /lo de/.test(q))) {
+          if (/cuando fue lo de|when was the .* one|lo de ella|lo de el|lo unico|the only one/.test(q) || (/cuando fue/.test(q) && /lo de/.test(q))) {
             const ds = [...mine].sort((a, b) => a.date.localeCompare(b.date));
             if (ds.length === 1) return ans("L02", s(`Lo de ${pName} fue una sesión: el ${fmtDate(ds[0].date, lang)}.`, `The ${pName} one was one session: on ${fmtDate(ds[0].date, lang)}.`));
             if (ds.length > 1) return ans("L02", s(`Lo de ${pName} son ${ds.length} sesiones: la primera el ${fmtDate(ds[0].date, lang)} y la última el ${fmtDate(ds[ds.length - 1].date, lang)}.`, `The ${pName} ones are ${ds.length} sessions: the first on ${fmtDate(ds[0].date, lang)} and the last on ${fmtDate(ds[ds.length - 1].date, lang)}.`));
