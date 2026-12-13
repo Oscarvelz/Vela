@@ -591,6 +591,25 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El ciclo, tercera boca (cacería 207): la historia
+           de inicios se lee del seguidor elegido (o del
+           nombrado), no del estado de hoy ni de la primera
+           sesión. */
+        const cycForm = /cuantas veces le ha bajado|how many periods|primera vez en el diario|first period in the journal|cuando le bajo por primera|when was her first period/.test(q);
+        if (cycForm) {
+          const cycles = j.settings.cycles ?? [];
+          const named = cycles.find((c) => nameIn(q, c.partnerName));
+          const trk = named ?? pickTracker(j, q).tracker ?? cycles[0];
+          if (trk) {
+            const starts = [...trk.starts].sort();
+            if (/cuantas veces le ha bajado|how many periods/.test(q)) {
+              return ans("L08", s(`Le ha bajado ${starts.length} veces desde que guardan: el seguidor de ${trk.partnerName} trae ${starts.length} inicios guardados, del ${fmtDate(starts[0], lang)} al ${fmtDate(starts[starts.length - 1], lang)}.`, `Her period has come ${starts.length} times since you started storing: ${trk.partnerName}'s tracker holds ${starts.length} stored starts, from ${fmtDate(starts[0], lang)} to ${fmtDate(starts[starts.length - 1], lang)}.`));
+            }
+            return ans("L08", s(`La primera vez que le bajó en el diario fue el ${fmtDate(starts[0], lang)}: es el primer inicio guardado del seguidor de ${trk.partnerName}.`, `Her first period in the journal was on ${fmtDate(starts[0], lang)}: it is the first stored start on ${trk.partnerName}'s tracker.`));
+          }
+        }
+      }
+      {
         /* Los quietos, tercera boca (cacería 206): el total
            de días quietos es de las marcas, no de la fase
            del ciclo; las razones se listan; y seguidos o

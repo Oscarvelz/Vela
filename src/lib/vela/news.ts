@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.282",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The cycle's history, from its starts",
+      es: "La historia del ciclo, desde sus inicios",
+    },
+    points: {
+      en: ["How many times her period has come since you started storing, and when the first one was in the journal, are now read from the tracker's stored starts, not from today's state or the first session."],
+      es: ["Cuántas veces le ha bajado desde que guardan, y cuándo fue la primera en el diario, ya se leen de los inicios guardados del seguidor, no del estado de hoy ni de la primera sesión."],
+    },
+  },
+  {
     version: "2.2.281",
     date: "2026-12-12",
     level: "minor",

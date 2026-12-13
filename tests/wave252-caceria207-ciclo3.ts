@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuánto dura su ciclo en promedio?","es"); c("promedio firme",/28 días/.test(a.text),a.text.slice(0,140));
+a=ask("How long is her cycle on average?","en"); c("average firm",/28 days/.test(a.text),a.text.slice(0,140));
+a=ask("¿Su ciclo es regular?","es"); c("regular firme",/regular/.test(a.text),a.text.slice(0,140));
+a=ask("Is her cycle regular?","en"); c("regular en firm",/regular/.test(a.text),a.text.slice(0,140));
+a=ask("¿Cuántas veces le ha bajado desde que guardamos?","es"); c("veces",/Le ha bajado 5 veces/.test(a.text),a.text.slice(0,200));
+a=ask("How many periods since we started storing?","en"); c("periods",/has come 5 times/.test(a.text),a.text.slice(0,200));
+a=ask("¿En qué fase estamos hoy exactamente?","es"); c("fase firme",/día 5/.test(a.text),a.text.slice(0,140));
+a=ask("What phase are we in today exactly?","en"); c("phase firm",/day 5/.test(a.text),a.text.slice(0,140));
+a=ask("¿Cuándo le bajó por primera vez en el diario?","es"); c("primera",/5 ago 2026/.test(a.text),a.text.slice(0,180));
+a=ask("When was her first period in the journal?","en"); c("first",/Aug 5, 2026/.test(a.text),a.text.slice(0,180));
+a=ask("¿Su última regla cuándo empezó?","es"); c("última firme",/25 nov 2026/.test(a.text),a.text.slice(0,140));
+a=ask("When did her last period start?","en"); c("last firm",/Nov 25, 2026/.test(a.text),a.text.slice(0,140));
+console.log(`wave252-caceria207-ciclo3: ${b}/${n}`);
