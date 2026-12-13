@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿En cuáles no coincidimos?","es"); c("cuáles",/30 oct 2026/.test(a.text)&&/22 nov 2026/.test(a.text),a.text.slice(0,240));
+a=ask("Which ones did we disagree on?","en"); c("which",/Oct 30, 2026/.test(a.text),a.text.slice(0,240));
+a=ask("¿La vez que más coincidimos cuál fue?","es"); c("más",/22 nov 2026/.test(a.text)&&/4 de los 5/.test(a.text),a.text.slice(0,200));
+a=ask("Which time did we agree most?","en"); c("most",/Nov 22, 2026/.test(a.text),a.text.slice(0,200));
+a=ask("¿Ella me califica mejor de lo que yo la califico a ella?","es"); c("califica",/tu nota general media es 5 y la suya 4,5/.test(a.text),a.text.slice(0,240));
+a=ask("Does she rate me better than I rate her?","en"); c("rate",/your overall average is 5 and hers 4.5/.test(a.text),a.text.slice(0,240));
+a=ask("¿Quién de los dos es más duro con la nota?","es"); c("duro",/ella/.test(a.text)&&/más dura/.test(a.text),a.text.slice(0,240));
+a=ask("Who of the two is harder with the rating?","en"); c("harder",/she is/.test(a.text),a.text.slice(0,240));
+a=ask("¿Coincidimos en la última?","es"); c("última",/Sí: en la última con las dos voces/.test(a.text)&&/27 nov 2026/.test(a.text),a.text.slice(0,200));
+a=ask("Did we agree on the last one?","en"); c("last",/Yes: on the last paired one/.test(a.text),a.text.slice(0,200));
+a=ask("¿Cuántas veces puso ella más que yo?","es"); c("puso más",/en 0 de los 4 momentos/.test(a.text),a.text.slice(0,200));
+a=ask("How many times did she give more than me?","en"); c("more",/in 0 of the 4 paired moments/.test(a.text),a.text.slice(0,200));
+console.log(`wave261-caceria216-acuerdo2: ${b}/${n}`);

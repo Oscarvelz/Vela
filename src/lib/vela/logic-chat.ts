@@ -1948,7 +1948,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      dos voces, en las dos lenguas. */
   {
     const paired = j.sessions.filter((x) => x.partnerVoice).sort((a, b) => a.date.localeCompare(b.date));
-    const agreeForm = /coincid|agree|disagree|desacuerdo|no coincid|de acuerdo|in agreement/.test(q);
+    const agreeForm = /coincid|agree|disagree|desacuerdo|no coincid|de acuerdo|in agreement|mas duro|harder with|puso ella mas|did she give more|give more than me|califica mejor/.test(q);
     const higherForm = /quien.*(mas alta|califica mas|pone la nota mas)|who rates higher|rates higher of|califica mejor que|rate me better|rates me better/.test(q);
     if (paired.length && (agreeForm || higherForm)) {
       const fmtN = (n: number) => (lang === "es" ? String(n).replace(".", ",") : String(n));
@@ -1959,13 +1959,43 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           ? s(`No coincidieron en la nota general en ${dis.length} de los ${paired.length} momentos con las dos voces: ${dis.map((x) => `el ${fmtDate(x.date, lang)} (tú ${x.overall}, ella ${x.partnerVoice!.overall})`).join("; ")}.`, `You disagreed on the overall in ${dis.length} of the ${paired.length} paired moments: ${dis.map((x) => `on ${fmtDate(x.date, lang)} (you ${x.overall}, her ${x.partnerVoice!.overall})`).join("; ")}.`)
           : s(`Coincidieron en la nota general en los ${paired.length} momentos con las dos voces.`, `You agreed on the overall in all ${paired.length} paired moments.`));
       }
-      if (/mas de acuerdo|agree most|most in agreement/.test(q)) {
+      /* El acuerdo, segunda boca (cacería 216): en cuáles
+         no, quién es más duro, si coincidimos en la última
+         y cuántas veces puso ella más que yo. */
+      if (/en cuales no|which ones did we disagree|en cuales no coincid/.test(q)) {
+        const dis = paired.filter((x) => x.overall !== x.partnerVoice!.overall);
+        return ans("L14", dis.length
+          ? s(`No coincidieron en la nota general en estas sesiones: ${dis.map((x) => `el ${fmtDate(x.date, lang)} (tú ${x.overall}, ella ${x.partnerVoice!.overall})`).join("; ")}. En las otras ${paired.length - dis.length} de los momentos pareados sí coincidieron.`, `You disagreed on the overall in these sessions: ${dis.map((x) => `on ${fmtDate(x.date, lang)} (you ${x.overall}, her ${x.partnerVoice!.overall})`).join("; ")}. In the other ${paired.length - dis.length} paired moments you did agree.`)
+          : s(`Coincidieron en la nota general en los ${paired.length} momentos con las dos voces.`, `You agreed on the overall in all ${paired.length} paired moments.`));
+      }
+      if (/mas duro|harder with/.test(q)) {
+        const myAvg = paired.reduce((a, x) => a + x.overall, 0) / paired.length;
+        const herAvg = paired.reduce((a, x) => a + x.partnerVoice!.overall, 0) / paired.length;
+        return ans("L14", s(myAvg === herAvg
+          ? `Ninguno: en los ${paired.length} momentos pareados las dos medias son ${fmtN(Math.round(myAvg * 10) / 10)}.`
+          : `Por las medias de los ${paired.length} momentos pareados, ${myAvg < herAvg ? "tú" : "ella"}: tu nota general media es ${fmtN(Math.round(myAvg * 10) / 10)} y la suya ${fmtN(Math.round(herAvg * 10) / 10)}; la media más baja es la mano más dura.`, myAvg === herAvg
+          ? `Neither: in the ${paired.length} paired moments both averages are ${fmtN(Math.round(myAvg * 10) / 10)}.`
+          : `By the averages of the ${paired.length} paired moments, ${myAvg < herAvg ? "you are" : "she is"}: your overall average is ${fmtN(Math.round(myAvg * 10) / 10)} and hers ${fmtN(Math.round(herAvg * 10) / 10)}; the lower average is the harder hand.`));
+      }
+      if (/coincidimos en la ultima|agree on the last|did we agree on the last/.test(q)) {
+        const lt = paired[paired.length - 1];
+        return ans("L14", s(lt.overall === lt.partnerVoice!.overall
+          ? `Sí: en la última con las dos voces, el ${fmtDate(lt.date, lang)}, coincidieron en la nota general: ${lt.overall} y ${lt.partnerVoice!.overall}.`
+          : `No: en la última con las dos voces, el ${fmtDate(lt.date, lang)}, tú pusiste ${lt.overall} y ella ${lt.partnerVoice!.overall}.`, lt.overall === lt.partnerVoice!.overall
+          ? `Yes: on the last paired one, on ${fmtDate(lt.date, lang)}, you agreed on the overall: ${lt.overall} and ${lt.partnerVoice!.overall}.`
+          : `No: on the last paired one, on ${fmtDate(lt.date, lang)}, you gave ${lt.overall} and she ${lt.partnerVoice!.overall}.`));
+      }
+      if (/puso ella mas|did she give more|give more than me/.test(q)) {
+        const more = paired.filter((x) => x.partnerVoice!.overall > x.overall);
+        return ans("L14", s(`Ella puso más que tú en la nota general en ${more.length} de los ${paired.length} momentos con las dos voces${more.length ? `: ${more.map((x) => `el ${fmtDate(x.date, lang)} (ella ${x.partnerVoice!.overall}, tú ${x.overall})`).join("; ")}` : ""}.`, `She gave more than you on the overall in ${more.length} of the ${paired.length} paired moments${more.length ? `: ${more.map((x) => `on ${fmtDate(x.date, lang)} (her ${x.partnerVoice!.overall}, you ${x.overall})`).join("; ")}` : ""}.`));
+      }
+      if (/mas de acuerdo|agree most|most in agreement|mas coincid|la vez que mas/.test(q)) {
         const scored = paired.map((x) => ({ x, n: dialKeys.filter((k) => x[k] === x.partnerVoice![k]).length }));
         const best = Math.max(...scored.map((r) => r.n));
         const tops = scored.filter((r) => r.n === best);
         return ans("L14", s(`Donde más coincidieron fue el ${fmtDate(tops[0].x.date, lang)}: ${best} de los 5 diales iguales${tops.length > 1 ? ` (hay ${tops.length} sesiones con ese acuerdo)` : ""}.`, `You agreed most on ${fmtDate(tops[0].x.date, lang)}: ${best} of the 5 dials the same${tops.length > 1 ? ` (${tops.length} sessions share that agreement)` : ""}.`));
       }
-      if (/califica mejor que|rate me better|rates me better/.test(q)) {
+      if (/califica mejor|rate me better|rates me better/.test(q)) {
         const myAvg = paired.reduce((a, x) => a + x.overall, 0) / paired.length;
         const herAvg = paired.reduce((a, x) => a + x.partnerVoice!.overall, 0) / paired.length;
         return ans("L14", s(`Por las cifras de los ${paired.length} momentos con las dos voces, no: tu nota general media es ${fmtN(Math.round(myAvg * 10) / 10)} y la suya ${fmtN(Math.round(herAvg * 10) / 10)}. Cada dial mide la sesión en su mano; si eso es «mejor» lo juzgas tú.`, `By the figures of the ${paired.length} paired moments, no: your overall average is ${fmtN(Math.round(myAvg * 10) / 10)} and hers ${fmtN(Math.round(herAvg * 10) / 10)}. Each dial measures the session in its own hand; whether that is "better" is your call.`));

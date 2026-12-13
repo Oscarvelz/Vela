@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.291",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The agreement, opened from inside",
+      es: "El acuerdo, abierto por dentro",
+    },
+    points: {
+      en: ["The agreement between the two voices now opens from inside: which sessions you disagreed on, the time you agreed most, who is harder with the rating by the paired averages, whether you agreed on the last one, and how many times she gave more than you."],
+      es: ["El acuerdo entre las dos voces ya se abre por dentro: en cuáles sesiones no coincidieron, la vez de mayor acuerdo, quién es más duro con la nota por las medias pareadas, si coincidieron en la última y cuántas veces puso ella más que tú."],
+    },
+  },
+  {
     version: "2.2.290",
     date: "2026-12-12",
     level: "minor",
