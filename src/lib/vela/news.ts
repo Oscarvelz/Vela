@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.285",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The method, from inside",
+      es: "El método, por dentro",
+    },
+    points: {
+      en: ["The method now reads from inside the sessions: the most used one (and that most sessions carry none noted), whether it ever changed, when the pill one was, which ones were with a condom, and the last one's method."],
+      es: ["El método ya se lee por dentro de las sesiones: el más usado (y que la mayoría no trae ninguno anotado), si alguna vez cambió, cuándo fue la de la píldora, cuáles fueron con condón y el método de la última."],
+    },
+  },
+  {
     version: "2.2.284",
     date: "2026-12-12",
     level: "minor",

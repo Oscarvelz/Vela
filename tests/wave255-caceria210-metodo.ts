@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Qué método usamos más?","es"); c("más",/ningún método anotado: 10 de 16/.test(a.text)&&/condón, en 5/.test(a.text),a.text.slice(0,240));
+a=ask("What method do we use most?","en"); c("most",/no method noted: 10 of 16/.test(a.text),a.text.slice(0,240));
+a=ask("¿Alguna vez cambiamos de método?","es"); c("cambio",/2 métodos distintos/.test(a.text),a.text.slice(0,220));
+a=ask("Did we ever switch methods?","en"); c("switch",/2 different methods/.test(a.text),a.text.slice(0,220));
+a=ask("¿La píldora cuándo fue?","es"); c("píldora",/18 sept 2026/.test(a.text),a.text.slice(0,180));
+a=ask("When was the pill one?","en"); c("pill",/Sep 18, 2026/.test(a.text),a.text.slice(0,180));
+a=ask("¿Con condón cuáles fueron?","es"); c("condón cuáles",/Con condón fueron 5:/.test(a.text),a.text.slice(0,240));
+a=ask("Which ones were with a condom?","en"); c("which condom",/With a condom there were 5:/.test(a.text),a.text.slice(0,240));
+a=ask("¿Sin método desde cuándo no pasa?","es"); c("sin método",/27 nov 2026/.test(a.text),a.text.slice(0,220));
+a=ask("Since when has no-method not happened?","en"); c("no-method",/Nov 27, 2026/.test(a.text),a.text.slice(0,220));
+a=ask("¿El método de la última cuál fue?","es"); c("última",/no trae ningún método anotado/.test(a.text),a.text.slice(0,180));
+a=ask("What was the method of the last one?","en"); c("last method",/holds no method noted/.test(a.text),a.text.slice(0,180));
+console.log(`wave255-caceria210-metodo: ${b}/${n}`);

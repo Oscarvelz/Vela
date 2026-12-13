@@ -591,6 +591,51 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El método, por dentro (cacería 210): el método se
+           lee de las sesiones: el más usado, el cambio, la
+           fecha de un método y el de la última. */
+        const methForm = /que metodo usamos mas|what method do we use most|alguna vez cambiamos de metodo|did we ever switch methods|la pildora cuando fue|when was the pill one|con condon cuales fueron|which ones were with a condom|sin metodo desde cuando|since when has no-method|el metodo de la ultima|what was the method of the last/.test(q);
+        if (methForm) {
+          const sorted = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+          const methOf = (x: (typeof sessions)[number]) => x.contraception ?? [];
+          const methName = (id: string) => METHOD_LABEL[id] ? s(METHOD_LABEL[id][0], METHOD_LABEL[id][1]) : id;
+          const dist = new Map<string, number>();
+          for (const x of sessions) for (const m of methOf(x)) dist.set(m, (dist.get(m) ?? 0) + 1);
+          const noneN = sessions.filter((x) => methOf(x).length === 0).length;
+          if (/que metodo usamos mas|what method do we use most/.test(q)) {
+            const topM = [...dist.entries()].sort((a, b) => b[1] - a[1])[0];
+            return ans("L03", noneN >= (topM?.[1] ?? 0)
+              ? s(`Lo más frecuente es ningún método anotado: ${noneN} de ${sessions.length} sesiones no traen método; el método más usado es ${methName(topM[0])}, en ${topM[1]}.`, `Most often there is no method noted: ${noneN} of ${sessions.length} sessions carry no method; the most used method is ${methName(topM[0])}, in ${topM[1]}.`)
+              : s(`El método más usado es ${methName(topM[0])}, en ${topM[1]} de ${sessions.length} sesiones.`, `The most used method is ${methName(topM[0])}, in ${topM[1]} of ${sessions.length} sessions.`));
+          }
+          if (/alguna vez cambiamos de metodo|did we ever switch methods/.test(q)) {
+            const kinds = new Set<string>();
+            for (const x of sessions) { const ms = methOf(x); kinds.add(ms.length ? ms.join("+") : "none"); }
+            return ans("L03", s(`Sí: lo guardado trae ${dist.size} métodos distintos (${[...dist.keys()].map(methName).join(", ")}) y ${noneN} sesiones sin método anotado, así que el método no fue siempre el mismo.`, `Yes: what is stored holds ${dist.size} different methods (${[...dist.keys()].map(methName).join(", ")}) and ${noneN} sessions with no method noted, so the method was not always the same.`));
+          }
+          if (/la pildora cuando fue|when was the pill one/.test(q)) {
+            const pill = sorted.filter((x) => methOf(x).includes("pill"));
+            return ans("L03", pill.length
+              ? s(`La de la píldora fue la sesión del ${fmtDate(pill[0].date, lang)}${pill.length > 1 ? `, y hay ${pill.length} en total` : ""}.`, `The pill one was the session on ${fmtDate(pill[0].date, lang)}${pill.length > 1 ? `, and there are ${pill.length} in total` : ""}.`)
+              : s("Ninguna sesión trae la píldora anotada.", "No session holds the pill noted."));
+          }
+          if (/con condon cuales fueron|which ones were with a condom/.test(q)) {
+            const cc = sorted.filter((x) => methOf(x).includes("condom"));
+            return ans("L03", s(`Con condón fueron ${cc.length}: ${cc.map((x) => fmtDate(x.date, lang)).join(", ")}.`, `With a condom there were ${cc.length}: ${cc.map((x) => fmtDate(x.date, lang)).join(", ")}.`));
+          }
+          if (/sin metodo desde cuando|since when has no-method/.test(q)) {
+            const lastNone = [...sorted].reverse().find((x) => methOf(x).length === 0);
+            const lastWith = [...sorted].reverse().find((x) => methOf(x).length > 0);
+            return ans("L03", s(`La última sesión sin método anotado es la del ${lastNone ? fmtDate(lastNone.date, lang) : ""}: no es que dejara de pasar; la más reciente con método es la del ${lastWith ? fmtDate(lastWith.date, lang) : ""}.`, `The last session with no method noted is the one on ${lastNone ? fmtDate(lastNone.date, lang) : ""}: it has not stopped happening; the most recent one with a method is on ${lastWith ? fmtDate(lastWith.date, lang) : ""}.`));
+          }
+          if (/el metodo de la ultima|what was the method of the last/.test(q)) {
+            const last = sorted[sorted.length - 1];
+            const ms = methOf(last);
+            return ans("L03", s(ms.length ? `El método de la última (${fmtDate(last.date, lang)}) fue ${ms.map(methName).join(" y ")}.` : `La última sesión (${fmtDate(last.date, lang)}) no trae ningún método anotado.`, ms.length ? `The method of the last one (${fmtDate(last.date, lang)}) was ${ms.map(methName).join(" and ")}.` : `The last session (${fmtDate(last.date, lang)}) holds no method noted.`));
+          }
+        }
+      }
+      {
         /* Su voz, por dentro (cacería 209): la voz de la
            pareja se lee de sus propios momentos: en cuáles
            habló, cuántas veces, su primera vez con su nota,
