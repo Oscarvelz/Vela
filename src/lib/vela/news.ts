@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.293",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The feeling dials, session by session",
+      es: "Los diales del sentimiento, sesión a sesión",
+    },
+    points: {
+      en: ["The feeling dials now also answer by session: the dial of the last one, whether it was ever low, and all the dials of the first session, alongside their peaks, floors and averages."],
+      es: ["Los diales del sentimiento ya contestan también por sesión: el dial de la última, si alguna vez fue bajo y todos los diales de la primera sesión, junto a sus cimas, sus suelos y sus promedios."],
+    },
+  },
+  {
     version: "2.2.292",
     date: "2026-12-12",
     level: "minor",

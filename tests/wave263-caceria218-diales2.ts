@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿En cuál nos sentimos más conectados?","es"); c("conectados firme",/marca 4 en todas/.test(a.text),a.text.slice(0,140));
+a=ask("Which one did we feel most connected in?","en"); c("connected firm",/reads 4 in every/.test(a.text),a.text.slice(0,140));
+a=ask("¿La energía de la última cómo fue?","es"); c("última",/de la última sesión, el vie, 27 nov 2026, fue 4/.test(a.text),a.text.slice(0,180));
+a=ask("How was the energy of the last one?","en"); c("last",/of the last session, on Fri, Nov 27, 2026, was 4/.test(a.text),a.text.slice(0,180));
+a=ask("¿Alguna vez la intensidad fue baja?","es"); c("baja",/nunca fue baja; su valor más bajo guardado es 4/.test(a.text),a.text.slice(0,180));
+a=ask("Was the intensity ever low?","en"); c("low",/was never low; its lowest stored value is 4/.test(a.text),a.text.slice(0,180));
+a=ask("¿La conexión promedio cuál es?","es"); c("promedio firme",/conexión promedio es 4/.test(a.text),a.text.slice(0,140));
+a=ask("What is the average connection?","en"); c("average firm",/average connection is 4/.test(a.text),a.text.slice(0,140));
+a=ask("¿En cuál hubo menos energía?","es"); c("menos firme",/marca 4 en todas/.test(a.text),a.text.slice(0,140));
+a=ask("Which one had the least energy?","en"); c("least firm",/reads 4 in every/.test(a.text),a.text.slice(0,140));
+a=ask("¿Los diales de la primera cuáles fueron?","es"); c("primera",/intensidad 5, conexión 4/.test(a.text)&&/nota general/.test(a.text),a.text.slice(0,220));
+a=ask("What were the dials of the first one?","en"); c("first",/intensity 5, connection 4/.test(a.text),a.text.slice(0,220));
+console.log(`wave263-caceria218-diales2: ${b}/${n}`);

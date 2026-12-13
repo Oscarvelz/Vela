@@ -1141,6 +1141,11 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           : /satisf/.test(q) ? { key: "satisfaction", es: "satisfacción", en: "satisfaction" }
           : /nota general|overall rating|overall/.test(q) ? { key: "overall", es: "nota general", en: "overall rating" } : null;
         const dial = dialOf(q);
+        if (/diales de la primera|dials of the first/.test(q) && j.sessions.length) {
+          const sortedD = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
+          const f0 = sortedD[0];
+          return ans("L05", s(`Los diales de la primera sesión, el ${fmtDate(f0.date, lang)}: intensidad ${f0.intensity}, conexión ${f0.connection}, satisfacción ${f0.satisfaction}, energía ${f0.energy} y nota general ${f0.overall}.`, `The dials of the first session, on ${fmtDate(f0.date, lang)}: intensity ${f0.intensity}, connection ${f0.connection}, satisfaction ${f0.satisfaction}, energy ${f0.energy} and overall ${f0.overall}.`));
+        }
         if (dial?.key === "satisfaction" && /quien queda mas|who ends up more|ella o yo|her or me/.test(q)) {
           const paired = j.sessions.filter((x) => x.partnerVoice);
           if (paired.length) {
@@ -1178,6 +1183,22 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             return ans("L05", lows.length === vals.length
               ? s(`La ${dial.es} marca ${min} en todas las sesiones guardadas: no hay un suelo distinto, el dial no se movió.`, `The ${dial.en} reads ${min} in every stored session: there is no distinct floor, the dial never moved.`)
               : s(`La menor ${dial.es} fue ${min}, en ${lows.length} ${lows.length === 1 ? "sesión" : "sesiones"}: la primera el ${fmtDate(lows[0].d, lang)}.`, `The lowest ${dial.en} was ${min}, in ${lows.length} ${lows.length === 1 ? "session" : "sessions"}: the first on ${fmtDate(lows[0].d, lang)}.`));
+          }
+          /* Los diales, segunda boca (cacería 218): el dial
+             de la última, si alguna vez fue bajo y los
+             diales de la primera. */
+          if (/de la ultima|of the last one/.test(q)) {
+            const sorted = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date));
+            const lt = sorted[sorted.length - 1];
+            return ans("L05", s(`La ${dial.es} de la última sesión, el ${fmtDate(lt.date, lang)}, fue ${lt[dial.key]}.`, `The ${dial.en} of the last session, on ${fmtDate(lt.date, lang)}, was ${lt[dial.key]}.`));
+          }
+          if (/alguna vez.*baj|ever low|fue baja|was low/.test(q)) {
+            const lows = vals.filter((x) => x.v <= 2);
+            return ans("L05", s(lows.length
+              ? `Sí: la ${dial.es} fue baja (${lows[0].v}) en ${lows.length} ${lows.length === 1 ? "sesión" : "sesiones"}, la primera el ${fmtDate(lows[0].d, lang)}.`
+              : `No: la ${dial.es} nunca fue baja; su valor más bajo guardado es ${min}.`, lows.length
+              ? `Yes: the ${dial.en} was low (${lows[0].v}) in ${lows.length} session${lows.length === 1 ? "" : "s"}, the first on ${fmtDate(lows[0].d, lang)}.`
+              : `No: the ${dial.en} was never low; its lowest stored value is ${min}.`));
           }
           if (/como va|how is it|how is the|how is my|como esta|mi .* como va|que nota lleva|what rating does|que nota tiene/.test(q)) {
             return ans("L05", s(`La ${dial.es} va así en lo guardado: promedio ${fmtN(Math.round(avg * 10) / 10)}, entre ${min} y ${max}, en ${vals.length} sesiones.`, `The ${dial.en} stands like this in what is stored: average ${fmtN(Math.round(avg * 10) / 10)}, between ${min} and ${max}, over ${vals.length} sessions.`));
