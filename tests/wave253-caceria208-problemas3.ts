@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Qué problemas se repiten?","es"); c("repiten firme",/cansancio, con 3/.test(a.text),a.text.slice(0,140));
+a=ask("What problems repeat?","en"); c("repeat firm",/fatigue, with 3/.test(a.text),a.text.slice(0,140));
+a=ask("¿Alguna vez todo salió bien?","es"); c("bien",/11 de 16 sesiones/.test(a.text),a.text.slice(0,160));
+a=ask("Did everything ever go fine?","en"); c("fine",/11 of 16 sessions/.test(a.text),a.text.slice(0,160));
+a=ask("¿El estrés cuándo fue?","es"); c("estrés",/estrés quedó en 1 sesión: mié, 25 nov 2026|quedó en 1 sesión/.test(a.text)&&/25 nov 2026/.test(a.text),a.text.slice(0,200));
+a=ask("When was the stress?","en"); c("stress",/in 1 session/.test(a.text)&&/Nov 25, 2026/.test(a.text),a.text.slice(0,200));
+a=ask("¿Problemas con quién ha habido?","es"); c("con quién",/Rosa Ficticia en 3 sesiones/.test(a.text)&&/Marta Inventada en 2/.test(a.text),a.text.slice(0,220));
+a=ask("Problems with whom have there been?","en"); c("with whom",/Rosa Ficticia in 3 sessions/.test(a.text),a.text.slice(0,220));
+a=ask("¿En qué mes hubo más problemas?","es"); c("mes",/noviembre de 2026, con 2/.test(a.text),a.text.slice(0,180));
+a=ask("In which month were there most problems?","en"); c("month",/November 2026, with 2/.test(a.text),a.text.slice(0,180));
+a=ask("¿La última vez con problema cuál fue?","es"); c("última",/25 nov 2026/.test(a.text)&&/estrés/.test(a.text),a.text.slice(0,200));
+a=ask("What was the last time with a problem?","en"); c("last",/Nov 25, 2026/.test(a.text)&&/stress/.test(a.text),a.text.slice(0,200));
+console.log(`wave253-caceria208-problemas3: ${b}/${n}`);

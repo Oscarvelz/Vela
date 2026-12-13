@@ -591,6 +591,52 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* Los problemas, tercera boca (cacería 208): el
+           problema se lee por su fecha, su persona y su
+           mes; la última vez CON problema es la última
+           sesión que lo trae, no la última sesión. */
+        const probForm3 = /ultima vez con problema|last time with a problem|cuando fue|when was the|problemas con quien|problems with whom|en que mes hubo mas problemas|in which month were there most problems|alguna vez todo salio bien|did everything ever go fine|todo salio bien/.test(q);
+        if (probForm3) {
+          const withProb = [...sessions].sort((a, b) => a.date.localeCompare(b.date)).filter((x) => (x.problems ?? []).length > 0);
+          const probName = (id: string) => PROBLEM_LABEL[id] ? s(PROBLEM_LABEL[id][0], PROBLEM_LABEL[id][1]) : id;
+          if (/ultima vez con problema|last time with a problem/.test(q) && withProb.length) {
+            const last = withProb[withProb.length - 1];
+            return ans("L03", s(`La última vez con problema fue la sesión del ${fmtDate(last.date, lang)}, con ${last.partnerName}, por ${(last.problems ?? []).map(probName).join(" y ")}.`, `The last time with a problem was the session on ${fmtDate(last.date, lang)}, with ${last.partnerName}, for ${(last.problems ?? []).map(probName).join(" and ")}.`));
+          }
+          if (/alguna vez todo salio bien|did everything ever go fine|todo salio bien/.test(q)) {
+            const clean = sessions.length - withProb.length;
+            return ans("L03", s(`Sí: ${clean} de ${sessions.length} sesiones no traen ningún problema anotado.`, `Yes: ${clean} of ${sessions.length} sessions carry no noted problem.`));
+          }
+          if (/problemas con quien|problems with whom/.test(q)) {
+            const byP = new Map<string, number>();
+            for (const x of withProb) byP.set(x.partnerName, (byP.get(x.partnerName) ?? 0) + 1);
+            const list = [...byP.entries()].sort((a, b) => b[1] - a[1]);
+            return ans("L03", s(`Ha habido problemas con ${list.map(([nm, n2]) => `${nm} en ${n2} ${n2 === 1 ? "sesión" : "sesiones"}`).join(" y con ")}.`, `There have been problems with ${list.map(([nm, n2]) => `${nm} in ${n2} ${n2 === 1 ? "session" : "sessions"}`).join(" and with ")}.`));
+          }
+          if (/en que mes hubo mas problemas|in which month were there most problems/.test(q)) {
+            const byM = new Map<string, number>();
+            for (const x of withProb) byM.set(x.date.slice(0, 7), (byM.get(x.date.slice(0, 7)) ?? 0) + 1);
+            const top = [...byM.entries()].sort((a, b) => b[1] - a[1])[0];
+            const mi = Number(top[0].slice(5, 7)) - 1;
+            return ans("L03", s(`El mes con más problemas fue ${MONTHS_ES[mi]} de ${top[0].slice(0, 4)}, con ${top[1]} sesiones con problema.`, `The month with most problems was ${MONTHS_EN[mi][0].toUpperCase() + MONTHS_EN[mi].slice(1)} ${top[0].slice(0, 4)}, with ${top[1]} sessions carrying a problem.`));
+          }
+          const probOf3 = (qq: string): string | null => {
+            for (const [id, [es, en]] of Object.entries(PROBLEM_LABEL)) if (qq.includes(id) || qq.includes(fold(es)) || qq.includes(en) || (PROBLEM_ALIASES[id] ?? []).some((a) => qq.includes(a))) return id;
+            if (/dolieron|dolio|hurt/.test(qq)) return "pain";
+            if (/tiredness|tired|wiped out/.test(qq)) return "fatigue";
+            if (/sangr|bleed|bled/.test(qq)) return "bleeding";
+            return null;
+          };
+          const p3 = probOf3(q);
+          if (p3 && /cuando fue|when was/.test(q)) {
+            const list = sessions.filter((x) => (x.problems ?? []).includes(p3));
+            if (list.length) {
+              return ans("L03", s(`El problema ${probName(p3)} quedó en ${list.length} ${list.length === 1 ? "sesión" : "sesiones"}: ${list.map((x) => fmtDate(x.date, lang)).join(", ")}.`, `The problem ${probName(p3)} was noted in ${list.length} ${list.length === 1 ? "session" : "sessions"}: ${list.map((x) => fmtDate(x.date, lang)).join(", ")}.`));
+            }
+          }
+        }
+      }
+      {
         /* El ciclo, tercera boca (cacería 207): la historia
            de inicios se lee del seguidor elegido (o del
            nombrado), no del estado de hoy ni de la primera

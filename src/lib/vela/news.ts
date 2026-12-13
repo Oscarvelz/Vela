@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.283",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Problems by their date, person and month",
+      es: "Los problemas por su fecha, su persona y su mes",
+    },
+    points: {
+      en: ["The last time with a problem is now the last session that carries one, each problem answers when it happened, problems are listed by the person they happened with and by their heaviest month, and whether everything ever went fine is answered from the sessions with nothing noted."],
+      es: ["La última vez con problema ya es la última sesión que lo trae, cada problema contesta cuándo fue, los problemas se listan por la persona con quien pasaron y por su mes más cargado, y si alguna vez todo salió bien se contesta desde las sesiones sin nada anotado."],
+    },
+  },
+  {
     version: "2.2.282",
     date: "2026-12-12",
     level: "minor",
