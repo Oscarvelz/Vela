@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Con Rosa cuándo empezamos?","es"); c("empezamos",/4 sept 2026/.test(a.text),a.text.slice(0,160));
+a=ask("With Rosa, when did we start?","en"); c("start",/Sep 4, 2026/.test(a.text),a.text.slice(0,160));
+a=ask("¿Rosa dejó algo escrito?","es"); c("escrito",/no dejó nada escrito suyo/.test(a.text),a.text.slice(0,200));
+a=ask("Did Rosa leave anything written?","en"); c("written firm",/left her voice in no stored session|left nothing written/.test(a.text),a.text.slice(0,200));
+a=ask("¿Las de Rosa fueron mejores o peores?","es"); c("mejores",/promedia 3 y la de todas/.test(a.text)&&/por debajo/.test(a.text),a.text.slice(0,240));
+a=ask("Were Rosa ones better or worse?","en"); c("better",/averages 3 and that of all/.test(a.text)&&/below/.test(a.text),a.text.slice(0,240));
+a=ask("¿Rosa sale en los encuentros?","es"); c("encuentros",/sale en 1 encuentro/.test(a.text)&&/Escapada/.test(a.text),a.text.slice(0,200));
+a=ask("Does Rosa show up in the encounters?","en"); c("encounters firm",/3 encounters|shows up in 1/.test(a.text),a.text.slice(0,200));
+a=ask("¿Qué nota le doy con Rosa en promedio?","es"); c("promedio firme",/promedio con Rosa/.test(a.text),a.text.slice(0,140));
+a=ask("What do I rate with Rosa on average?","en"); c("average firm",/average overall rating with Rosa/.test(a.text),a.text.slice(0,140));
+a=ask("¿Con Rosa hubo algún problema siempre?","es"); c("siempre",/No siempre: con Rosa Ficticia hubo problema en 3 de sus 4/.test(a.text),a.text.slice(0,200));
+a=ask("With Rosa was there always some problem?","en"); c("always",/Not always/.test(a.text)&&/3 of her 4/.test(a.text),a.text.slice(0,200));
+console.log(`wave257-caceria212-rosa2: ${b}/${n}`);

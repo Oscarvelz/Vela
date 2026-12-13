@@ -1323,11 +1323,46 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (herLast && /que nota le puse a la de|what did i rate the|que nota tuvo la de/.test(q)) {
             return ans("L02", s(`A la última de ${pName}, el ${fmtDate(herLast.date, lang)}, le pusiste un ${herLast.overall} de nota general.`, `The last one with ${pName}, on ${fmtDate(herLast.date, lang)}, got an overall ${herLast.overall} from you.`));
           }
-          if (/hubo algun problema|any problem with|hubo problema|problemas con/.test(q)) {
+          if (/hubo algun problema|any problem with|hubo problema|problemas con/.test(q) && !/siempre|always/.test(q)) {
             const wp = mineSorted.filter((x) => x.problems.length);
             return ans("L04", wp.length
               ? s(`Con ${pName} hubo problema en ${wp.length} de sus ${mine.length} sesiones: ${wp.map((x) => `el ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`, `With ${pName} there was a problem in ${wp.length} of her ${mine.length} sessions: ${wp.map((x) => `on ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`)
               : s(`Con ${pName} no hay problema anotado en sus ${mine.length} sesiones.`, `With ${pName} no problem is noted in her ${mine.length} sessions.`));
+          }
+          /* Su detalle por su nombre (cacería 212): cuándo
+             empezamos con ella, si dejó algo escrito, si lo
+             suyo fue mejor o peor como dato, si sale en los
+             encuentros y si con ella siempre hubo problema. */
+          if (/cuando empezamos|when did we start/.test(q) && mineSorted.length) {
+            return ans("L02", s(`Con ${pName} empezaron el ${fmtDate(mineSorted[0].date, lang)}: es su primera sesión guardada.`, `With ${pName} you started on ${fmtDate(mineSorted[0].date, lang)}: it is her first stored session.`));
+          }
+          if (/dejo algo escrito|leave anything written|escribio algo|write anything/.test(q) && !/sobre|about|del tema|de eso/.test(q)) {
+            const herTexts = mineSorted.filter((x) => x.partnerVoice && ((x.partnerVoice.ownWords ?? "").trim() || (x.partnerVoice.notes ?? "").trim()));
+            return ans("L16", herTexts.length
+              ? s(`${pName} dejó escrito en ${herTexts.length} de sus sesiones: ${herTexts.map((x) => `«${(x.partnerVoice!.ownWords || x.partnerVoice!.notes || "").trim()}» (${fmtDate(x.date, lang)})`).join("; ")}.`, `${pName} left writing in ${herTexts.length} of her sessions: "${(herTexts[0].partnerVoice!.ownWords || herTexts[0].partnerVoice!.notes || "").trim()}" (${fmtDate(herTexts[0].date, lang)}).`)
+              : s(`${pName} no dejó nada escrito suyo: su voz no aparece en ninguna sesión guardada, y las notas de sus sesiones son de la otra mano.`, `${pName} left nothing written of hers: her voice appears in no stored session, and the notes on her sessions are the other hand's.`));
+          }
+          if (/mejores o peores|better or worse/.test(q)) {
+            const rated = mine.filter((x) => x.overall > 0);
+            const allR = sessions.filter((x) => x.overall > 0);
+            const avg = rated.length ? rated.reduce((a, x) => a + x.overall, 0) / rated.length : 0;
+            const avgAll = allR.length ? allR.reduce((a, x) => a + x.overall, 0) / allR.length : 0;
+            const f1 = (v: number) => (lang === "es" ? v.toFixed(2).replace(".", ",").replace(/,?0+$/, "") : String(Math.round(v * 100) / 100));
+            return ans("L05", s(`Como dato: la nota general con ${pName} promedia ${f1(avg)} y la de todas las sesiones ${f1(avgAll)}; en la nota guardada, las suyas quedan ${avg < avgAll ? "por debajo" : avg > avgAll ? "por encima" : "igual"} que el conjunto. Si eso es mejor o peor lo juzgas tú.`, `As data: the overall rating with ${pName} averages ${f1(avg)} and that of all sessions ${f1(avgAll)}; on the stored rating, hers sit ${avg < avgAll ? "below" : avg > avgAll ? "above" : "level with"} the whole. Whether that is better or worse is your call.`));
+          }
+          if (/sale en los encuentros|show up in the encounters|en los encuentros/.test(q)) {
+            const hers = (j.encounters ?? []).filter((e) => e.partnerName === pName);
+            return ans("L07", hers.length
+              ? s(`Sí: ${pName} sale en ${hers.length} ${hers.length === 1 ? "encuentro" : "encuentros"}: ${hers.map((e) => `${e.title} (${fmtDate(e.startDate, lang)})`).join("; ")}.`, `Yes: ${pName} shows up in ${hers.length} encounter${hers.length === 1 ? "" : "s"}: ${hers.map((e) => `${e.title} (${fmtDate(e.startDate, lang)})`).join("; ")}.`)
+              : s(`No: ${pName} no sale en ningún encuentro guardado.`, `No: ${pName} shows up in no stored encounter.`));
+          }
+          if (/siempre|always/.test(q) && /problema|problem/.test(q)) {
+            const wp = mineSorted.filter((x) => x.problems.length);
+            return ans("L04", s(wp.length === mine.length
+              ? `Sí: las ${mine.length} sesiones con ${pName} traen algún problema anotado.`
+              : `No siempre: con ${pName} hubo problema en ${wp.length} de sus ${mine.length} sesiones; ${mine.length - wp.length} no traen ninguno.`, wp.length === mine.length
+              ? `Yes: all ${mine.length} sessions with ${pName} carry some noted problem.`
+              : `Not always: with ${pName} there was a problem in ${wp.length} of her ${mine.length} sessions; ${mine.length - wp.length} carry none.`));
           }
           if (/cuantas fueron|cuantos fueron|how many were/.test(q) && /\bcon\b|\bwith\b/.test(q) && !/without|sin |not with|no fueron/.test(q)) {
             return ans("L04", s(`Con ${pName} fueron ${mine.length} ${mine.length === 1 ? "sesión" : "sesiones"}.`, `With ${pName} there were ${mine.length} session${mine.length === 1 ? "" : "s"}.`));

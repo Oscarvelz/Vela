@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.287",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "A person, in detail by her name",
+      es: "Una persona, en detalle por su nombre",
+    },
+    points: {
+      en: ["A named person now answers in detail: when you started with her, whether she left anything written of hers, how her ratings sit against the whole as data, whether she shows up in the encounters, and whether there was always a problem with her."],
+      es: ["Una persona nombrada ya contesta en detalle: cuándo empezaron con ella, si dejó algo escrito suyo, cómo quedan sus notas frente al conjunto como dato, si sale en los encuentros y si con ella siempre hubo problema."],
+    },
+  },
+  {
     version: "2.2.286",
     date: "2026-12-12",
     level: "minor",
