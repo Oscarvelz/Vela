@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.288",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "How it started with her, and where most",
+      es: "Cómo empezó lo suyo, y dónde más",
+    },
+    points: {
+      en: ["For a named person you can now also ask how it all started with her, where you go most with her, whether she left her voice in all her sessions, what the latest stored thing about her is, and whether she is in any encounter."],
+      es: ["De una persona nombrada ya se puede preguntar también cómo empezó todo con ella, dónde van más con ella, si dejó su voz en todas sus sesiones, qué es lo último guardado de ella y si sale en algún encuentro."],
+    },
+  },
+  {
     version: "2.2.287",
     date: "2026-12-12",
     level: "minor",

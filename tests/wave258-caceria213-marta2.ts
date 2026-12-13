@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Con Marta cómo empezó todo?","es"); c("empezó",/3 ago 2026/.test(a.text),a.text.slice(0,200));
+a=ask("With Marta, how did it all start?","en"); c("start",/Aug 3, 2026/.test(a.text),a.text.slice(0,200));
+a=ask("¿Marta sale en algún encuentro?","es"); c("encuentro",/sale en 2 encuentros/.test(a.text),a.text.slice(0,220));
+a=ask("Is Marta in any encounter?","en"); c("encounter",/shows up in 2/.test(a.text),a.text.slice(0,220));
+a=ask("¿Qué nota le doy con Marta en promedio?","es"); c("promedio firme",/promedio con Marta/.test(a.text),a.text.slice(0,140));
+a=ask("What do I rate with Marta on average?","en"); c("average firm",/average overall rating with Marta/.test(a.text),a.text.slice(0,140));
+a=ask("¿Con Marta dónde vamos más?","es"); c("dónde",/van más a hotel: 8 de sus 11/.test(a.text),a.text.slice(0,200));
+a=ask("With Marta, where do we go most?","en"); c("where",/go most to hotel: 8 of her 11/.test(a.text),a.text.slice(0,200));
+a=ask("¿Marta ha dejado su voz en todas?","es"); c("voz todas",/dejó su voz en 4 de sus 11/.test(a.text),a.text.slice(0,180));
+a=ask("Has Marta left her voice in all of them?","en"); c("voice all",/left her voice in 4 of her 11/.test(a.text),a.text.slice(0,180));
+a=ask("¿De Marta qué es lo último guardado?","es"); c("último",/27 nov 2026/.test(a.text)&&/Cena larga/.test(a.text),a.text.slice(0,220));
+a=ask("What is the latest stored thing about Marta?","en"); c("latest",/Nov 27, 2026/.test(a.text),a.text.slice(0,220));
+console.log(`wave258-caceria213-marta2: ${b}/${n}`);

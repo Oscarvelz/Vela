@@ -1350,7 +1350,32 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             const f1 = (v: number) => (lang === "es" ? v.toFixed(2).replace(".", ",").replace(/,?0+$/, "") : String(Math.round(v * 100) / 100));
             return ans("L05", s(`Como dato: la nota general con ${pName} promedia ${f1(avg)} y la de todas las sesiones ${f1(avgAll)}; en la nota guardada, las suyas quedan ${avg < avgAll ? "por debajo" : avg > avgAll ? "por encima" : "igual"} que el conjunto. Si eso es mejor o peor lo juzgas tú.`, `As data: the overall rating with ${pName} averages ${f1(avg)} and that of all sessions ${f1(avgAll)}; on the stored rating, hers sit ${avg < avgAll ? "below" : avg > avgAll ? "above" : "level with"} the whole. Whether that is better or worse is your call.`));
           }
-          if (/sale en los encuentros|show up in the encounters|en los encuentros/.test(q)) {
+          /* Marta, segunda boca (cacería 213): cómo empezó
+             lo suyo, dónde más, su voz en todas y lo último
+             guardado de ella. */
+          if (/como empezo todo|how did it all start|como empezo lo/.test(q) && mineSorted.length) {
+            const f0 = mineSorted[0];
+            return ans("L02", s(`Lo de ${pName} empezó con la sesión del ${fmtDate(f0.date, lang)}, en ${f0.place}: duró ${f0.durationMins} minutos y su nota general fue ${f0.overall}.`, `It all started with ${pName} with the session on ${fmtDate(f0.date, lang)}, at ${f0.place}: it lasted ${f0.durationMins} minutes and its overall rating was ${f0.overall}.`));
+          }
+          if (/donde vamos mas|where do we go most|donde mas/.test(q) && mine.length) {
+            const byPl = new Map<string, number>();
+            for (const x of mine) byPl.set(x.place, (byPl.get(x.place) ?? 0) + 1);
+            const topPl = [...byPl.entries()].sort((a, b) => b[1] - a[1]);
+            return ans("L02", s(`Con ${pName} van más a ${topPl[0][0]}: ${topPl[0][1]} de sus ${mine.length} sesiones${topPl[1] ? `; el otro lugar es ${topPl[1][0]}, con ${topPl[1][1]}` : ""}.`, `With ${pName} you go most to ${topPl[0][0]}: ${topPl[0][1]} of her ${mine.length} sessions${topPl[1] ? `; the other place is ${topPl[1][0]}, with ${topPl[1][1]}` : ""}.`));
+          }
+          if (/ha dejado su voz en todas|left her voice in all/.test(q)) {
+            const withV = mine.filter((x) => x.partnerVoice);
+            return ans("L14", s(withV.length === mine.length
+              ? `Sí: dejó su voz en las ${mine.length} sesiones con ella.`
+              : `No en todas: ${pName} dejó su voz en ${withV.length} de sus ${mine.length} sesiones.`, withV.length === mine.length
+              ? `Yes: she left her voice in all ${mine.length} sessions with her.`
+              : `Not in all: ${pName} left her voice in ${withV.length} of her ${mine.length} sessions.`));
+          }
+          if (/que es lo ultimo guardado|what is the latest stored/.test(q) && mineSorted.length) {
+            const lastE = [...(j.encounters ?? [])].filter((e) => e.partnerName === pName).sort((a, b) => a.startDate.localeCompare(b.startDate)).at(-1);
+            return ans("L02", s(`Lo último guardado de ${pName} es su sesión del ${fmtDate(mineSorted[mineSorted.length - 1].date, lang)}${lastE ? `; su encuentro más reciente es «${lastE.title}», del ${fmtDate(lastE.startDate, lang)}` : ""}.`, `The latest stored thing about ${pName} is her session on ${fmtDate(mineSorted[mineSorted.length - 1].date, lang)}${lastE ? `; her most recent encounter is "${lastE.title}", on ${fmtDate(lastE.startDate, lang)}` : ""}.`));
+          }
+          if (/sale en los encuentros|show up in the encounters|en los encuentros|sale en algun encuentro|in any encounter/.test(q)) {
             const hers = (j.encounters ?? []).filter((e) => e.partnerName === pName);
             return ans("L07", hers.length
               ? s(`Sí: ${pName} sale en ${hers.length} ${hers.length === 1 ? "encuentro" : "encuentros"}: ${hers.map((e) => `${e.title} (${fmtDate(e.startDate, lang)})`).join("; ")}.`, `Yes: ${pName} shows up in ${hers.length} encounter${hers.length === 1 ? "" : "s"}: ${hers.map((e) => `${e.title} (${fmtDate(e.startDate, lang)})`).join("; ")}.`)
