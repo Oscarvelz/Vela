@@ -591,6 +591,40 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* El archivo, segunda boca (cacería 211): el
+           archivo se lee como puerta viva: qué guarda,
+           quién está fuera de las cuentas y si lo suyo
+           todavía se lee. */
+        const archForm = /archivar borra|does archiving erase|puede volver a contar|can .* count again|quien mas esta fuera de las cuentas|who else is out of the counts|lo archivado se puede leer|can the archived still be read|cuantas personas hay en total con la archivada|how many people in total, with the archived/.test(q);
+        if (archForm) {
+          const arch = j.settings.archivedPeople ?? [];
+          const out = arch.filter((a) => !a.countInStats);
+          if (/cuantas personas hay en total con la archivada|how many people in total, with the archived/.test(q)) {
+            const all = new Set([...(j.partners ?? []).map((p) => typeof p === "string" ? p : p.name), ...sessions.map((x) => x.partnerName)].filter(Boolean));
+            return ans("L01", s(`En total hay ${all.size} personas con sesiones guardadas, contando a la archivada: ${[...all].join(", ")}.`, `In total there are ${all.size} people with stored sessions, counting the archived one: ${[...all].join(", ")}.`));
+          }
+          if (/quien mas esta fuera de las cuentas|who else is out of the counts/.test(q)) {
+            return ans("L13", out.length
+              ? s(`Fuera de las cuentas está solo ${out.map((a) => a.name).join(", ")}: es la única persona archivada con esa marca; nadie más está fuera.`, `Out of the counts is only ${out.map((a) => a.name).join(", ")}: the only archived person with that mark; nobody else is out.`)
+              : s("Nadie está fuera de las cuentas: ninguna persona archivada trae la marca de no contar.", "Nobody is out of the counts: no archived person carries the not-counting mark."));
+          }
+          if (/archivar borra|does archiving erase/.test(q)) {
+            return ans("L13", s("No: archivar pone el historial de la persona a descansar sin borrarlo; lo suyo sigue guardado y se puede leer, solo deja de contar en las cuentas mientras la marca esté puesta.", "No: archiving puts the person's history to rest without erasing it; hers stays stored and can be read, it only stops counting while the mark is on."));
+          }
+          if (/lo archivado se puede leer|can the archived still be read/.test(q)) {
+            const nm = arch[0]?.name ?? "";
+            const hers = nm ? sessions.filter((x) => x.partnerName === nm).length : 0;
+            return ans("L13", s(`Sí: lo archivado se sigue leyendo. ${nm} conserva sus ${hers} sesiones guardadas y sus preguntas se contestan desde ellas; archivar no borra.`, `Yes: the archived still reads. ${nm} keeps her ${hers} stored sessions and questions about her are answered from them; archiving does not erase.`));
+          }
+          if (/puede volver a contar|can .* count again/.test(q)) {
+            const nm = arch.find((a) => nameIn(q, a.name)) ?? out[0] ?? arch[0];
+            if (nm) {
+              return ans("L13", s(`Con lo guardado, ${nm.name} hoy no cuenta: su marca dice que no entra en las cuentas. Volver a contar es un ajuste de su ficha en la app; este chat lo lee, no lo cambia.`, `As stored, ${nm.name} does not count today: her mark says she stays out of the counts. Counting again is a setting on her card in the app; this chat reads it, it does not change it.`));
+            }
+          }
+        }
+      }
+      {
         /* El método, por dentro (cacería 210): el método se
            lee de las sesiones: el más usado, el cambio, la
            fecha de un método y el de la última. */

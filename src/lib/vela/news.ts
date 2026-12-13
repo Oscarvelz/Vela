@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.286",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The archive, read as a living door",
+      es: "El archivo, leído como puerta viva",
+    },
+    points: {
+      en: ["The archive now answers as a living door: archiving erases nothing and the archived still reads, who is out of the counts is named, whether she can count again is answered from her stored mark, and the people total counts the archived one too."],
+      es: ["El archivo ya contesta como puerta viva: archivar no borra nada y lo archivado se sigue leyendo, quién está fuera de las cuentas se nombra, si puede volver a contar se contesta desde su marca guardada, y el total de personas cuenta también a la archivada."],
+    },
+  },
+  {
     version: "2.2.285",
     date: "2026-12-12",
     level: "minor",

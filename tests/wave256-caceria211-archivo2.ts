@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuándo quedó archivada Ana?","es"); c("cuándo firme",/14 nov 2023/.test(a.text),a.text.slice(0,140));
+a=ask("When was Ana archived?","en"); c("when firm",/Nov 14, 2023/.test(a.text),a.text.slice(0,140));
+a=ask("¿Archivar borra algo de lo suyo?","es"); c("borra",/^No: archivar pone/.test(a.text),a.text.slice(0,200));
+a=ask("Does archiving erase any of hers?","en"); c("erase",/^No: archiving puts/.test(a.text),a.text.slice(0,200));
+a=ask("¿Ana puede volver a contar?","es"); c("volver",/hoy no cuenta/.test(a.text),a.text.slice(0,220));
+a=ask("Can Ana count again?","en"); c("again",/does not count today/.test(a.text),a.text.slice(0,220));
+a=ask("¿Quién más está fuera de las cuentas?","es"); c("quién más",/solo Ana Archivada/.test(a.text),a.text.slice(0,200));
+a=ask("Who else is out of the counts?","en"); c("who else",/only Ana Archivada/.test(a.text),a.text.slice(0,200));
+a=ask("¿Lo archivado se puede leer todavía?","es"); c("leer",/se sigue leyendo/.test(a.text)&&/1 sesiones/.test(a.text),a.text.slice(0,220));
+a=ask("Can the archived still be read?","en"); c("read",/still reads/.test(a.text),a.text.slice(0,220));
+a=ask("¿Cuántas personas hay en total con la archivada?","es"); c("total",/En total hay 3 personas/.test(a.text),a.text.slice(0,200));
+a=ask("How many people in total, with the archived one?","en"); c("total en",/In total there are 3 people/.test(a.text),a.text.slice(0,200));
+console.log(`wave256-caceria211-archivo2: ${b}/${n}`);
