@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Cuánto duran en promedio?","es"); c("promedio firme",/dura en promedio 35 minutos/.test(a.text),a.text.slice(0,140));
+a=ask("How long do they last on average?","en"); c("average",/lasts 35 minutes on average/.test(a.text),a.text.slice(0,160));
+a=ask("¿La duración más común cuál es?","es"); c("común",/más común es 30 minutos: se repite en 8/.test(a.text),a.text.slice(0,180));
+a=ask("What is the most common duration?","en"); c("common",/most common duration is 30 minutes/.test(a.text),a.text.slice(0,180));
+a=ask("¿La última cuánto duró de verdad?","es"); c("última",/duró 30 minutos/.test(a.text),a.text.slice(0,160));
+a=ask("How long did the last one really last?","en"); c("last firm",/lasted 30 minutes/.test(a.text),a.text.slice(0,140));
+a=ask("¿Hubo alguna de menos de media hora?","es"); c("media firme",/menos de media hora/.test(a.text),a.text.slice(0,140));
+a=ask("Was there any under half an hour?","en"); c("half firm",/under half an hour/.test(a.text),a.text.slice(0,140));
+a=ask("¿Las de casa duran más o menos que las de hotel?","es"); c("casa firme",/hotel dura más en promedio/.test(a.text),a.text.slice(0,160));
+a=ask("Do the home ones last longer or shorter than the hotel ones?","en"); c("home firm",/hotel/.test(a.text),a.text.slice(0,160));
+a=ask("¿Cuánto suman las de noviembre?","es"); c("suma",/suman 245 minutos/.test(a.text),a.text.slice(0,180));
+a=ask("How much do the November ones add up to?","en"); c("add up",/add up to 245 minutes/.test(a.text),a.text.slice(0,180));
+console.log(`wave264-caceria219-duracion2: ${b}/${n}`);

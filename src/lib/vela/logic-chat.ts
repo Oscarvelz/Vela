@@ -1108,10 +1108,29 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             }
           }
         }
-        if (durs.length && /cuanto dura en promedio|cuanto duran en promedio|how long is a session on average|average duration|dura en promedio una/.test(q)) {
+        /* La duración, segunda boca (cacería 219): el
+           promedio en inglés, la moda nombrada, la última
+           «de verdad» y la suma de un mes. */
+        if (durs.length && /suman|add up/.test(q)) {
+          const mNames: [RegExp, number][] = [[/enero|january/, 1], [/febrero|february/, 2], [/marzo|march/, 3], [/abril|april/, 4], [/mayo|\bmay\b/, 5], [/junio|june/, 6], [/julio|july/, 7], [/agosto|august/, 8], [/septiembre|setiembre|september/, 9], [/octubre|october/, 10], [/noviembre|november/, 11], [/diciembre|december/, 12]];
+          const mh = mNames.find(([re]) => re.test(q));
+          if (mh) {
+            const inM = j.sessions.filter((x) => Number(x.date.slice(5, 7)) === mh[1] && x.durationMins);
+            const tot = inM.reduce((a, x) => a + (x.durationMins ?? 0), 0);
+            const mEs = MONTHS_ES[mh[1] - 1], mEn = MONTHS_EN[mh[1] - 1];
+            return ans("L05", s(`Las de ${mEs} suman ${tot} minutos, en ${inM.length} sesiones con duración guardada.`, `The ${mEn} ones add up to ${tot} minutes, in ${inM.length} sessions with a stored duration.`));
+          }
+        }
+        if (durs.length && /cuanto dura en promedio|cuanto duran en promedio|how long is a session on average|average duration|dura en promedio una|how long do they last/.test(q)) {
           return ans("L05", s(`Una sesión dura en promedio ${fmtD(avgD)} minutos, sobre ${durs.length} sesiones con duración guardada.`, `A session lasts ${fmtD(avgD)} minutes on average, over ${durs.length} sessions with a stored duration.`));
         }
-        if (durs.length && /cuanto duro la ultima|how long did the last one/.test(q)) {
+        if (durs.length && /duracion mas comun|most common duration/.test(q)) {
+          const mc = new Map<number, number>();
+          for (const d of durs) mc.set(d, (mc.get(d) ?? 0) + 1);
+          const mode = [...mc.entries()].sort((a, b) => b[1] - a[1])[0];
+          return ans("L05", s(`La duración más común es ${mode[0]} minutos: se repite en ${mode[1]} de ${durs.length} sesiones.`, `The most common duration is ${mode[0]} minutes: it repeats in ${mode[1]} of ${durs.length} sessions.`));
+        }
+        if (durs.length && /cuanto duro la ultima|how long did the last one|la ultima cuanto|really last/.test(q) && !/primera|first to the last|cuanto paso/.test(q)) {
           const last = [...j.sessions].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
           return ans("L02", s(`La última, la del ${fmtDate(last.date, lang)}, duró ${last.durationMins} minutos: esa es su duración guardada.`, `The last one, on ${fmtDate(last.date, lang)}, lasted ${last.durationMins} minutes: that is its stored duration.`));
         }

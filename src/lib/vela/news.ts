@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.294",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Duration with its own average, in both languages",
+      es: "La duración con promedio propio, en las dos lenguas",
+    },
+    points: {
+      en: ["Duration now keeps its own average in English too, never the rating average; the most common duration, the last one's real length and a month's duration sum answer in both languages."],
+      es: ["La duración ya guarda su promedio propio también en inglés, nunca el de la nota; la duración más común, lo que duró la última de verdad y la suma de un mes contestan en las dos lenguas."],
+    },
+  },
+  {
     version: "2.2.293",
     date: "2026-12-12",
     level: "minor",
