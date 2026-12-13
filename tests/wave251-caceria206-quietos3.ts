@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Qué razones hay para los días quietos?","es"); c("razones",/viaje/.test(a.text)&&/trabajo/.test(a.text)&&/casa llena/.test(a.text),a.text.slice(0,260));
+a=ask("What reasons are there for the quiet days?","en"); c("reasons",/travel/.test(a.text)&&/work/.test(a.text),a.text.slice(0,260));
+a=ask("¿Cuántos días quietos van en total?","es"); c("total",/cubren 14 días en total, en 3 marcas/.test(a.text),a.text.slice(0,160));
+a=ask("How many quiet days in total?","en"); c("total en",/14 in total, in 3 marks|cover 14 days in total/.test(a.text),a.text.slice(0,160));
+a=ask("¿La marca más larga de quietos cuánto fue?","es"); c("larga firme",/empate/.test(a.text),a.text.slice(0,140));
+a=ask("What was the longest quiet stretch?","en"); c("longest firm",/tie/.test(a.text),a.text.slice(0,140));
+a=ask("¿Hubo días quietos en diciembre?","es"); c("diciembre firme",/diciembre/.test(a.text),a.text.slice(0,140));
+a=ask("Were there quiet days in December?","en"); c("december firm",/December/.test(a.text),a.text.slice(0,140));
+a=ask("¿Cuándo fue la última marca de quietos?","es"); c("última firme",/14 nov 2026/.test(a.text),a.text.slice(0,140));
+a=ask("When was the last quiet mark?","en"); c("last firm",/Nov 14, 2026/.test(a.text),a.text.slice(0,140));
+a=ask("¿Los quietos fueron seguidos o salteados?","es"); c("salteados",/Salteados: son 3 marcas/.test(a.text),a.text.slice(0,200));
+a=ask("Were the quiet days in a row or scattered?","en"); c("scattered",/Scattered: they are 3 separate marks/.test(a.text),a.text.slice(0,200));
+console.log(`wave251-caceria206-quietos3: ${b}/${n}`);

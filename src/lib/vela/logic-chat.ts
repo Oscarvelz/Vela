@@ -591,6 +591,27 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* Los quietos, tercera boca (cacería 206): el total
+           de días quietos es de las marcas, no de la fase
+           del ciclo; las razones se listan; y seguidos o
+           salteados se lee de las marcas mismas. */
+        const marks = [...(j.quietDays ?? [])].sort((a, b) => a.from.localeCompare(b.from));
+        const qDays = (m: (typeof marks)[number]) => Math.round((parseDate(m.to).getTime() - parseDate(m.from).getTime()) / 86400000) + 1;
+        const qLabel = (m: (typeof marks)[number]) => m.reason === "custom" ? (m.custom ?? s("razón a medida", "custom reason")) : (QUIET_LABEL[m.reason] ? s(QUIET_LABEL[m.reason][0], QUIET_LABEL[m.reason][1]) : m.reason);
+        if (marks.length && /quieto|quiet/.test(q)) {
+          if (/en total|in total/.test(q)) {
+            const tot = marks.reduce((a, m) => a + qDays(m), 0);
+            return ans("L12", s(`Las marcas de días quietos cubren ${tot} días en total, en ${marks.length} marcas.`, `The quiet-day marks cover ${tot} days in total, in ${marks.length} marks.`));
+          }
+          if (/que razones|what reasons|razones hay|reasons are there/.test(q)) {
+            return ans("L12", s(`Las razones guardadas son ${marks.length}: ${marks.map((m) => `${qLabel(m)} (${fmtDate(m.from, lang)} a ${fmtDate(m.to, lang)})`).join("; ")}.`, `The stored reasons are ${marks.length}: ${marks.map((m) => `${qLabel(m)} (${fmtDate(m.from, lang)} to ${fmtDate(m.to, lang)})`).join("; ")}.`));
+          }
+          if (/seguidos o salteados|in a row or scattered|seguidos|salteados|scattered/.test(q)) {
+            return ans("L12", s(`Salteados: son ${marks.length} marcas separadas, cada una su tramo seguido: ${marks.map((m) => `${qLabel(m)}, ${qDays(m)} días`).join("; ")}.`, `Scattered: they are ${marks.length} separate marks, each one stretch in a row: ${marks.map((m) => `${qLabel(m)}, ${qDays(m)} days`).join("; ")}.`));
+          }
+        }
+      }
+      {
         /* La edad de cada quien (cacería 205): la edad se
            deriva de la fecha de nacimiento guardada, y
            donde no hay fecha, la ausencia es honesta. */

@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.281",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "The quiet days, counted whole",
+      es: "Los días quietos, contados enteros",
+    },
+    points: {
+      en: ["The quiet days now add up from their marks in both languages (14 days in 3 marks), their stored reasons are listed with their dates, and whether they came in a row or scattered is answered from the marks themselves."],
+      es: ["Los días quietos ya se suman desde sus marcas en las dos lenguas (14 días en 3 marcas), sus razones guardadas se listan con sus fechas, y si fueron seguidos o salteados se contesta desde las marcas mismas."],
+    },
+  },
+  {
     version: "2.2.280",
     date: "2026-12-12",
     level: "minor",
