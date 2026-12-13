@@ -1,0 +1,17 @@
+import { askVelaLogic } from "../src/lib/vela/logic-chat";
+import { P, TODAY } from "./regla50-2/piso";
+let b=0,n=0; const c=(s:string,o:boolean,d="")=>{n++;if(!o){b++;console.log("✗",s,d);}};
+const ask=(q:string,l:"es"|"en")=>askVelaLogic(q,{...P,settings:{...P.settings,language:l}},l,TODAY);
+let a=ask("¿Con mi pareja cuántas fueron?","es"); c("pareja",/fueron 11 sesiones/.test(a.text),a.text.slice(0,160));
+a=ask("With my partner, how many were there?","en"); c("partner",/there were 11 sessions/.test(a.text),a.text.slice(0,160));
+a=ask("¿Mi pareja dejó su voz alguna vez?","es"); c("voz",/dejó su voz en 4 de sus 11/.test(a.text),a.text.slice(0,180));
+a=ask("Did my partner ever leave her voice?","en"); c("voice",/left her voice in 4 of her 11/.test(a.text),a.text.slice(0,180));
+a=ask("¿Cuándo fue la última con mi pareja?","es"); c("última",/27 nov 2026/.test(a.text),a.text.slice(0,160));
+a=ask("When was the last one with my partner?","en"); c("last",/Nov 27, 2026/.test(a.text),a.text.slice(0,160));
+a=ask("¿Mi pareja es la que más sale?","es"); c("más sale",/es la que más sale, con 11 de las 16/.test(a.text),a.text.slice(0,180));
+a=ask("Is my partner the one who shows up most?","en"); c("most",/shows up most, with 11 of the 16/.test(a.text),a.text.slice(0,180));
+a=ask("¿Con mi esposo cuántas fueron?","es"); c("esposo",/fueron 11/.test(a.text),a.text.slice(0,140));
+a=ask("With my husband, how many were there?","en"); c("husband",/there were 11/.test(a.text),a.text.slice(0,140));
+a=ask("¿Mi mujer escribió algo?","es"); c("mujer",/escribió en 1 de sus sesiones/.test(a.text)&&/puerto/.test(a.text),a.text.slice(0,200));
+a=ask("Did my wife write anything?","en"); c("wife",/wrote in 1 of her sessions/.test(a.text),a.text.slice(0,200));
+console.log(`wave260-caceria215-papel: ${b}/${n}`);

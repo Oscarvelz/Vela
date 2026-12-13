@@ -1298,6 +1298,49 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
         }
       }
       {
+        /* La pareja por su papel (cacería 215): «mi pareja»,
+           «mi mujer», «my husband» resuelven a la persona
+           guardada como pareja, la de más sesiones entre las
+           personas del diario, y sus datos se leen por ese
+           papel. */
+        const roleHit = /mi pareja|my partner|mi esposo|my husband|mi mujer|my wife|mi novia|my girlfriend/.test(q);
+        if (roleHit) {
+          const counts = new Map<string, number>();
+          for (const x of sessions) if (x.partnerName) counts.set(x.partnerName, (counts.get(x.partnerName) ?? 0) + 1);
+          const mainName = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+          if (mainName) {
+            const mine = sessions.filter((x) => x.partnerName === mainName);
+            const mineSorted = [...mine].sort((a, b) => a.date.localeCompare(b.date));
+            if (/cuantas fueron|how many were/.test(q)) {
+              return ans("L04", s(`Con tu pareja, ${mainName}, fueron ${mine.length} sesiones.`, `With your partner, ${mainName}, there were ${mine.length} sessions.`));
+            }
+            if (/dejo su voz|leave her voice|left her voice/.test(q)) {
+              const withV = mine.filter((x) => x.partnerVoice);
+              return ans("L14", s(withV.length
+                ? `Sí: tu pareja dejó su voz en ${withV.length} de sus ${mine.length} sesiones; la primera fue el ${fmtDate(withV[0].date, lang)}.`
+                : `No: tu pareja no dejó su voz en ninguna de sus ${mine.length} sesiones.`, withV.length
+                ? `Yes: your partner left her voice in ${withV.length} of her ${mine.length} sessions; the first was on ${fmtDate(withV[0].date, lang)}.`
+                : `No: your partner left her voice in none of her ${mine.length} sessions.`));
+            }
+            if (/escribio algo|write anything|dejo algo escrito/.test(q)) {
+              const herTexts = mineSorted.filter((x) => x.partnerVoice && ((x.partnerVoice.ownWords ?? "").trim() || (x.partnerVoice.notes ?? "").trim()));
+              return ans("L16", herTexts.length
+                ? s(`Sí: tu pareja escribió en ${herTexts.length} de sus sesiones: ${herTexts.map((x) => `«${(x.partnerVoice!.ownWords || x.partnerVoice!.notes || "").trim()}» (${fmtDate(x.date, lang)})`).join("; ")}.`, `Yes: your partner wrote in ${herTexts.length} of her sessions: "${(herTexts[0].partnerVoice!.ownWords || herTexts[0].partnerVoice!.notes || "").trim()}" (${fmtDate(herTexts[0].date, lang)}).`)
+                : s(`No: tu pareja no dejó nada escrito suyo en sus sesiones.`, `No: your partner left nothing written of hers in her sessions.`));
+            }
+            if (/la que mas sale|shows up most|appears most/.test(q)) {
+              const others = [...counts.entries()].filter(([nm]) => nm !== mainName);
+              const topOther = others.sort((a, b) => b[1] - a[1])[0];
+              return ans("L04", s(`Sí: tu pareja, ${mainName}, es la que más sale, con ${mine.length} de las ${sessions.length} sesiones${topOther ? `; la siguiente es ${topOther[0]}, con ${topOther[1]}` : ""}.`, `Yes: your partner, ${mainName}, is the one who shows up most, with ${mine.length} of the ${sessions.length} sessions${topOther ? `; next is ${topOther[0]}, with ${topOther[1]}` : ""}.`));
+            }
+            if (/ultima|last one/.test(q) && mineSorted.length) {
+              const lt = mineSorted[mineSorted.length - 1];
+              return ans("L02", s(`La última con tu pareja, ${mainName}, fue el ${fmtDate(lt.date, lang)}, en ${lt.place}: duró ${lt.durationMins} minutos y su nota general fue ${lt.overall}.`, `The last one with your partner, ${mainName}, was on ${fmtDate(lt.date, lang)}, at ${lt.place}: it lasted ${lt.durationMins} minutes and its overall rating was ${lt.overall}.`));
+            }
+          }
+        }
+      }
+      {
         /* La persona en forma corta (cacería 187): «¿con Ana
            cuántas fueron?» y «¿cuándo fue lo de Ana?» nombran
            a la persona sin la palabra sesión; la archivada

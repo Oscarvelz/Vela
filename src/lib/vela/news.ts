@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.290",
+    date: "2026-12-12",
+    level: "minor",
+    topic: "el-asesor",
+    title: {
+      en: "Your partner, by her role too",
+      es: "Tu pareja, también por su papel",
+    },
+    points: {
+      en: ["Your partner now also answers by her role: “with my partner”, “my wife”, “my husband” resolve to the person stored as your partner, and her count, her voice, her writing and whether she is the one who shows up most read from her sessions."],
+      es: ["Tu pareja ya contesta también por su papel: «con mi pareja», «mi mujer», «mi esposo» resuelven a la persona guardada como tu pareja, y su cuenta, su voz, lo que escribió y si es la que más sale se leen de sus sesiones."],
+    },
+  },
+  {
     version: "2.2.289",
     date: "2026-12-12",
     level: "minor",
