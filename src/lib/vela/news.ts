@@ -52,6 +52,20 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.296",
+    date: "2026-12-14",
+    level: "minor",
+    topic: "varios-ciclos",
+    title: {
+      en: "A name for each cycle, on its own card",
+      es: "Un nombre para cada ciclo, en su tarjeta",
+    },
+    points: {
+      en: ["A partner's cycle that still has no name can now be named from the cycle card itself, in its adjust: only the name changes, and her dates and history stay exactly as they are. The switcher at the top of the card shows each cycle under its person's name, so the cycle on screen is always the one you picked.", "Under her numbers, a partner's cycle now carries an arousal estimate by phase: where her desire tends to sit in each stage of her cycle, read from her dates and marked as an estimate, never as a reading of her. The dial and its centre stay untouched.", "And the Advisor received three small repairs: your partner's first voice is dated at its first day, a single session reads as one session, and a month's name is capitalized in English."],
+      es: ["El ciclo de una pareja que aún no tiene nombre ya se puede nombrar desde la propia tarjeta del ciclo, en sus ajustes: solo cambia el nombre, y sus fechas y su historial quedan tal como están. El selector de arriba de la tarjeta muestra cada ciclo con el nombre de su persona, para que el ciclo en pantalla sea siempre el que elegiste.", "Bajo sus números, el ciclo de una pareja trae ahora una estimación de excitación por fase: dónde tiende a estar su deseo en cada etapa de su ciclo, leída de sus fechas y marcada como estimación, nunca como una lectura de ella. El círculo y su centro quedan intactos.", "Y el Asesor recibió tres reparos pequeños: la primera voz de tu pareja se fecha en su primer día, una sola sesión se lee como una sesión, y el nombre del mes va con mayúscula en inglés."],
+    },
+  },
+  {
     version: "2.2.295",
     date: "2026-12-12",
     level: "minor",

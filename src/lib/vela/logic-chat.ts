@@ -173,6 +173,10 @@ function repairDictation(q: string): string {
 
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
+  /* La cuenta de sesiones de una persona, con su concordancia:
+     «1 sesión / 1 session», nunca «1 sesiones» (reparo de la
+     firma de la 214). */
+  const sessOf = (n: number) => (lang === "es" ? (n === 1 ? "1 sesión" : `${n} sesiones`) : n === 1 ? "1 session" : `${n} sessions`);
   let q = fold(` ${question.toLowerCase()} `);
   /* La conjunción de conversación («¿y este mes?», «and in
      total?») no lleva información de ruta: la forma dependiente
@@ -1131,7 +1135,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             const inM = j.sessions.filter((x) => Number(x.date.slice(5, 7)) === mh[1] && x.durationMins);
             const tot = inM.reduce((a, x) => a + (x.durationMins ?? 0), 0);
             const mEs = MONTHS_ES[mh[1] - 1], mEn = MONTHS_EN[mh[1] - 1];
-            return ans("L05", s(`Las de ${mEs} suman ${tot} minutos, en ${inM.length} sesiones con duración guardada.`, `The ${mEn} ones add up to ${tot} minutes, in ${inM.length} sessions with a stored duration.`));
+            return ans("L05", s(`Las de ${mEs} suman ${tot} minutos, en ${inM.length} sesiones con duración guardada.`, `The ${mEn[0].toUpperCase() + mEn.slice(1)} ones add up to ${tot} minutes, in ${inM.length} sessions with a stored duration.`));
           }
         }
         if (durs.length && /cuanto dura en promedio|cuanto duran en promedio|how long is a session on average|average duration|dura en promedio una|how long do they last/.test(q)) {
@@ -1412,12 +1416,16 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
               return ans("L04", s(`Con tu pareja, ${mainName}, fueron ${mine.length} sesiones.`, `With your partner, ${mainName}, there were ${mine.length} sessions.`));
             }
             if (/dejo su voz|leave her voice|left her voice/.test(q)) {
-              const withV = mine.filter((x) => x.partnerVoice);
+              /* La primera voz se lee en orden de fecha: la
+                 lista no viene ordenada y tomar la primera
+                 tal cual fechaba la primera en la última
+                 (mal confiado de la 215/254). */
+              const withV = mineSorted.filter((x) => x.partnerVoice);
               return ans("L14", s(withV.length
-                ? `Sí: tu pareja dejó su voz en ${withV.length} de sus ${mine.length} sesiones; la primera fue el ${fmtDate(withV[0].date, lang)}.`
-                : `No: tu pareja no dejó su voz en ninguna de sus ${mine.length} sesiones.`, withV.length
-                ? `Yes: your partner left her voice in ${withV.length} of her ${mine.length} sessions; the first was on ${fmtDate(withV[0].date, lang)}.`
-                : `No: your partner left her voice in none of her ${mine.length} sessions.`));
+                ? `Sí: tu pareja dejó su voz en ${withV.length} de sus ${sessOf(mine.length)}; la primera fue el ${fmtDate(withV[0].date, lang)}.`
+                : `No: tu pareja no dejó su voz en ninguna de sus ${sessOf(mine.length)}.`, withV.length
+                ? `Yes: your partner left her voice in ${withV.length} of her ${sessOf(mine.length)}; the first was on ${fmtDate(withV[0].date, lang)}.`
+                : `No: your partner left her voice in none of her ${sessOf(mine.length)}.`));
             }
             if (/escribio algo|write anything|dejo algo escrito/.test(q)) {
               const herTexts = mineSorted.filter((x) => x.partnerVoice && ((x.partnerVoice.ownWords ?? "").trim() || (x.partnerVoice.notes ?? "").trim()));
@@ -1468,10 +1476,10 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (/dejo su voz|leave her voice|left her voice/.test(q)) {
             const withV = mine.filter((x) => x.partnerVoice);
             return ans("L14", s(withV.length
-              ? `${pName} dejó su voz en ${withV.length} de sus ${mine.length} sesiones.`
-              : `${pName} no dejó su voz en lo suyo: ninguna de sus ${mine.length} sesiones trae su voz anotada.`, withV.length
-              ? `${pName} left her voice in ${withV.length} of her ${mine.length} sessions.`
-              : `${pName} left no voice in hers: none of her ${mine.length} sessions carries her noted voice.`));
+              ? `${pName} dejó su voz en ${withV.length} de sus ${sessOf(mine.length)}.`
+              : `${pName} no dejó su voz en lo suyo: ninguna de sus ${sessOf(mine.length)} trae su voz anotada.`, withV.length
+              ? `${pName} left her voice in ${withV.length} of her ${sessOf(mine.length)}.`
+              : `${pName} left no voice in hers: none of her ${sessOf(mine.length)} carries her noted voice.`));
           }
           if (/que nota le di|what did i rate/.test(q) && mine.length) {
             const rated = mine.filter((x) => x.overall > 0);
@@ -1490,8 +1498,8 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
           if (/hubo algun problema|any problem with|hubo problema|problemas con|was there a problem/.test(q) && !/siempre|always/.test(q)) {
             const wp = mineSorted.filter((x) => x.problems.length);
             return ans("L04", wp.length
-              ? s(`Con ${pName} hubo problema en ${wp.length} de sus ${mine.length} sesiones: ${wp.map((x) => `el ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`, `With ${pName} there was a problem in ${wp.length} of her ${mine.length} sessions: ${wp.map((x) => `on ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`)
-              : s(`Con ${pName} no hay problema anotado en sus ${mine.length} sesiones.`, `With ${pName} no problem is noted in her ${mine.length} sessions.`));
+              ? s(`Con ${pName} hubo problema en ${wp.length} de sus ${sessOf(mine.length)}: ${wp.map((x) => `el ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`, `With ${pName} there was a problem in ${wp.length} of her ${sessOf(mine.length)}: ${wp.map((x) => `on ${fmtDate(x.date, lang)} (${x.problems.map((pp) => (PROBLEM_LABEL[pp] ? PROBLEM_LABEL[pp][lang === "es" ? 0 : 1] : pp)).join(", ")})`).join("; ")}.`)
+              : s(`Con ${pName} no hay problema anotado en sus ${sessOf(mine.length)}.`, `With ${pName} no problem is noted in her ${sessOf(mine.length)}.`));
           }
           /* Su detalle por su nombre (cacería 212): cuándo
              empezamos con ella, si dejó algo escrito, si lo
@@ -1525,15 +1533,15 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
             const byPl = new Map<string, number>();
             for (const x of mine) byPl.set(x.place, (byPl.get(x.place) ?? 0) + 1);
             const topPl = [...byPl.entries()].sort((a, b) => b[1] - a[1]);
-            return ans("L02", s(`Con ${pName} van más a ${topPl[0][0]}: ${topPl[0][1]} de sus ${mine.length} sesiones${topPl[1] ? `; el otro lugar es ${topPl[1][0]}, con ${topPl[1][1]}` : ""}.`, `With ${pName} you go most to ${topPl[0][0]}: ${topPl[0][1]} of her ${mine.length} sessions${topPl[1] ? `; the other place is ${topPl[1][0]}, with ${topPl[1][1]}` : ""}.`));
+            return ans("L02", s(`Con ${pName} van más a ${topPl[0][0]}: ${topPl[0][1]} de sus ${sessOf(mine.length)}${topPl[1] ? `; el otro lugar es ${topPl[1][0]}, con ${topPl[1][1]}` : ""}.`, `With ${pName} you go most to ${topPl[0][0]}: ${topPl[0][1]} of her ${sessOf(mine.length)}${topPl[1] ? `; the other place is ${topPl[1][0]}, with ${topPl[1][1]}` : ""}.`));
           }
           if (/ha dejado su voz en todas|left her voice in all/.test(q)) {
             const withV = mine.filter((x) => x.partnerVoice);
             return ans("L14", s(withV.length === mine.length
-              ? `Sí: dejó su voz en las ${mine.length} sesiones con ella.`
-              : `No en todas: ${pName} dejó su voz en ${withV.length} de sus ${mine.length} sesiones.`, withV.length === mine.length
-              ? `Yes: she left her voice in all ${mine.length} sessions with her.`
-              : `Not in all: ${pName} left her voice in ${withV.length} of her ${mine.length} sessions.`));
+              ? `Sí: dejó su voz en las ${sessOf(mine.length)} con ella.`
+              : `No en todas: ${pName} dejó su voz en ${withV.length} de sus ${sessOf(mine.length)}.`, withV.length === mine.length
+              ? `Yes: she left her voice in all ${sessOf(mine.length)} with her.`
+              : `Not in all: ${pName} left her voice in ${withV.length} of her ${sessOf(mine.length)}.`));
           }
           if (/que es lo ultimo guardado|what is the latest stored/.test(q) && mineSorted.length) {
             const lastE = [...(j.encounters ?? [])].filter((e) => e.partnerName === pName).sort((a, b) => a.startDate.localeCompare(b.startDate)).at(-1);

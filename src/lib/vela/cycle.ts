@@ -741,6 +741,21 @@ export function libidoByPhase(cycle: CycleSettings, today: string) {
   return out;
 }
 
+/**
+ * Presumed arousal by cycle stage, on a 1–4 scale (2.2.296): a tendency of
+ * the phase, read from the cycle's dates alone — never a reading of the
+ * person. The period and the late days sit low, the follicular days rise,
+ * the fertile window runs high, ovulation peaks, the luteal days settle.
+ */
+export const AROUSAL_BY_STAGE: Record<CycleStage, 1 | 2 | 3 | 4> = {
+  period: 1,
+  follicular: 2,
+  fertile: 3,
+  ovulation: 4,
+  luteal: 2,
+  late: 1,
+};
+
 /* ── Mutations (pure; the store wraps them) ─────────────────────────────── */
 
 /**

@@ -3,6 +3,7 @@ import { Check, ChevronDown, Droplet, NotebookPen, RotateCcw, Settings2, UserPlu
 import { AddTracker } from "./cycle-add";
 import { MAX_TRACKERS } from "@/lib/vela/cycle-trackers";
 import {
+  AROUSAL_BY_STAGE,
   cycleMarks,
   cycleSnapshot,
   cycleStats,
@@ -430,7 +431,12 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
           <Hint topic="proyeccion" compact />
         </div>
       )}
-      {tune ? <CycleTune /> : null}
+      {tune ? (
+        <>
+          <CycleNameField />
+          <CycleTune />
+        </>
+      ) : null}
     </div>
   );
 }
@@ -1497,6 +1503,47 @@ function FirstStart() {
 
 /* ── Usual lengths ──────────────────────────────────────────────────────── */
 
+/* ── Name this cycle: a partner's tracker is renamed in place ──────────── */
+
+function CycleNameField() {
+  const t = useT();
+  const cycle = useJournal(selectActiveCycle);
+  const partners = useJournal((s) => s.journal.partners);
+  const setCycle = useJournal((s) => s.setCycle);
+  const shown = cycle.partnerLink || cycle.partnerName;
+  const [name, setName] = useState(shown);
+  // The field follows the cycle on screen: switching cycles reseeds it.
+  useEffect(() => {
+    setName(cycle.partnerLink || cycle.partnerName);
+  }, [cycle.id, cycle.partnerLink, cycle.partnerName]);
+  if (cycle.perspective !== "partner") return null;
+  const commit = () => {
+    const typed = name.trim();
+    if (typed === shown) return;
+    const saved = partners.find((partner) => partner.toLocaleLowerCase() === typed.toLocaleLowerCase());
+    // Only the name (and its link to a saved partner) changes: this
+    // cycle's dates, day logs and reasons are not touched.
+    setCycle({ partnerName: saved ?? typed, partnerLink: saved ?? "" }, cycle.id);
+  };
+  return (
+    <div className="mt-3 border-t border-border pt-3">
+      <label className="block">
+        <span className="mb-1.5 block text-sm font-semibold">{t("cyHerName")}</span>
+        <input
+          className={fieldClass}
+          value={name}
+          maxLength={40}
+          placeholder={t("cyHerNamePh")}
+          data-testid="cycle-card-name"
+          onChange={(event) => setName(event.target.value)}
+          onBlur={commit}
+        />
+      </label>
+      <p className="mt-2 text-xs leading-relaxed text-dim">{t("cyRenameHint")}</p>
+    </div>
+  );
+}
+
 export function CycleTune({ id }: { id?: string } = {}) {
   const t = useT();
   const active = useJournal(selectActiveCycle);
@@ -1642,7 +1689,48 @@ export function CycleStats() {
         ))}
       </div>
       {libido && libido.total > 0 ? <LibidoRows libido={libido} /> : null}
+      {partner && !pregnancyNoted(cycle, today) ? <ArousalEstimate snap={snap} /> : null}
     </Card>
+  );
+}
+
+/* A partner's presumed arousal by phase (2.2.296): she keeps no day log, so
+   nothing here is read from her — the levels are the tendency of each stage,
+   read from her cycle's dates, and the block says so on its face. It lives
+   under her numbers; the dial and its centre stay untouched. */
+function ArousalEstimate({ snap }: { snap: Snap }) {
+  const t = useT();
+  const stages: CycleStage[] = ["period", "follicular", "fertile", "ovulation", "luteal", "late"];
+  const levelWord = (level: number) =>
+    level === 1 ? t("cyLibidoLow") : level === 2 ? t("cyArousalMid") : level === 3 ? t("cyLibidoHigh") : t("cyArousalPeak");
+  return (
+    <div className="mt-4" data-testid="cycle-arousal">
+      <p className="text-sm font-semibold">{t("cyArousalTitle")}</p>
+      <p className="mt-1 text-sm text-dim">
+        {fill(t("cyArousalToday"), { phase: t(stageKey(snap.stage)), level: levelWord(AROUSAL_BY_STAGE[snap.stage]).toLowerCase() })}
+      </p>
+      <div className="mt-2 space-y-1.5">
+        {stages.map((stage) => {
+          const level = AROUSAL_BY_STAGE[stage];
+          const on = stage === snap.stage;
+          return (
+            <div key={stage} className="flex items-center gap-2">
+              <span className={cn("min-w-0 flex-1 text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>{t(stageKey(stage))}</span>
+              <span className="flex shrink-0 gap-1" aria-hidden>
+                {[1, 2, 3, 4].map((i) => (
+                  <span key={i} className={cn("size-1.5 rounded-full", i <= level ? "bg-[var(--ag-accent)]" : "bg-fg/15")} />
+                ))}
+              </span>
+              <span className={cn("shrink-0 text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>
+                {levelWord(level)}
+                {on ? ` · ${t("todayBtn")}` : ""}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-dim">{t("cyArousalNote")}</p>
+    </div>
   );
 }
 
