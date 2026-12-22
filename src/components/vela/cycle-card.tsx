@@ -1141,9 +1141,18 @@ export function CycleDial({ snap, keyLine, idle, ask, live = true }: { snap: Sna
               return <circle key={`m-${index}`} cx={mx} cy={my} r={moments.get(index)! > 1 ? 2.4 : 1.8} className="cy-moment" />;
             })}
           </g>
+        </svg>
+        {/* Today's moon and the knob sit in drawings of their own over the dial: the halo that breathes between
+            them is then a layer the graphics chip moves, not a repaint of the whole dial on every frame. Touches
+            pass through to the dial underneath. */}
+        {snap.day ? (
+          <svg viewBox="0 0 240 240" aria-hidden className="cy-dial-over cy-today-halo" style={{ transformOrigin: `${(tx / 240) * 100}% ${(ty / 240) * 100}%` }}>
+            <circle cx={tx} cy={ty} r={17} fill="url(#cy-moon-halo)" />
+          </svg>
+        ) : null}
+        <svg viewBox="0 0 240 240" aria-hidden className="cy-dial-over">
           {snap.day ? (
             <g className="cy-today">
-              <circle cx={tx} cy={ty} r={17} fill="url(#cy-moon-halo)" className="cy-today-halo" />
               <circle cx={tx} cy={ty} r={7.5} fill="url(#cy-moon)" className="cy-today-dot" />
             </g>
           ) : null}

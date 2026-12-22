@@ -241,8 +241,58 @@ function gapsOf(starts: string[]) {
   return gaps.slice(-6);
 }
 
+/* ── What a cycle already worked out ──────────────────────────────────────
+ * History asks for the phase of every card on screen and the Advisor for the
+ * phase of every session: hundreds of questions about one unchanged cycle,
+ * and each one used to sort its starts and rebuild its whole timeline. The
+ * answers are kept beside the cycle object itself. The journal never edits a
+ * cycle in place (every change makes a new object), so a new record starts
+ * with an empty memory; the parts are compared too, so an edited one is never
+ * answered from an old memory. */
+type Memory = {
+  parts: unknown[];
+  starts: string[];
+  stats?: CycleStatsResult;
+  today: string;
+  anchors?: Anchor[];
+  days: Map<string, DayInfo | null>;
+};
+const memories = new WeakMap<CycleSettings, Memory>();
+
+function partsOf(cycle: CycleSettings): unknown[] {
+  return [
+    cycle.enabled, cycle.starts, cycle.starts.length, cycle.starts[cycle.starts.length - 1], cycle.ends, cycle.reasons,
+    cycle.cycleDays, cycle.periodDays, cycle.lutealDays, cycle.fertileDays,
+  ];
+}
+
+function memoryOf(cycle: CycleSettings): Memory {
+  const parts = partsOf(cycle);
+  const known = memories.get(cycle);
+  if (known && known.parts.every((part, index) => Object.is(part, parts[index]))) return known;
+  const fresh: Memory = { parts, starts: sortedStarts(cycle.starts), today: "", days: new Map() };
+  memories.set(cycle, fresh);
+  return fresh;
+}
+
+/** The same memory, for answers that also depend on what day it is. */
+function memoryOn(cycle: CycleSettings, today: string): Memory {
+  const memory = memoryOf(cycle);
+  if (memory.today !== today) {
+    memory.today = today;
+    memory.anchors = undefined;
+    memory.days = new Map();
+  }
+  return memory;
+}
+
 export function cycleStats(cycle: CycleSettings): CycleStatsResult {
-  const starts = sortedStarts(cycle.starts);
+  const memory = memoryOf(cycle);
+  const stats = (memory.stats ??= measureStats(cycle, memory.starts));
+  return { ...stats, gaps: stats.gaps.slice() };
+}
+
+function measureStats(cycle: CycleSettings, starts: string[]): CycleStatsResult {
   const gaps = gapsOf(starts);
   const usual = clamp(cycle.cycleDays, 21, 45);
   const avg = gaps.length ? clamp(gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length, 21, 45) : usual;
@@ -430,8 +480,12 @@ function lateInfo(cycle: CycleSettings, today: string) {
   return { predictedNext, late, due };
 }
 
-function anchors(cycle: CycleSettings, today: string): Anchor[] {
-  const starts = sortedStarts(cycle.starts);
+function anchors(cycle: CycleSettings, today: string): readonly Anchor[] {
+  const memory = memoryOn(cycle, today);
+  return (memory.anchors ??= buildAnchors(cycle, today, memory.starts));
+}
+
+function buildAnchors(cycle: CycleSettings, today: string, starts: readonly string[]): Anchor[] {
   if (starts.length === 0) return [];
   const stats = cycleStats(cycle);
   const { predictedNext, due } = lateInfo(cycle, today);
@@ -840,7 +894,16 @@ export type DayInfo = {
 
 /** Phase, stage and cycle day for any date (past or future), judged against the real today. */
 export function dayInfo(cycle: CycleSettings, ds: string, today: string): DayInfo | null {
-  const starts = sortedStarts(cycle.starts);
+  const { days, starts } = memoryOn(cycle, today);
+  let info = days.get(ds);
+  if (info === undefined) {
+    info = readDay(cycle, ds, today, starts);
+    days.set(ds, info);
+  }
+  return info && { ...info };
+}
+
+function readDay(cycle: CycleSettings, ds: string, today: string, starts: readonly string[]): DayInfo | null {
   if (!cycle.enabled || !starts.length || ds < starts[0]) return null;
   if (ds === today) {
     const snap = cycleSnapshot(cycle, today);

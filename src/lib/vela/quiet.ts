@@ -215,6 +215,17 @@ export function episodes(marks: QuietMark[], sessions: Session[], today = todayS
   return out;
 }
 
+/** The days with a session, kept per list: the long-gap count asks about the
+ *  same list once per gap. */
+const daysOf = new WeakMap<Session[], { n: number; days: Set<string> }>();
+function sessionDaySet(sessions: Session[]) {
+  const known = daysOf.get(sessions);
+  if (known && known.n === sessions.length) return known.days;
+  const days = new Set(sessions.map((s) => s.date));
+  daysOf.set(sessions, { n: sessions.length, days });
+  return days;
+}
+
 /** How much of the stretch [from, to] is named by marks (0..1), and the mark
  *  doing most of the naming — the Advisor's explained-silence test. */
 export function explanationFor(
@@ -223,7 +234,7 @@ export function explanationFor(
   from: string,
   to: string,
 ): { cover: number; mark: QuietMark | null } {
-  const sessionDays = new Set(sessions.map((s) => s.date));
+  const sessionDays = sessionDaySet(sessions);
   const span = eachDay(from, to);
   if (!span.length) return { cover: 0, mark: null };
   const byMark = new Map<string, number>();

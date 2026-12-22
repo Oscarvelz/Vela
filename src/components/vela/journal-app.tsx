@@ -74,15 +74,14 @@ export function JournalApp() {
 
 function Gate() {
   const unlocked = useJournal((s) => s.unlocked);
-  const theme = useJournal((s) => s.journal.settings.theme);
-  const mode = useJournal((s) => s.journal.settings.mode);
   useTheme(unlocked);
   useAutoLock();
-  // The sign-in / lock screen always wears the Firmament night sky.
-  const sky = !unlocked || (theme === "firmament" && mode === "night");
+  // The sign-in / lock screen always wears the Firmament night sky. Inside the journal the shell paints its own
+  // (see "Noche viva" in styles.css), and it is opaque: a starfield behind it was drawn 30 times a second unseen.
+  const sky = !unlocked;
   return (
     <>
-      {sky ? <Starfield dense={!unlocked} /> : null}
+      {sky ? <Starfield dense /> : null}
       {unlocked ? <Shell /> : <AuthScreen />}
       {unlocked ? <BioOffer /> : null}
       {unlocked ? <NewsAnnouncement /> : null}

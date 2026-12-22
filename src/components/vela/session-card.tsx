@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { knownProblem, placeLabel, positionLabel } from "@/lib/vela/catalog";
 import type { CopyKey } from "@/lib/vela/copy";
 import { fmtDate, fmtDuration, fmtShort, fmtTime } from "@/lib/vela/dates";
@@ -25,14 +25,16 @@ const METHOD_KEY = {
   none: "methodNone",
 } as const;
 
-export function SessionCard({ session, density = "list" }: { session: Session; density?: "list" | 2 | 3 | 4 }) {
+/* Memoised: typing in History's search or adding a batch of cards re-renders the view, not every card in it.
+   Everything else a card shows it reads from the store itself. */
+export const SessionCard = memo(function SessionCard({ session, density = "list" }: { session: Session; density?: "list" | 2 | 3 | 4 }) {
   // The switch itself calls no hooks (RT2-H5 B1′): History's layout
   // toggle flips `density` on this same keyed instance, so any hook
   // below the branch would change the hook count mid-life and crash
   // the tree. Each face is its own component with a stable count.
   if (density !== "list") return <CompactSession session={session} density={density} />;
   return <ListSessionCard session={session} />;
-}
+});
 
 function ListSessionCard({ session }: { session: Session }) {
   const t = useT();
@@ -69,7 +71,7 @@ function ListSessionCard({ session }: { session: Session }) {
 
   return (
     <div className="relative overflow-hidden rounded-card" data-noswipe>
-      <div className="absolute inset-y-0 right-0 flex w-36">
+      <div className="ag-row-tray absolute inset-y-0 right-0 flex w-36" data-out={drag !== 0 || open}>
         <button
           type="button"
           className="flex-1 bg-chip text-xs font-semibold text-accent"
@@ -103,7 +105,8 @@ function ListSessionCard({ session }: { session: Session }) {
         </button>
       </div>
       <article
-        className={cn("ag-panel relative rounded-card border border-border p-4 transition-transform", open && "-translate-x-36")}
+        className={cn("ag-panel ag-row relative rounded-card border border-border p-4 transition-transform", open && "-translate-x-36")}
+        data-out={drag !== 0 || open}
         style={drag ? { transform: `translateX(${drag}px)` } : undefined}
         onTouchStart={(event) => {
           const touch = event.touches[0];
@@ -353,7 +356,7 @@ function CompactSession({ session, density }: { session: Session; density: 2 | 3
   const mid = density === 3;
   const name = session.partnerName || t("soloMoment");
   return (
-    <article className="ag-panel min-w-0 rounded-card border border-border">
+    <article className="ag-panel ag-row-flat min-w-0 rounded-card border border-border">
       <button
         type="button"
         className={cn("block w-full text-left", tight ? "p-1.5" : mid ? "p-2" : "p-2.5")}

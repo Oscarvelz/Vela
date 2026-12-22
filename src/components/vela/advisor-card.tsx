@@ -67,21 +67,24 @@ export function AdvisorCard() {
   // The Archive law: the Advisor reads only what the user lets it
   // count — resolved in the shared selectors (Wave 4).
   const journal = useJournal((s) => s.journal);
-  const sessions = visibleSessions(journal, "stats");
-  const cycles = countedTrackers(journal);
+  // Kept while the journal stays the same: a new list on every render made the
+  // memo below read the whole diary again on every letter typed to the Advisor.
+  const sessions = useMemo(() => visibleSessions(journal, "stats"), [journal]);
+  const cycles = useMemo(() => countedTrackers(journal), [journal]);
+  const today = todayStr();
   const anniversariesRaw = useJournal((s) => s.journal.settings.anniversaries);
   const childrenRaw = useJournal((s) => s.journal.settings.children);
   const upcoming = useMemo(
-    () => upcomingDates({ anniversaries: anniversariesRaw, children: childrenRaw, archivedPeople }, todayStr()),
-    [anniversariesRaw, childrenRaw, archivedPeople],
+    () => upcomingDates({ anniversaries: anniversariesRaw, children: childrenRaw, archivedPeople }, today),
+    [anniversariesRaw, childrenRaw, archivedPeople, today],
   );
   const coupleMode = useJournal((s) => s.journal.settings.coupleMode);
   const peopleList = useJournal((s) => s.journal.people);
   const quietMarks = useJournal((s) => s.journal.quietDays);
   const partner = partnerPerson(peopleList);
   const reading = useMemo(
-    () => readAdvisor(sessions, cycles, todayStr(), upcoming, coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined, quietMarks ?? []),
-    [sessions, cycles, upcoming, coupleMode, partner, quietMarks],
+    () => readAdvisor(sessions, cycles, today, upcoming, coupleMode && partner ? { partnerName: partner.name, partnerId: partner.id } : undefined, quietMarks ?? []),
+    [sessions, cycles, today, upcoming, coupleMode, partner, quietMarks],
   );
 
   /* The Advisor's voice for the dates (2.1.25): it congratulates the time,

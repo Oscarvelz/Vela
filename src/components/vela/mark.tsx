@@ -8,43 +8,63 @@ export const FLAME_OUTER =
 export const FLAME_INNER =
   "M51 44 C50 52 60 59 60 70 C60 79 56 84 50 84 C44 84 40 79 40 72 C40 62 48 57 49 50 C49.5 48 50 46 51 44 Z";
 
+/* The living flame is a stack of drawings, one per moving part, each the size of the whole mark. A part that moves
+   inside a single drawing makes the browser lay out and paint the page again on every frame, for as long as the
+   header is there; a drawing that moves whole is just a layer, and the graphics chip slides it by itself. */
+const LAYER = { viewBox: "0 0 100 100", className: "vela-mark-layer" };
+
 export function Mark({ className, alive = false }: { className?: string; alive?: boolean }) {
   const id = useId().replace(/:/g, "");
+  const haloFill = (
+    <radialGradient id={`h${id}`} cx="50" cy="60" r="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style={{ stopColor: "var(--mark-halo)", stopOpacity: "var(--mark-halo-o)" }} />
+      <stop offset="0.28" style={{ stopColor: "var(--mark-halo)", stopOpacity: "calc(var(--mark-halo-o) * 0.45)" }} />
+      <stop offset="0.6" style={{ stopColor: "var(--mark-halo)", stopOpacity: "calc(var(--mark-halo-o) * 0.12)" }} />
+      <stop offset="1" style={{ stopColor: "var(--mark-halo)", stopOpacity: "0" }} />
+    </radialGradient>
+  );
+  const flameFill = (
+    <linearGradient id={`o${id}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style={{ stopColor: "var(--mark-tip)" }} />
+      <stop offset="0.55" style={{ stopColor: "var(--mark-body)" }} />
+      <stop offset="1" style={{ stopColor: "var(--mark-base)" }} />
+    </linearGradient>
+  );
+  const coreFill = (
+    <radialGradient id={`c${id}`} cx="50" cy="72" r="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stopColor="#fffaf0" />
+      <stop offset="0.6" stopColor="#ffe9b0" />
+      <stop offset="1" stopColor="#ffd276" />
+    </radialGradient>
+  );
+  const halo = <circle cx="50" cy="60" r="78" fill={`url(#h${id})`} />;
+  const flame = <path className="vela-mark-flame" d={FLAME_OUTER} fill={`url(#o${id})`} />;
+  const core = <path d={FLAME_INNER} fill={`url(#c${id})`} />;
+  if (!alive) {
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden className={cn("vela-mark shrink-0 overflow-visible", className)}>
+        <defs>{haloFill}{flameFill}{coreFill}</defs>
+        <g className="vela-mark-halo">{halo}</g>
+        {flame}
+        {core}
+      </svg>
+    );
+  }
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={cn("vela-mark shrink-0 overflow-visible", alive && "vela-mark-alive", className)}>
-      <defs>
-        <radialGradient id={`h${id}`} cx="50" cy="60" r="78" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: "var(--mark-halo)", stopOpacity: "var(--mark-halo-o)" }} />
-          <stop offset="0.28" style={{ stopColor: "var(--mark-halo)", stopOpacity: "calc(var(--mark-halo-o) * 0.45)" }} />
-          <stop offset="0.6" style={{ stopColor: "var(--mark-halo)", stopOpacity: "calc(var(--mark-halo-o) * 0.12)" }} />
-          <stop offset="1" style={{ stopColor: "var(--mark-halo)", stopOpacity: "0" }} />
-        </radialGradient>
-        <linearGradient id={`o${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: "var(--mark-tip)" }} />
-          <stop offset="0.55" style={{ stopColor: "var(--mark-body)" }} />
-          <stop offset="1" style={{ stopColor: "var(--mark-base)" }} />
-        </linearGradient>
-        <radialGradient id={`c${id}`} cx="50" cy="72" r="16" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fffaf0" />
-          <stop offset="0.6" stopColor="#ffe9b0" />
-          <stop offset="1" stopColor="#ffd276" />
-        </radialGradient>
-      </defs>
-      <circle className="vela-mark-halo" cx="50" cy="60" r="78" fill={`url(#h${id})`} />
-      <g className="vela-mark-fire">
-        <g className="vela-mark-sway">
-          <path className="vela-mark-flame" d={FLAME_OUTER} fill={`url(#o${id})`} />
-          <path className="vela-mark-core" d={FLAME_INNER} fill={`url(#c${id})`} />
-        </g>
-      </g>
-      {alive && (
-        <g className="vela-mark-sparks" fill="var(--mark-tip)">
-          <circle cx="52" cy="14" r="1.3" />
-          <circle cx="47" cy="18" r="1" />
-          <circle cx="55" cy="22" r="0.8" />
-        </g>
-      )}
-    </svg>
+    <span aria-hidden className={cn("vela-mark vela-mark-alive relative block shrink-0", className)}>
+      <svg {...LAYER} className="vela-mark-layer vela-mark-halo"><defs>{haloFill}</defs>{halo}</svg>
+      <span className="vela-mark-layer vela-mark-fire">
+        <span className="vela-mark-layer vela-mark-sway">
+          <svg {...LAYER}><defs>{flameFill}</defs>{flame}</svg>
+          <svg {...LAYER} className="vela-mark-layer vela-mark-core"><defs>{coreFill}</defs>{core}</svg>
+        </span>
+      </span>
+      {[[52, 14, 1.3], [47, 18, 1], [55, 22, 0.8]].map(([x, y, r], i) => (
+        <svg key={i} {...LAYER} className="vela-mark-layer vela-mark-spark" style={{ transformOrigin: `${x}% ${y}%` }} fill="var(--mark-tip)">
+          <circle cx={x} cy={y} r={r} />
+        </svg>
+      ))}
+    </span>
   );
 }
 
@@ -94,16 +114,24 @@ const STARS: [number, number, number][] = [
 export function Constellation({ className }: { className?: string }) {
   const star = (x: number, y: number, r: number) =>
     `M${x} ${y - r} L${x + r * 0.22} ${y - r * 0.22} L${x + r} ${y} L${x + r * 0.22} ${y + r * 0.22} L${x} ${y + r} L${x - r * 0.22} ${y + r * 0.22} L${x - r} ${y} L${x - r * 0.22} ${y - r * 0.22} Z`;
+  // Each star twinkles as its own layer (see Mark): the browser never repaints the card for it.
   return (
-    <svg viewBox="0 0 100 100" aria-hidden className={cn("vela-constellation shrink-0 overflow-visible", className)}>
-      <polyline points="16,72 40,38 66,56 86,20" fill="none" className="vela-const-line" />
-      <line x1="66" y1="56" x2="54" y2="88" className="vela-const-line" />
+    <span aria-hidden className={cn("vela-constellation relative block shrink-0", className)}>
+      <svg {...LAYER}>
+        <polyline points="16,72 40,38 66,56 86,20" fill="none" className="vela-const-line" />
+        <line x1="66" y1="56" x2="54" y2="88" className="vela-const-line" />
+      </svg>
       {STARS.map(([x, y, r], i) => (
-        <g key={i} className="vela-const-star" style={{ animationDelay: `${i * 1.3}s`, animationDuration: `${4.2 + i * 0.9}s` }}>
+        <svg
+          key={i}
+          viewBox="0 0 100 100"
+          className="vela-mark-layer vela-const-star"
+          style={{ transformOrigin: `${x}% ${y}%`, animationDelay: `${i * 1.3}s`, animationDuration: `${4.2 + i * 0.9}s` }}
+        >
           <circle cx={x} cy={y} r={r * 1.6} className="vela-const-glow" />
           <path d={star(x, y, r)} />
-        </g>
+        </svg>
       ))}
-    </svg>
+    </span>
   );
 }

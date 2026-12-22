@@ -272,17 +272,17 @@ export function InsightsView() {
   const journal = useJournal((s) => s.journal);
   // The Archive law: a resting person counts in the statistics only where the
   // user decided so. The record itself is never touched.
-  const sessions = visibleSessions(journal, "stats");
+  const sessions = useMemo(() => visibleSessions(journal, "stats"), [journal]);
   // Encounters obey the same Archive law as sessions: this view used
   // to read the raw list, so a resting person's spans still counted
   // in the bars, the years and the now-cards (RT2-H4 B1).
-  const encounters = visibleEncounters(journal, "stats");
+  const encounters = useMemo(() => visibleEncounters(journal, "stats"), [journal]);
   const weekStart = useJournal((s) => s.journal.settings.weekStart);
   const ratingStyle = useJournal((s) => s.journal.settings.ratingStyle);
   const compare = useJournal((s) => s.compare);
   const setCompare = useJournal((s) => s.setCompare);
   const openRange = useJournal((s) => s.openHistRange);
-  const list = sessionsSorted(sessions);
+  const list = useMemo(() => sessionsSorted(sessions), [sessions]);
 
   // Every hook in this component runs on every render, above every
   // return: the empty state is a branch of the final return, never an

@@ -37,8 +37,9 @@ export function StoriesRail() {
 
   // The Archive law: a resting person's moments resurface only where the user
   // decided so — their sessions simply do not feed the rail.
-  const sessions = visibleSessions(journal, "resurface");
-  const stories = useMemo(() => findStories(sessions, todayStr(), muted), [sessions, muted]);
+  const today = todayStr();
+  const sessions = useMemo(() => visibleSessions(journal, "resurface"), [journal]);
+  const stories = useMemo(() => findStories(sessions, today, muted), [sessions, today, muted]);
   // Anniversary and birthday days bloom here too (2.1.24): management lives in
   // History, but the day itself is a memory surfacing on Home.
   const celebrations = useMemo(

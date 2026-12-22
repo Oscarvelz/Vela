@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { LayoutGrid, List, Plus } from "lucide-react";
 import { knownProblem, placeLabel, positionLabel } from "@/lib/vela/catalog";
 import { fmtDate, fmtDuration, fmtShort, fmtTime } from "@/lib/vela/dates";
@@ -21,6 +21,10 @@ import { SessionCard } from "./session-card";
 import { Card, ConfirmDialog, MenuSelect, RatingIcon, fieldClass } from "./ui";
 import { Hint } from "./hint";
 import { useBackLayer } from "@/lib/vela/back-stack";
+
+/** Cards mounted with the view, and how many join them at a time. */
+const FIRST_CARDS = 12;
+const BATCH_CARDS = 12;
 
 export function HistoryView() {
   const t = useT();
@@ -47,6 +51,13 @@ export function HistoryView() {
   useEffect(() => {
     setLimit(80);
   }, [from, to, phase, partner, query, mode]);
+  // The first screenful is there at once; the rest of the tranche arrives in small batches the browser can
+  // interrupt, so opening History never stops the phone while eighty cards are built in one go.
+  const [arrived, setArrived] = useState(FIRST_CARDS);
+  useEffect(() => {
+    if (arrived < limit) startTransition(() => setArrived((n) => n + BATCH_CARDS));
+  }, [arrived, limit]);
+  const shown = Math.min(arrived, limit);
   // Back / gesture inside History: a search or partner filter clears first, then Encounters returns to
   // Sessions (the tab's root); from there back goes Home.
   useBackLayer(mode === "encounters", () => setMode("sessions"), { tier: 1, name: "history-encounters" });
@@ -57,15 +68,20 @@ export function HistoryView() {
   // The Archive law resolves in the shared selector (Wave 4): a resting
   // person's moments stay out of History only where the user decided
   // so — the record itself is untouched.
-  const list = sessionsSorted(visibleSessions(journal, "history"));
+  const list = useMemo(() => sessionsSorted(visibleSessions(journal, "history")), [journal]);
   const q = query.trim().toLowerCase();
-  const filtered = list.filter(
-    (session) =>
-      inRange(session.date, from, to) &&
-      matchesPhase(session, phase, cycles) &&
-      matchesSession(session, partner, q, lang),
+  const filtered = useMemo(
+    () =>
+      list.filter(
+        (session) =>
+          inRange(session.date, from, to) &&
+          matchesPhase(session, phase, cycles) &&
+          matchesSession(session, partner, q, lang),
+      ),
+    [list, from, to, phase, cycles, partner, q, lang],
   );
-  const filteredEncounters = visibleEncounters(journal, "history")
+  // Read only while its tab is open: it walks every session once per encounter.
+  const filteredEncounters = useMemo(() => mode !== "encounters" ? [] : visibleEncounters(journal, "history")
     .slice()
     .sort((a, b) => b.endDate.localeCompare(a.endDate) || b.createdAt - a.createdAt)
     .filter((encounter) => {
@@ -80,7 +96,7 @@ export function HistoryView() {
       if (!q) return true;
       const hay = [encounter.title, encounter.partnerName, encounter.startDate, encounter.endDate, ...(encounter.problems ?? [])].join(" ").toLowerCase();
       return hay.includes(q) || inside.some((session) => matchesSession(session, "", q, lang));
-    });
+    }), [mode, journal, list, from, to, phase, cycles, partner, q, lang]);
 
   return (
     <div className="space-y-4">
@@ -188,7 +204,7 @@ export function HistoryView() {
             <Empty title={t("noSessionsShow")} body={t("historyFilterEmpty")} />
           ) : (
             <div className={layout === "list" ? "space-y-3" : cn("grid gap-2", layout === 2 ? "grid-cols-2" : layout === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1")}>
-              {groupByYear(filtered.slice(0, limit), (session) => session.date.slice(0, 4) || "—").map((group) => (
+              {groupByYear(filtered.slice(0, shown), (session) => session.date.slice(0, 4) || "—").map((group) => (
                 <Fragment key={group.year}>
                   <YearMark year={group.year} />
                   {group.items.map((session) => (
@@ -203,7 +219,7 @@ export function HistoryView() {
         <Empty title={t("noEncounters")} body={t("noEncountersBody")} />
       ) : (
         <div className={layout === "list" ? "space-y-3" : cn("grid gap-2", layout === 2 ? "grid-cols-2" : layout === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1")}>
-          {groupEncounters(filteredEncounters.slice(0, limit)).map((group) => (
+          {groupEncounters(filteredEncounters.slice(0, shown)).map((group) => (
             <Fragment key={group.year}>
               <YearMark year={group.year} />
               {group.items.map((encounter) => (
@@ -319,7 +335,7 @@ function Empty({ title, body }: { title: string; body: string }) {
   );
 }
 
-function EncounterReport({
+const EncounterReport = memo(function EncounterReport({
   encounter,
   sessions,
   density = "list",
@@ -482,7 +498,7 @@ function EncounterReport({
 
   return (
     <div className="relative overflow-hidden rounded-card" data-noswipe>
-      <div className="absolute inset-y-0 right-0 flex w-32">
+      <div className="ag-row-tray absolute inset-y-0 right-0 flex w-32" data-out={drag !== 0 || openSwipe}>
         <button
           type="button"
           className="flex-1 bg-surface-2 text-xs font-semibold"
@@ -505,7 +521,8 @@ function EncounterReport({
         </button>
       </div>
       <article
-        className={cn("ag-panel relative rounded-card border border-border p-4 transition-transform", density === 2 && "p-2.5", openSwipe && "-translate-x-32")}
+        className={cn("ag-panel ag-row ag-row-2 relative rounded-card border border-border p-4 transition-transform", density === 2 && "p-2.5", openSwipe && "-translate-x-32")}
+        data-out={drag !== 0 || openSwipe}
         style={drag ? { transform: `translateX(${drag}px)` } : undefined}
         onTouchStart={(event) => {
           const touch = event.touches[0];
@@ -535,7 +552,7 @@ function EncounterReport({
       </article>
     </div>
   );
-}
+});
 
 /** Partner filter: names on file first, then names that only live on sessions (e.g. a removed partner). */
 function filterNames(partners: string[], sessions: { partnerName: string }[]) {
