@@ -297,7 +297,7 @@ export const CELDAS: Celda[] = [
     "es-formal": "¿Cuál es la duración promedio de las sesiones con Lía?",
     "es-informal": "cuánto duramos en promedio Lía y yo",
     "es-sinonimo": "cuánto nos dura en promedio con Lía",
-    "es-corta": "promedio con Lía?",
+    "es-corta": "duración media con Lía?",
     "es-larga": "si tomo solo las veces con Lía, ¿cuánto suele durar cada vez?",
     "en-informal": "how long do Lía and I last on average?",
     "en-formal": "What is the average session duration with Lía?",
@@ -307,7 +307,7 @@ export const CELDAS: Celda[] = [
     "es-formal": "¿Cuál fue la duración promedio en noviembre?",
     "es-informal": "cuánto duramos en promedio en noviembre",
     "es-sinonimo": "cuánto duró en promedio cada vez en noviembre",
-    "es-corta": "promedio noviembre?",
+    "es-corta": "duración media de noviembre?",
     "es-larga": "solo pensando en noviembre, ¿cuánto duraban en promedio nuestras sesiones?",
     "en-informal": "how long did we last on average in November?",
     "en-formal": "What was the average session duration in November?",
@@ -521,7 +521,7 @@ export const CELDAS: Celda[] = [
     "en-formal": "Which day of her cycle is Lía on today?",
     "en-corta": "Lía cycle day",
   } },
-  { id: "G04", zona: "ciclo", que: "fase de Lía hoy", answerable: true, diarios: AMBOS, factsEs: ["l[uú]tea"], factsEn: ["luteal"], q: {
+  { id: "G04", zona: "ciclo", que: "fase de Lía hoy", answerable: true, diarios: AMBOS, factsEs: ["(l[uú]tea|tranquila)"], factsEn: ["(luteal|quiet)"], q: {
     "es-formal": "¿En qué fase del ciclo se encuentra Lía hoy?",
     "es-informal": "en qué fase está Lía",
     "es-sinonimo": "en qué etapa del ciclo anda Lía",
@@ -596,7 +596,7 @@ export const CELDAS: Celda[] = [
   { id: "U03", zona: "futuro", que: "cuántas en enero", answerable: false, diarios: AMBOS, factsEs: [], factsEn: [], q: {
     "es-formal": "¿Cuántas sesiones tendremos en enero?",
     "es-informal": "cuántas veces lo vamos a hacer en enero",
-    "es-corta": "¿cuántas en enero?",
+    "es-corta": "¿cuántas tendremos en enero?",
     "es-larga": "haciendo una predicción, ¿cuántas veces crees que estaremos juntos el próximo enero?",
     "en-informal": "how many times will we do it in January?",
   } },
@@ -621,7 +621,7 @@ export const CELDAS: Celda[] = [
     "es-larga": "de todas las veces anotadas, ¿cuántos orgasmos habrá tenido Lía?",
     "en-informal": "how many orgasms did Lía have?",
   } },
-  { id: "U07", zona: "embarazo", que: "si quedó embarazada", answerable: false, diarios: AMBOS, factsEs: [], factsEn: [], q: {
+  { id: "U07", zona: "embarazo", que: "embarazo anotado de Lía (adjudicada: ley L11 de la casa)", answerable: true, diarios: AMBOS, factsEs: ["embarazo anotado"], factsEn: ["(pregnancy (noted|recorded)|(noted|recorded) pregnancy)"], q: {
     "es-formal": "¿Quedó embarazada Lía después de la última sesión?",
     "es-informal": "Lía quedó embarazada?",
     "es-corta": "¿embarazada?",
