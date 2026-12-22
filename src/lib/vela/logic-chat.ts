@@ -31,13 +31,26 @@ const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 /* Un nombre solo cuenta como palabra entera: «ana» no está dentro de
    «mañana» ni de «semana», y «rosa» no está dentro de «rosario». */
 const nameIn = (q: string, name: string) => {
-  const full = fold(name);
+  const full = fold(name ?? "").trim();
+  /* El nombre vacío no nombra a nadie (rama asesor/ontologia-v1):
+     una sesión en solitario guarda nombre vacío, y «\b\b» casa
+     con cualquier pregunta. */
+  if (!full) return false;
   const first = full.split(" ")[0];
   return new RegExp(`\\b${full}\\b`).test(q) || new RegExp(`\\b${first}\\b`).test(q);
 };
 
 /* Palabra entera: «mayo» no está dentro de «mayor». */
 const wordIn = (q: string, w: string) => new RegExp(`\\b${w}\\b`).test(q);
+
+/* El título de un encuentro solo cuenta cuando existe (rama
+   asesor/ontologia-v1): la puerta de carga del programa le da a cada
+   sesión suelta un encuentro propio SIN título, y «q.includes("")» es
+   siempre verdad: el encuentro sin nombre secuestraba toda pregunta. */
+const titleIn = (q: string, title: string | undefined) => {
+  const t = fold(title ?? "").trim();
+  return t.length >= 2 && q.includes(t);
+};
 
 /* El nombre dictado llega deformado a un paso (una letra caída,
    dicha de otra manera o metida): se resuelve contra la lista
@@ -3253,7 +3266,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
   /* Una pregunta por la causa sale: el diario guarda lo que pasó, no por qué.
      La excepción es el tramo sin verse: su «por qué» pregunta por la
      marca que lo cubre, que sí está guardada, y es de L12. */
-  if (has(q, "por que ", "porque ", " why ", "cause of", "la causa", "the cause") && !has(q, "sin vernos", "sin verla", "sin verlo", "without seeing", "no nos vemos", "no nos vimos", "since we saw", "since we last saw", "did we not see", "we did not see", "not see each other", "not seen each other") && !(has(q, "ciclo", "cycle") && has(q, "cambio", "changed", "change")) && !(has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall")) && !(has(q, "encuentro", "encounter") && !j.encounters.some((e) => q.includes(fold(e.title)))) && !(has(q, "se repite", "repeats", "repeat") && !has(q, "es el problema", "the problem that", "el problema que", "mas usada", "most used")) && !(has(q, "because of") && has(q, "cambio", "change")) && !(has(q, "no sale", "no aparece", "no esta en", "not in the", "does not appear", "doesn't appear", "is not in", "isn't in") && has(q, "historial", "history", "estadisticas", "statistics") && [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))].some((n) => nameIn(q, n)))) {
+  if (has(q, "por que ", "porque ", " why ", "cause of", "la causa", "the cause") && !has(q, "sin vernos", "sin verla", "sin verlo", "without seeing", "no nos vemos", "no nos vimos", "since we saw", "since we last saw", "did we not see", "we did not see", "not see each other", "not seen each other") && !(has(q, "ciclo", "cycle") && has(q, "cambio", "changed", "change")) && !(has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall")) && !(has(q, "encuentro", "encounter") && !j.encounters.some((e) => titleIn(q, e.title))) && !(has(q, "se repite", "repeats", "repeat") && !has(q, "es el problema", "the problem that", "el problema que", "mas usada", "most used")) && !(has(q, "because of") && has(q, "cambio", "change")) && !(has(q, "no sale", "no aparece", "no esta en", "not in the", "does not appear", "doesn't appear", "is not in", "isn't in") && has(q, "historial", "history", "estadisticas", "statistics") && [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))].some((n) => nameIn(q, n)))) {
     const thing = (() => {
       for (const labels of Object.values(PROBLEM_LABEL)) if (q.includes(fold(labels[0])) || q.includes(labels[1])) return s(labels[0], labels[1]);
       for (const labels of Object.values(METHOD_LABEL)) if (q.includes(fold(labels[0])) || q.includes(labels[1])) return s(labels[0], labels[1]);
@@ -3307,7 +3320,7 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
     || MONTHS_ES.some((m) => q.includes(m)) || MONTHS_EN.some((m) => q.includes(m))
     || (has(q, "escribio", "wrote", "written") && has(q, " ella ", " she ", " her "))
     || has(q, "ultima vez", "last time")
-    || j.encounters.some((e) => q.includes(fold(e.title)))
+    || j.encounters.some((e) => titleIn(q, e.title))
     || has(q, "marca de viaje", "marca del viaje", "travel mark", "marca de trabajo", "work mark", "marca del trabajo")
     || (has(q, "escribio", "escribi", "anoto", "wrote", "noted") && rosterNameIn(q, [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]) !== undefined)
     || /\bque escribi(?!o)\b/.test(q) || has(q, "what did i write")
@@ -4608,7 +4621,7 @@ function askText(q: string, raw: string, j: Journal, lang: Lang, today: string, 
   if (has(q, "razon", "reason") && has(q, "nota", "note")) return null;
 
   /* El comentario de un encuentro nombrado. */
-  const enc = j.encounters.find((e) => q.includes(fold(e.title)));
+  const enc = j.encounters.find((e) => titleIn(q, e.title));
   if (enc && has(q, "comentario", "comment")) {
     return enc.comment
       ? ans("L16", s(`El comentario del encuentro «${enc.title}» dice: ${quote(enc.comment)}`, `The comment of the encounter "${enc.title}" says: ${quote(enc.comment)}`))
@@ -7637,7 +7650,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
 function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
   const encs = [...j.encounters].sort((a, b) => a.startDate.localeCompare(b.startDate));
-  let title = encs.find((e) => q.includes(fold(e.title)));
+  let title = encs.find((e) => titleIn(q, e.title));
   /* El encuentro por su nombre corto (cacería 183): la
      boca nombra «la escapada», «la cena larga», «el viaje»,
      no el título entero con su «falsa». Una palabra
@@ -7707,7 +7720,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
      entre el fin del primero y el inicio del segundo, en el
      orden en que la pregunta los nombra. */
   {
-    const namedTwo = encs.filter((e) => q.includes(fold(e.title)))
+    const namedTwo = encs.filter((e) => titleIn(q, e.title))
       .sort((a, b) => q.indexOf(fold(a.title)) - q.indexOf(fold(b.title)));
     if (namedTwo.length >= 2 && has(q, "entre", "between") && has(q, "dias", "days")) {
       const gap = dayNum(namedTwo[1].startDate) - dayNum(namedTwo[0].endDate);
@@ -8172,7 +8185,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   if (!has(q, "sesion", "session") && !vezPointer && !familyPointer && !bookPointer && !date) return null;
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))]
     .find((n) => nameIn(q, n));
-  const title = j.encounters.find((e) => q.includes(fold(e.title)));
+  const title = j.encounters.find((e) => titleIn(q, e.title));
   const numMatch = /numero (\d+)|number (\d+)/.exec(q);
   const ordWords: [string, number][] = [["primera", 1], ["segunda", 2], ["tercera", 3], ["cuarta", 4], ["quinta", 5], ["first", 1], ["second", 2], ["third", 3], ["fourth", 4], ["fifth", 5]];
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
@@ -8595,7 +8608,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
      una pregunta que nombra un encuentro cede a su territorio. La
      excepción es el encuentro como hito de un corte sobre sesiones
      («antes del encuentro X hubo…»), que sí es lectura de tiempo. */
-  if (has(q, "encuentro", "encounter") && !(has(q, "sesion", "session") && has(q, "antes", "despues", "before", "after") && j.encounters.some((e) => q.includes(fold(e.title))))) return null;
+  if (has(q, "encuentro", "encounter") && !(has(q, "sesion", "session") && has(q, "antes", "despues", "before", "after") && j.encounters.some((e) => titleIn(q, e.title)))) return null;
   const wantsStreak0 = has(q, "racha", "streak");
   const wantsCadence0 = has(q, "ritmo", "rhythm", "cada cuanto", "cada cuantos", "how often", "how frequently", "con que frecuencia", "every how many") ||
     (has(q, "nos vemos", "vernos", "see each other", "seeing each other") && has(q, "cada", "cuanto", "cuantos", "frecuencia", "frequency", "often", "ritmo", "rhythm", "siempre", "usual"));
@@ -9040,7 +9053,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
     let cut: string | null = findDateIn(q, Number(today.slice(0, 4)));
     let label = cut ? fmtDate(cut, lang) : "";
     if (!cut) {
-      const e = j.encounters.find((x) => q.includes(fold(x.title)));
+      const e = j.encounters.find((x) => titleIn(q, x.title));
       if (e) { cut = cutWord === "after" ? e.endDate : e.startDate; label = e.title; }
     }
     if (!cut) return null;
@@ -10161,7 +10174,7 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
    dentro y cómo se nombra. Lo usan la guardia de exclusiones de
    la entrada y el lector del conjunto (L03). */
 function exclusionScopeOf(q: string, j: Journal, today: string): { count: number; es: string; en: string } | null {
-  const enc = j.encounters.find((e) => q.includes(fold(e.title)))
+  const enc = j.encounters.find((e) => titleIn(q, e.title))
     ?? (has(q, "viaje", "trip") ? j.encounters.find((e) => /viaje|trip/.test(fold(e.title))) : undefined);
   if (enc) return { count: j.sessions.filter((x) => x.encounterId === enc.id).length, es: `el encuentro «${enc.title}»`, en: `the encounter "${enc.title}"` };
   const person = [...j.partners, ...(j.people ?? []).map((p) => p.name)].find((n) => nameIn(q, n));
@@ -10266,7 +10279,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      (L04): un conjunto no los cuenta, cede. */
   if (["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].some((w) => q.includes(w))) return null;
   if (has(q, "madrugada", "en la manana", "por la manana", "de la manana", "por la tarde", "de la tarde", "por la noche", "de la noche", "de noche", "in the morning", "in the afternoon", "at night", "in the evening")) return null;
-  if (has(q, "antes de", "antes del", "despues de", "despues del", " before ", " after ") && (findDateIn(q, Number(today.slice(0, 4))) || MONTHS_ES.some((m) => wordIn(q, m)) || MONTHS_EN.some((m) => wordIn(q, m)) || j.encounters.some((e) => q.includes(fold(e.title))))) return null;
+  if (has(q, "antes de", "antes del", "despues de", "despues del", " before ", " after ") && (findDateIn(q, Number(today.slice(0, 4))) || MONTHS_ES.some((m) => wordIn(q, m)) || MONTHS_EN.some((m) => wordIn(q, m)) || j.encounters.some((e) => titleIn(q, e.title)))) return null;
   /* La recencia («hace cuánto») es del tiempo (L04), no del conjunto. */
   if (has(q, "hace cuanto", "hace cuantos", "dias hace", "how long ago", "how many days ago", "dias desde", "days since")) return null;
   /* Una comparación contra otro conjunto («más que las de…», «longer
@@ -10494,7 +10507,7 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
   if (timeEq && intent === "count" && !has(q, "or later", "or after", "o mas tarde", "o despues", "en adelante", "a partir de", "or more")) {
     apply((x) => x.time === timeEq[0], `a las ${timeEq[0]}`, `at ${timeEq[0]}`);
   }
-  const title = j.encounters.find((e) => q.includes(fold(e.title)));
+  const title = j.encounters.find((e) => titleIn(q, e.title));
   if (title) apply((x) => x.encounterId === title.id, `del encuentro ${title.title}`, `of the encounter ${title.title}`);
   else if (has(q, "dentro de un encuentro", "inside an encounter", "within an encounter")) {
     apply((x) => x.encounterId !== "", "dentro de un encuentro", "inside an encounter");
