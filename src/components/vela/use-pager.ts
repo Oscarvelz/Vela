@@ -12,8 +12,10 @@ import { setPaging } from "@/lib/vela/paging";
   - The host wears touch-action: pan-y, so the browser scrolls vertically on its own (on the compositor, never
     waiting for this code) and never pans sideways; the listeners are passive.
   - After a clean sideways lock the page follows the finger 1:1 (transform only). Release commits on distance
-    (22% of the width) or on a fling, otherwise it springs back. A committed swipe slides the page off and the
-    next tab in from the far side; the starfield and cycle sky hold still meanwhile (paging.ts).
+    (22% of the width) or on a fling, otherwise it springs back. A committed swipe slides the page off with the
+    next tab right behind it, in one movement; the ambient drawings hold still meanwhile (paging.ts).
+  - The slide starts by itself on the graphics side, and only then is the next tab shown: whatever showing it
+    costs, the movement under the finger does not wait for it.
   - A tap never fires at the end of a drag.
 */
 
@@ -23,6 +25,7 @@ const LOCK = 10; // px of travel before the direction is read
 const COMMIT = 0.22; // share of the width that commits
 const FLING = 0.35; // px/ms that commits a short swipe
 const FLING_MIN = 18; // px a fling must travel at least
+const GAP = 32; // px between the two pages: the screen's own side margins
 
 function isTextEntry(el: Element | null) {
   if (!el) return false;
@@ -60,14 +63,20 @@ type Gesture = {
   samples: { x: number; t: number }[];
 };
 
-/** onCommit(direction) changes the tab (1 = next, -1 = previous) and returns false when it cannot. */
-export function usePager(
-  hostRef: RefObject<HTMLElement | null>,
-  paneRef: RefObject<HTMLElement | null>,
-  onCommit: (direction: 1 | -1) => boolean,
-) {
-  const commitRef = useRef(onCommit);
-  commitRef.current = onCommit;
+export type PagerActions = {
+  /** Whether a swipe may change the tab right now. */
+  can: () => boolean;
+  /** Whether the page that leaves can stay on screen for the slide. */
+  together: () => boolean;
+  /** Changes the tab (1 = next, -1 = previous). */
+  change: (direction: 1 | -1, together: boolean) => void;
+  /** The slide is over. */
+  landed: () => void;
+};
+
+export function usePager(hostRef: RefObject<HTMLElement | null>, paneRef: RefObject<HTMLElement | null>, actions: PagerActions) {
+  const act = useRef(actions);
+  act.current = actions;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -130,30 +139,62 @@ export function usePager(
       }, 240);
     };
 
+    const part = (role: "live" | "leaving") => pane.querySelector<HTMLElement>(`:scope > [data-stage="${role}"]`);
+
+    /** The page that leaves stays exactly where the finger left it, whatever the new page's height does to the scroll. */
+    const holdStill = (topBefore: number) => {
+      const old = part("leaving");
+      if (!old) return;
+      const top = pane.getBoundingClientRect().top;
+      const from = Math.max(0, -top);
+      const room = document.documentElement.scrollHeight - (top + window.scrollY) - from;
+      old.style.top = `${from}px`;
+      old.style.height = `${Math.max(0, Math.min(window.innerHeight - Math.max(0, top), room))}px`;
+      (old.firstElementChild as HTMLElement).style.marginTop = `${topBefore - top - from}px`;
+    };
+
+    const land = () => {
+      const old = part("leaving");
+      if (old) old.style.display = "none";
+      for (const view of pane.children) (view as HTMLElement).style.transform = "";
+      clearMotion();
+      busy = false;
+      setPaging(false);
+      act.current.landed();
+    };
+
     const commit = (direction: 1 | -1, from: number, velocity: number) => {
-      const swap = () => {
-        let changed = false;
-        flushSync(() => {
-          changed = commitRef.current(direction);
-        });
-        clearMotion();
-        busy = false;
-        if (!changed || reduce.matches) setPaging(false);
-        // The new view clears paging when its slide-in ends; this is the safety net.
-        else window.setTimeout(() => setPaging(false), 700);
-      };
       if (reduce.matches) {
-        swap();
+        flushSync(() => act.current.change(direction, false));
+        clearMotion();
+        setPaging(false);
+        act.current.landed();
         return;
       }
       busy = true;
-      const target = direction > 0 ? -width : width;
-      const remaining = Math.abs(target - from);
-      const speed = Math.max(Math.abs(velocity), 1.6); // px/ms, never slower than a brisk exit
-      const ms = Math.round(Math.min(220, Math.max(110, remaining / speed)));
-      pane.style.transition = `transform ${ms}ms cubic-bezier(.25,.6,.35,1)`;
-      place(target);
-      finish(swap, ms);
+      const together = act.current.together();
+      const travel = width + GAP;
+      const speed = Math.max(Math.abs(velocity), 1.4); // px/ms, never slower than a brisk exit
+      const ms = Math.round(Math.min(300, Math.max(220, (travel - Math.abs(from)) / speed)));
+      pane.style.transition = `transform ${ms}ms cubic-bezier(.22,.7,.3,1)`;
+      place(-direction * travel);
+      let shown = false;
+      const show = () => {
+        if (shown || !busy) return;
+        shown = true;
+        const topBefore = pane.getBoundingClientRect().top;
+        flushSync(() => act.current.change(direction, together));
+        if (!together) return;
+        const next = part("live");
+        if (next) next.style.transform = `translate3d(${direction * travel}px,0,0)`;
+        holdStill(topBefore);
+      };
+      // Two frames: by then the slide is already moving on its own.
+      if (together) requestAnimationFrame(() => requestAnimationFrame(show));
+      finish(() => {
+        show();
+        land();
+      }, ms);
     };
 
     const start = (event: TouchEvent) => {
@@ -252,7 +293,7 @@ export function usePager(
       const far = Math.abs(g.dx) > width * COMMIT;
       const fling = Math.abs(velocity) > FLING && Math.abs(g.dx) > FLING_MIN && Math.sign(velocity) === Math.sign(g.dx);
       const flungBack = Math.abs(velocity) > FLING && Math.sign(velocity) !== Math.sign(g.dx);
-      if ((far && !flungBack) || fling) commit(g.dx < 0 ? 1 : -1, g.dx, velocity);
+      if (((far && !flungBack) || fling) && act.current.can()) commit(g.dx < 0 ? 1 : -1, g.dx, velocity);
       else springBack(g.dx);
     };
 

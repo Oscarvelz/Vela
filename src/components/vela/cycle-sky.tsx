@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { isPaging } from "@/lib/vela/paging";
+import { isScrolling } from "@/lib/vela/calm";
 
 /*
   A small night sky inside the cycle ring (Firmament made literal).
@@ -156,7 +157,7 @@ export function CycleSky({
       raf = 0;
       if (!visible || document.visibilityState !== "visible") return;
       raf = requestAnimationFrame(frame);
-      if (isPaging()) return;
+      if (isPaging() || isScrolling()) return;
       if (now - last < 50) return;
       last = now;
       draw(now);

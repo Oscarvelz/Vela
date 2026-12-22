@@ -13,6 +13,7 @@
  * space, or off-screen entirely (RT-V5 B2). After the draw, the rect
  * is re-measured twice more and the ring snaps to the living control
  * if the glide's tail moved it. */
+import { findOnStage } from "@/lib/vela/on-stage";
 import { useEffect, useRef, useState } from "react";
 import { HINT_ONLY } from "@/lib/vela/manual";
 import { onSpotRequest, takeSpotRequest } from "@/lib/vela/manual-nav";
@@ -66,7 +67,7 @@ export function SpotFocus() {
        * element instead, a confident ring on the wrong control. */
       const resolve = (): Element | null => {
         let el: Element | null = null;
-        if (req.spot) el = document.querySelector(`[data-spot~="${req.spot}"]`);
+        if (req.spot) el = findOnStage(`[data-spot~="${req.spot}"]`);
         if (!el && req.topicId) {
           // The topic's own (?) bubble is the second tier. A HINT_ONLY
           // alias renders its bubble under the ALIAS id, not the
@@ -74,11 +75,11 @@ export function SpotFocus() {
           // (RT-V5 B7: decisiones / bandeja-decisiones).
           const ids = [req.topicId, ...HINT_ONLY.filter((h) => h.into === req.topicId).map((h) => h.id)];
           for (const id of ids) {
-            el = document.querySelector(`[data-topic="${id}"] button`) ?? document.querySelector(`[data-topic="${id}"]`);
+            el = findOnStage(`[data-topic="${id}"] button`) ?? findOnStage(`[data-topic="${id}"]`);
             if (el) break;
           }
         }
-        if (!el && req.fallbackSpot) el = document.querySelector(`[data-spot~="${req.fallbackSpot}"]`);
+        if (!el && req.fallbackSpot) el = findOnStage(`[data-spot~="${req.fallbackSpot}"]`);
         return el;
       };
       const poll = window.setInterval(() => {

@@ -402,9 +402,8 @@
   box-sizing: border-box;
   border-top: 1px solid var(--ag-border);
   padding-bottom: env(safe-area-inset-bottom);
+  /* Opaque in every theme, so no blur: what lay behind was blurred on every frame and then painted over. */
   background: color-mix(in srgb, var(--ag-bg) 92%, var(--ag-surface));
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   will-change: transform, opacity;
 }
 .ag-tabbar-face.is-away {
@@ -839,32 +838,31 @@ input[type="range"].ag-range::-moz-range-thumb {
   touch-action: pan-y pinch-zoom;
 }
 
-/* A committed swipe slides the next tab in from the far side (transform only, so panel blur stays intact). */
-@keyframes ag-swipe-in {
-  from {
-    transform: translate3d(var(--ag-from, 100%), 0, 0);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.ag-swipe-in {
-  animation: ag-swipe-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ag-swipe-in {
-    animation: none;
+/* The tabs' stage (tab-stage.tsx): one view on screen, the others built ahead and not drawn. During a swipe the one
+   that leaves is held over the new one's place (use-pager.ts sets where) while both slide. */
+[data-stage="warm"] { display: none; }
+@supports (content-visibility: hidden) {
+  [data-stage="warm"][data-dressed] {
+    display: block; position: absolute; height: 0; overflow: hidden; content-visibility: hidden;
+    left: 1rem; right: 1rem; /* the screen's own margins: measured at the width it will be shown at */
   }
 }
+[data-stage="leaving"] { position: absolute; left: 0; right: 0; height: 0; overflow: clip; }
 
-/* While a tab is dragged or sliding in, the small ambient loops inside drawings (constellation twinkle, the
-   cycle's today halo, the header flame) hold still, so every frame goes to the moving page. */
+/* While a tab is dragged or sliding in, or the page scrolls under a finger (calm.ts), the ambient loops (the
+   fireflies, the constellation's twinkle, the cycle's today halo, the header flame) hold still, so every frame goes
+   to the moving page. They go on from the same point. */
 [data-paging] svg *,
 [data-paging] .ag-save::after,
+[data-paging] .ag-hero-sky::after,
+[data-paging] .vela-flies > i,
 [data-paging] .vela-mark-layer,
-[data-paging] .cy-today-halo {
+[data-paging] .cy-today-halo,
+[data-scrolling] .ag-save::after,
+[data-scrolling] .ag-hero-sky::after,
+[data-scrolling] .vela-flies > i,
+[data-scrolling] .vela-mark-layer,
+[data-scrolling] .cy-today-halo {
   animation-play-state: paused !important;
 }
 
@@ -935,10 +933,8 @@ input[type="range"].ag-range::-moz-range-thumb {
   background-color: color-mix(in srgb, var(--ag-surface), var(--ag-text) 6%);
 }
 
-/* The blur belongs to the faces that move: the header itself and the dock face. Never put it on the
-   fixed .ag-tabbar wrapper, which stays put when the face slides away and would leave a blurred band. */
-[data-theme="firmament"][data-mode="night"] .ag-header,
-[data-theme="firmament"][data-mode="night"] .ag-tabbar-face {
+/* The blur belongs to the face that moves, the header itself: a wrapper that stays put would leave a blurred band. */
+[data-theme="firmament"][data-mode="night"] .ag-header {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -2213,11 +2209,13 @@ html[data-splash="on"] .vela-rise { animation-play-state: paused; }
     radial-gradient(300px 200px at 92% -4%, rgba(232, 170, 70, 0.2), transparent 70%),
     linear-gradient(165deg, rgb(255 255 255 / 0.88) 0%, rgb(241 244 253 / 0.84) 55%, rgb(251 241 223 / 0.80) 100%);
 }
+/* Written with the plain property LAST, here and below: with -webkit- last, the build keeps only the prefixed line,
+   which Chrome does not read, and every one of these windows went on blurring (Dec 22 2026; tests/wave268). */
 /* The cycle, like crystal: one step clearer, a rim of the theme's accent. */
 #cycle-card.ag-glass {
   background-color: color-mix(in srgb, var(--ag-surface) 74%, transparent);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ag-text) 10%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--ag-accent) 10%, transparent),
@@ -2230,13 +2228,18 @@ html[data-splash="on"] .vela-rise { animation-play-state: paused; }
     inset 0 0 0 1px color-mix(in srgb, var(--ag-accent) 12%, transparent),
     0 18px 36px rgb(30 20 10 / 0.10);
 }
-/* Firmament night already glasses every panel at 0.68 under a 12px blur —
-   its named windows trade that blur for clarity, so its fireflies read as
-   fireflies. Its other panels keep the settled recipe untouched. */
+/* Firmament night glasses every panel at 0.68 under a 12px blur: that is for the sheets that open over the page.
+   Its named windows trade the blur for clarity, so its fireflies read as fireflies. */
 [data-theme="firmament"][data-mode="night"] .ag-glass {
   background-color: color-mix(in srgb, var(--ag-surface) 78%, transparent);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The page's other panels keep their colour and their light, not the blur (Dec 22 2026): all it had behind to blur was
+   the smooth sky, and one of them is three screens tall. On the phone that was half the work of every scroll. */
+[data-theme="firmament"][data-mode="night"] .ag-screen .ag-panel:not(.ag-row) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* History's cards. Each one used to blur whatever lay behind it, on every frame, eighty cards long. At rest that
    is only the still sky and, on the right, the glow of the action buttons waiting underneath: so at rest the
@@ -2244,8 +2247,8 @@ html[data-splash="on"] .vela-rise { animation-play-state: paused; }
    moving goes back to the real glass until it has slid shut. */
 [data-theme="firmament"][data-mode="night"] .ag-row-flat,
 [data-theme="firmament"][data-mode="night"] .ag-row[data-out="false"] {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 [data-theme="firmament"][data-mode="night"] .ag-row[data-out="false"] {
   background-image: linear-gradient(90deg,

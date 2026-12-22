@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, CloudDrizzle, DoorOpen, Feather, Flame, HeartPulse, Plus, Sparkles, UserRound, X } from "lucide-react";
 import { NAMED_PLACES, PLACES, POSITIONS, PROBLEMS, knownProblem, placeLabel, positionLabel } from "@/lib/vela/catalog";
-import { addDays, fmtDate, fmtDuration, fmtShort, fmtTime, monthTitle, pad, todayStr } from "@/lib/vela/dates";
+import { addDays, fmtDate, fmtDuration, fmtShort, fmtTime, monthTitle, nowTime, pad, todayStr } from "@/lib/vela/dates";
 import { coveringEncounter, samePartner, weekendOf } from "@/lib/vela/encounters";
 import type { Lang } from "@/lib/vela/copy";
 import type { CopyKey } from "@/lib/vela/copy";
@@ -86,6 +86,15 @@ export function SessionForm({
     }
     return [base];
   });
+  // The form may have been built a while before it is shown (tab-stage.tsx): a new entry starts at the time it is seen.
+  const bornAt = useRef(initial ? "" : slots[0].time);
+  useLayoutEffect(() => {
+    const now = nowTime();
+    if (!bornAt.current || bornAt.current === now) return;
+    const old = bornAt.current;
+    bornAt.current = now;
+    setSlots((current) => current.map((slot) => (slot.time === old ? { ...slot, time: now } : slot)));
+  }, []);
   const draft = slots[Math.min(active, Math.max(slots.length - 1, 0))] ?? blankDraft();
   // The session's phase (chip and date picker marks) comes from its partner's tracker, else the user's own.
   const draftPartner = draft.newPartner.trim() || draft.partnerName || "";

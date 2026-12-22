@@ -1,3 +1,4 @@
+import { findOnStage } from "@/lib/vela/on-stage";
 import { createPortal } from "react-dom";
 import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { ChevronDown, Eye, EyeOff, Flame, Heart, Star } from "lucide-react";
@@ -49,7 +50,7 @@ export function saveBurst(target: HTMLElement | null) {
   const started = performance.now();
   const follow = () => {
     if (!root.isConnected) return;
-    const live = target.isConnected ? target : testId ? document.querySelector<HTMLElement>(`[data-testid="${testId}"]`) : null;
+    const live = target.isConnected ? target : testId ? findOnStage(`[data-testid="${testId}"]`) : null;
     const box = live?.getBoundingClientRect();
     if (box && box.width > 0 && box.height > 0) Object.assign(root.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
     if (performance.now() - started < 900) requestAnimationFrame(follow);

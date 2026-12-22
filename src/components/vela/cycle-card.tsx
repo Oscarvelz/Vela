@@ -1,3 +1,4 @@
+import { findOnStage } from "@/lib/vela/on-stage";
 import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type TransitionEvent } from "react";
 import { CalendarDays, Check, ChevronDown, Droplet, NotebookPen, RotateCcw, Settings2, UserPlus, X } from "lucide-react";
 import { AddTracker } from "./cycle-add";
@@ -219,7 +220,7 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
     if (!tune) return;
     const id = window.setTimeout(() => {
       const target =
-        document.querySelector('[data-testid="cycle-name-field"]') ?? document.querySelector('[data-testid="cycle-tune"]');
+        findOnStage('[data-testid="cycle-name-field"]') ?? findOnStage('[data-testid="cycle-tune"]');
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 80);
     return () => window.clearTimeout(id);

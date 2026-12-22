@@ -12,6 +12,7 @@ import { BioOffer } from "./bio";
 import { NewsAnnouncement } from "./news-announcement";
 import { markSeen } from "@/lib/vela/app-lock";
 import { CalendarView } from "./calendar-view";
+import { TabStage, useTabStage, type ViewKey } from "./tab-stage";
 import { CloudSync } from "./cloud-sync";
 import { HistoryView } from "./history-view";
 import { HomeView } from "./home-view";
@@ -30,7 +31,7 @@ import { useBackLayer } from "@/lib/vela/back-stack";
 import { finishSplash } from "@/lib/vela/splash";
 import { LaunchSplash } from "./launch-splash";
 import { usePager } from "./use-pager";
-import { setPaging } from "@/lib/vela/paging";
+import { watchScroll } from "@/lib/vela/calm";
 
 const TABS: { id: TabId; icon: (props: { className?: string }) => ReactNode; label: "navHome" | "navCalendar" | "navHistory" | "navInsights" }[] = [
   { id: "home", icon: HomeIcon, label: "navHome" },
@@ -174,12 +175,8 @@ function Shell() {
   const histPhase = useJournal((s) => s.histPhase);
   const toast = useJournal((s) => s.toast);
   const toastAction = useJournal((s) => s.toastAction);
-  const shift = useRef(16);
   const pane = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  // A swipe that commits slides the next tab in from that side (dir 1 = from the right); a tab-bar tap,
-  // back or settings keeps the soft fade. Held for the life of that view so its class never changes.
-  const slide = useRef<{ key: string; dir: number } | null>(null);
   const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
   const [dockEl, setDockEl] = useState<HTMLElement | null>(null);
   useScrollBars({ scroller: window, header: headerEl, dock: dockEl });
@@ -199,13 +196,11 @@ function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeOn]);
   useBackLayer(tab !== "home", () => {
-    shift.current = -18;
     useJournal.getState().setTab("home");
   }, { tier: 0, name: "tab" });
   useBackLayer(rangeOn, () => {
     const state = useJournal.getState();
     state.clearHistRange();
-    shift.current = -18;
     if (state.tab === "history") state.setTab(rangeFrom.current);
   }, { tier: 1, name: "range" });
   useBackLayer(settingsOpen, () => setSettingsOpen(false), { tier: 3, name: "settings" });
@@ -218,7 +213,7 @@ function Shell() {
      lleva a Estadísticas, donde vive la tarjeta, la trae a
      la vista y deja la barra de preguntas con el foco. */
   function goAsk() {
-    goTab("insights", TABS.findIndex((tabItem) => tabItem.id === "insights") - TABS.findIndex((tabItem) => tabItem.id === tab));
+    goTab("insights");
     window.setTimeout(() => {
       const box = document.querySelector<HTMLElement>('[data-anchor="advisor-ask"]');
       const el = document.querySelector<HTMLElement>('[data-anchor="ask-input"]');
@@ -227,8 +222,7 @@ function Shell() {
     }, 450);
   }
 
-  function goTab(next: TabId, direction: number) {
-    shift.current = direction >= 0 ? 18 : -18;
+  function goTab(next: TabId) {
     const state = useJournal.getState();
     // A tab tap closes what is open over the view (their history entries go with them, see back-stack).
     if (state.editingId) state.closeEdit();
@@ -237,27 +231,30 @@ function Shell() {
     setTab(next);
   }
 
-  function cycle(direction: 1 | -1) {
-    if (useJournal.getState().settingsOpen || useJournal.getState().editingId) return;
-    const order: TabId[] = ["home", "calendar", "history", "insights"];
-    const index = order.indexOf(useJournal.getState().tab);
-    goTab(order[(index + direction + order.length) % order.length], direction);
-  }
-
-  const cycleRef = useRef(cycle);
-  cycleRef.current = cycle;
-  usePager(root, pane, (direction) => {
-    const state = useJournal.getState();
-    if (state.settingsOpen || state.editingId) return false;
-    const order: TabId[] = ["home", "calendar", "history", "insights"];
-    const next = order[(order.indexOf(state.tab) + direction + order.length) % order.length];
-    slide.current = { key: next, dir: direction };
-    cycleRef.current(direction);
-    return true;
+  const stage = useTabStage(settingsOpen ? "settings" : tab, buildView);
+  // A committed swipe: both pages travel together and the one that left is let go when they land. A drill-down in
+  // History closes as it leaves, so that page goes first and the next one fades in, never a list changing mid-slide.
+  usePager(root, pane, {
+    can: () => {
+      const state = useJournal.getState();
+      return !state.settingsOpen && !state.editingId;
+    },
+    together: () => {
+      const state = useJournal.getState();
+      return !(state.histFrom || state.histTo || state.histPhase);
+    },
+    change: (direction, together) => {
+      const state = useJournal.getState();
+      const order: TabId[] = ["home", "calendar", "history", "insights"];
+      stage.together.current = together;
+      goTab(order[(order.indexOf(state.tab) + direction + order.length) % order.length]);
+    },
+    landed: () => {
+      stage.together.current = false;
+      stage.settle();
+    },
   });
-  const viewKey = settingsOpen ? "settings" : tab;
-  if (slide.current && slide.current.key !== viewKey) slide.current = null;
-  const slideDir = slide.current?.dir ?? 0;
+  useEffect(() => watchScroll(), []);
 
   const brand = discreet ? t("discreetName") : "VELA";
   const tag = discreet ? t("discreetTagline") : t("tagline");
@@ -295,26 +292,7 @@ function Shell() {
       <main className="ag-screen mx-auto w-full min-w-0 max-w-5xl overflow-x-clip px-4 pt-4">
         <LegacyBanner />
         <div ref={pane} className="min-w-0 max-w-full" data-pager>
-        <div
-          key={viewKey}
-          className={slideDir ? "ag-swipe-in" : "ag-enter"}
-          style={{ ["--ag-shift" as string]: `${shift.current}px`, ["--ag-from" as string]: slideDir > 0 ? "100%" : "-100%" }}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && event.animationName === "ag-swipe-in") setPaging(false);
-          }}
-        >
-          {settingsOpen ? (
-            <SettingsView />
-          ) : tab === "home" ? (
-            <HomeView />
-          ) : tab === "calendar" ? (
-            <CalendarView />
-          ) : tab === "history" ? (
-            <HistoryView />
-          ) : (
-            <InsightsView />
-          )}
-        </div>
+          <TabStage stage={stage.stage} />
         </div>
       </main>
       <TabBar
@@ -322,7 +300,7 @@ function Shell() {
         active={settingsOpen ? null : tab}
         label={t("mainNav")}
         dockRef={setDockEl}
-        onSelect={(id) => goTab(id, TABS.findIndex((tabItem) => tabItem.id === id) - TABS.findIndex((tabItem) => tabItem.id === tab))}
+        onSelect={goTab}
       />
       {manualTopic !== null ? <ManualView /> : null}
       <SpotFocus />
@@ -358,6 +336,15 @@ function Shell() {
       ) : null}
     </div>
   );
+}
+
+/** Each view, once per visit (tab-stage.tsx keeps the element, so the shell's own changes do not draw the page again). */
+function buildView(view: ViewKey) {
+  if (view === "settings") return <SettingsView />;
+  if (view === "home") return <HomeView />;
+  if (view === "calendar") return <CalendarView />;
+  if (view === "history") return <HistoryView />;
+  return <InsightsView />;
 }
 
 function LegacyBanner() {
