@@ -52,6 +52,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.298",
+    date: "2026-12-22",
+    level: "minor",
+    title: {
+      en: "Lighter under your finger",
+      es: "Más ligera bajo el dedo",
+    },
+    points: {
+      en: ["Swiping from one tab to the next no longer leaves the screen empty: the next page is prepared while you are not touching the phone, and both pages now travel together.", "Scrolling up and down asks much less of your phone, above all in Firmament at night. The small ornaments rest while the page moves and go on when it stops. Your journal is exactly as it was."],
+      es: ["Deslizar de una ficha a otra ya no deja la pantalla vacía: la siguiente se prepara mientras no estás tocando el teléfono, y ahora las dos páginas viajan juntas.", "Deslizar arriba y abajo le pide mucho menos a tu teléfono, sobre todo en Firmamento de noche. Los adornos pequeños descansan mientras la página se mueve y siguen cuando se detiene. Tu diario queda exactamente como estaba."],
+    },
+  },
+  {
     version: "2.2.297",
     date: "2026-12-14",
     level: "minor",
