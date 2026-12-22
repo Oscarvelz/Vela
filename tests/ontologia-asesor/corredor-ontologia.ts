@@ -15,7 +15,7 @@
  * respuesta llega y es concreta.
  *
  * Uso (bun corre TypeScript sin compilar):
- *   bun tests/ontologia-asesor/corredor-ontologia.ts x [--guardar ruta.json] [--antes ruta.json] [--detalle]
+ *   bun tests/ontologia-asesor/corredor-ontologia.ts x [--ciego] [--guardar ruta.json] [--antes ruta.json] [--detalle]
  * Con --antes cuenta las transiciones contra una corrida guardada, en
  * los grupos de la casa: bien→consulta = pérdida, mal→consulta = aparte,
  * mal→bien y consulta→bien = alcance; bien→mal = pérdida grave. */
@@ -23,6 +23,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { askVelaLogic } from "../../src/lib/vela/logic-chat";
 import { corridas, type Corrida } from "./banco-ontologia";
+import { corridasCiegas } from "./banco-ciego";
 import { journalFor, TODAY } from "./piso-ontologia";
 
 export type Veredicto = "bien" | "consulta" | "mal" | "cae";
@@ -47,8 +48,8 @@ export function juzgar(c: Corrida): Resultado {
   }
 }
 
-export function correr(): Resultado[] {
-  return corridas().map(juzgar);
+export function correr(ciego = false): Resultado[] {
+  return (ciego ? corridasCiegas() : corridas()).map(juzgar);
 }
 
 type Cuenta = Record<Veredicto, number> & { total: number };
@@ -71,9 +72,10 @@ function huella(path: string): string {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const cs = corridas();
+  const ciego = args.includes("--ciego");
+  const cs = ciego ? corridasCiegas() : corridas();
   const idx = new Map(cs.map((c) => [c.key, c]));
-  const rs = correr();
+  const rs = correr(ciego);
   console.log(`motor ${huella("src/lib/vela/logic-chat.ts")} · banco ${huella("tests/ontologia-asesor/banco-ontologia.ts")} · piso ${huella("tests/ontologia-asesor/piso-ontologia.ts")} · hoy ${TODAY}`);
   console.log(`corridas ${rs.length} (${cs.filter((c) => c.answerable).length} respondibles, ${cs.filter((c) => !c.answerable).length} no respondibles)`);
   console.log(`TODO           ${fmt(contar(rs, () => true, idx))}`);
