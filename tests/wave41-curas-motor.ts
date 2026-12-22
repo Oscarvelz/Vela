@@ -284,7 +284,13 @@ check("the delivered engine stands in canon, byte for byte",
  * 153 y 154: la voz de pareja en las dos lenguas,
  * y en inglés el alcance de lugar, de mano y de
  * problema, con el tramo entre la primera y la
- * última sesión y el día de la nota propia) a la
+ * última sesión y el día de la nota propia) a
+ * 49727eb9a9002a73 (vivo hasta la 2.2.297), y la
+ * rama asesor/ontologia-v1 (el centro que no se cae
+ * en un diario en solitario, el encuentro sin título
+ * que no secuestra la pregunta, la reparación del
+ * registro, el catálogo real y los promedios
+ * acotados por el tiempo) a la
  * huella de arriba; los especímenes de
  * abajo — el
  * comportamiento de las curas de la 2.2.65 — siguen siendo la

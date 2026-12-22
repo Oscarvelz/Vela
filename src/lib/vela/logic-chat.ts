@@ -249,6 +249,9 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     .replace(/\bcuanto marca en promedio la (satisfaccion|intensidad|conexion|energia)\b/g, "$1 promedio")
     .replace(/\b(?:el )?(?:sitio|lugar) donde mas (?:veces )?(?:hemos estado juntos|lo hemos hecho|lo hacemos)\b/g, " cual es el lugar mas frecuente ")
     .replace(/\b(?:tener|tenido|tuvimos|tenemos|tengo|tuve) intimidad\b/g, "tenido relaciones")
+    .replace(/\bwhen did i last see (\w+)\b/g, "when was the last session with $1")
+    .replace(/\bhow long has it been since (?:the |our )?last (?:session|time)\b/g, "how many days since the last session")
+    .replace(/\bcuantos dias le faltan a (\w+) para (?:la regla|el periodo|que le (?:baje|venga|llegue))\b/g, " cuantos dias faltan para el proximo periodo de $1 ")
     .replace(/\bnumber of times\b/g, "how many times").replace(/\bnumero de veces\b/g, "cuantas veces")
     .replace(/\bwhen did we (last|first) (?:do it|have (?:a session|sex))\b/g, "when was the $1 session")
     .replace(/\bla (primera|ultima) que anote\b/g, "la $1 sesion")
@@ -264,7 +267,7 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     q = q.replace(/\bcuanto (?:tiempo )?(?:duramos|dura(?! en promedio)|duro|duran(?! en promedio)|duraban|duraba|nos dura|suele durar|suelen durar|duraron)\b/g, "duracion promedio")
       .replace(/\b(?:el )?tiempo promedio\b/g, "duracion promedio")
       .replace(/\bhow long (?:do|did) (?:we|([a-z]+) and i) last\b/g, (_m, who?: string) => who ? `average duration with ${who}` : "average duration")
-      .replace(/\baverage (?:length|time)\b/g, "average duration")
+      .replace(/\baverage (?:session )?(?:length|time)\b/g, "average duration")
       .replace(/\bduracion media\b/g, "duracion promedio");
   }
   if (!/\b(ciclo|cycle|regla|periodo|period)\b/.test(q)) q = q.replace(/\bcuanto suele durar\b/g, "duracion promedio").replace(/\bcuanto tiempo duramos normalmente\b/g, "duracion promedio")
@@ -284,7 +287,7 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     .replace(/\b(?:que|cual|cuál) posicion (?:usamos|hacemos|hemos usado) mas\b/g, " que posicion se repite mas ")
     .replace(/\b(?:cual es )?la posicion mas (?:usada|frecuente|comun)\b/g, " que posicion se repite mas ")
     .replace(/\b(?:what'?s |what is )?(?:the |our )?(?:favorite|favourite|top|most used|most common) position\b|\bwhich position (?:is|was) used (?:the )?most\b|\bwhat position do we do (?:the )?most\b/g, " which position repeats the most ")
-    .replace(/\bcon quien (?:lo )?(?:he|hemos) (?:hecho|estado|acostado)(?: mas veces| mas)\b|\bcon quien me he acostado mas(?: veces)?\b|\bcon que persona hay mas sesiones\b|\bquien es la persona con mas sesiones\b/g, " quien aparece mas ")
+    .replace(/\bcon quien (?:lo )?(?:he|hemos) (?:hecho|estado|acostado|tenido)(?: mas sesiones| mas veces| mas)\b|\bcon quien me he acostado mas(?: veces)?\b|\bcon que persona hay mas sesiones\b|\bquien es la persona con mas sesiones\b/g, " quien aparece mas ")
     .replace(/\bwho have i been with (?:the )?most\b|\bmost frequent partner\b|\bwhich partner has the most sessions\b|\bwho do i have the most sessions with\b/g, " who have i been with the most ")
     .replace(/\bque dia (?:de la semana )?(?:lo hacemos|lo hagamos|solemos estar juntos|tiene mas sesiones)(?: mas)?(?: que (?:los )?otros)?\b|\b(?:hay )?algun dia de la semana en que lo hagamos mas(?: que (?:los )?otros)?\b|\bdia (?:de la semana )?favorito\b|\bhay algun dia de la semana en que lo hagamos mas\b/g, " que dia de la semana tiene mas sesiones ")
     .replace(/\bwhich day do we do it (?:the )?most\b|\bon which weekday do most sessions occur\b|\btop weekday\b|\bwhat day of the week do we do it (?:the )?most\b/g, " which weekday has the most sessions ")
@@ -364,6 +367,8 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     .replace(/^ ¿?(encuentros|sesiones) (?:de|en) (\w+)\?? $/, " cuantos $1 hubo en $2 ")
     .replace(/^ (\w+) (encounters|sessions)\?? $/, " how many $2 in $1 ")
     .replace(/^ ¿?dias quietos\?? $/, " cuantos dias quietos hay ")
+    .replace(/^ ¿?total de (sesiones|encuentros)\?? $/, " cuantas $1 hay en total ")
+    .replace(/^ (sessions|encounters) (this month|last month|this week|in total|total)\?? $/, " how many $1 $2 ")
     .replace(/^ quiet days count\?? $/, " how many quiet days ");
   /* «X count» pide una cuenta dicha: la casa no la lee (la red de trato
      la tomaba por un desahogo), así que corre en la primera pasada. */

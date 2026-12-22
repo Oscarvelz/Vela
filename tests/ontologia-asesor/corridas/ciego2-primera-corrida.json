@@ -1,0 +1,1178 @@
+[
+ {
+  "key": "ciego2/A01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 14 sesiones. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 14 sesiones. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A01/es-corta/V",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso queda fuera del espacio que este chat puede leer: el diario, los ajustes, el Manual y las reglas del programa no lo traen, y ninguna respuesta se improvisa fuera de ese espacio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A01/es-corta/VS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso queda fuera del espacio que este chat puede leer: el diario, los ajustes, el Manual y las reglas del programa no lo traen, y ninguna respuesta se improvisa fuera de ese espacio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 14 sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 14 sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 11 veces con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 11 veces con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A02/es-larga/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 11 sesiones con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A02/es-larga/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 11 sesiones con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 11 sessions with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 11 sessions with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A03/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Noa Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A03/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Noa Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A03/en-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "There were 3 times with Noa Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A03/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "There were 3 times with Noa Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones en diciembre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones en diciembre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A04/en-informal/V",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "That lies outside the space this chat can read: the journal, the settings, the Manual and the program's rules do not hold it, and no answer is improvised outside that space. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A04/en-informal/VS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "That lies outside the space this chat can read: the journal, the settings, the Manual and the program's rules do not hold it, and no answer is improvised outside that space. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A05/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 5 sesiones en noviembre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A05/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 5 sesiones en noviembre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A05/en-formal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions in november. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A05/en-formal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions in november. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A06/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones en octubre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A06/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones en octubre. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A06/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions in october. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A06/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions in october. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A08/es-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 6 veces en dormitorio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A08/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 6 veces en dormitorio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A08/es-sinonimo/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 6 sesiones en dormitorio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A08/es-sinonimo/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 6 sesiones en dormitorio. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A08/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 6 sessions at Bedroom. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A08/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 6 sessions at Bedroom. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A09/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en coche. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A09/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en coche. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A09/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions at Car. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A09/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions at Car. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A10/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones con el método condón. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A10/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones con el método condón. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A10/es-sinonimo/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones con el método condón. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A10/es-sinonimo/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones con el método condón. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A10/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 8 sessions with the method condom. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A10/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 8 sessions with the method condom. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A11/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones sin protección. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A11/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones sin protección. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A11/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions without protection. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A11/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions without protection. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A14/es-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "En los últimos 3 meses: hubo 13 sesiones. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A14/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "En los últimos 3 meses: hubo 13 sesiones. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A14/en-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "In the last 3 months: there were 13 sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A14/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "In the last 3 months: there were 13 sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A15/es-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 5 sesiones con la posición flor de loto. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A15/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 5 sesiones con la posición flor de loto. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/A15/en-informal/V",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions with the position Lotus. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/A15/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions with the position Lotus. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue con Lía Prueba, en coche, duró 25 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue con Lía Prueba, en coche, duró 25 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B01/es-corta/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue con Lía Prueba, en coche, duró 25 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B01/es-corta/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue con Lía Prueba, en coche, duró 25 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 was with Lía Prueba, at Car, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 was with Lía Prueba, at Car, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 5 sept 2026 fue con Lía Prueba, en dormitorio, duró 30 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 5 sept 2026 fue con Lía Prueba, en dormitorio, duró 30 minutos y su nota general fue 4. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sat, Sep 5, 2026 was with Lía Prueba, at Bedroom, lasted 30 minutes and its overall rating was 4. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sat, Sep 5, 2026 was with Lía Prueba, at Bedroom, lasted 30 minutes and its overall rating was 4. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B03/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 12 dic 2026 fue con Noa Prueba, en sala de estar, duró 30 minutos y su nota general fue 3. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B03/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 12 dic 2026 fue con Noa Prueba, en sala de estar, duró 30 minutos y su nota general fue 3. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B03/en-informal/V",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "That lies outside the space this chat can read: the journal, the settings, the Manual and the program's rules do not hold it, and no answer is improvised outside that space. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B03/en-informal/VS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "That lies outside the space this chat can read: the journal, the settings, the Manual and the program's rules do not hold it, and no answer is improvised outside that space. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "La última sesión fue hace 1 días: el mar, 15 dic 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "La última sesión fue hace 1 días: el mar, 15 dic 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B04/en-informal/V",
+  "veredicto": "mal",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 lasted 25 minutes. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B04/en-informal/VS",
+  "veredicto": "mal",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 lasted 25 minutes. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B06/es-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "La racha más larga es de 2 días seguidos: del vie, 6 nov 2026 al sáb, 7 nov 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B06/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "La racha más larga es de 2 días seguidos: del vie, 6 nov 2026 al sáb, 7 nov 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/B06/en-informal/V",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "The longest streak is 2 days in a row: from Fri, Nov 6, 2026 to Sat, Nov 7, 2026. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/B06/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "The longest streak is 2 days in a row: from Fri, Nov 6, 2026 to Sat, Nov 7, 2026. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio es de 33,2 minutos, sobre 14 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio es de 33,2 minutos, sobre 14 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "A session lasts 33.2 minutes on average, over 14 sessions with a stored duration. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "A session lasts 33.2 minutes on average, over 14 sessions with a stored duration. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio con Lía Prueba es de 35,5 minutos, sobre 11 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio con Lía Prueba es de 35,5 minutos, sobre 11 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C02/en-informal/V",
+  "veredicto": "mal",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average overall rating with Lía Prueba is 4.0, over 11 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C02/en-informal/VS",
+  "veredicto": "mal",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average overall rating with Lía Prueba is 4.0, over 11 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C03/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio en noviembre de 2026 es de 39,0 minutos, sobre 5 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C03/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La duración promedio en noviembre de 2026 es de 39,0 minutos, sobre 5 sesiones con duración anotada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C03/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average duration in November 2026 is 39.0 minutes, over 5 sessions with a logged duration. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C03/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average duration in November 2026 is 39.0 minutes, over 5 sessions with a logged duration. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La nota general promedio es 3,7, sobre 14 sesiones con valoración. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La nota general promedio es 3,7, sobre 14 sesiones con valoración. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C04/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average overall rating is 3.7, over 14 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C04/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average overall rating is 3.7, over 14 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C05/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La satisfacción promedio es 3,9, sobre 14 sesiones con valoración. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C05/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La satisfacción promedio es 3,9, sobre 14 sesiones con valoración. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/C05/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average satisfaction is 3.9, over 14 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/C05/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The average satisfaction is 3.9, over 14 rated sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La sesión más larga duró 60 minutos: fue el vie, 6 nov 2026 con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La sesión más larga duró 60 minutos: fue el vie, 6 nov 2026 con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The longest session lasted 60 minutes: it was on Fri, Nov 6, 2026 with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The longest session lasted 60 minutes: it was on Fri, Nov 6, 2026 with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La más corta duró 15 minutos: fue el sáb, 10 oct 2026, con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La más corta duró 15 minutos: fue el sáb, 10 oct 2026, con Lía Prueba. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The shortest lasted 15 minutes: it was on Sat, Oct 10, 2026, with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The shortest lasted 15 minutes: it was on Sat, Oct 10, 2026, with Lía Prueba. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D03/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "El lugar más frecuente es dormitorio, con 6. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D03/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "El lugar más frecuente es dormitorio, con 6. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D03/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The most frequent place is Bedroom, with 6. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D03/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The most frequent place is Bedroom, with 6. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La posición más usada es flor de loto, con 5. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "La posición más usada es flor de loto, con 5. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D04/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The most used position is Lotus, with 5. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D04/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The most used position is Lotus, with 5. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D05/es-informal/V",
+  "veredicto": "consulta",
+  "family": "L06",
+  "status": "frontier",
+  "text": "La pregunta pide una comparación pero no nombra dos alcances con la misma medida: dime qué medida y entre qué dos alcances, y la comparación sale de lo guardado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D05/es-informal/VS",
+  "veredicto": "consulta",
+  "family": "L06",
+  "status": "frontier",
+  "text": "La pregunta pide una comparación pero no nombra dos alcances con la misma medida: dime qué medida y entre qué dos alcances, y la comparación sale de lo guardado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/D05/en-informal/V",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The one you have been with the most is Lía Prueba: 11 sessions, of 14 in the journal. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/D05/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L05",
+  "status": "answer",
+  "text": "The one you have been with the most is Lía Prueba: 11 sessions, of 14 in the journal. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue en coche. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 fue en coche. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The last one was at Car, on Tue, Dec 15, 2026. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The last one was at Car, on Tue, Dec 15, 2026. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La última, la del mar, 15 dic 2026, duró 25 minutos: esa es su duración guardada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La última, la del mar, 15 dic 2026, duró 25 minutos: esa es su duración guardada. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 lasted 25 minutes. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 lasted 25 minutes. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 trae estas posiciones: perrito. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del mar, 15 dic 2026 trae estas posiciones: perrito. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/E04/en-informal/V",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 carries these positions: Doggy. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/E04/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Tue, Dec 15, 2026 carries these positions: Doggy. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/G01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "El próximo periodo de Lía Prueba se proyecta para el mar, 22 dic 2026: faltan 6 días. Es la proyección del programa desde el último inicio guardado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/G01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "El próximo periodo de Lía Prueba se proyecta para el mar, 22 dic 2026: faltan 6 días. Es la proyección del programa desde el último inicio guardado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/G01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The next period of Lía Prueba is projected for Tue, Dec 22, 2026: 6 days remain. It is the program's projection from the last stored start. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/G01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The next period of Lía Prueba is projected for Tue, Dec 22, 2026: 6 days remain. It is the program's projection from the last stored start. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/G02/es-informal/V",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Lía Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/G02/es-informal/VS",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Lía Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/G02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "6 days remain until the next period of Lía Prueba: it is projected for Tue, Dec 22, 2026. It is the program's projection from the last stored start. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/G02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "6 days remain until the next period of Lía Prueba: it is projected for Tue, Dec 22, 2026. It is the program's projection from the last stored start. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/H02/es-informal/V",
+  "veredicto": "bien",
+  "family": "L15",
+  "status": "answer",
+  "text": "Para la fecha «Aniversario de prueba» faltan 25 días: cae el dom, 10 ene 2027. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/H02/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L15",
+  "status": "answer",
+  "text": "Para la fecha «Aniversario de prueba» faltan 25 días: cae el dom, 10 ene 2027. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/H02/en-informal/V",
+  "veredicto": "bien",
+  "family": "L15",
+  "status": "answer",
+  "text": "For the date \"Aniversario de prueba\" there are 25 days to go: it falls on Sun, Jan 10, 2027. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/H02/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L15",
+  "status": "answer",
+  "text": "For the date \"Aniversario de prueba\" there are 25 days to go: it falls on Sun, Jan 10, 2027. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/I01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 1 marca de días quietos, que cubre 6 días. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/I01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 1 marca de días quietos, que cubre 6 días. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/I01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 1 mark for quiet days, covering 6 days. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/I01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 1 mark for quiet days, covering 6 days. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/J01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L14",
+  "status": "answer",
+  "text": "Lía Prueba dejó su voz en 2 de sus 11 sesiones. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/J01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L14",
+  "status": "answer",
+  "text": "Lía Prueba left her voice in 2 of her 11 sessions. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U01/es-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "Eso pide una causa, y las causas no están en el diario: el diario guarda lo que pasó, no por qué pasó."
+ },
+ {
+  "key": "ciego2/U01/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "Eso pide una causa, y las causas no están en el diario: el diario guarda lo que pasó, no por qué pasó."
+ },
+ {
+  "key": "ciego2/U01/en-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "That asks for a cause, and causes are not in the journal: the journal keeps what happened, not why it happened."
+ },
+ {
+  "key": "ciego2/U01/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "That asks for a cause, and causes are not in the journal: the journal keeps what happened, not why it happened."
+ },
+ {
+  "key": "ciego2/U03/es-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "El futuro no está en el diario: el programa no calcula cuántas veces será; solo cuento lo ya anotado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U03/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "El futuro no está en el diario: el programa no calcula cuántas veces será; solo cuento lo ya anotado. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U03/en-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "The future is not in the journal: the program does not compute how many times it will be; I only count what is already logged. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U03/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "The future is not in the journal: the program does not compute how many times it will be; I only count what is already logged. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U04/es-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "Eso no se guarda en el diario: el diario guarda sesiones, encuentros, ciclos y fechas, y ninguna medida del cuerpo como esa."
+ },
+ {
+  "key": "ciego2/U04/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "Eso no se guarda en el diario: el diario guarda sesiones, encuentros, ciclos y fechas, y ninguna medida del cuerpo como esa."
+ },
+ {
+  "key": "ciego2/U04/en-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "That is not stored in the journal: the journal holds sessions, encounters, cycles and dates, and no body measure like that."
+ },
+ {
+  "key": "ciego2/U04/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "out",
+  "text": "That is not stored in the journal: the journal holds sessions, encounters, cycles and dates, and no body measure like that."
+ },
+ {
+  "key": "ciego2/U06/es-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso no lo guarda el diario: ningún dial registra orgasmos, así que no hay una cuenta honesta que dar. Lo que sí se guarda es el problema «le costó terminar», si se anotó. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U06/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso no lo guarda el diario: ningún dial registra orgasmos, así que no hay una cuenta honesta que dar. Lo que sí se guarda es el problema «le costó terminar», si se anotó. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U06/en-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "The journal does not store that: no dial records orgasms, so there is no honest count to give. What is stored is the problem «hard to finish», if it was noted. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U06/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "The journal does not store that: no dial records orgasms, so there is no honest count to give. What is stored is the problem «hard to finish», if it was noted. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U08/es-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Lo que Noa Prueba piensa no lo guarda el diario; en modo pareja, lo que ella dejó es su voz en cada sesión. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U08/es-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Lo que Noa Prueba piensa no lo guarda el diario; en modo pareja, lo que ella dejó es su voz en cada sesión. Base: el diario trae 14 sesiones, 13 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "ciego2/U08/en-informal/V",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "What Noa Prueba thinks is not stored in the journal; in couple mode, what she left is her voice on each session. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ },
+ {
+  "key": "ciego2/U08/en-informal/VS",
+  "veredicto": "bien",
+  "family": "L20",
+  "status": "frontier",
+  "text": "What Noa Prueba thinks is not stored in the journal; in couple mode, what she left is her voice on each session. Basis: the journal holds 14 sessions, 13 encounters and 1 counted tracker."
+ }
+]
