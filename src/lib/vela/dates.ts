@@ -67,15 +67,34 @@ export function localeOf(lang: Lang) {
   return lang === "es" ? "es-ES" : "en-US";
 }
 
+/* Building a date formatter is the slow part of writing a date, and a page of
+ * History writes hundreds: each shape is built once per language and kept.
+ * The day is formatted in UTC from its own year, month and day, so a kept
+ * formatter stays right when the phone changes time zone. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatDay(ds: string, lang: Lang, shape: string, options: Intl.DateTimeFormatOptions) {
+  const [y, m, d] = ds.split("-").map(Number);
+  const at = Date.UTC(y, (m || 1) - 1, d || 1);
+  // Not a date at all: the answer it always had.
+  if (Number.isNaN(at)) return parseDate(ds).toLocaleDateString(localeOf(lang), options);
+  const key = `${lang}:${shape}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(localeOf(lang), { ...options, timeZone: "UTC" });
+    formatters.set(key, formatter);
+  }
+  return formatter.format(at);
+}
+
 /** "Mon, Oct 26" — the year only when it is not this year. */
 export function fmtDateShort(ds: string, lang: Lang) {
   try {
-    const d = parseDate(ds);
-    return d.toLocaleDateString(localeOf(lang), {
+    const now = parseDate(ds).getFullYear() === new Date().getFullYear();
+    return formatDay(ds, lang, now ? "short" : "short-year", {
       weekday: "short",
       month: "short",
       day: "numeric",
-      ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" as const }),
+      ...(now ? {} : { year: "numeric" as const }),
     });
   } catch {
     return ds;
@@ -84,7 +103,7 @@ export function fmtDateShort(ds: string, lang: Lang) {
 
 export function fmtDate(ds: string, lang: Lang) {
   try {
-    return parseDate(ds).toLocaleDateString(localeOf(lang), {
+    return formatDay(ds, lang, "full", {
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -96,7 +115,7 @@ export function fmtDate(ds: string, lang: Lang) {
 }
 
 export function fmtShort(ds: string, lang: Lang) {
-  return parseDate(ds).toLocaleDateString(localeOf(lang), { month: "short", day: "numeric" });
+  return formatDay(ds, lang, "day", { month: "short", day: "numeric" });
 }
 
 /** A short day range: "Oct 25–26" / "24–25 oct", "Oct 31–Nov 2" / "31 oct–2 nov". */

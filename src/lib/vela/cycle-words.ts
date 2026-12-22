@@ -65,3 +65,21 @@ export function trackerLabel(tracker: { perspective: string; partnerName: string
   if (tracker.perspective !== "partner") return t("cyMe");
   return (tracker.partnerLink || tracker.partnerName || "").trim() || t("cyPartnerUnnamed");
 }
+
+type LabelTracker = { id: string; perspective: string; partnerName: string; partnerLink?: string };
+
+/**
+ * The label where several cycles stand side by side (the switcher, the
+ * each-cycle card, the whose-cycle chips). An unnamed partner cycle keeps
+ * "Pareja" only when it is the only one followed: beside a named person,
+ * "Pareja" reads as a category, not as a cycle, so an unnamed one reads
+ * "Otro ciclo" ("Another cycle"), numbered when several are unnamed.
+ */
+export function trackerSwitchLabel(tracker: LabelTracker, trackers: LabelTracker[], t: (key: CopyKey) => string) {
+  if (tracker.perspective !== "partner" || (tracker.partnerLink || tracker.partnerName || "").trim() || trackers.length < 2) {
+    return trackerLabel(tracker, t);
+  }
+  const unnamed = trackers.filter((x) => x.perspective === "partner" && !(x.partnerLink || x.partnerName || "").trim());
+  const index = unnamed.findIndex((x) => x.id === tracker.id);
+  return index > 0 ? `${t("cyOtherCycle")} ${index + 1}` : t("cyOtherCycle");
+}

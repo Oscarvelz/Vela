@@ -142,16 +142,15 @@ export function AccountPanel() {
             {error}
           </p>
         ) : null}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-2">
           {unlocked ? (
-            <Button variant="ghost" onClick={() => void syncNow()}>
+            <Button variant="ghost" className="w-full" onClick={() => void syncNow()}>
               <RefreshCw className="size-4" /> {t("syncNow")}
             </Button>
-          ) : (
-            <span />
-          )}
+          ) : null}
           <Button
             variant="ghost"
+            className="w-full"
             data-testid="sign-out"
             data-spot="account-door"
             onClick={() => {

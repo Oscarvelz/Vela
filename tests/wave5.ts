@@ -42,10 +42,14 @@ const settingsView = read("src/components/vela/settings-view.tsx");
 
 /* S3 · B5 — proyeccion's bubble lives outside the projected gate. */
 {
+  /* 297 moved the fallback Hint into the card's bottom row, which lives
+   * in the `body` block defined before the return, so source order no
+   * longer proxies render order. The invariant stands: both tiers carry
+   * the Hint, the projected line's and the not-projected fallback. */
   const gate = cycleCard.indexOf('data-testid="cycle-projected"');
-  const outside = cycleCard.indexOf('topic="proyeccion"', gate);
-  const second = cycleCard.indexOf('topic="proyeccion"', outside + 1);
-  if (gate > 0 && second > gate) hold("S3 a proyeccion Hint renders when no pregnancy is noted");
+  const onProjected = cycleCard.indexOf('topic="proyeccion"', gate);
+  const fallback = cycleCard.indexOf('{!projected ? <Hint topic="proyeccion"');
+  if (gate > 0 && onProjected > gate && fallback > 0) hold("S3 a proyeccion Hint renders when no pregnancy is noted");
   else brk("S3 proyeccion hint placement");
 }
 

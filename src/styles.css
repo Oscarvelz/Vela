@@ -860,9 +860,11 @@ input[type="range"].ag-range::-moz-range-thumb {
 }
 
 /* While a tab is dragged or sliding in, the small ambient loops inside drawings (constellation twinkle, the
-   cycle's today halo, the header flame) hold still: SVG animations repaint on the main thread. */
+   cycle's today halo, the header flame) hold still, so every frame goes to the moving page. */
 [data-paging] svg *,
-[data-paging] .ag-save::after {
+[data-paging] .ag-save::after,
+[data-paging] .vela-mark-layer,
+[data-paging] .cy-today-halo {
   animation-play-state: paused !important;
 }
 
@@ -1049,14 +1051,17 @@ input[type="range"].ag-range::-moz-range-thumb {
 [data-mode="day"] .vela-mark-flame { filter: drop-shadow(0 1px 1.5px rgba(150, 80, 10, 0.3)); }
 
 /* Living flame: slow, organic, never in sync (prime-ish periods), so it never reads as a loop. */
-.vela-mark-alive .vela-mark-halo { transform-box: fill-box; transform-origin: 50% 60%; animation: vm-halo 6.1s ease-in-out infinite; }
-.vela-mark-alive .vela-mark-fire { transform-box: fill-box; transform-origin: 50% 100%; animation: vm-flicker 3.7s ease-in-out infinite; }
-.vela-mark-alive .vela-mark-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: vm-sway 7.3s ease-in-out infinite; }
-.vela-mark-alive .vela-mark-core { transform-box: fill-box; transform-origin: 50% 90%; animation: vm-core 2.9s ease-in-out infinite; }
-.vela-mark-sparks circle { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.vela-mark-alive .vela-mark-sparks circle:nth-child(1) { animation: vm-spark 7s ease-out 1.2s infinite; }
-.vela-mark-alive .vela-mark-sparks circle:nth-child(2) { animation: vm-spark2 9.5s ease-out 4.1s infinite; }
-.vela-mark-alive .vela-mark-sparks circle:nth-child(3) { animation: vm-spark 11s ease-out 7.4s infinite; }
+/* Every moving part is a layer the size of the mark (see mark.tsx), so its origin is given in the mark's own
+   0-100 grid, and only transform and opacity ever change: the browser never repaints for the flame. */
+.vela-mark-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.vela-mark-alive .vela-mark-halo { transform-origin: 50% 75.6%; animation: vm-halo 6.1s ease-in-out infinite; }
+.vela-mark-alive .vela-mark-fire { transform-origin: 49.58% 92%; animation: vm-flicker 3.7s ease-in-out infinite; }
+.vela-mark-alive .vela-mark-sway { transform-origin: 49.58% 92%; animation: vm-sway 7.3s ease-in-out infinite; }
+.vela-mark-alive .vela-mark-core { transform-origin: 50% 80%; animation: vm-core 2.9s ease-in-out infinite; }
+.vela-mark-spark { opacity: 0; }
+.vela-mark-fire + .vela-mark-spark { animation: vm-spark 7s ease-out 1.2s infinite; }
+.vela-mark-fire + .vela-mark-spark + .vela-mark-spark { animation: vm-spark2 9.5s ease-out 4.1s infinite; }
+.vela-mark-fire + .vela-mark-spark + .vela-mark-spark + .vela-mark-spark { animation: vm-spark 11s ease-out 7.4s infinite; }
 @keyframes vm-halo { 0%,100% { opacity: .82; transform: scale(.96); } 45% { opacity: 1; transform: scale(1.05); } 70% { opacity: .9; transform: scale(1); } }
 @keyframes vm-flicker {
   0%,100% { transform: scale(1, 1); } 18% { transform: scale(.985, 1.035); } 31% { transform: scale(1.01, .985); }
@@ -1064,8 +1069,8 @@ input[type="range"].ag-range::-moz-range-thumb {
 }
 @keyframes vm-sway { 0%,100% { transform: skewX(0deg); } 25% { transform: skewX(-2.2deg); } 55% { transform: skewX(1.6deg); } 80% { transform: skewX(-.8deg); } }
 @keyframes vm-core { 0%,100% { transform: scale(1); opacity: .95; } 40% { transform: scale(1.06, 1.1); opacity: 1; } 70% { transform: scale(.96, .98); opacity: .88; } }
-@keyframes vm-spark { 0% { opacity: 0; transform: translate(0,0) scale(1); } 8% { opacity: .9; } 60% { opacity: .35; } 100% { opacity: 0; transform: translate(4px,-26px) scale(.3); } }
-@keyframes vm-spark2 { 0% { opacity: 0; transform: translate(0,0) scale(1); } 10% { opacity: .8; } 60% { opacity: .3; } 100% { opacity: 0; transform: translate(-5px,-22px) scale(.3); } }
+@keyframes vm-spark { 0% { opacity: 0; transform: translate(0,0) scale(1); } 8% { opacity: .9; } 60% { opacity: .35; } 100% { opacity: 0; transform: translate(4%,-26%) scale(.3); } }
+@keyframes vm-spark2 { 0% { opacity: 0; transform: translate(0,0) scale(1); } 10% { opacity: .8; } 60% { opacity: .3; } 100% { opacity: 0; transform: translate(-5%,-22%) scale(.3); } }
 @media (prefers-reduced-motion: reduce) { .vela-mark-alive * { animation: none !important; } }
 
 /* Sign-in halo: light radiating FROM the flame. Layers centre on the flame body (62% down the mark);
@@ -1125,7 +1130,7 @@ input[type="range"].ag-range::-moz-range-thumb {
 .vela-const-line { stroke: var(--c-star); stroke-width: 1.2; stroke-opacity: 0.5; stroke-dasharray: 2 3; }
 .vela-const-star path { fill: var(--c-star); }
 .vela-const-glow { fill: var(--c-star); opacity: 0.12; }
-.vela-const-star { transform-box: fill-box; transform-origin: center; animation: vc-twinkle 5s ease-in-out infinite; }
+.vela-const-star { animation: vc-twinkle 5s ease-in-out infinite; }
 @keyframes vc-twinkle { 0%,100% { opacity: .75; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .vela-const-star { animation: none; } }
 
@@ -1257,7 +1262,9 @@ input[type="range"].ag-range::-moz-range-thumb {
 [data-mode="day"] .cy-ov-dot { filter: none; stroke: #fff; }
 [data-mode="day"] .cy-arc-pred { opacity: 0.65; }
 [data-mode="day"] .cy-arc-ovulation { filter: none; }
-.cy-today-halo { transform-box: fill-box; transform-origin: center; animation: cy-halo 3.6s ease-in-out infinite; }
+.cy-dial .cy-dial-over { pointer-events: none; }
+.cy-today-halo { animation: cy-halo 3.6s ease-in-out infinite; }
+.cy-foldcard[data-folded="true"] .cy-today-halo { animation-play-state: paused; }
 .cy-today-dot { stroke: var(--ag-surface); stroke-width: 2; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ag-accent) 85%, transparent)); }
 [data-mode="day"] .cy-today-dot { stroke: #fff; filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--ag-accent) 60%, transparent)); }
 .cy-center { position: absolute; inset: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 50%; color: inherit; background: none; border: 0; padding: 0; }
@@ -2115,15 +2122,18 @@ html[data-splash="on"] .vela-rise { animation-play-state: paused; }
 [data-mode="day"] { --vela-stars: none; }
 
 /* The shell's full sky: 2.1.14's washes on top, then the moon's glow, the
-   quiet stars, and the three-stop sky itself over the theme's base. */
-.ag-pager-host {
+   quiet stars, and the three-stop sky itself over the theme's base.
+   It hangs on one still layer fixed behind the content. As the shell's own
+   background with background-attachment: fixed it looked the same, but the
+   browser had to paint the whole screen again on every step of a scroll. */
+.ag-pager-host::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; will-change: transform;
   background-image:
     radial-gradient(980px 520px at -8% -10%, var(--ag-wash), transparent 58%),
     radial-gradient(760px 460px at 110% 0%, var(--ag-wash-2), transparent 52%),
     radial-gradient(110% 50% at 90% 0%, color-mix(in srgb, var(--nv-moon) 12%, transparent) 0, transparent 62%),
     var(--vela-stars),
     linear-gradient(180deg, var(--nv-top) 0%, var(--nv-mid) 38%, var(--nv-low) 100%);
-  background-attachment: fixed;
 }
 
 /* Content rides above the fireflies; the header (z-30), dock (z-40) and
@@ -2228,6 +2238,29 @@ html[data-splash="on"] .vela-rise { animation-play-state: paused; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* History's cards. Each one used to blur whatever lay behind it, on every frame, eighty cards long. At rest that
+   is only the still sky and, on the right, the glow of the action buttons waiting underneath: so at rest the
+   buttons stand unseen and their glow is painted, the same tones in the same places. The one card a finger is
+   moving goes back to the real glass until it has slid shut. */
+[data-theme="firmament"][data-mode="night"] .ag-row-flat,
+[data-theme="firmament"][data-mode="night"] .ag-row[data-out="false"] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme="firmament"][data-mode="night"] .ag-row[data-out="false"] {
+  background-image: linear-gradient(90deg,
+    rgb(18 28 66 / 0) calc(100% - 168px), rgb(18 28 66 / .3) calc(100% - 151px), rgb(18 28 66 / .8) calc(100% - 136px), rgb(18 28 66) calc(100% - 121px),
+    rgb(17 27 65) calc(100% - 91px), rgb(17 27 64) calc(100% - 76px), rgb(18 28 67) calc(100% - 61px), rgb(21 34 80) calc(100% - 46px), rgb(22 37 87) calc(100% - 31px));
+  transition-property: transform, translate, backdrop-filter, -webkit-backdrop-filter;
+  transition-duration: 150ms, 150ms, 0s, 0s;
+  transition-delay: 0s, 0s, 160ms, 160ms;
+}
+[data-theme="firmament"][data-mode="night"] .ag-row-2[data-out="false"] {
+  background-image: linear-gradient(90deg,
+    rgb(17 27 64 / 0) calc(100% - 152px), rgb(17 27 64 / .5) calc(100% - 128px), rgb(17 27 64) calc(100% - 105px),
+    rgb(17 27 64) calc(100% - 82px), rgb(19 32 76) calc(100% - 64px), rgb(22 37 87) calc(100% - 46px));
+}
+[data-theme="firmament"][data-mode="night"] .ag-row-tray[data-out="false"] { opacity: 0; transition: opacity 0s linear 160ms; }
 /* Reduced transparency asks for solid surfaces; it gets them. */
 @media (prefers-reduced-transparency: reduce) {
   .ag-glass, #cycle-card.ag-glass { background-color: var(--ag-surface); }

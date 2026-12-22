@@ -55,6 +55,7 @@ export const SETTINGS_DATA_KEYS = [
 /** Settings that are furniture: how the app looks and behaves on this
  * device. Erasing the diary leaves them standing. */
 export const SETTINGS_FURNITURE_KEYS = [
+  "cyclePill",
   "theme",
   "mode",
   "weekStart",

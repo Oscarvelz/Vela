@@ -139,8 +139,14 @@ function installBars(n: VelaNativeBridge) {
   let last = "";
   let lastLang = "";
   let queued = 0;
+  let scrolledAt = -Infinity;
   const apply = () => {
     queued = 0;
+    // Asking what sits at the bottom edge makes the browser lay the page out on the spot: never mid-scroll.
+    if (performance.now() - scrolledAt < 140) {
+      soon();
+      return;
+    }
     const lang = document.documentElement.lang === "es" ? "es" : "en";
     if (lang !== lastLang) {
       lastLang = lang;
@@ -175,7 +181,10 @@ function installBars(n: VelaNativeBridge) {
     subtree: true,
     attributeFilter: ["content", "data-theme", "data-mode", "data-splash", "lang", "class", "style"],
   });
-  addEventListener("scroll", soon, { passive: true });
+  addEventListener("scroll", () => {
+    scrolledAt = performance.now();
+    soon();
+  }, { passive: true });
   addEventListener("resize", soon);
   document.addEventListener("visibilitychange", soon);
   soon();

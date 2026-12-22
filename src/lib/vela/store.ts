@@ -70,6 +70,7 @@ export function defaultSettings(language: Lang = "en"): Settings {
     cycle: asLegacyCycle(defaultTracker()),
     cycles: [defaultTracker()],
     cycleSelected: defaultTracker().id,
+    cyclePill: "",
     themeVersion: 2,
   };
 }
@@ -135,7 +136,12 @@ function asBatchDraft(raw: unknown): Settings["batchDraft"] {
 /** Cycle trackers of any settings object (old single-cycle journals migrate into tracker "c1"). */
 function cycleFields(s: Partial<Settings>) {
   const cycles = cleanTrackers(s.cycles, s.cycle);
-  return { cycle: asLegacyCycle(cycles[0]), cycles, cycleSelected: selectedId(cycles, s.cycleSelected) };
+  return {
+    cycle: asLegacyCycle(cycles[0]),
+    cycles,
+    cycleSelected: selectedId(cycles, s.cycleSelected),
+    cyclePill: typeof s.cyclePill === "string" && cycles.some((tracker) => tracker.id === s.cyclePill) ? s.cyclePill : "",
+  };
 }
 
 /** The tracker the cycle card, header pill and calendar show. */
@@ -1820,6 +1826,8 @@ type Store = {
   /** Changes the shown tracker, or tracker `id` (settings fields, enabled = on / paused, name, link). */
   setCycle: (partial: Partial<CycleTracker>, id?: string) => void;
   selectCycle: (id: string) => void;
+  /** Pins whose day the header pill reports ("" follows the cycle on screen). */
+  setCyclePill: (id: string) => void;
   /** Adds a tracker and shows it; returns its id ("" at the limit). */
   addTracker: (spec: { perspective: "self" | "partner"; partnerName?: string; partnerLink?: string }) => string;
   /** Removes a tracker and its history (never the last one). */
@@ -3317,6 +3325,12 @@ export const useJournal = create<Store>((set, get) => {
       const settings = get().journal.settings;
       if (settings.cycleSelected === cycleSelected || !settings.cycles.some((tracker) => tracker.id === cycleSelected)) return;
       patchSettings({ cycleSelected });
+    },
+    setCyclePill: (cyclePill) => {
+      const settings = get().journal.settings;
+      if (settings.cyclePill === cyclePill) return;
+      if (cyclePill !== "" && !settings.cycles.some((tracker) => tracker.id === cyclePill)) return;
+      patchSettings({ cyclePill });
     },
     addTracker: (spec) => {
       const settings = get().journal.settings;

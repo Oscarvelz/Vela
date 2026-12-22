@@ -153,7 +153,7 @@ export function AnniversariesCard() {
         <button
           type="button"
           data-testid="ann-add"
-          className="ag-chip shrink-0"
+          className="ag-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-fg"
           onClick={() => setFormFor("new")}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -251,7 +251,7 @@ export function AnniversariesCard() {
       <div className="mt-4 border-t border-[var(--ag-border)] pt-3">
         <div className="flex items-center justify-between gap-3">
           <h4 className="text-sm font-semibold">{t("annPeopleTitle")}</h4>
-          <button type="button" data-testid="child-add" className="ag-chip shrink-0" onClick={() => setChildFormFor("new")}>
+          <button type="button" data-testid="child-add" className="ag-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-fg" onClick={() => setChildFormFor("new")}>
             <Plus className="h-3.5 w-3.5" />
             {t("annChildAdd")}
           </button>
@@ -438,7 +438,7 @@ function AnniversaryForm({
           {t("annSave")}
         </Button>
         {initial ? (
-          <button type="button" className="ag-chip" onClick={() => onDelete(initial)}>
+          <button type="button" className="ag-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-danger" onClick={() => onDelete(initial)}>
             <Trash2 className="h-3.5 w-3.5" />
             {t("annDelete")}
           </button>

@@ -13,9 +13,39 @@ import { useBackLayer } from "@/lib/vela/back-stack";
 function Sheet({ label, onClose, children, z = "z-50", testId }: { label: string; onClose: () => void; children: ReactNode; z?: string; testId?: string }) {
   // Back / gesture / Escape close the sheet; its close button removes its history entry (back-stack).
   useBackLayer(true, onClose, { name: testId ?? "sheet" });
+  // The handle works (Oscar, 2026-12-16): pull it down and the sheet
+  // follows the finger; past a short pull it closes, short of that it
+  // settles back. A handle that does nothing is a false promise.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const drag = useRef({ startY: 0, dy: 0, active: false });
+  const onDragStart = (event: React.PointerEvent) => {
+    drag.current = { startY: event.clientY, dy: 0, active: true };
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    const panel = panelRef.current;
+    if (panel) panel.style.transition = "none";
+  };
+  const onDragMove = (event: React.PointerEvent) => {
+    if (!drag.current.active) return;
+    const dy = Math.max(0, event.clientY - drag.current.startY);
+    drag.current.dy = dy;
+    const panel = panelRef.current;
+    if (panel) panel.style.transform = `translateY(${dy}px)`;
+  };
+  const onDragEnd = () => {
+    if (!drag.current.active) return;
+    const dy = drag.current.dy;
+    drag.current.active = false;
+    const panel = panelRef.current;
+    if (panel) {
+      panel.style.transition = "transform 0.22s ease";
+      panel.style.transform = "";
+    }
+    if (dy > 90) onClose();
+  };
   return (
     <div className={cn("cy-scrim fixed inset-0 flex items-end justify-center bg-black/55 sm:items-center", z)} onClick={onClose}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -24,7 +54,16 @@ function Sheet({ label, onClose, children, z = "z-50", testId }: { label: string
         className="cy-sheet ag-panel max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-sheet border border-border px-4 pt-3 pb-6 sm:rounded-sheet"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-fg/15 sm:hidden" />
+        <div
+          className="mx-auto mb-2 flex h-6 w-full cursor-grab touch-none items-start justify-center pt-1.5 active:cursor-grabbing sm:hidden"
+          data-testid="sheet-handle"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+        >
+          <div className="h-1 w-10 rounded-full bg-fg/15" />
+        </div>
         {children}
       </div>
     </div>

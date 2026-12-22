@@ -23,7 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { THEMES } from "@/lib/vela/catalog";
-import { fmtDate, fmtShort } from "@/lib/vela/dates";
+import { fmtDate, fmtShort, todayStr } from "@/lib/vela/dates";
+import { cycleSnapshot } from "@/lib/vela/cycle";
 import { cleanMuted } from "@/lib/vela/stories";
 import { cleanArchived } from "@/lib/vela/anniversaries";
 import { ownerPerson, partnerPerson } from "@/lib/vela/people";
@@ -35,7 +36,7 @@ import { notePicker } from "@/lib/vela/app-lock";
 import { useLang, useT } from "@/lib/vela/i18n";
 import { selectActiveCycle, useJournal } from "@/lib/vela/store";
 import { MAX_TRACKERS, followsPartner, visibleTrackers, type CycleTracker } from "@/lib/vela/cycle-trackers";
-import { fill, trackerLabel } from "@/lib/vela/cycle-words";
+import { fill, trackerLabel, trackerSwitchLabel } from "@/lib/vela/cycle-words";
 import { RemovePartnerDialog } from "./remove-partner-dialog";
 import { WordsNotice } from "./words-notice";
 import type { CopyKey } from "@/lib/vela/copy";
@@ -951,6 +952,33 @@ function PrivacySection() {
   );
 }
 
+/* A cycle's own Borrar door for the management rows (Oscar, 2026-12-21):
+   the same question the editor asks at its bottom, on the row itself. */
+function TrackerRemoveBtn({ tracker, label, onRemoved }: { tracker: CycleTracker; label: string; onRemoved: () => void }) {
+  const t = useT();
+  const removeTracker = useJournal((s) => s.removeTracker);
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" className="min-h-10 shrink-0 px-3 text-danger" onClick={() => setConfirm(true)} data-testid="cycle-strip-remove">
+        {t("cyRemoveTracker")}
+      </Button>
+      <ConfirmDialog
+        open={confirm}
+        title={tracker.perspective === "partner" ? fill(t("cyRemoveTrackerQ"), { name: label }) : t("cyRemoveTrackerSelfQ")}
+        confirmLabel={t("cyRemoveYes")}
+        cancelLabel={t("keep")}
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          setConfirm(false);
+          removeTracker(tracker.id);
+          onRemoved();
+        }}
+      />
+    </>
+  );
+}
+
 function CycleSection() {
   const t = useT();
   const cycles = useJournal((s) => s.journal.settings.cycles);
@@ -964,31 +992,63 @@ function CycleSection() {
       {multi ? (
         <div>
           <p className="mb-2 text-sm font-semibold">{t("cyPeopleTitle")}</p>
-          <div className="flex flex-wrap gap-2" data-testid="cycle-trackers">
+          {/* The section manages, not only edits (Oscar, 2026-12-21):
+              every cycle in its own tray row, with its day on it and
+              its own Borrar door, no hunting through the editor. */}
+          <div className="space-y-2" data-testid="cycle-trackers">
             {cycles.map((tracker) => {
               const on = tracker.id === editing.id;
+              const label = trackerSwitchLabel(tracker, visibleTrackers(cycles), t);
+              const snap = tracker.enabled && tracker.starts.length > 0 ? cycleSnapshot(tracker, todayStr()) : null;
               return (
-                <button
+                <div
                   key={tracker.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setEditId(tracker.id)}
-                  className={cn(
-                    "inline-flex min-h-[37px] max-w-full items-center gap-1.5 rounded-full border px-[0.85rem] text-[0.8rem] font-semibold",
-                    on ? "ag-chip-on" : "ag-pill border-border text-fg",
-                  )}
+                  className={cn("flex items-center gap-2 rounded-card border px-3 py-2", on ? "border-[var(--ag-accent)] bg-surface-2/60" : "border-border bg-surface-2/30")}
                 >
-                  <span className={cn("size-2 shrink-0 rounded-full", tracker.enabled ? "cy-bg-period" : "bg-fg/20")} />
-                  <span className="min-w-0 truncate">{trackerLabel(tracker, t)}</span>
-                  {!tracker.enabled ? <span className="shrink-0 font-medium text-dim">· {t("cyPaused")}</span> : null}
-                </button>
+                  <button type="button" aria-pressed={on} onClick={() => setEditId(tracker.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                    <span className={cn("size-2 shrink-0 rounded-full", tracker.enabled ? "cy-bg-period" : "bg-fg/20")} />
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
+                    {snap ? (
+                      <span className="shrink-0 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg">{fill(t("cyDayN"), { n: snap.day })}</span>
+                    ) : !tracker.enabled ? (
+                      <span className="shrink-0 text-xs font-medium text-dim">{t("cyPaused")}</span>
+                    ) : null}
+                  </button>
+                  <TrackerRemoveBtn tracker={tracker} label={label} onRemoved={() => setEditId("")} />
+                </div>
               );
             })}
           </div>
         </div>
       ) : null}
+      {visibleTrackers(cycles).length > 1 ? <PillChoice /> : null}
       <TrackerEditor key={editing.id} tracker={editing} multi={multi} onRemoved={() => setEditId("")} />
       <AddTracker onAdded={setEditId} />
+    </div>
+  );
+}
+
+/* Whose day the header pill reports, when several cycles are followed
+   (Oscar, 2026-12-16): his choice, not the app's. */
+function PillChoice() {
+  const t = useT();
+  const cycles = useJournal((s) => s.journal.settings.cycles);
+  const cyclePill = useJournal((s) => s.journal.settings.cyclePill);
+  const setCyclePill = useJournal((s) => s.setCyclePill);
+  const visible = visibleTrackers(cycles);
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold">{t("cyPillChoice")}</p>
+      <MenuSelect
+        id="cycle-pill-choice"
+        label={t("cyPillChoice")}
+        value={cyclePill}
+        onChange={(value) => setCyclePill(value)}
+        options={[
+          { value: "", label: t("cyPillFollow") },
+          ...visible.map((tracker) => ({ value: tracker.id, label: trackerSwitchLabel(tracker, visible, t) })),
+        ]}
+      />
     </div>
   );
 }
@@ -1024,7 +1084,7 @@ function TrackerEditor({ tracker, multi, onRemoved }: { tracker: CycleTracker; m
       {multi && !tracker.enabled ? <p className="-mt-2 text-xs leading-relaxed text-dim">{t("cyPausedHint")}</p> : null}
       {tracker.enabled ? (
         <>
-          <div>
+          <div className="rounded-card border border-border bg-surface-2/60 px-3.5 py-3">
             <p className="mb-2 text-sm font-semibold">{t("cyPerspective")}</p>
             <div className="ag-seg grid grid-cols-2 gap-1 rounded-card p-1" role="group" aria-label={t("cyPerspective")} data-testid="cycle-perspective">
               {(["self", "partner"] as const).map((value) => (
@@ -1076,7 +1136,7 @@ function TrackerEditor({ tracker, multi, onRemoved }: { tracker: CycleTracker; m
           {tracker.starts.length === 0 ? <p className="text-sm text-dim">{t("cycleNoStarts")}</p> : null}
           <div className="space-y-2">
             {undoer.pending ? (
-              <div className="cy-rise flex items-center gap-2" data-testid="start-removed">
+              <div className="cy-rise flex items-center gap-2 rounded-card border border-border bg-surface-2/30 px-3 py-1" data-testid="start-removed">
                 <span className="min-w-0 flex-1 truncate text-sm text-dim">{fill(t("cyStartRemoved"), { d: removedStart })}</span>
                 <Button variant="ghost" className="min-h-10 shrink-0 px-3" onClick={undoer.undo} data-testid="start-undo">
                   {t("cyUndo")}
@@ -1084,7 +1144,7 @@ function TrackerEditor({ tracker, multi, onRemoved }: { tracker: CycleTracker; m
               </div>
             ) : null}
             {[...tracker.starts].sort().reverse().map((date) => (
-              <div key={date} className="flex items-center gap-2" data-testid="start-row">
+              <div key={date} className="flex items-center gap-2 rounded-card border border-border bg-surface-2/30 px-3 py-1" data-testid="start-row">
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {fmtShort(date, lang)}
                   {tracker.ends[date] ? <span className="text-dim"> – {fmtShort(tracker.ends[date], lang)}</span> : null}

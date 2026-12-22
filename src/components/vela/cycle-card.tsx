@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type TransitionEvent } from "react";
-import { Check, ChevronDown, Droplet, NotebookPen, RotateCcw, Settings2, UserPlus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Droplet, NotebookPen, RotateCcw, Settings2, UserPlus, X } from "lucide-react";
 import { AddTracker } from "./cycle-add";
-import { MAX_TRACKERS } from "@/lib/vela/cycle-trackers";
+import { MAX_TRACKERS, type CycleTracker } from "@/lib/vela/cycle-trackers";
 import {
   AROUSAL_BY_STAGE,
   cycleMarks,
@@ -21,7 +21,7 @@ import {
   type DayMark,
 } from "@/lib/vela/cycle";
 import type { CopyKey, Lang } from "@/lib/vela/copy";
-import { fill, stageKey, trackerLabel, useCycleWords } from "@/lib/vela/cycle-words";
+import { fill, stageKey, trackerLabel, trackerSwitchLabel, useCycleWords } from "@/lib/vela/cycle-words";
 import { followsPartner, sessionsByPhaseFor, trackerForPartner, visibleTrackers } from "@/lib/vela/cycle-trackers";
 import { addDays, fmtShort, parseDate, todayStr } from "@/lib/vela/dates";
 import { useLang, useT } from "@/lib/vela/i18n";
@@ -66,12 +66,14 @@ export { markClass as cycleMarkClass };
 
 /* ── Whose cycle: switcher shown only with 2+ visible trackers ──────────── */
 
-export function TrackerSwitch({ className }: { className?: string }) {
+export function TrackerSwitch({ className, onNamePress }: { className?: string; onNamePress?: (tracker: CycleTracker) => void }) {
   const t = useT();
   const cycles = useJournal((s) => s.journal.settings.cycles);
   const active = useJournal(selectActiveCycle);
   const selectCycle = useJournal((s) => s.selectCycle);
   const live = visibleTrackers(cycles);
+  const pressTimer = useRef<number | null>(null);
+  const longPressed = useRef(false);
   if (live.length < 2) return null;
   return (
     <div
@@ -89,7 +91,34 @@ export function TrackerSwitch({ className }: { className?: string }) {
             key={tracker.id}
             type="button"
             aria-pressed={on}
-            onClick={() => selectCycle(tracker.id)}
+            onClick={() => {
+              if (longPressed.current) {
+                longPressed.current = false;
+                return;
+              }
+              selectCycle(tracker.id);
+            }}
+            onPointerDown={() => {
+              if (!onNamePress || tracker.perspective !== "partner") return;
+              longPressed.current = false;
+              pressTimer.current = window.setTimeout(() => {
+                longPressed.current = true;
+                onNamePress(tracker);
+              }, 550);
+            }}
+            onPointerUp={() => {
+              if (pressTimer.current) window.clearTimeout(pressTimer.current);
+              pressTimer.current = null;
+            }}
+            onPointerLeave={() => {
+              if (pressTimer.current) window.clearTimeout(pressTimer.current);
+              pressTimer.current = null;
+            }}
+            onPointerCancel={() => {
+              if (pressTimer.current) window.clearTimeout(pressTimer.current);
+              pressTimer.current = null;
+            }}
+            onContextMenu={(event) => event.preventDefault()}
             data-tracker={tracker.id}
             className={cn(
               "ag-seg-btn min-h-9 min-w-0 flex-1 basis-0 truncate rounded-[0.85rem] px-3 text-xs font-semibold whitespace-nowrap",
@@ -97,7 +126,7 @@ export function TrackerSwitch({ className }: { className?: string }) {
             )}
             style={{ minWidth: "4.5rem" }}
           >
-            {trackerLabel(tracker, t)}
+            {trackerSwitchLabel(tracker, live, t)}
           </button>
         );
       })}
@@ -177,11 +206,30 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
   const lang = useLang();
   const cycle = useJournal(selectActiveCycle);
   const setCycle = useJournal((s) => s.setCycle);
+  const selectCycle = useJournal((s) => s.selectCycle);
   const logPeriodStart = useJournal((s) => s.logPeriodStart);
   const setPeriodEnd = useJournal((s) => s.setPeriodEnd);
   const openCycleDay = useJournal((s) => s.openCycleDay);
   const showToast = useJournal((s) => s.showToast);
   const [tune, setTune] = useState(false);
+  const [nameJump, setNameJump] = useState(0);
+  // Opening the adjust takes him to what opened (Oscar, 2026-12-16): the name
+  // field when this cycle has one, the adjust itself otherwise.
+  useEffect(() => {
+    if (!tune) return;
+    const id = window.setTimeout(() => {
+      const target =
+        document.querySelector('[data-testid="cycle-name-field"]') ?? document.querySelector('[data-testid="cycle-tune"]');
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, [tune, nameJump]);
+  const namePress = (tracker: CycleTracker) => {
+    if (tracker.id !== cycle.id) selectCycle(tracker.id);
+    if (fold.enabled && folded) fold.toggle();
+    setTune(true);
+    setNameJump((n) => n + 1);
+  };
   const [regInfo, setRegInfo] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   // Period start/end change the whole forecast, so the main button asks once before acting,
@@ -203,10 +251,23 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
   useBackLayer(confirm !== null, () => setConfirm(null), { name: "cycle-confirm" });
   useBackLayer(picked !== null, () => setPicked(null), { name: "cycle-day-picked" });
   const trackerCount = useJournal((s) => s.journal.settings.cycles.length);
+  const cyclesAll = useJournal((s) => s.journal.settings.cycles);
+  const setTab = useJournal((s) => s.setTab);
   const switching = useJournal((s) => visibleTrackers(s.journal.settings.cycles).length >= 2);
   // The row also holds the regularity chip and three buttons: with the switcher above naming the person the
   // title is just "Cycle"; alone, a partner's card is titled by her name (fits one line at 360 px).
-  const cardTitle = switching ? t("cycleTitle") : cycle.perspective === "partner" && trackerLabel(cycle, t) !== t("cyPartnerUnnamed") ? trackerLabel(cycle, t) : w("cyTitle");
+  // With several cycles followed, an unnamed one titles itself with its
+  // switch word ("Otro ciclo"), never the shared "Su ciclo": two cycles
+  // with the same title cannot be told apart, and the wrong one gets
+  // read as the right one (Oscar, 2026-12-16).
+  const unnamedPartner = cycle.perspective === "partner" && !(cycle.partnerLink || cycle.partnerName || "").trim();
+  const cardTitle = switching
+    ? unnamedPartner
+      ? trackerSwitchLabel(cycle, visibleTrackers(cyclesAll), t)
+      : t("cycleTitle")
+    : cycle.perspective === "partner" && trackerLabel(cycle, t) !== t("cyPartnerUnnamed")
+      ? trackerLabel(cycle, t)
+      : w("cyTitle");
   const foldId = useId();
   const today = todayStr();
 
@@ -330,10 +391,28 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
           {fill(t("cyFutureStart"), { d: fmtShort(futureStart, lang) })}
         </p>
       ) : null}
-      <p className="mt-3 text-center text-[11px] leading-relaxed text-dim" data-testid="cycle-footnote">
-        {snap.window && snap.late === 0 ? `${fill(t("cyFcShift"), { n: snap.window })} · ` : ""}
-        {t("cyEstimate")}
-      </p>
+      {/* The card's bottom row (Oscar, 2026-12-16): the estimates line,
+          its help on the same line instead of floating alone in the
+          corner, and the straight door to the Calendar. */}
+      <div className="mt-3 flex items-center gap-2" data-testid="cycle-footnote">
+        <p className="flex-1 text-[11px] leading-relaxed text-dim">
+          {snap.window && snap.late === 0 ? `${fill(t("cyFcShift"), { n: snap.window })} · ` : ""}
+          {t("cyEstimate")}
+        </p>
+        {!projected ? <Hint topic="proyeccion" compact /> : null}
+        <button
+          type="button"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-dim"
+          aria-label={t("cyGoCalendar")}
+          onClick={() => {
+            onClose?.();
+            setTab("calendar");
+          }}
+          data-testid="cycle-open-calendar"
+        >
+          <CalendarDays className="size-4" />
+        </button>
+      </div>
     </>
   );
 
@@ -345,18 +424,24 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
       data-spot="cycle-card"
       data-folded={fold.enabled ? String(folded) : undefined}
     >
-      <TrackerSwitch className="mb-3" />
+      <TrackerSwitch className="mb-3" onNamePress={namePress} />
+      {/* The title keeps its own line, whole (Oscar, 2026-12-16): sharing
+          the row with the badge and the buttons cut it with dots on his
+          phone. The controls ride the line below, icons where they were. */}
       <div className="flex items-center gap-2">
         {fold.enabled ? (
           // The whole title row folds too; the chevron is the labelled control for assistive tech.
-          <button type="button" className="cy-fold-title min-w-0 flex-1 truncate text-left text-xs font-semibold tracking-[0.16em] text-dim uppercase" tabIndex={-1} aria-hidden onClick={fold.toggle} data-testid="cycle-title">
+          <button type="button" className={`cy-fold-title min-w-0 flex-1 whitespace-nowrap text-left text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`} tabIndex={-1} aria-hidden onClick={fold.toggle} data-testid="cycle-title">
             {cardTitle}
           </button>
         ) : (
-          <p className="min-w-0 flex-1 truncate text-xs font-semibold tracking-[0.16em] text-dim uppercase">{cardTitle}</p>
+          <p className={`min-w-0 flex-1 whitespace-nowrap text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`}>{cardTitle}</p>
         )}
         <Hint topic="el-ciclo" compact />
+      </div>
+      <div className="mt-1.5 flex items-center gap-2" data-testid="cycle-controls">
         <RegularityBadge regularity={stats.regularity} open={regInfo} onToggle={() => setRegInfo((open) => !open)} />
+        <span className="flex-1" />
         {!inSheet && trackerCount < MAX_TRACKERS ? (
           <button
             type="button"
@@ -423,19 +508,16 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
           <span className="flex-1">{t("cyProjNote")}</span>
           <Hint topic="proyeccion" compact />
         </p>
-      ) : (
-        // The topic's bubble lives OUTSIDE the projected gate: with no
-        // pregnancy noted there is no projection line, but the door's
-        // fallback tier must still exist on the card (RT-V5 B5).
-        <div className="mt-3 flex justify-end">
-          <Hint topic="proyeccion" compact />
-        </div>
-      )}
+      ) : null}
       {tune ? (
-        <>
+        <div data-testid="cycle-tune">
           <CycleNameField />
+          {/* Managing comes before tuning (Oscar, 2026-12-21): the door
+              to remove this cycle sits right under its name, not at the
+              bottom of the adjustments. */}
+          <CycleRemoveDoor onRemoved={() => setTune(false)} />
           <CycleTune />
-        </>
+        </div>
       ) : null}
     </div>
   );
@@ -664,15 +746,28 @@ function RegularityInfo({ stats, measured }: { stats: ReturnType<typeof cycleSta
           avg: Math.round(stats.cycle),
           w: stats.window,
         });
-  const progress = measured >= 6 ? fill(t("cyRegInfoReady"), { n: measured }) : fill(t("cyRegInfoProgress"), { n: measured });
+  const progress = measured >= 6 ? t("cyRegInfoReady") : t("cyRegInfoProgress");
   const filled = Math.min(6, measured);
   return (
     <div className="cy-rise cy-reginfo mt-3 rounded-card border border-border bg-surface-2/60 px-3.5 py-3" data-testid="cycle-reginfo">
       <p className="text-[13px] leading-relaxed text-fg">{main}</p>
-      <div className="mt-3 flex items-center gap-1.5" aria-hidden>
-        {Array.from({ length: 6 }, (_, index) => (
-          <span key={index} className={cn("cy-reg-step", index < filled && "is-on")} />
-        ))}
+      {/* Both texts carry their datum in a bubble, not loose in the
+          prose (Oscar, 2026-12-21: wrap law on both texts). */}
+      {stats.regularity === "learning" ? (
+        <p className="mt-2.5 flex items-center gap-2 text-[12px] leading-relaxed text-dim">
+          <span>{t("cyRegPredictsWith")}</span>
+          <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg">{fill(t("cyRegCycleDays"), { usual: Math.round(stats.cycle) })}</span>
+        </p>
+      ) : null}
+      <div className="mt-3 flex items-center gap-2">
+        <div className="flex flex-1 items-center gap-1.5" aria-hidden>
+          {Array.from({ length: 6 }, (_, index) => (
+            <span key={index} className={cn("cy-reg-step", index < filled && "is-on")} />
+          ))}
+        </div>
+        <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg" data-testid="cycle-reg-measured">
+          {fill(t("cyRegMeasuredShort"), { n: filled })}
+        </span>
       </div>
       <p className="mt-2 text-[12px] leading-relaxed text-dim">{progress}</p>
       <p className="mt-1 text-[12px] leading-relaxed text-dim">{t("cyRegInfoTip")}</p>
@@ -942,6 +1037,12 @@ export function CycleDial({ snap, keyLine, idle, ask, live = true }: { snap: Sna
   } else if (!hinted) hint = t("cyScrubHint");
   else if (lowGate.ready && (low || early)) hint = t("cyLowWhyShort");
   else if (!lowGate.ready) hint = t("cyLowLearning");
+  // While the ring is scrubbed to another day, the hint names that state
+  // first: you are viewing that day, not living it (Oscar, 2026-12-16).
+  if (scrubbing && !scrubAsk) {
+    const viewing = fill(t("cyViewing"), { d: fmtShort(shownDate, lang) });
+    hint = hint ? `${viewing} · ${hint}` : viewing;
+  }
 
   // Scrub actions: the main slot becomes the action for the chosen day, the second is the way back.
   const scrubDay = addDays(start, lastScrub.current);
@@ -1141,9 +1242,18 @@ export function CycleDial({ snap, keyLine, idle, ask, live = true }: { snap: Sna
               return <circle key={`m-${index}`} cx={mx} cy={my} r={moments.get(index)! > 1 ? 2.4 : 1.8} className="cy-moment" />;
             })}
           </g>
+        </svg>
+        {/* Today's moon and the knob sit in drawings of their own over the dial: the halo that breathes between
+            them is then a layer the graphics chip moves, not a repaint of the whole dial on every frame. Touches
+            pass through to the dial underneath. (perf/fluidez, integrated 2026-12-22) */}
+        {snap.day ? (
+          <svg viewBox="0 0 240 240" aria-hidden className="cy-dial-over cy-today-halo" style={{ transformOrigin: `${(tx / 240) * 100}% ${(ty / 240) * 100}%` }}>
+            <circle cx={tx} cy={ty} r={17} fill="url(#cy-moon-halo)" />
+          </svg>
+        ) : null}
+        <svg viewBox="0 0 240 240" aria-hidden className="cy-dial-over">
           {snap.day ? (
             <g className="cy-today">
-              <circle cx={tx} cy={ty} r={17} fill="url(#cy-moon-halo)" className="cy-today-halo" />
               <circle cx={tx} cy={ty} r={7.5} fill="url(#cy-moon)" className="cy-today-dot" />
             </g>
           ) : null}
@@ -1526,7 +1636,7 @@ function CycleNameField() {
     setCycle({ partnerName: saved ?? typed, partnerLink: saved ?? "" }, cycle.id);
   };
   return (
-    <div className="mt-3 border-t border-border pt-3">
+    <div className="mt-3 border-t border-border pt-3" data-testid="cycle-name-field">
       <label className="block">
         <span className="mb-1.5 block text-sm font-semibold">{t("cyHerName")}</span>
         <input
@@ -1544,6 +1654,37 @@ function CycleNameField() {
   );
 }
 
+/* The door to stay with a single follow (Oscar, 2026-12-16): the same
+   removal Settings carries, on the card's own adjust, with its question. */
+function CycleRemoveDoor({ onRemoved }: { onRemoved: () => void }) {
+  const t = useT();
+  const cycle = useJournal(selectActiveCycle);
+  const cycles = useJournal((s) => s.journal.settings.cycles);
+  const removeTracker = useJournal((s) => s.removeTracker);
+  const [confirm, setConfirm] = useState(false);
+  if (visibleTrackers(cycles).length < 2) return null;
+  const label = trackerSwitchLabel(cycle, visibleTrackers(cycles), t);
+  return (
+    <div className="mt-3 border-t border-border pt-3">
+      <Button variant="ghost" className="w-full text-danger" onClick={() => setConfirm(true)} data-testid="cycle-card-remove">
+        <X className="size-4" /> {t("cyRemoveTracker")}
+      </Button>
+      <ConfirmDialog
+        open={confirm}
+        title={cycle.perspective === "partner" ? fill(t("cyRemoveTrackerQ"), { name: label }) : t("cyRemoveTrackerSelfQ")}
+        confirmLabel={t("cyRemoveYes")}
+        cancelLabel={t("keep")}
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          setConfirm(false);
+          removeTracker(cycle.id);
+          onRemoved();
+        }}
+      />
+    </div>
+  );
+}
+
 export function CycleTune({ id }: { id?: string } = {}) {
   const t = useT();
   const active = useJournal(selectActiveCycle);
@@ -1552,7 +1693,7 @@ export function CycleTune({ id }: { id?: string } = {}) {
   const store = useJournal((s) => s.setCycle);
   const setCycle = (partial: Parameters<typeof store>[0]) => store(partial, cycle.id);
   return (
-    <div className="mt-3 space-y-3 border-t border-border pt-3">
+    <div className="mt-3 space-y-3 rounded-card border border-border bg-surface-2/60 px-3.5 py-3" data-testid="cycle-tune-panel">
       <TuneRow label={t("cyclePeriodLen")} value={cycle.periodDays} min={2} max={10} suffix={t("cycleDaysWord")} onChange={(periodDays) => setCycle({ periodDays })} />
       <TuneRow label={t("cycleLen")} value={cycle.cycleDays} min={21} max={45} suffix={t("cycleDaysWord")} onChange={(cycleDays) => setCycle({ cycleDays })} />
       <TuneRow label={t("cycleLuteal")} value={cycle.lutealDays} min={10} max={18} suffix={t("cycleDaysWord")} onChange={(lutealDays) => setCycle({ lutealDays })} />
@@ -1703,33 +1844,35 @@ function ArousalEstimate({ snap }: { snap: Snap }) {
   const stages: CycleStage[] = ["period", "follicular", "fertile", "ovulation", "luteal", "late"];
   const levelWord = (level: number) =>
     level === 1 ? t("cyLibidoLow") : level === 2 ? t("cyArousalMid") : level === 3 ? t("cyLibidoHigh") : t("cyArousalPeak");
+  const rowWord = (level: number) =>
+    level === 1 ? t("cyLibidoLow") : level === 2 ? t("cyArousalMid") : level === 3 ? t("cyLibidoHigh") : t("cyArousalPeakShort");
   return (
-    <div className="mt-4" data-testid="cycle-arousal">
+    <div className="cy-rise mt-4 rounded-card border border-border bg-surface-2/60 px-3.5 py-3" data-testid="cycle-arousal">
       <p className="text-sm font-semibold">{t("cyArousalTitle")}</p>
       <p className="mt-1 text-sm text-dim">
         {fill(t("cyArousalToday"), { phase: t(stageKey(snap.stage)), level: levelWord(AROUSAL_BY_STAGE[snap.stage]).toLowerCase() })}
       </p>
-      <div className="mt-2 space-y-1.5">
+      <div className="mt-2.5 space-y-1.5">
         {stages.map((stage) => {
           const level = AROUSAL_BY_STAGE[stage];
           const on = stage === snap.stage;
           return (
-            <div key={stage} className="flex items-center gap-2">
-              <span className={cn("min-w-0 flex-1 text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>{t(stageKey(stage))}</span>
-              <span className="flex shrink-0 gap-1" aria-hidden>
+            <div key={stage} className="grid grid-cols-[minmax(0,1fr)_40px_88px] items-center gap-2">
+              <span className={cn("whitespace-nowrap text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>{t(stageKey(stage))}</span>
+              <span className="flex gap-1 justify-self-end" aria-hidden>
                 {[1, 2, 3, 4].map((i) => (
                   <span key={i} className={cn("size-1.5 rounded-full", i <= level ? "bg-[var(--ag-accent)]" : "bg-fg/15")} />
                 ))}
               </span>
-              <span className={cn("shrink-0 text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>
-                {levelWord(level)}
+              <span className={cn("whitespace-nowrap text-[11px]", on ? "font-semibold text-fg" : "text-dim")}>
+                {rowWord(level)}
                 {on ? ` · ${t("todayBtn")}` : ""}
               </span>
             </div>
           );
         })}
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-dim">{t("cyArousalNote")}</p>
+      <p className="mt-2.5 text-xs leading-relaxed text-dim">{t("cyArousalNote")}</p>
     </div>
   );
 }
@@ -1756,14 +1899,33 @@ export function EachCycleCard() {
           const snap = cycleSnapshot(tracker, today);
           const on = tracker.id === active.id;
           return (
-            <button key={tracker.id} type="button" className="block w-full text-left active:opacity-70" onClick={() => selectCycle(tracker.id)}>
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-base font-semibold">{trackerLabel(tracker, t)}</span>
-                {on ? <span className="size-2 shrink-0 rounded-full bg-[var(--ag-accent)]" aria-hidden /> : null}
+            <button
+              key={tracker.id}
+              type="button"
+              className={cn(
+                "block w-full rounded-card border px-3.5 py-3 text-left active:opacity-70",
+                on ? "border-[var(--ag-accent)] bg-surface-2/60" : "border-border bg-surface-2/30",
+              )}
+              onClick={() => selectCycle(tracker.id)}
+            >
+              <span className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 whitespace-nowrap text-base font-semibold">{trackerSwitchLabel(tracker, visibleTrackers(cycles), t)}</span>
+                {on ? (
+                  <span className="shrink-0 rounded-full border border-[var(--ag-accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ag-accent)]">
+                    {t("cyOnScreen")}
+                  </span>
+                ) : null}
               </span>
-              <span className="mt-0.5 block text-xs text-dim">
-                {stats.cycle} {t("cycleDaysWord")} · {t("cyNextTile")} {snap.nextPeriod ? fmtShort(snap.nextPeriod, lang) : "—"} ·{" "}
-                {t(stats.regularity === "regular" ? "cyRegular" : stats.regularity === "irregular" ? "cyIrregular" : "cyNeedMore")}
+              <span className="mt-2 flex flex-wrap gap-1.5">
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs">
+                  {stats.cycle} {t("cycleDaysWord")}
+                </span>
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs">
+                  {t("cyNextTile")} {snap.nextPeriod ? fmtShort(snap.nextPeriod, lang) : "—"}
+                </span>
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs">
+                  {t(stats.regularity === "regular" ? "cyRegular" : stats.regularity === "irregular" ? "cyIrregular" : "cyNeedMore")}
+                </span>
               </span>
             </button>
           );
@@ -1918,7 +2080,7 @@ export function SessionPhaseChip({ date, partner = "" }: { date: string; partner
   const info = dayInfo(cycle, date, todayStr());
   if (!info) return null;
   // With several cycles followed, the chip says whose cycle it read.
-  const whose = visibleTrackers(cycles).length > 1 ? trackerLabel(cycle, t) : "";
+  const whose = visibleTrackers(cycles).length > 1 ? trackerSwitchLabel(cycle, visibleTrackers(cycles), t) : "";
   const note = info.stage === "ovulation" ? t("cyOvulationNote") : info.stage === "fertile" ? t("cyFertileNote") : "";
   return (
     <div className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="session-phase">
@@ -2039,13 +2201,19 @@ export function CyclePill() {
   const cycle = useJournal(selectActiveCycle);
   const discreet = useJournal((s) => s.journal.settings.discreet);
   const setCycleSheet = useJournal((s) => s.setCycleSheet);
+  const selectCycle = useJournal((s) => s.selectCycle);
   const multi = useJournal((s) => visibleTrackers(s.journal.settings.cycles).length > 1);
-  if (!cycle.enabled || cycle.starts.length === 0) return null;
-  const snap = cycleSnapshot(cycle, todayStr());
+  const cycles = useJournal((s) => s.journal.settings.cycles);
+  const pillChoice = useJournal((s) => s.journal.settings.cyclePill);
+  // The pill reports the pinned cycle when the user chose one (Oscar,
+  // 2026-12-16); otherwise it follows the cycle on screen.
+  const shown = visibleTrackers(cycles).find((tracker) => tracker.id === pillChoice) ?? cycle;
+  if (!shown.enabled || shown.starts.length === 0) return null;
+  const snap = cycleSnapshot(shown, todayStr());
   if (!snap.day) return null;
-  const whose = multi ? trackerLabel(cycle, t) : "";
+  const whose = multi ? trackerSwitchLabel(shown, visibleTrackers(cycles), t) : "";
   return (
-    <button type="button" className="cy-pill" aria-label={whose ? `${t("cyOpenCycle")} · ${whose}` : t("cyOpenCycle")} onClick={() => setCycleSheet(true)} data-testid="cycle-pill">
+    <button type="button" className="cy-pill" aria-label={whose ? `${t("cyOpenCycle")} · ${whose}` : t("cyOpenCycle")} onClick={() => { if (shown.id !== cycle.id) selectCycle(shown.id); setCycleSheet(true); }} data-testid="cycle-pill">
       <span className={cn("size-1.5 rounded-full", stageDot(snap.stage))} />
       {whose ? (
         <>
@@ -2068,7 +2236,8 @@ export function CycleLegend() {
   const t = useT();
   const cycle = useJournal(selectActiveCycle);
   const multi = useJournal((s) => visibleTrackers(s.journal.settings.cycles).length > 1);
-  const whoseName = cycle.perspective === "partner" ? trackerLabel(cycle, t) : "";
+  const cycles = useJournal((s) => s.journal.settings.cycles);
+  const whoseName = cycle.perspective === "partner" ? trackerSwitchLabel(cycle, visibleTrackers(cycles), t) : "";
   const whose = multi ? (whoseName ? fill(t("cyLegendOf"), { name: whoseName }) : t("cyLegendOfSelf")) : "";
   const items: { key: CopyKey; cls: string }[] = [
     { key: "cyLegendPeriod", cls: "cy-mark-period" },

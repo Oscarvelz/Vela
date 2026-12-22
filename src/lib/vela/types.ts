@@ -95,6 +95,9 @@ export type Settings = {
   cycles: CycleTracker[];
   /** Tracker shown on the cycle card, header pill and calendar (last one picked). */
   cycleSelected: string;
+  /** Tracker whose day the header pill reports, when the user pinned one;
+   *  "" follows the cycle on screen (cycleSelected). */
+  cyclePill: string;
   /** 2 = Firmament became the default theme (Oct 31, 2026). */
   themeVersion?: number;
   /** The batch sheet's unsaved work, so an interruption never costs an import in progress. */
