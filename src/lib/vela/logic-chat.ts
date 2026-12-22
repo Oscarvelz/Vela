@@ -248,6 +248,15 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     .replace(/\bla primera vez que anote(?: algo)?(?: en el diario)?\b/g, "la primera sesion")
     .replace(/\bcuanto marca en promedio la (satisfaccion|intensidad|conexion|energia)\b/g, "$1 promedio")
     .replace(/\b(?:el )?(?:sitio|lugar) donde mas (?:veces )?(?:hemos estado juntos|lo hemos hecho|lo hacemos)\b/g, " cual es el lugar mas frecuente ")
+    .replace(/\b(?:tener|tenido|tuvimos|tenemos|tengo|tuve) intimidad\b/g, "tenido relaciones")
+    .replace(/\bnumber of times\b/g, "how many times").replace(/\bnumero de veces\b/g, "cuantas veces")
+    .replace(/\bwhen did we (last|first) (?:do it|have (?:a session|sex))\b/g, "when was the $1 session")
+    .replace(/\bla (primera|ultima) que anote\b/g, "la $1 sesion")
+    .replace(/\bcuanto (?:le )?falta para (?:el|la) (?:proximo |proxima )?(?:periodo|regla) de (\w+)\b/g, " cuantos dias faltan para el proximo periodo de $1 ")
+    .replace(/\bcuando cumplimos (?:anos juntos|aniversario)\b/g, "cuando es nuestro aniversario")
+    .replace(/\b(?:cual es )?el dia de la semana con mas sesiones\b/g, " que dia de la semana tiene mas sesiones ")
+    .replace(/\b(?:cual es )?el lugar con mas sesiones\b/g, " cual es el lugar mas frecuente ")
+    .replace(/\b(?:cual es )?la posicion con mas sesiones\b/g, " que posicion se repite mas ")
     .replace(/\bpose\b/g, "posicion").replace(/\bmenstruacion\b/g, "regla").replace(/\bmost recent (session|time|one)\b/g, "last $1").replace(/\bla sesion mas reciente\b/g, "la ultima sesion").replace(/\bfirst recorded session\b/g, "first session").replace(/\bprimera sesion registrada\b/g, "primera sesion");
   /* 3. Las medidas por su nombre: durar es la duración; la nota, la
      calificación y la puntuación son la nota general. */
@@ -9078,7 +9087,7 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
        confiado. La respuesta es la ausencia honesta; el total
        solo se sirve cuando la pregunta es por las sesiones o
        por el total mismo. */
-    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it|smash|smashed/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it|smash|smashed|hemos tenido|hemos hecho|lo hacemos|tenemos relaciones|hacemos el amor|hicimos el amor|have had sex|had sex/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
     /* El «fuera de casa» niega el alcance (cacería 160): la
