@@ -15,7 +15,11 @@
  * respuesta llega y es concreta.
  *
  * Uso (bun corre TypeScript sin compilar):
- *   bun tests/ontologia-asesor/corredor-ontologia.ts x [--ciego | --ciego2] [--guardar ruta.json] [--antes ruta.json] [--detalle]
+ *   bun tests/ontologia-asesor/corredor-ontologia.ts x [--ciego | --ciego2 | --paquete2] [--guardar ruta.json] [--antes ruta.json] [--detalle]
+ * --paquete2 corre el banco del paquete 2 (banco-paquete2.ts) sobre el
+ * piso W/WS (piso-paquete2.ts). Sus celdas de AUSENCIA (nombre no
+ * guardado) se juzgan por el texto: bien si nombran la ausencia de ese
+ * nombre, consulta si caen en la frontera genérica, mal si no.
  * Con --antes cuenta las transiciones contra una corrida guardada, en
  * los grupos de la casa: bien→consulta = pérdida, mal→consulta = aparte,
  * mal→bien y consulta→bien = alcance; bien→mal = pérdida grave. */
@@ -26,18 +30,29 @@ import { corridas, type Corrida } from "./banco-ontologia";
 import { corridasCiegas } from "./banco-ciego";
 import { corridasCiegas2 } from "./banco-ciego2";
 import { journalFor, TODAY } from "./piso-ontologia";
+import { corridasP2 } from "./banco-paquete2";
+import { journalForW } from "./piso-paquete2";
+
+/* La frontera genérica: lo que el motor dice cuando ninguna lectura
+   reconoce la pregunta. Una celda de AUSENCIA que cae aquí es consulta. */
+const GENERICA = /^(Eso queda fuera del espacio que este chat puede leer|That lies outside the space this chat can read)/;
 
 export type Veredicto = "bien" | "consulta" | "mal" | "cae";
 export type Resultado = { key: string; veredicto: Veredicto; family: string; status: string; text: string };
 
 const sinBase = (t: string) => t.replace(/\s*(Base|Basis):[^]*$/, "");
 
-export function juzgar(c: Corrida): Resultado {
+type CorridaX = Omit<Corrida, "diario"> & { diario: string; ausencia?: boolean };
+
+export function juzgar(c: CorridaX): Resultado {
   try {
-    const a = askVelaLogic(c.q, journalFor(c.diario, c.lang), c.lang, TODAY);
+    const j = c.diario.startsWith("W") ? journalForW(c.diario, c.lang) : journalFor(c.diario, c.lang);
+    const a = askVelaLogic(c.q, j, c.lang, TODAY);
     const body = sinBase(a.text);
     let v: Veredicto;
-    if (c.answerable) {
+    if (c.ausencia) {
+      v = GENERICA.test(a.text) ? "consulta" : c.facts.every((f) => new RegExp(f, "i").test(body)) ? "bien" : "mal";
+    } else if (c.answerable) {
       if (a.status !== "answer") v = "consulta";
       else v = c.facts.every((f) => new RegExp(f, "i").test(body)) ? "bien" : "mal";
     } else {
@@ -49,13 +64,15 @@ export function juzgar(c: Corrida): Resultado {
   }
 }
 
-export function correr(ciego: false | 1 | 2 = false): Resultado[] {
-  return (ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : corridas()).map(juzgar);
+type Banco = false | 1 | 2 | "p2";
+const desplegar = (ciego: Banco): CorridaX[] => ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : ciego === "p2" ? corridasP2() : corridas();
+export function correr(ciego: Banco = false): Resultado[] {
+  return desplegar(ciego).map(juzgar);
 }
 
 type Cuenta = Record<Veredicto, number> & { total: number };
 const vacia = (): Cuenta => ({ bien: 0, consulta: 0, mal: 0, cae: 0, total: 0 });
-function contar(rs: Resultado[], filtro: (c: Corrida) => boolean, idx: Map<string, Corrida>): Cuenta {
+function contar(rs: Resultado[], filtro: (c: CorridaX) => boolean, idx: Map<string, CorridaX>): Cuenta {
   const k = vacia();
   for (const r of rs) {
     const c = idx.get(r.key)!;
@@ -73,19 +90,20 @@ function huella(path: string): string {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const ciego = args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
-  const cs = ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : corridas();
+  const ciego: Banco = args.includes("--paquete2") ? "p2" : args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
+  const cs = desplegar(ciego);
   const idx = new Map(cs.map((c) => [c.key, c]));
   const rs = correr(ciego);
-  console.log(`motor ${huella("src/lib/vela/logic-chat.ts")} · banco ${huella("tests/ontologia-asesor/banco-ontologia.ts")} · piso ${huella("tests/ontologia-asesor/piso-ontologia.ts")} · hoy ${TODAY}`);
+  console.log(`motor ${huella("src/lib/vela/logic-chat.ts")} · banco ${huella(ciego === "p2" ? "tests/ontologia-asesor/banco-paquete2.ts" : "tests/ontologia-asesor/banco-ontologia.ts")} · piso ${huella(ciego === "p2" ? "tests/ontologia-asesor/piso-paquete2.ts" : "tests/ontologia-asesor/piso-ontologia.ts")} · hoy ${TODAY}`);
   console.log(`corridas ${rs.length} (${cs.filter((c) => c.answerable).length} respondibles, ${cs.filter((c) => !c.answerable).length} no respondibles)`);
   console.log(`TODO           ${fmt(contar(rs, () => true, idx))}`);
   console.log(`respondibles   ${fmt(contar(rs, (c) => c.answerable, idx))}`);
   console.log(`no respondibles ${fmt(contar(rs, (c) => !c.answerable, idx))}`);
-  for (const d of ["V", "VS"] as const) console.log(`diario ${d.padEnd(8)} ${fmt(contar(rs, (c) => c.diario === d, idx))}`);
+  for (const d of [...new Set(cs.map((c) => c.diario))]) console.log(`diario ${d.padEnd(8)} ${fmt(contar(rs, (c) => c.diario === d, idx))}`);
   const regs = [...new Set(cs.map((c) => c.registro))];
   for (const r of regs) console.log(`registro ${r.padEnd(12)} ${fmt(contar(rs, (c) => c.registro === r && c.answerable, idx))}`);
   const zonas = [...new Set(cs.map((c) => c.celda.slice(0, 1)))];
+  if (ciego === "p2") for (const z of [...new Set(cs.map((c) => c.zona))]) console.log(`clase ${z.padEnd(10)} ${fmt(contar(rs, (c) => c.zona === z, idx))}`);
   for (const z of zonas) console.log(`zona ${z}  ${fmt(contar(rs, (c) => c.celda.startsWith(z), idx))}`);
   const antes = opt("--antes");
   if (antes) {
