@@ -617,3 +617,50 @@ Pronóstico, registrado antes de curar:
   resto a mal 5 o menos; la regresión de la casa (ontología
   904, paquetes 2 a 8, ciegos 192, 168 y 246, wave270, wave41)
   sin pérdidas y la puerta de olas sin roturas nuevas.
+
+## Paquete 13 — la fase, vuelta solo contra la abstención (Relevo de Duet, 2026-12-23)
+
+Canon corrió la quinta parte sellada de fase contra el paquete
+12 (a432f04), una vez, quemada: bien 291, consulta 23, mal 20,
+cae 0, de 334. Mis metas quedaron sin cumplir (312, 12, 15) y
+la razón quedó dicha por canon: el mal siguió bajando, de 24 a
+20, pero la consulta subió de 12 a 23 y se comió el bien; la
+calle y la corta quedaron limpias de mal. La serie con una
+sola vara: bien 150, 273, 298, 298, 291; mal 151, 52, 26, 24,
+20; consulta 33, 9, 10, 12, 23. La meseta del mal está
+confirmada y el cierre del territorio tiene el acuerdo de
+canon, con el residuo declarado en sus dos clases. Esta vuelta
+es solo contra la abstención, como canon ofreció; el mal fino
+de 20 queda fuera de su alcance, declarado.
+
+Las clases de la abstención que se pueden leer del acta: (1)
+el comienzo del ciclo por su nombre («comienzo», «start of»)
+no tenía lector, y mi captura de la ausencia del encuentro se
+tragaba esas preguntas como títulos que no existen («comienzo
+del ciclo de Marta» por título); la captura se niega ante el
+vocabulario del ciclo. (2) La deformación de la palabra de
+fase misma: «pace» por «phase» sin reparar, y «being» por
+«begin». (3) La pregunta por la llegada de la regla de una
+persona («cuánto falta para que le baje a Marta») no pasaba la
+puerta de entrada del bloque, que no oía «baje» como palabra de
+la regla, y la servía el lector de otra con la proyección de
+quien fuera. Las filas de frontera cuya pregunta el acta no
+muestra quedan sin declarar: las mide la parte que sigue.
+
+Pronóstico, registrado antes de curar:
+
+- Contra la próxima parte sellada de fase de la misma forma
+  (334), cuando la casa la corra: consulta a 12 o menos; bien a
+  300 o más; mal a 22 o menos (esta vuelta no persigue el mal
+  y no debe hacerlo crecer); cae 0.
+- Lo propio: la sonda de las filas legibles de esta vuelta
+  (9 filas, en ~/workspace/vela-rama-work/sonda-p13.ts) entera
+  a bien; las sondas de las vueltas anteriores sin pérdidas
+  (56, 36 y 21); el banco de construcción a 805 o más de 816;
+  la sonda del acta anterior con la fase en bien 31, mal 0, y
+  el resto a mal 5 o menos; la regresión de la casa (ontología
+  904, paquetes 2 a 8, ciegos 192, 168 y 246, wave270, wave41)
+  sin pérdidas y la puerta de olas sin roturas nuevas.
+- Al cierre de esta vuelta, medido como sea, esta mano declara
+  el territorio de la fase cerrado, con su residuo en sus dos
+  clases y la fila del cruce de métodos de bc3-248 en el suyo.
