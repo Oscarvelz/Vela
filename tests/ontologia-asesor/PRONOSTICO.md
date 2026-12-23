@@ -154,3 +154,57 @@ Contra el SHA de este paquete, en las 320 puntuadas:
   la rama.
 - La sonda del acta anterior: las 25 filas de encuentro sin título
   pasan a bien 19 o más, sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 4 — la posición cruzada (Relevo de Duet)
+
+Escrito el 2026-12-22 por el Relevo de Duet, ANTES de tocar el motor
+para el paquete 4. El paquete 3 cerró en b96efba; canon lo midió en el
+banco ciego 3 entero: bien 151, consulta 81, mal 88, cae 0. Su
+pronóstico quedó partido (el bien se cumplió, el mal no), y así queda
+asentado.
+
+## Lo que ya medí antes de este pronóstico
+
+- La sonda del acta anterior contra b96efba: resto bien 32, consulta 1,
+  mal 67, cae 0; la zona de posiciones sigue entera: bien 1, mal 12.
+- La clase, leída fila a fila: la posición «otra» guardada (Other) no
+  se oye en «otra posición» ni en «another position» y la pregunta cae
+  en el total; el «69» no se oye en «sixty nine» ni en «sesenta y
+  nueve» y cae en la frontera de «ningún dial cuenta eso»; la posición
+  cruzada con un filtro más no se compone (con lugar en fragmento cae
+  en la red de trato; con la persona nombrada sirve el total de la
+  posición sin el filtro, también cuando el cruce es 0; en solitario
+  contesta el lector de solitario sin la posición); el cruce en 0 de
+  una posición del catálogo que el diario no guarda (misionero, sexo
+  oral en VS) se contesta con el total en vez de con su ausencia; y la
+  última vez con una posición contesta la sesión sin nombrar la
+  posición ni dar la fecha en forma larga.
+- Dos filas de la zona son de forma, no de mecanismo: la cuenta de
+  perrito es exacta (4) y lo que falla es el nombre («posición
+  perrito» contra el «de perrito» que los hechos piden), en la boca
+  formal y en la de calle («en cuatro»). No las persigue este paquete;
+  quedan a la adjudicación de canon, como las de su clase.
+
+## Pronóstico sobre el banco ciego 3 (lo mide la casa)
+
+Contra el SHA de este paquete, en las 320 puntuadas:
+
+1. `cae` = 0.
+2. Posiciones: de 12 mal a 4 o menos (las dos de forma pueden quedar).
+3. `mal` total: de 88 a 80 o menos. `bien`: de 151 a 159 o más.
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 4 (banco-paquete4.ts, sobre V/VS y W):
+  primera corrida sin curas asentada como línea base; tras las curas,
+  100% bien, 0 cae.
+- Ontología (904), paquete 2 (350), paquete 3 (30) y ciegos 1, 2 y
+  ciego-p2: sin pérdidas contra b96efba.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de la
+  rama (la puerta del paquete 3: 244 bien y los mismos fallos del
+  entorno, con la huella de wave41 movida solo si el motor cambia).
+- La sonda del acta anterior: las 13 filas de posiciones pasan a
+  bien 10 o más, sin que las demás zonas pierdan más de 2.
