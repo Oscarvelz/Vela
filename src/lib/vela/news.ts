@@ -52,6 +52,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.301",
+    date: "2026-12-23",
+    level: "minor",
+    title: {
+      en: "Names, whole",
+      es: "Los nombres, enteros",
+    },
+    points: {
+      en: ["A long name on a cycle now shows in full everywhere it appears: the pill at the top, the cycle switcher, and the list in Settings. Before, a long name was cut short with dots."],
+      es: ["Un nombre largo en un ciclo ya se ve entero en todos los lugares donde aparece: la pastilla de arriba, el selector de ciclos y la lista en Ajustes. Antes, un nombre largo se cortaba con puntos."],
+    },
+  },
+  {
     version: "2.2.300",
     date: "2026-12-23",
     level: "minor",

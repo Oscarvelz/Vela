@@ -36,7 +36,7 @@ import { notePicker } from "@/lib/vela/app-lock";
 import { useLang, useT } from "@/lib/vela/i18n";
 import { selectActiveCycle, useJournal } from "@/lib/vela/store";
 import { MAX_TRACKERS, followsPartner, visibleTrackers, type CycleTracker } from "@/lib/vela/cycle-trackers";
-import { fill, trackerLabel, trackerSwitchLabel } from "@/lib/vela/cycle-words";
+import { fill, nameFitClass, trackerLabel, trackerSwitchLabel } from "@/lib/vela/cycle-words";
 import { RemovePartnerDialog } from "./remove-partner-dialog";
 import { WordsNotice } from "./words-notice";
 import type { CopyKey } from "@/lib/vela/copy";
@@ -1007,7 +1007,7 @@ function CycleSection() {
                 >
                   <button type="button" aria-pressed={on} onClick={() => setEditId(tracker.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                     <span className={cn("size-2 shrink-0 rounded-full", tracker.enabled ? "cy-bg-period" : "bg-fg/20")} />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
+                    <span className={cn("min-w-0 flex-1 text-sm font-semibold whitespace-nowrap", nameFitClass(label))}>{label}</span>
                     {snap ? (
                       <span className="shrink-0 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-fg">{fill(t("cyDayN"), { n: snap.day })}</span>
                     ) : !tracker.enabled ? (

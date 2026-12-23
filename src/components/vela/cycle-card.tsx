@@ -22,7 +22,7 @@ import {
   type DayMark,
 } from "@/lib/vela/cycle";
 import type { CopyKey, Lang } from "@/lib/vela/copy";
-import { fill, stageKey, trackerLabel, trackerSwitchLabel, useCycleWords } from "@/lib/vela/cycle-words";
+import { fill, nameFitClass, stageKey, trackerLabel, trackerSwitchLabel, useCycleWords } from "@/lib/vela/cycle-words";
 import { followsPartner, sessionsByPhaseFor, trackerForPartner, visibleTrackers } from "@/lib/vela/cycle-trackers";
 import { addDays, fmtShort, parseDate, todayStr } from "@/lib/vela/dates";
 import { useLang, useT } from "@/lib/vela/i18n";
@@ -87,6 +87,7 @@ export function TrackerSwitch({ className, onNamePress }: { className?: string; 
     >
       {live.map((tracker) => {
         const on = tracker.id === active.id;
+        const label = trackerSwitchLabel(tracker, live, t);
         return (
           <button
             key={tracker.id}
@@ -122,12 +123,13 @@ export function TrackerSwitch({ className, onNamePress }: { className?: string; 
             onContextMenu={(event) => event.preventDefault()}
             data-tracker={tracker.id}
             className={cn(
-              "ag-seg-btn min-h-9 min-w-0 flex-1 basis-0 truncate rounded-[0.85rem] px-3 text-xs font-semibold whitespace-nowrap",
+              "ag-seg-btn min-h-9 min-w-0 flex-1 basis-0 rounded-[0.85rem] px-3 text-xs font-semibold whitespace-nowrap",
+              nameFitClass(label),
               on ? "ag-pick" : "text-dim",
             )}
             style={{ minWidth: "4.5rem" }}
           >
-            {trackerSwitchLabel(tracker, live, t)}
+            {label}
           </button>
         );
       })}
@@ -2089,7 +2091,7 @@ export function SessionPhaseChip({ date, partner = "" }: { date: string; partner
         <span className={cn("size-2 rounded-full", stageDot(info.stage))} />
         {t(stageKey(info.stage))}
         {info.cycleDay ? <span className="font-medium text-dim">· {t("cycleDay")} {info.cycleDay}</span> : null}
-        {whose ? <span className="max-w-[8rem] truncate font-medium text-dim" data-testid="session-phase-whose">· {whose}</span> : null}
+        {whose ? <span className={cn("font-medium whitespace-nowrap text-dim", nameFitClass(whose))} data-testid="session-phase-whose">· {whose}</span> : null}
       </span>
       {note ? <span className="cy-text-fertile text-xs font-medium leading-snug">{note}</span> : null}
     </div>
@@ -2218,7 +2220,7 @@ export function CyclePill() {
       <span className={cn("size-1.5 rounded-full", stageDot(snap.stage))} />
       {whose ? (
         <>
-          <span className="max-w-[3.2rem] truncate" data-testid="cycle-pill-whose">{whose}</span>
+          <span className={cn("whitespace-nowrap", nameFitClass(whose))} data-testid="cycle-pill-whose">{whose}</span>
           <span className="text-dim">·</span>
         </>
       ) : null}
@@ -2249,7 +2251,7 @@ export function CycleLegend() {
   return (
     <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-dim" data-testid="cycle-legend">
       {whose ? (
-        <span className="w-full truncate text-center font-semibold" data-testid="cycle-legend-whose">
+        <span className={cn("w-full text-center font-semibold whitespace-nowrap", nameFitClass(whose))} data-testid="cycle-legend-whose">
           {whose}
         </span>
       ) : null}

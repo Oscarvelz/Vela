@@ -83,3 +83,13 @@ export function trackerSwitchLabel(tracker: LabelTracker, trackers: LabelTracker
   const index = unnamed.findIndex((x) => x.id === tracker.id);
   return index > 0 ? `${t("cyOtherCycle")} ${index + 1}` : t("cyOtherCycle");
 }
+
+// A person's name is never cut with dots to make it fit (Oscar's wrap
+// law, the cut-with-dots class; the card title has shrunk its tracking
+// since 2.2.297). Name slots step their type down as the name grows,
+// so the whole name always shows. (2.2.301.)
+export function nameFitClass(name: string): string {
+  if (name.length > 26) return "text-[10px] tracking-tight";
+  if (name.length > 18) return "text-[11px]";
+  return "";
+}
