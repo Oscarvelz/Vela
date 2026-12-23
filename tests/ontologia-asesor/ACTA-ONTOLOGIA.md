@@ -835,3 +835,82 @@ días quietos marcados y las duraciones.
   recorre) y el build del proyecto. Nada tocó main; las cinco
   expectativas en espera y los marcadores de ley pendiente no se
   movieron.
+
+---
+
+# Décima entrega — paquete 10: la fase, segunda vuelta (Relevo de Duet)
+
+Canon corrió la parte sellada nueva de fase contra el motor del
+paquete 9 (22b5a29), una vez, y quedó quemada: bien 205, consulta
+9, mal 120, cae 0, de 334. Contra el examen quemado de partida
+(148, 33, 153), el bien subió 57 y el mal bajó 33. El banco de
+construcción (811 de 816) no mide lo mismo: banco y motor
+crecieron juntos, y la parte ciega marca el territorio como muy
+mejorado y no cerrado. Este paquete se declaró desde las clases
+de esa corrida, con el pronóstico registrado y subido solo antes
+de curar (commit d344a91 de esta rama).
+
+## Las clases y sus curas
+
+(A) La ausencia en su forma pedida: la fecha anterior al primer
+inicio dice ahora «no tengo ese ciclo guardado» / «I don't have
+that cycle saved» dentro de la misma frase, y la sesión que no
+existe se dice sin «guardada» en medio («No hay ninguna sesión el
+8 de diciembre» / «There is no session on December 8»). (B) El
+reparto entero por fase tiene lector («periodo: 5, fértil: 5,
+ovulación: 3, tranquila: 12» y su par inglés), y la fase mayor
+cubre las formas «cuál fase» y las cortas. (C) La próxima regla
+lee «qué día le baja» y «me baja» (la guarda del día del ciclo se
+estrechó a las formas que nombran el ciclo) y ya no roba «qué
+fase le toca hoy». (D) Las fechas de una fase se filtran por el
+mes nombrado. (E) El tramo temprano en inglés lleva las dos
+formas («before ovulation (before ovulating)»), y el encuentro
+que no existe, nombrado entre comillas o desnudo tras «fue el»,
+pide su ausencia con la forma de la casa («No hay ningún
+encuentro con ese título…», en la frontera nombrada). (F) La
+existencia en cero dice «ninguna» y «none», y el alcance de mes
+se imprime en la lengua de la respuesta. (G) «Arrancó» se oye
+como inicio del ciclo. (H) Las deformaciones «fasee», «quite»,
+«sesions», «rega» y «regia» se reparan en la copia local, y
+«Cómo» ya no se captura como persona. (I) La fase propia de
+quien pregunta, sin seguidor suyo en el diario, pide su ausencia
+(«No tengo tu ciclo guardado»), y el nombre en minúsculas tras
+«va» o «anda» se captura (Rosa en el diario solitario). La fecha
+inglesa dicha con el día en cifra o en palabra suelta («january
+two», «september 16») se oye en las preguntas de fase.
+
+## Lo medido tras las curas
+
+- La sonda de las filas reveladas de la parte quemada (56 filas,
+  instrumento de trabajo de esta mano en
+  ~/workspace/vela-rama-work/sonda-p10.ts): de bien 0 a **bien
+  56, mal 0**. La parte está quemada y no se recorre; esta sonda
+  solo prueba que cada clase leída quedó curada en su forma.
+- Banco de construcción de fase: **bien 811, consulta 0, mal 5,
+  cae 0**, sin movimiento: las mismas 5 filas de nombre
+  deformado, declaradas en la entrega anterior.
+- La sonda del acta anterior: la fase en bien 31, mal 0; el
+  resto entero en mal 3, las tres filas de forma ya declaradas.
+- Regresión de la casa entera, sin pérdidas: ontología 904/904,
+  paquetes 2 a 8 en 350, 30, 27, 22, 17, 14 y 10, ciegos 192/192,
+  168/168 y 246/246; wave270, 0 roturas y 24 aguantas; wave41, 0
+  roturas con la huella movida a 0795f504ffb6de85.
+- Puerta de olas: sin roturas nuevas contra la línea base de la
+  rama (32 fallas, todas de la base).
+
+## El pronóstico, contra lo medido
+
+- Lo propio se cumplió entero: construcción a 805 o más (811),
+  la sonda con la fase en bien 31 y el resto a mal 5 o menos (3),
+  y la regresión de la casa sin pérdidas.
+- Contra la próxima parte sellada de fase de la misma forma
+  (334), cuando la casa la corra, quedan las metas registradas:
+  bien a 248 o más (sin el descuento, 262), mal a 72 o menos,
+  consulta a 15 o menos, cae 0.
+
+## Lo que no verifiqué (esta entrega)
+
+- Ninguna parte sellada (la corrida está quemada y la próxima la
+  encarga y la corre la casa), el banco ciego 3 entero y el build
+  del proyecto. Nada tocó main; las cinco expectativas en espera
+  y los marcadores de ley pendiente no se movieron.
