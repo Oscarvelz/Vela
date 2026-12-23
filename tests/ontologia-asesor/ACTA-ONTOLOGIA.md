@@ -478,7 +478,6 @@ Tras las curas: **22 de 22**.
   entregas anteriores. Nada tocó main; las cinco expectativas en
   espera y los marcadores de ley pendiente no se movieron.
 
----
 
 # Sexta entrega — paquete 6: el fragmento y el encuentro nombrado (Relevo de Duet)
 
@@ -638,6 +637,85 @@ consulta 1, mal 5. Tras las curas: **14 de 14**.
   de este paquete se registró antes de que esa orden llegara y
   queda como quedó; desde el paquete siguiente, el lado del bien
   de cada pronóstico se descuenta con esa figura.
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero y el build del proyecto, como en las
+  entregas anteriores. Nada tocó main; las cinco expectativas en
+  espera y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Octava entrega — paquete 8: el resto del encuentro sin título (Relevo de Duet)
+
+El pronóstico de este paquete se registró y se subió solo, antes de
+curar (commit a7b5649 de esta rama), ya con el lado del bien
+descontado por la calibración asentada en la séptima entrega.
+Canon midió el paquete 6 sobre el banco ciego 3: bien 166, consulta
+92, mal 62, sin filas a adjudicar; su pronóstico quedó partido en la
+misma dirección (el mal se cumplió y sobró; el bien no llegó).
+
+## La clase
+
+De la sonda del resto contra el motor del paquete 7, la zona del
+encuentro sin título quedaba en bien 19, mal 6. Las seis filas
+comparten un rasgo: el diario del banco tiene UN solo encuentro sin
+título, y el lector del paquete 3 se construyó sobre un piso con
+diez. La existencia con uno solo se contestaba nombrándolo con sus
+sesiones pero sin la cuenta, y el banco pide el 1; el fragmento
+desnudo «untitled, how many?» contestaba la cuenta de encuentros
+cuando, sin el sustantivo y con un solo referente, la pregunta es
+por sus sesiones; y la sesión→encuentro con dos fechas («las
+sesiones del 2 y el 3 de octubre») se leía con una sola fecha y
+contestaba por la segunda.
+
+## La cura (tres lecturas dentro del bloque del paquete 3)
+
+- **La existencia con un solo sin título** lleva su cuenta: «Sí,
+  hay 1: el encuentro…, con 2 sesiones.» Con varios, la forma de
+  siempre no se toca.
+- **El fragmento desnudo con un solo referente:** sin el sustantivo
+  «encuentros» y con un solo encuentro sin título, contesta sus
+  sesiones con su nombre. Con el sustantivo, o con varios, manda la
+  cuenta de encuentros.
+- **Las dos fechas:** «las sesiones del D1 y el D2 de MES» (y su
+  forma inglesa) resuelven el encuentro que guarda las dos sesiones
+  y lo nombran con su inicio en forma larga.
+
+## La cerca nueva
+
+Piso nuevo (`piso-paquete8.ts`): K, en pareja, con un solo
+encuentro sin título (del 2 al 3 de octubre, 2 sesiones) y tres con
+título, sin sesiones sueltas (una suelta nacería con su cascarón
+sin título en la puerta de carga y rompería el rasgo de la clase);
+y su gemelo KS en solitario con dos sin título, que guarda las
+formas de varios. Banco (`banco-paquete8.ts`, bandera
+`--paquete8`): 10 corridas. Línea base sin curas: bien 5, mal 5.
+Tras las curas: **10 de 10**, y el paquete 3 sigue en 30/30.
+
+## Lo medido tras las curas
+
+- Banco del paquete 8: 10/10. Ontología 904/904, paquete 2 350/350,
+  paquete 3 30/30, paquete 4 27/27, paquete 5 22/22, paquete 6
+  17/17, paquete 7 14/14, ciegos 192/192, 168/168 y 246/246.
+  wave270: 0 roturas, 24 aguantas.
+- La sonda del acta anterior: la zona del encuentro sin título pasa
+  de mal 6 a **bien 25, mal 0**. El resto entero: de mal 35 a mal
+  29. Del resto ya solo quedan la fase (26, en espera de la
+  declaración de canon), una fila de forma de métodos y dos de
+  forma de posiciones, las tres declaradas y no perseguidas.
+- La huella de wave41 se movió a 8916d809ab2d5687 por la sucesión
+  asentada de esa valla, con su nota ampliada.
+
+## El pronóstico, contra lo medido
+
+- Lo propio: banco del paquete 8 al 100% y 0 cae (10/10); los bancos
+  hermanos sin pérdidas; la sonda, la zona a bien 24 o más (25), sin
+  que las demás zonas pierdan más de 2 (ninguna se movió).
+- Banco ciego 3 (lo mide la casa): la zona sin más de 1 mal, mal
+  total a 56 o menos y bien a 172 o más (ya descontado) quedan a la
+  medición de canon sobre las 320 (que incluye también el paquete
+  7).
 
 ## Lo que no verifiqué (esta entrega)
 

@@ -751,6 +751,17 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
       const refSess = sessOfEnc(ref);
       const nombre = nombreDe(ref);
       if (/\bcuantos encuentros\b|\bhow many\b/.test(q) && !/\bsesiones\b|\bsessions\b/.test(q)) {
+        /* Con un solo encuentro sin título y sin el sustantivo
+           «encuentros», el fragmento («untitled, how many?») pregunta
+           por él: sus sesiones, con su nombre (paquete 8). Con el
+           sustantivo, o con varios sin título, manda la cuenta de
+           encuentros. */
+        if (unst.length === 1 && !/\bencuentros\b|\bencounters\b/.test(q)) {
+          return ans("L07", s(
+            `${cap1(nombre)} tiene ${sessOf(refSess.length)}.`,
+            `${cap1(nombre)} has ${sessOf(refSess.length)}.`,
+          ));
+        }
         return ans("L07", s(
           `Hay ${unst.length} ${unst.length === 1 ? "encuentro" : "encuentros"} sin título.`,
           `There ${unst.length === 1 ? "is" : "are"} ${unst.length} untitled ${unst.length === 1 ? "encounter" : "encounters"}.`,
@@ -817,6 +828,15 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           ? s(`Es ${nombre}: del ${fmtDate(ref.startDate, lang)} al ${fmtDate(ref.endDate, lang)}.`, `That is ${nombre}: from ${fmtDate(ref.startDate, lang)} to ${fmtDate(ref.endDate, lang)}.`)
           : s(`Es ${nombre}: el ${fmtDate(ref.startDate, lang)}.`, `That is ${nombre}: on ${fmtDate(ref.startDate, lang)}.`));
       }
+      /* La existencia con un solo encuentro sin título lleva su
+         cuenta (paquete 8): «Sí, hay 1: …». Con varios, la forma de
+         siempre: el principal y los demás contados. */
+      if (unst.length === 1) {
+        return ans("L07", s(
+          `Sí, hay 1: ${nombre}, con ${sessOf(refSess.length)}.`,
+          `Yes, there is 1: ${nombre}, with ${sessOf(refSess.length)}.`,
+        ));
+      }
       return ans("L07", s(
         `Sí: ${nombre}, con ${sessOf(refSess.length)}${unst.length > 1 ? `, y ${unst.length - 1} ${unst.length - 1 === 1 ? "encuentro" : "encuentros"} sin título más` : ""}.`,
         `Yes: ${nombre}, with ${sessOf(refSess.length)}${unst.length > 1 ? `, and ${unst.length - 1} more untitled ${unst.length - 1 === 1 ? "encounter" : "encounters"}` : ""}.`,
@@ -846,6 +866,32 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     {
       const fdate = findDateIn(q, Number(today.slice(0, 4)));
       const pideEncuentro = /\bque encuentro\b|\bwhich encounter\b|\bwhat encounter\b|\bencuentro (corresponde|guarda|fue)\b|\bencounter was\b/.test(q);
+      /* Las sesiones de DOS días («las sesiones del 2 y el 3 de
+         octubre»): el encuentro que guarda las dos, nombrado con su
+         inicio en forma larga (paquete 8). Con una sola fecha manda
+         la lectura de abajo. */
+      if (pideEncuentro) {
+        const dosEs = /\b(\d{1,2})\s+y\s+(?:el\s+)?(\d{1,2})\s+de\s+([a-záéíóúñ]+)/.exec(q);
+        const dosEn = /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})\s+and\s+(\d{1,2})\b/.exec(q);
+        const yr = Number(today.slice(0, 4));
+        const isoDe = (d: number, m: number) => `${yr}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const par = dosEs
+          ? (() => { const mi = MES_ES.findIndex((m) => fold(m) === fold(dosEs[3])); return mi >= 0 ? [isoDe(Number(dosEs[1]), mi + 1), isoDe(Number(dosEs[2]), mi + 1)] : undefined; })()
+          : dosEn
+            ? (() => { const mi = MON_EN.findIndex((m) => m.toLowerCase() === dosEn[1]); return mi >= 0 ? [isoDe(Number(dosEn[2]), mi + 1), isoDe(Number(dosEn[3]), mi + 1)] : undefined; })()
+            : undefined;
+        if (par) {
+          const enc2 = j.encounters.find((e) => e.startDate <= par[0] && par[1] <= (e.endDate || e.startDate)
+            && sessions.some((x) => x.date === par[0] && x.encounterId === e.id)
+            && sessions.some((x) => x.date === par[1] && x.encounterId === e.id));
+          if (enc2) {
+            return ans("L07", s(
+              `Las sesiones de esos dos días se guardaron en ${nombreDe(enc2)}, que empezó el ${fechaLarga(enc2.startDate)}.`,
+              `The sessions of those two days were in ${nombreDe(enc2)}, which began on ${fechaLarga(enc2.startDate)}.`,
+            ));
+          }
+        }
+      }
       const desnuda = /^\s*[¿?]?\s*(el\s+)?\d{1,2}\s+de\s+\w+(\s+de\s+\d{4})?\s*\??\s*$/.test(q)
         || /^\s*[¿?]?\s*(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(,?\s+\d{4})?\s*\??\s*$/.test(q);
       if (fdate && (pideEncuentro || desnuda)) {
