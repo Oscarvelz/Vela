@@ -6,7 +6,7 @@
    aún no tiene territorio responde su frontera. */
 import { fmtDate, parseDate, addDays, startOfWeek } from "./dates";
 import { fold } from "./batch";
-import { phaseOn, cycleSnapshot, lowChanceReady, lowChanceDays, pregnancyNoted, cycleStats, pastCycles, cycleOutlier, sortedStarts, daysBetween } from "./cycle";
+import { type CycleSettings, phaseOn, dayInfo, cycleSnapshot, lowChanceReady, lowChanceDays, pregnancyNoted, cycleStats, pastCycles, cycleOutlier, sortedStarts, daysBetween } from "./cycle";
 import { sessionsSorted } from "./stats";
 import { visibleSessions, visibleEncounters, upcomingDates } from "./anniversaries";
 import { findStories } from "./stories";
@@ -43,6 +43,28 @@ const nameIn = (q: string, name: string) => {
 
 /* Palabra entera: «mayo» no está dentro de «mayor». */
 const wordIn = (q: string, w: string) => new RegExp(`\\b${w}\\b`).test(q);
+
+/* «En casa» (ley corregida de Oscar, paquete 2, 2026-12-22): Bedroom,
+   Living room, Shower y Hotel, más un lugar guardado llamado casa u
+   home. «Fuera de casa» es el resto de los lugares guardados; una
+   sesión sin lugar no está ni dentro ni fuera, y se nombra aparte.
+   Esta ley reemplaza la anterior (casa = el lugar «home»; hotel fuera). */
+const HOME_CATALOG = new Set(["bedroom", "living room", "shower", "hotel"]);
+function isHomePlace(p: string): boolean {
+  const f = fold(p ?? "").trim();
+  return HOME_CATALOG.has(f) || f === "casa" || f === "home";
+}
+const HOME_OUT_RE = /\b(?:fuera|afuera|lejos) de (?:la |mi |nuestra |su )?casa\b|\bno (?:fueron |fue |era |eran |estuvimos |lo hicimos )?en (?:la |mi |nuestra )?casa\b|\baway from home\b|\bnot at home\b|\boutside (?:of )?(?:the |my |our )?(?:house|home)\b|\bout of the house\b|\b(?:were|was) not at home\b|\b(?:weren'?t|wasn'?t) at home\b/;
+const HOME_IN_RE = /\ben (?:la |mi |nuestra |su )?casa\b|\bat home\b|\bat (?:my|our) (?:place|house)\b|\bin the house\b|\b(?:stayed|stay|staying) (?:at )?home\b/;
+function homeScope(q: string): "in" | "out" | null {
+  if (HOME_OUT_RE.test(q)) return "out";
+  if (HOME_IN_RE.test(q)) return "in";
+  return null;
+}
+const inHomeScope = (scope: "in" | "out", place: string) => (scope === "in" ? isHomePlace(place) : place !== "" && !isHomePlace(place));
+const homeLawLine = (lang: Lang) => (lang === "es"
+  ? " En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto."
+  : " At home counts Bedroom, Living room, Shower and Hotel, and a stored place named casa or home; away from home, the rest.");
 
 /* El título de un encuentro solo cuenta cuando existe (rama
    asesor/ontologia-v1): la puerta de carga del programa le da a cada
@@ -109,7 +131,7 @@ const isComparison = (q: string, raw: string, j: Journal) => {
   if (has(q, "este mes", "this month") && has(q, "mes pasado", "last month")) return true;
   const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "" && (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))));
   if (places.length >= 2) return true;
-  if (Object.values(METHOD_LABEL).filter(([es, en]) => q.includes(fold(es)) || q.includes(en)).length >= 2) return true;
+  if (Object.values(METHOD_LABEL).filter((labels) => methodHeard(q, labels)).length >= 2) return true;
   if (Object.values(PROBLEM_LABEL).filter(([es, en]) => q.includes(fold(es)) || q.includes(en)).length >= 2) return true;
   if (has(q, " que en ", " que con ", " que el ", " que la ", " que las ", " que los ", "compar", "frente a", "versus", "como en", "as many as", "diferencia", "difference", " o despues ", " or after ", " o antes ", " or before ", "supero", "supera", "beat", "beats")) return true;
   if (has(q, "than") && !/than \d+/.test(q)) return true;
@@ -144,7 +166,7 @@ const isComparison = (q: string, raw: string, j: Journal) => {
 const ROUTE_WORDS = ["sesiones", "sesion", "pruebas", "prueba", "nuevo", "nueva", "nuevos", "nuevas", "ciclo", "ciclos", "pareja", "parejas", "embarazo", "encuentro", "encuentros", "seguidor", "seguidores", "llama", "llamas", "llamo", "primera", "segunda", "ultima", "primero", "segundo", "ultimo", "second", "ayer", "pasada", "pasado", "semana", "semanas", "hace", "yesterday", "week", "weeks", "day", "days", "sessions", "session", "partner", "pregnancy", "encounter", "encounters", "regla", "reglas", "period", "periods", "promedio", "average", "mejor", "best", "worst", "archivado", "archivadas", "archived", "personas", "people", "nombre", "name", "miedo", "scared", "privado", "private", "duermes", "sleep", "robaron", "stolen", "sabes", "know", "dia", "atraso", "frase", "passphrase", "diario", "journal", "polvo", "polvos", "cuantas", "cuantos", "cuando", "when", "night", "anoche", "gorrito", "condon", "metodo", "sangrado", "dolor", "cansancio"];
 const DEFORMED = ((): Map<string, string> => {
   const claimed = new Map<string, string | null>();
-  const common = new Set(["cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir", "cuanto", "cuanta", "olor", "polo", "noche", "seguido", "seguida", "seguidos", "seguidas"]);
+  const common = new Set(["atras", "cesiones", "arca", "wee", "eek", "yer", "aye", "ace", "archive", "archivada", "persona", "nombres", "names", "fase", "fases", "dias", "sabe", "saben", "saber", "now", "miedos", "privada", "diarios", "frases", "atrasos", "duerme", "dormir", "cuanto", "cuanta", "olor", "polo", "noche", "seguido", "seguida", "seguidos", "seguidas"]);
   for (const w of ROUTE_WORDS) {
     const variants = new Set<string>();
     if (w.length >= 4) for (let i = 0; i < w.length; i++) variants.add(w.slice(0, i) + w.slice(i + 1));
@@ -216,7 +238,7 @@ const POSITION_HEAR: [string, RegExp][] = [
   ["Spooning", /\b(?:la )?(?:cucharita|cuchara|de lado|spooning|spoon)\b/g],
   ["Missionary", /\b(?:el )?(?:misionero|missionary)\b/g],
   ["Cowgirl", /\b(?:la )?(?:vaquera(?! invertida)|ella arriba|cowgirl)\b/g],
-  ["Doggy", /\b(?:de )?(?:a )?(?:perrito|en cuatro(?! (?:dias|semanas|meses|veces|horas))|a gatas|doggy(?:[ -]?style)?|doggystyle|from behind)\b/g],
+  ["Doggy", /\b(?:de )?(?:a )?(?:perrito|(?:en |a )?cuatro patas|en cuatro(?! (?:dias|semanas|meses|veces|horas))|a gatas|doggy(?:[ -]?style)?|doggystyle|from behind)\b/g],
   ["Standing", /\b(?:de pie|parados|standing)\b/g],
 ];
 /* Las clases que no son la sesión: si la pregunta nombra una, la forma
@@ -230,6 +252,16 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
   /* 1. El catálogo: la palabra de la calle a la etiqueta guardada. */
   for (const [label, re] of PLACE_HEAR) if (storedPlaces.has(label)) q = q.replace(re, ` en ${fold(label)} `);
   for (const [label, re] of POSITION_HEAR) if (storedPos.has(label)) q = q.replace(re, ` ${fold(label)} `);
+  /* Los tres métodos del paquete 2 (ley de Oscar 2026-12-22): sus
+     palabras de la calle a su id, que METHOD_LABEL lee en las dos
+     lenguas. «Retirada» y «withdrawal» solo cuando la pregunta es de
+     método (cuenta, fecha, uso): sueltas nombran otras cosas. */
+  q = q.replace(/\b(?:la )?(?:marcha atras|coito interrumpido|pull(?:ing|ed)? ?-?out(?: method)?)\b/g, " pullout ")
+    .replace(/\b(?:el )?(?:dispositivo intrauterino|diu|t de cobre|copper t|mirena)\b/g, " iud ")
+    .replace(/\b(?:el |the )?(?:implantes?(?: anticonceptivos?| subdermicos?)?|implants?|nexplanon|implanon)\b/g, " implant ");
+  if (/\b(?:cuant[oa]s|how many|veces|times|cuando|when|ultima|last|primera|first|usamos|use|used|using|metodo|method|con|with|dias|days)\b/.test(q)) {
+    q = q.replace(/\b(?:la |the )?(?:retirada|withdrawal(?: method)?)\b/g, " pullout ");
+  }
   /* El método: el preservativo es el condón; la pastilla, la píldora
      (la del día después no es método y no se toca). */
   if (/\b(?:cuant[oa]s|how many|veces|times|cuando|when|ultima|last)\b/.test(q)) q = q.replace(/\b(?:preservativos?|condones|rubbers?)\b/g, "condon")
@@ -250,6 +282,10 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
     .replace(/\b(?:el )?(?:sitio|lugar) donde mas (?:veces )?(?:hemos estado juntos|lo hemos hecho|lo hacemos)\b/g, " cual es el lugar mas frecuente ")
     .replace(/\b(?:tener|tenido|tuvimos|tenemos|tengo|tuve) intimidad\b/g, "tenido relaciones")
     .replace(/\bwhen did i last see (\w+)\b/g, "when was the last session with $1")
+    .replace(/^\s*(pullout|iud|implant|condom|pill|condon|pildora)\s+(sessions|sesiones|count)\b/, (_m, m: string, w: string) => (w === "sesiones" ? ` cuantas sesiones con ${m} ` : ` how many sessions with ${m} `))
+    .replace(/^\s*(quiet phase|luteal phase|luteal|fertile phase|fertile window|period|ovulation)\s+sessions\b/, " how many sessions in the $1 ")
+    .replace(/^\s*[¿]?encuentros (con|de|en)\b/, " que encuentros hay $1").replace(/^\s*encounters (with|in)\b/, " which encounters $1")
+    .replace(/\bwhen did we (last|first) use\s+(?:the\s+|an?\s+)?(\w+)\b/g, "when was the $1 time with $2")
     .replace(/\bhow long has it been since (?:the |our )?last (?:session|time)\b/g, "how many days since the last session")
     .replace(/\bcuantos dias le faltan a (\w+) para (?:la regla|el periodo|que le (?:baje|venga|llegue))\b/g, " cuantos dias faltan para el proximo periodo de $1 ")
     .replace(/\bnumber of times\b/g, "how many times").replace(/\bnumero de veces\b/g, "cuantas veces")
@@ -329,8 +365,34 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
      conjunto de sesiones (L03): el lector de veces no lee esos filtros. */
   {
     const posWords = [...storedPos].map((p) => fold(p));
-    if ((posWords.some((w) => w && q.includes(` ${w} `)) || /\b(condon|condom|pildora|pill|sin proteccion)\b/.test(q) || /\b(el mes pasado|last month)\b/.test(q))) {
+    if ((posWords.some((w) => w && q.includes(` ${w} `)) || /\b(condon|condom|pildora|pill|sin proteccion|pullout|iud|implant)\b/.test(q) || /\b(el mes pasado|last month)\b/.test(q))) {
       q = q.replace(/\bcuantas veces\b/g, "cuantas sesiones").replace(/\bhow many times\b/g, "how many sessions");
+    }
+  }
+  /* «¿Qué días usamos el DIU?», «which days standing?»: la lista de
+     días de un filtro (método, posición, lugar) es el conjunto de
+     sesiones con su lista de fechas (L03), que pide la palabra sesión
+     (paquete 2). */
+  {
+    const posWords = [...storedPos].map((p) => fold(p)).filter(Boolean);
+    const placeWords = [...storedPlaces].map((p) => fold(p)).filter(Boolean);
+    if (/\b(?:que|cuales|which|what) (?:dias|days)\b/.test(q) && !/\b(sesion|sesiones|session|sessions)\b/.test(q)
+      && (/\b(condon|condom|pildora|pill|pullout|iud|implant)\b/.test(q) || posWords.some((w) => wordIn(q, w)) || placeWords.some((w) => wordIn(q, w)))) {
+      q = q.replace(/\b(que|cuales) dias\b/, "$1 dias hubo sesiones").replace(/\b(which|what) days\b/, "$1 days had sessions");
+    }
+  }
+  /* La cuenta por fase (paquete 2): «¿cuántas veces en su periodo?»,
+     «con la regla», «en días fértiles», «en su lútea» cuentan las
+     sesiones de esa fase (L03). El lector de veces no lee la fase y
+     servía el total; sin la palabra sesión, la fase de hoy (L08) se
+     quedaba la pregunta. Contar reglas, días o ciclos no es esto. */
+  {
+    const phaseWord = /\b(periodo|regla|menstruacion|menstruando|fertil|fertiles|ovulacion|ovulando|tranquila|lutea|period|menstruation|fertile|ovulation|ovulating|quiet phase|luteal)\b/;
+    const countForm = /\b(cuantas veces|cuantas sesiones|cuantas|how many times|how many sessions|how many)\b/;
+    const qNoPhaseDays = q.replace(/\b(?:los |sus |en )?dias (?:fertiles|de (?:regla|periodo|ovulacion))\b|\b(?:fertile|period|ovulation) days\b/g, " ");
+    if (phaseWord.test(q) && countForm.test(q) && !/\b(dias|dia|days|day|ciclos|ciclo|cycles|cycle|dura|duran|duro|lasts?|long|reglas|periods|inicios|starts|vino|bajo|llego|came|started|faltan|left|until)\b/.test(qNoPhaseDays)) {
+      q = q.replace(/\bcuantas veces\b/g, "cuantas sesiones").replace(/\bhow many times\b/g, "how many sessions");
+      if (!/\b(sesion|sesiones|session|sessions)\b/.test(q)) q = q.replace(/\bcuantas\b/, "cuantas sesiones").replace(/\bhow many\b/, "how many sessions");
     }
   }
   /* La última y la primera dichas solas. */
@@ -375,8 +437,8 @@ export function repairRegister(q0: string, j: Journal, corta = false): string {
   if (!OTHER_CLASS.test(q)) q = q.replace(/^ (.{2,40}?) count\?? $/, " how many sessions $1 ");
   /* 6. La forma corta hereda la clase de la casa. */
   if (corta && !OTHER_CLASS.test(q)) {
-    q = q.replace(/\bcuantas(?=\s*(?:\?|$|en |con |van |fueron |llevamos |llevo |hay |hubo |tenemos |tengo |este |esta |el |la |sin |de |por |desde |hasta |total|mas |menos |y ))/, "cuantas sesiones")
-      .replace(/\bhow many(?=\s*(?:\?|$|in |with |this |last |total|so |have |since |without |from |at ))/, "how many sessions")
+    q = q.replace(/\bcuantas(?=\s*(?:\?|$|en |con |van |fueron |llevamos |llevo |hay |hubo |tenemos |tengo |este |esta |el |la |sin |de |por |desde |hasta |total|mas |menos |y |fuera de |lejos de ))/, "cuantas sesiones")
+      .replace(/\bhow many(?=\s*(?:\?|$|in |with |this |last |total|so |have |since |without |from |at |away from |outside ))/, "how many sessions")
       .replace(/^ (.{2,40}?) how many\?? $/, " how many sessions $1 ");
   }
   return q.replace(/\s+/g, " ").replace(/^(?! )/, " ").replace(/(?<! )$/, " ");
@@ -422,10 +484,121 @@ function quietCountLine(j: Journal, lang: Lang): string {
 const GENERIC_FRONTIER = /^(Eso queda fuera del espacio que este chat puede leer|That lies outside the space this chat can read)/;
 const isGeneric = (a: LogicAnswer) => a.status === "frontier" && a.family === "L20" && GENERIC_FRONTIER.test(a.text);
 export function askVelaLogic(question: string, journal: Journal, lang: Lang, today: string): LogicAnswer {
-  const first = askVelaLogicCore(question, journal, lang, today, false);
-  if (!isGeneric(first)) return first;
-  const second = askVelaLogicCore(question, journal, lang, today, true);
-  return isGeneric(second) ? first : second;
+  const { j, untitled } = markUntitled(journal);
+  const first = askVelaLogicCore(question, j, lang, today, false);
+  const pick = !isGeneric(first) ? first : (() => {
+    const second = askVelaLogicCore(question, j, lang, today, true);
+    return isGeneric(second) ? first : second;
+  })();
+  return untitled.length ? { ...pick, text: renderUntitled(pick.text, untitled, lang, today) } : pick;
+}
+
+/* El fragmento desnudo (paquete 2): a lo sumo un nombre y un mes, con
+   su «y», «con», «what about» delante y nada más. */
+const FRAG_STOP = new Set(["hoy", "ayer", "manana", "semana", "mes", "ano", "todo", "todos", "todas", "nadie", "alguien", "ella", "el", "ellos", "ellas", "yo", "tu", "casa", "hotel", "total", "eso", "esto", "esa", "ese", "que", "cual", "cuando", "donde", "como", "quien", "today", "yesterday", "tomorrow", "week", "month", "year", "all", "her", "him", "them", "me", "you", "home", "that", "this", "what", "when", "where", "who", "how", "why", "si", "no", "yes", "ok", "vale", "gracias", "thanks", "hola", "hello", "hi", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "ciclo", "cycle", "regla", "period", "fase", "phase", "sesion", "sesiones", "session", "sessions", "encuentro", "encuentros", "encounter", "encounters", "condon", "condom", "pildora", "pill", "pullout", "iud", "implant", "manual", "ayuda", "help", "voz", "voice", "nota", "rating", "promedio", "average"]);
+function bareFragment(q: string, raw: string, j: Journal, today: string): { person?: string; unknown?: string; month?: { m: number; key: string; thisMonth?: boolean; lastMonth?: boolean } } | null {
+  let t = q.replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/^(?:y que tal|que tal|y|and|what about|how about|y con|and with)\s+/, (m) => (/con|with/.test(m) ? "con " : ""));
+  if (!t || t.split(" ").length > 5) return null;
+  const tY = Number(today.slice(0, 4)), tM = Number(today.slice(5, 7));
+  let month: { m: number; key: string; thisMonth?: boolean; lastMonth?: boolean } | undefined;
+  const monthAt = (m: number) => { const y = m > tM ? tY - 1 : tY; return `${y}-${String(m).padStart(2, "0")}`; };
+  const mm = /(?:^|\s)(?:en |in |de |of |during )?(este mes|this month|el mes pasado|mes pasado|last month|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+(?:de |of )?(20\d\d))?\s*$/.exec(t);
+  if (mm) {
+    const w = mm[1];
+    if (/este mes|this month/.test(w)) month = { m: tM, key: today.slice(0, 7), thisMonth: true };
+    else if (/mes pasado|last month/.test(w)) { const m = tM === 1 ? 12 : tM - 1; month = { m, key: `${tM === 1 ? tY - 1 : tY}-${String(m).padStart(2, "0")}`, lastMonth: true }; }
+    else {
+      let idx = MES_ES.indexOf(w); if (w === "setiembre") idx = 8;
+      if (idx < 0) idx = MON_EN.map((x) => x.toLowerCase()).indexOf(w);
+      if (idx < 0) return null;
+      month = { m: idx + 1, key: mm[2] ? `${mm[2]}-${String(idx + 1).padStart(2, "0")}` : monthAt(idx + 1) };
+    }
+    t = t.slice(0, mm.index).trim();
+  }
+  const withCon = /^(?:con|with)\s+/.test(t);
+  t = t.replace(/^(?:con|with)\s+/, "").trim();
+  if (!t) return month ? { month } : null;
+  if (t.split(" ").length > 2) return null;
+  const owner = (j.people ?? []).find((p) => p.role === "owner")?.name ?? j.profile?.displayName ?? "";
+  if (owner && (fold(owner) === t || fold(owner).split(" ")[0] === t)) return null;
+  const names = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter(Boolean))];
+  const hit = names.find((n) => fold(n) === t || fold(n).split(" ")[0] === t);
+  if (hit) return { person: hit, month };
+  const words = t.split(" ");
+  if (words.some((w) => FRAG_STOP.has(w) || w.length < 3 || /\d/.test(w))) return null;
+  const stored = new Set([...j.sessions.map((x) => fold(x.place)), ...j.sessions.flatMap((x) => x.positions.map((p) => fold(p)))].flatMap((w) => w.split(" ")));
+  if (words.some((w) => stored.has(w))) return null;
+  /* Un nombre no guardado: con «con/with» delante, o escrito con
+     mayúscula en la pregunta tal como llegó. */
+  const rawCap = new RegExp(`\\b${words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")}\\b`).test(raw.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  if (!withCon && !rawCap) return null;
+  const shown = raw.normalize("NFC").match(new RegExp(`\\b(${words.map(() => "[A-Za-zÁÉÍÓÚÑáéíóúñü]+").join(" ")})\\s*[?¿!.,]*\\s*$`))?.[1] ?? words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  if (month) return null;
+  return { unknown: shown.charAt(0).toUpperCase() + shown.slice(1) };
+}
+
+/* El encuentro sin título (paquete 2, ley de Oscar 2026-12-22): se
+   nombra por su tramo y su persona, «el encuentro del 2 al 3 de
+   octubre», «el encuentro del 28 de noviembre con Marta», nunca con un
+   título inventado. La puerta de carga crea uno sin título por cada
+   sesión suelta, y todas las lecturas imprimen el título: en vez de
+   tocar cada lectura, el título vacío llega al motor como una marca
+   que ninguna pregunta puede traer (así no casa con nada) y la
+   respuesta la cambia por el nombre del tramo, según la frase que la
+   rodea. */
+const UNTITLED_MARK = "\u0001";
+function markUntitled(journal: Journal): { j: Journal; untitled: Journal["encounters"] } {
+  const list = journal.encounters ?? [];
+  if (!list.some((e) => !e.title?.trim())) return { j: journal, untitled: [] };
+  const untitled: Journal["encounters"] = [];
+  const encounters = list.map((e) => {
+    if (e.title?.trim()) return e;
+    untitled.push(e);
+    return { ...e, title: `${UNTITLED_MARK}${untitled.length - 1}${UNTITLED_MARK}` };
+  });
+  return { j: { ...journal, encounters }, untitled };
+}
+const MES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MON_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** El tramo y la persona del encuentro sin título, sin artículo:
+ *  «del 2 al 3 de octubre con Iker» / «of October 2 to 3 with Iker». */
+export function untitledStretch(e: { startDate: string; endDate?: string; partnerName?: string }, lang: Lang, today: string): string {
+  const a = e.startDate, b = e.endDate && e.endDate >= a ? e.endDate : a;
+  const [ya, ma, da] = [Number(a.slice(0, 4)), Number(a.slice(5, 7)) - 1, Number(a.slice(8, 10))];
+  const [yb, mb, db] = [Number(b.slice(0, 4)), Number(b.slice(5, 7)) - 1, Number(b.slice(8, 10))];
+  const ty = Number(today.slice(0, 4));
+  const who = e.partnerName?.trim() ? (lang === "es" ? ` con ${e.partnerName}` : ` with ${e.partnerName}`) : "";
+  if (lang === "es") {
+    const yr = (y: number) => (y !== ty || ya !== yb ? ` de ${y}` : "");
+    if (a === b) return `del ${da} de ${MES_ES[ma]}${yr(ya)}${who}`;
+    if (ya === yb && ma === mb) return `del ${da} al ${db} de ${MES_ES[ma]}${yr(ya)}${who}`;
+    return `del ${da} de ${MES_ES[ma]}${ya !== yb ? ` de ${ya}` : ""} al ${db} de ${MES_ES[mb]}${yr(yb)}${who}`;
+  }
+  const yr = (y: number) => (y !== ty || ya !== yb ? `, ${y}` : "");
+  if (a === b) return `of ${MON_EN[ma]} ${da}${yr(ya)}${who}`;
+  if (ya === yb && ma === mb) return `of ${MON_EN[ma]} ${da} to ${db}${yr(ya)}${who}`;
+  return `of ${MON_EN[ma]} ${da}${ya !== yb ? `, ${ya}` : ""} to ${MON_EN[mb]} ${db}${yr(yb)}${who}`;
+}
+function renderUntitled(text: string, untitled: Journal["encounters"], lang: Lang, today: string): string {
+  const re = new RegExp(`([«"“])?${UNTITLED_MARK}(\\d+)${UNTITLED_MARK}([»"”])?( encounter\\b)?(\\s\\((?:del|from) [^)]*\\))?`, "g");
+  return text.replace(re, (_m, _q1, idx: string, _q2, _encWord, _range, off: number, full: string) => {
+    const e = untitled[Number(idx)];
+    if (!e) return "";
+    const bare = untitledStretch(e, lang, today);
+    const pre = full.slice(Math.max(0, off - 30), off);
+    const start = off === 0 || /[.!?]\s*$/.test(pre);
+    if (lang === "es") {
+      if (/encuentros?\s*$/i.test(pre)) return bare;
+      if (/\b(fue|es|son|era|fueron)\s*$/.test(pre)) return `el ${bare}`;
+      if (/\b(del|el|al|en el)\s*$/.test(pre)) return `encuentro ${bare}`;
+      return `${start ? "El" : "el"} encuentro ${bare}`;
+    }
+    if (/encounters?\s*$/i.test(pre)) return bare;
+    if (/\b(was|is|were)\s*$/.test(pre)) return `the one ${bare}`;
+    if (/\bthe\s*$/i.test(pre)) return `encounter ${bare}`;
+    return `${start ? "The" : "the"} encounter ${bare}`;
+  });
 }
 
 function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today: string, corta: boolean): LogicAnswer {
@@ -485,6 +658,46 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
      de compañía, enojo, cariño o duelo con la base de sesiones
      debajo es la frontera fría otra vez. */
   const trato = (family: LogicFamily, text: string): LogicAnswer => ({ family, status: "answer", text: sinVacio(text) });
+
+  /* Los fragmentos de cuenta desnudos (paquete 2, la clase de los 8,
+     ley de Oscar 2026-12-22): «¿con Noa?», «¿y en octubre?», «¿Lía
+     este mes?» se leen como la cuenta de su alcance. Un nombre guardado
+     trae su resumen (cuántas y la última); un nombre no guardado, su
+     ausencia dicha, nunca la frontera genérica. Solo en la segunda
+     pasada: si alguna lectura ya contestó, el fragmento no se toca. El
+     nombre del dueño en un fragmento es ley pendiente y se deja. */
+  if (corta) {
+    const frag = bareFragment(q, question, j, today);
+    if (frag) {
+      const mes = frag.month ? (lang === "es" ? MES_ES[frag.month.m - 1] : MON_EN[frag.month.m - 1]) : "";
+      const mesLabel = frag.month ? (frag.month.thisMonth ? s(`este mes (${mes})`, `this month (${mes})`) : frag.month.lastMonth ? s(`el mes pasado (${mes})`, `last month (${mes})`) : s(`en ${mes}`, `in ${mes}`)) : "";
+      if (frag.unknown) {
+        return ans("L03", s(
+          `No hay ninguna sesión con ${frag.unknown}: ese nombre no está guardado en el diario.`,
+          `There is no session with ${frag.unknown}: that name is not stored in the journal.`,
+        ));
+      }
+      const list = j.sessions.filter((x) => (!frag.person || x.partnerName === frag.person) && (!frag.month || x.date.slice(0, 7) === frag.month.key));
+      const n = list.length;
+      const last = sessionsSorted(list)[0];
+      if (frag.person && !frag.month) {
+        return ans("L03", n
+          ? s(`Con ${frag.person} hay ${sessOf(n)} en el diario; la última, el ${fmtDate(last.date, lang)}.`, `With ${frag.person} there ${n === 1 ? "is" : "are"} ${sessOf(n)} in the journal; the last one on ${fmtDate(last.date, lang)}.`)
+          : s(`Con ${frag.person} no hay ninguna sesión anotada.`, `There is no session logged with ${frag.person}.`));
+      }
+      if (frag.person) {
+        return ans("L03", s(
+          `Con ${frag.person} ${mesLabel} hay ${sessOf(n)}${n ? `; la última, el ${fmtDate(last.date, lang)}` : ""}.`,
+          `With ${frag.person} ${mesLabel} there ${n === 1 ? "is" : "are"} ${sessOf(n)}${n ? `; the last one on ${fmtDate(last.date, lang)}` : ""}.`,
+        ));
+      }
+      const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+      return ans("L03", s(
+        `${cap(mesLabel)} hay ${sessOf(n)}${n ? `; la última, el ${fmtDate(last.date, lang)}` : ""}.`,
+        `${cap(mesLabel)} there ${n === 1 ? "is" : "are"} ${sessOf(n)}${n ? `; the last one on ${fmtDate(last.date, lang)}` : ""}.`,
+      ));
+    }
+  }
 
   /* Lo que el diario no guarda, dicho de la calle (rama
      asesor/ontologia-v1). Van antes de todo lector de cuentas, porque
@@ -992,7 +1205,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         /* El método, por dentro (cacería 210): el método se
            lee de las sesiones: el más usado, el cambio, la
            fecha de un método y el de la última. */
-        const methForm = /que metodo usamos mas|what method do we use most|alguna vez cambiamos de metodo|did we ever switch methods|la pildora cuando fue|when was the pill one|con condon cuales fueron|which ones were with a condom|sin metodo desde cuando|since when has no-method|el metodo de la ultima|what was the method of the last/.test(q);
+        const methForm = /que metodo usamos mas|what method do we use most|which method do we use (?:the )?most|what method do we use the most|alguna vez cambiamos de metodo|did we ever switch methods|la pildora cuando fue|when was the pill one|con condon cuales fueron|which ones were with a condom|sin metodo desde cuando|since when has no-method|el metodo de la ultima|what was the method of the last/.test(q);
         if (methForm) {
           const sorted = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
           const methOf = (x: (typeof sessions)[number]) => x.contraception ?? [];
@@ -1000,11 +1213,18 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           const dist = new Map<string, number>();
           for (const x of sessions) for (const m of methOf(x)) dist.set(m, (dist.get(m) ?? 0) + 1);
           const noneN = sessions.filter((x) => methOf(x).length === 0).length;
-          if (/que metodo usamos mas|what method do we use most/.test(q)) {
+          if (/que metodo usamos mas|what method do we use most|which method do we use (?:the )?most|what method do we use the most/.test(q)) {
             const topM = [...dist.entries()].sort((a, b) => b[1] - a[1])[0];
+            /* El empate se nombra entero (paquete 2): con dos métodos en
+               la misma cuenta, nombrar uno solo es servir medio dato. */
+            const tied = [...dist.entries()].filter(([, n]) => n === topM?.[1]).map(([id]) => methName(id));
+            const topEs = tied.length > 1 ? `${tied.join(" y ")} (empate, ${topM[1]} cada uno)` : `${methName(topM[0])}, en ${topM[1]}`;
+            const topEn = tied.length > 1 ? `${tied.join(" and ")} (a tie, ${topM[1]} each)` : `${methName(topM[0])}, in ${topM[1]}`;
             return ans("L03", noneN >= (topM?.[1] ?? 0)
-              ? s(`Lo más frecuente es ningún método anotado: ${noneN} de ${sessions.length} sesiones no traen método; el método más usado es ${methName(topM[0])}, en ${topM[1]}.`, `Most often there is no method noted: ${noneN} of ${sessions.length} sessions carry no method; the most used method is ${methName(topM[0])}, in ${topM[1]}.`)
-              : s(`El método más usado es ${methName(topM[0])}, en ${topM[1]} de ${sessions.length} sesiones.`, `The most used method is ${methName(topM[0])}, in ${topM[1]} of ${sessions.length} sessions.`));
+              ? s(`Lo más frecuente es ningún método anotado: ${noneN} de ${sessions.length} sesiones no traen método; el método más usado es ${topEs}.`, `Most often there is no method noted: ${noneN} of ${sessions.length} sessions carry no method; the most used method is ${topEn}.`)
+              : tied.length > 1
+                ? s(`Los métodos más usados empatan: ${tied.join(" y ")}, en ${topM[1]} de ${sessions.length} sesiones cada uno.`, `The most used methods are tied: ${tied.join(" and ")}, in ${topM[1]} of ${sessions.length} sessions each.`)
+                : s(`El método más usado es ${methName(topM[0])}, en ${topM[1]} de ${sessions.length} sesiones.`, `The most used method is ${methName(topM[0])}, in ${topM[1]} of ${sessions.length} sessions.`));
           }
           if (/alguna vez cambiamos de metodo|did we ever switch methods/.test(q)) {
             const kinds = new Set<string>();
@@ -1267,13 +1487,15 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
            «aparte de», y lo que queda tras quitar una
            clase se nombra. */
         const total = j.sessions.length;
-        const exclForm = /sin contar|quitando|sin las de|sin los de|without|not counting|taking out|aparte de|apart from|fuera de|outside/.test(q);
+        /* «Fuera de casa» es el lugar negado con la ley de la casa, no la
+           exclusión de un mes o de una persona (paquete 2). */
+        const exclForm = /sin contar|quitando|sin las de|sin los de|without|not counting|taking out|aparte de|apart from|fuera de|outside/.test(q.replace(HOME_OUT_RE, " "));
         if (exclForm && total) {
           if (/encuentro|encounters/.test(q) && /que queda|what is left|what's left/.test(q)) {
             const nIn = j.sessions.filter((x) => x.encounterId).length;
             return ans("L01", s(`Sin contar las que caen dentro de encuentros (${nIn}), quedan ${total - nIn} sesiones sueltas de ${total}. Los encuentros son ${j.encounters?.length ?? 0} y van por su propia cuenta.`, `Not counting the ones inside encounters (${nIn}), ${total - nIn} loose sessions remain of ${total}. The encounters are ${j.encounters?.length ?? 0} and keep their own count.`));
           }
-          if (/fuera de|outside/.test(q)) {
+          if (/fuera de|outside/.test(q) && !HOME_OUT_RE.test(q)) {
             const miF = MONTHS_ES.findIndex((m) => wordIn(q, m)) >= 0 ? MONTHS_ES.findIndex((m) => wordIn(q, m)) : MONTHS_EN.findIndex((m) => wordIn(q, m));
             if (miF >= 0) {
               const key = `${today.slice(0, 4)}-${String(miF + 1).padStart(2, "0")}`;
@@ -1656,8 +1878,10 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           if (lg) return ans("L05", s(`La más larga fue en ${lg.place}: duró ${lg.durationMins} minutos, el ${fmtDate(lg.date, lang)}, con ${lg.partnerName}.`, `The longest one was at ${lg.place}: it lasted ${lg.durationMins} minutes, on ${fmtDate(lg.date, lang)}, with ${lg.partnerName}.`));
         }
         if (j.sessions.length && /cuantas fueron fuera(?! del| de la)|how many were out\b/.test(q) && !/hotel/.test(q)) {
-          const out = j.sessions.filter((x) => x.place !== "home").length;
-          return ans("L04", s(`Fuera de casa fueron ${out} de ${j.sessions.length}: las que no guardan casa como lugar.`, `${out} of ${j.sessions.length} were away from home: those whose stored place is not home.`));
+          /* Con la ley corregida de la casa (paquete 2): fuera es el resto
+             de los lugares de la casa, no todo lo que no sea «home». */
+          const out = j.sessions.filter((x) => inHomeScope("out", x.place)).length;
+          return ans("L04", s(`Fuera de casa fueron ${out} de ${j.sessions.length}: las que guardan un lugar que no es de la casa.${homeLawLine(lang)}`, `${out} of ${j.sessions.length} were away from home: those whose stored place is not a home place.${homeLawLine(lang)}`));
         }
       }
       {
@@ -1915,7 +2139,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             }
             const mNames: [RegExp, number][] = [[/enero|january/, 1], [/febrero|february/, 2], [/marzo|march/, 3], [/abril|april/, 4], [/mayo|\bmay\b/, 5], [/junio|june/, 6], [/julio|july/, 7], [/agosto|august/, 8], [/septiembre|setiembre|september/, 9], [/octubre|october/, 10], [/noviembre|november/, 11], [/diciembre|december/, 12]];
             const mh = mNames.find(([re]) => re.test(q));
-            if (mh && /fuera|outside/.test(q)) {
+            if (mh && /fuera|outside/.test(q) && !HOME_OUT_RE.test(q)) {
               const inM = sessions.filter((x) => Number(x.date.slice(5, 7)) === mh[1]).length;
               const mEs = MONTHS_ES[mh[1] - 1], mEn = MONTHS_EN[mh[1] - 1];
               return ans("L03", s(`Fuera de ${mEs} van ${total - inM}: en ${mEs} hay ${inM}, de ${total} en total.`, `Outside ${mEn} there are ${total - inM}: in ${mEn} there are ${inM}, of ${total} in total.`));
@@ -1926,7 +2150,8 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             }
             const placeHit = /casa|home/.test(q) ? "home" : /hotel/.test(q) ? "hotel" : undefined;
             if (placeHit && /quitando|leaving out/.test(q)) {
-              const inN = sessions.filter((v) => v.place === placeHit).length;
+              /* La casa con la ley corregida (paquete 2). */
+              const inN = sessions.filter((v) => (placeHit === "home" ? isHomePlace(v.place) : v.place === placeHit)).length;
               const lab = placeHit === "home" ? s("casa", "home") : placeHit;
               return ans("L03", s(`Quitando las de ${lab} (${inN}), quedan ${total - inN} de ${total} sesiones.`, `Leaving out the ${lab} ones (${inN}), ${total - inN} of ${total} sessions remain.`));
             }
@@ -1945,6 +2170,14 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             return ans("L03", s(`No fueron con ${ppl} ${sessions.length - withN} sesiones. Con ${ppl} fueron ${withN}, de ${sessions.length} en total.`, `${sessions.length - withN} sessions were not with ${ppl}. With ${ppl} there were ${withN}, of ${sessions.length} in total.`));
           }
           if (placeHit && (/no fueron en|not at|fueron sin|were without|fueron fuera de|were outside|outside a|no fueron/.test(q))) {
+            /* La casa con la ley corregida (paquete 2): dentro, los lugares
+               de la casa; fuera, el resto de los lugares guardados. */
+            if (placeHit === "home") {
+              const inN = sessions.filter((v) => inHomeScope("in", v.place)).length;
+              const outN = sessions.filter((v) => inHomeScope("out", v.place)).length;
+              const noPlace = sessions.length - inN - outN;
+              return ans("L04", s(`Fuera de casa fueron ${outN} sesiones. En casa fueron ${inN}, de ${sessions.length} en total${noPlace ? `; ${noPlace} no guardan lugar` : ""}.${homeLawLine(lang)}`, `${outN} sessions were away from home. At home there were ${inN}, of ${sessions.length} in total${noPlace ? `; ${noPlace} store no place` : ""}.${homeLawLine(lang)}`));
+            }
             const inN = sessions.filter((v) => v.place === placeHit).length;
             const lab = placeHit === "home" ? s("casa", "home") : placeHit;
             return ans("L04", s(`No fueron en ${lab} ${sessions.length - inN} sesiones. En ${lab} fueron ${inN}, de ${sessions.length} en total.`, `${sessions.length - inN} sessions were not at ${lab}. At ${lab} there were ${inN}, of ${sessions.length} in total.`));
@@ -3569,7 +3802,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
   if (has(q, "por que ", "porque ", " why ", "cause of", "la causa", "the cause") && !has(q, "sin vernos", "sin verla", "sin verlo", "without seeing", "no nos vemos", "no nos vimos", "since we saw", "since we last saw", "did we not see", "we did not see", "not see each other", "not seen each other") && !(has(q, "ciclo", "cycle") && has(q, "cambio", "changed", "change")) && !(has(q, "lee", "read", "reads", "leemos") && has(q, "conexion", "connection", "intensidad", "intensity", "satisfaccion", "satisfaction", "energia", "energy", "general", "overall")) && !(has(q, "encuentro", "encounter") && !j.encounters.some((e) => titleIn(q, e.title))) && !(has(q, "se repite", "repeats", "repeat") && !has(q, "es el problema", "the problem that", "el problema que", "mas usada", "most used")) && !(has(q, "because of") && has(q, "cambio", "change")) && !(has(q, "no sale", "no aparece", "no esta en", "not in the", "does not appear", "doesn't appear", "is not in", "isn't in") && has(q, "historial", "history", "estadisticas", "statistics") && [...j.partners, ...(j.people ?? []).map((p) => p.name), ...new Set(j.sessions.map((v) => v.partnerName))].some((n) => nameIn(q, n)))) {
     const thing = (() => {
       for (const labels of Object.values(PROBLEM_LABEL)) if (q.includes(fold(labels[0])) || q.includes(labels[1])) return s(labels[0], labels[1]);
-      for (const labels of Object.values(METHOD_LABEL)) if (q.includes(fold(labels[0])) || q.includes(labels[1])) return s(labels[0], labels[1]);
+      for (const labels of Object.values(METHOD_LABEL)) if (methodHeard(q, labels)) return s(labels[0], labels[1]);
       const pos = [...new Set(j.sessions.flatMap((x) => x.positions))].find((p) => q.includes(fold(p)));
       return pos ?? null;
     })();
@@ -4271,7 +4504,20 @@ const PROBLEM_ALIASES: Record<string, string[]> = {
 };
 const METHOD_LABEL: Record<string, [string, string]> = {
   condom: ["condón", "condom"], pill: ["píldora", "pill"],
+  /* Los tres métodos que el catálogo guarda y el motor no leía
+     (rama asesor/ontologia-v1, paquete 2, ley de Oscar 2026-12-22):
+     se leen como el condón y la píldora, en cuentas, fechas, por
+     persona y por ventana. Sus palabras de la calle («marcha atrás»,
+     «retirada», «coito interrumpido», «DIU», «implante») llegan aquí
+     ya oídas por repairRegister. */
+  pullout: ["marcha atrás", "pullout"], iud: ["DIU", "IUD"], implant: ["implante", "implant"],
 };
+/* Si la pregunta nombra un método: la etiqueta en las dos lenguas, y
+   las etiquetas cortas («DIU», «IUD») como palabra entera, para que
+   «diurno» no traiga el DIU. */
+function methodHeard(q: string, labels: [string, string]): boolean {
+  return [fold(labels[0]), fold(labels[1])].some((w) => (w.length <= 4 ? wordIn(q, w) : q.includes(w)));
+}
 
 type Answer2 = (family: LogicFamily, text: string) => LogicAnswer;
 
@@ -7671,6 +7917,16 @@ function askCycleHistory(q: string, raw: string, j: Journal, lang: Lang, today: 
   return null;
 }
 
+/* El tramo lúteo: los días de la fase tranquila después de la
+   ovulación (la etapa «luteal» del programa, o el retraso que la
+   alarga). La fase se sigue llamando tranquila; «lútea» nombra su
+   tramo cuando se pregunta (ley de Oscar 2026-12-22, paquete 2). */
+function inLutealStretch(tracker: CycleSettings, date: string, today: string): boolean {
+  if (String(phaseOn(tracker, date, today)) !== "quiet") return false;
+  const st = dayInfo(tracker, date, today)?.stage;
+  return st === "luteal" || st === "late";
+}
+
 const PHASE_LABEL: Record<string, [string, string]> = {
   period: ["periodo", "period"],
   fertile: ["fase fértil", "fertile phase"],
@@ -7695,7 +7951,7 @@ function pickTracker(j: Journal, q: string) {
 
 function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: string, ans: Answer2, fro: Answer2): LogicAnswer | null {
   const s = (es: string, en: string) => (lang === "es" ? es : en);
-  const cycleWord = has(q, "ciclo", "cycle", "cicle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
+  const cycleWord = has(q, "ciclo", "cycle", "cicle", "periodo", "period", "fase", "phase", "ovul", "fertil", "fertile", "menstru", "seguidor", "tracker", "lutea", "luteal", "baja probabilidad", "low chance", "low-chance", "lower chance", "lower-chance", "menor probabilidad", "le viene", "period come")
     || (has(q, "regla") && has(q, "cuando", "viene", "llega", "llego", "vino", "baja", "toca", "falta", "empezo", "inicio", "comenzo", "guardada", "stored"))
     || has(q, "se espera la proxima", "cuando se espera", "when is the next one", "next one expected", "cuando viene la proxima");
   /* «¿Me vino hoy?» pregunta si el ciclo empieza hoy: no trae
@@ -7710,6 +7966,33 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   const lateForm = has(q, "atraso", "retraso", "atrasada", "retrasada", "am i late", "is it late", "period is late", "my period is late", "estoy atrasada", "voy atrasada", "is there a delay", "any delay", "is there any delay", "is she late", "delayed", "hay atraso", "hay retraso");
   if (!cycleWord && !cameForm && !lateForm) return null;
   if (has(q, "sesion", "session")) return null;
+  /* La fase de una vez señalada («¿estaba fértil la última vez?») es
+     la fase de esa sesión (L02), no la de hoy (paquete 2). */
+  if (has(q, "ultima vez", "last time", "primera vez", "first time") && has(q, "estaba", "was", "fue", "cayo", "fell") && !has(q, "vino", "bajo", "llego", "empezo", "started", "came", "began")) return null;
+  /* Qué es una fase y cuáles hay (paquete 2): el programa lee cuatro
+     fases (periodo, fértil, ovulación, tranquila); «lútea» no es una
+     quinta, es el tramo de la tranquila después de la ovulación (ley de
+     Oscar 2026-12-22). Antes caía en la fase de hoy. */
+  const defForm = has(q, "que es la fase", "que es la lutea", "que es una fase", "what is the luteal", "what is the quiet", "what is the fertile", "what's the luteal", "que fases hay", "que fases tiene", "cuales son las fases", "las fases del ciclo", "fases del ciclo", "what phases", "which phases", "phases of the cycle", "phases are there", "que significa la fase", "what does the luteal", "what does luteal", "que significa lutea")
+    || (has(q, "lutea", "luteal") && has(q, "tranquila", "quiet") && has(q, " es la ", " es lo mismo", " is the ", "same as", "la misma", "lo mismo", " is it the "));
+  if (defForm) {
+    const tr0 = pickTracker(j, q).tracker;
+    const own0 = tr0?.partnerName;
+    const lutDays = tr0 && typeof (tr0 as { lutealDays?: number }).lutealDays === "number" ? (tr0 as { lutealDays: number }).lutealDays : null;
+    const four = s("El programa lee cuatro fases: periodo, fase fértil, ovulación y fase tranquila.", "The program reads four phases: period, fertile phase, ovulation and quiet phase.");
+    const lut = s(
+      `La fase lútea no es una quinta fase: es el tramo de la fase tranquila que va de la ovulación a la siguiente regla, y el programa la cuenta dentro de la tranquila.${lutDays && own0 ? ` En el seguidor de ${own0} ese tramo es de ${lutDays} días.` : ""}`,
+      `The luteal phase is not a fifth phase: it is the stretch of the quiet phase that runs from ovulation to the next period, and the program counts it inside the quiet phase.${lutDays && own0 ? ` In ${own0}'s tracker that stretch is ${lutDays} days.` : ""}`);
+    const quiet = s("La fase tranquila son los días del ciclo fuera del periodo, de la ventana fértil y de la ovulación.", "The quiet phase is the days of the cycle outside the period, the fertile window and ovulation.");
+    if (has(q, "lutea", "luteal")) return ans("L08", `${lut} ${four}`);
+    if (has(q, "tranquila", "quiet")) return ans("L08", `${quiet} ${s("Su tramo después de la ovulación es la fase lútea.", "Its stretch after ovulation is the luteal phase.")} ${four}`);
+    return ans("L08", `${four} ${quiet} ${lut}`);
+  }
+  /* Cuánto dura una fase (paquete 2): la lútea, la ventana fértil y la
+     tranquila se leen del seguidor; el periodo sigue en su lector. */
+  const phaseLenForm = has(q, "dura", "duran", "lasts", "last", "how long", "cuantos dias", "how many days", "largo")
+    && has(q, "lutea", "luteal", "ventana fertil", "fase fertil", "fertile window", "fertile phase", "fase tranquila", "quiet phase")
+    && !has(q, "faltan", "left", "until", "hasta");
   /* Las definiciones son del Manual (L19): «¿qué es un seguidor?»
      no pide el estado de hoy, pide qué es la cosa (cacería 4). */
   if (has(q, "que es un", "que es una", "que son", "what is a", "what is an", "what are", "definicion", "definition") && !has(q, "hoy", "today", "en que fase", "what phase", "en que dia", "what day")) return null;
@@ -7723,7 +8006,7 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   /* La historia de los ciclos es de L09 y lo anotado día a día es de
      L10: este territorio cede en cuanto la pregunta los nombra. */
   if (has(q, "anteriores", "previous", "pasados", "past cycles", "historial", "history")) return null;
-  if (has(q, "duraron", "lasted", "how long did", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "medidos", "measured", "patron", "pattern", "aprendiendo", "learning", "cuanto dura", "dura normalmente", "how long is", "how long does") && !has(q, "actual", "current", "este ciclo", "this cycle", "en curso", "running")) return null;
+  if (!phaseLenForm && has(q, "duraron", "lasted", "how long did", "promedio", "average", "mas largo", "longest", "mas corto", "shortest", "regular", "irregular", "medidos", "measured", "patron", "pattern", "aprendiendo", "learning", "cuanto dura", "dura normalmente", "how long is", "how long does") && !has(q, "actual", "current", "este ciclo", "this cycle", "en curso", "running")) return null;
   if (has(q, "fines de periodo", "period ends", "fines anotados", "ends logged", "ends noted", "cambio", "changed", "change")) return null;
   if (has(q, "razon", "reason")) return null;
   /* El embarazo como tema es de L11: hoy solo retiene la pregunta por
@@ -7824,6 +8107,54 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
       `No: hoy no empieza el ciclo de ${owner}. Su inicio en curso es el ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` y el próximo estimado es el ${dstr(snap.nextPeriod)}` : ""}.`,
       `No: the cycle of ${owner} does not start today. Its current start is ${dstr(snap.cycleStart)}${snap.nextPeriod ? ` and the next estimate is ${dstr(snap.nextPeriod)}` : ""}.`));
   }
+  /* El tramo lúteo de hoy y el principio y fin de las fases tranquila
+     y lútea (paquete 2). La fase se nombra tranquila; la lútea es su
+     tramo después de la ovulación. */
+  const lutToday = snap.phase === "quiet" && (snap.stage === "luteal" || snap.stage === "late");
+  const lutStart = snap.ovulation ? addDays(snap.ovulation, 1) : null;
+  const quietEnd = snap.phase === "quiet" && !lutToday && snap.fertileStart && snap.fertileStart > today ? addDays(snap.fertileStart, -1) : snap.nextPeriod ? addDays(snap.nextPeriod, -1) : null;
+  if (phaseLenForm) {
+    const lutDays = (tracker as { lutealDays?: number }).lutealDays;
+    const fertDays = (tracker as { fertileDays?: number }).fertileDays;
+    if (has(q, "lutea", "luteal")) {
+      return ans("L08", s(
+        `La fase lútea de ${owner} dura ${lutDays ?? snap.length - daysBetween(snap.cycleStart ?? today, snap.ovulation ?? today)} días en su seguidor: es el tramo de la fase tranquila que va de la ovulación a la siguiente regla.`,
+        `${owner}'s luteal phase lasts ${lutDays ?? snap.length - daysBetween(snap.cycleStart ?? today, snap.ovulation ?? today)} days in the tracker: it is the stretch of the quiet phase from ovulation to the next period.`));
+    }
+    if (has(q, "fertil", "fertile")) {
+      return ans("L08", s(
+        `La ventana fértil de ${owner} abre ${fertDays ?? 5} días antes de la ovulación y cierra con ella, según la proyección del programa${snap.fertileStart && snap.ovulation ? `: en el ciclo actual, del ${dstr(snap.fertileStart)} al ${dstr(snap.ovulation)}` : ""}.`,
+        `${owner}'s fertile window opens ${fertDays ?? 5} days before ovulation and closes with it, by the program's projection${snap.fertileStart && snap.ovulation ? `: in the current cycle, from ${dstr(snap.fertileStart)} to ${dstr(snap.ovulation)}` : ""}.`));
+    }
+    if (snap.cycleStart && snap.nextPeriod) {
+      let n = 0, nLut = 0;
+      for (let d = snap.cycleStart; d < snap.nextPeriod; d = addDays(d, 1)) if (String(phaseOn(tracker, d, today)) === "quiet") { n += 1; if (inLutealStretch(tracker, d, today)) nLut += 1; }
+      return ans("L08", s(
+        `En el ciclo actual de ${owner}, la fase tranquila suma ${n} días: ${n - nLut} antes de la ventana fértil y ${nLut} de su tramo lúteo, después de la ovulación.`,
+        `In ${owner}'s current cycle, the quiet phase adds up to ${n} days: ${n - nLut} before the fertile window and ${nLut} in its luteal stretch, after ovulation.`));
+    }
+  }
+  if (has(q, "lutea", "luteal", "fase tranquila", "quiet phase") && has(q, "empieza", "empezo", "empezara", "comienza", "comenzo", "inicia", "inicio", "start", "starts", "started", "begin", "begins", "began", "arranca")) {
+    if (has(q, "lutea", "luteal")) {
+      if (!lutStart) return fro("L08", s(`El programa no proyecta ovulación en el ciclo actual de ${owner}: no hay tramo lúteo que fechar.`, `The program projects no ovulation in ${owner}'s current cycle: there is no luteal stretch to date.`));
+      return ans("L08", lutStart <= today
+        ? s(`El tramo lúteo de la fase tranquila de ${owner} empezó el ${dstr(lutStart)}, el día después de la ovulación del ${dstr(snap.ovulation)}.`, `The luteal stretch of ${owner}'s quiet phase started on ${dstr(lutStart)}, the day after the ovulation of ${dstr(snap.ovulation)}.`)
+        : s(`El tramo lúteo de la fase tranquila de ${owner} empieza el ${dstr(lutStart)}, el día después de la ovulación proyectada para el ${dstr(snap.ovulation)}.`, `The luteal stretch of ${owner}'s quiet phase starts on ${dstr(lutStart)}, the day after the ovulation projected for ${dstr(snap.ovulation)}.`));
+    }
+    const qStart = lutToday && lutStart ? lutStart : snap.periodEnd ? addDays(snap.periodEnd, 1) : null;
+    if (qStart) {
+      return ans("L08", qStart <= today
+        ? s(`La fase tranquila de ${owner} empezó el ${dstr(qStart)}.`, `${owner}'s quiet phase started on ${dstr(qStart)}.`)
+        : s(`La fase tranquila de ${owner} empieza el ${dstr(qStart)}, según la proyección del programa.`, `${owner}'s quiet phase starts on ${dstr(qStart)}, by the program's projection.`));
+    }
+  }
+  if (has(q, "lutea", "luteal", "fase tranquila", "quiet phase") && has(q, "termina", "acaba", "terminara", "acabara", "se acaba", "end", "ends", "finish", "finishes", "over")) {
+    if (quietEnd) {
+      return ans("L08", s(
+        `La fase tranquila de ${owner} termina el ${dstr(quietEnd)}${lutToday || has(q, "lutea", "luteal") ? ", con su tramo lúteo, el día antes de la próxima regla" : ", el día antes de que abra la ventana fértil"}, según la proyección del programa.`,
+        `${owner}'s quiet phase ends on ${dstr(quietEnd)}${lutToday || has(q, "lutea", "luteal") ? ", with its luteal stretch, the day before the next period" : ", the day before the fertile window opens"}, by the program's projection.`));
+    }
+  }
   /* La fase de una fecha nombrada, pasada o futura. */
   const dateAsked = findDateIn(q, Number(today.slice(0, 4)));
   if (dateAsked && dateAsked !== today && has(q, "fase", "phase", "cae", "falls", "estaba", "was", "sera", "will be")) {
@@ -7886,8 +8217,17 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
       `In the current cycle of ${owner}: the fertile window opens on ${dstr(snap.fertileStart)} and ovulation is projected for ${dstr(snap.ovulation)}, by the program's projection.`,
     ));
   }
-  if (has(q, "ovulac", "ovulat")) {
+  if (has(q, "ovulac", "ovulat", "ovulara", "ovulando") || wordIn(q, "ovula")) {
     if (!snap.ovulation) return fro("L08", s(`El programa no proyecta ovulación para el ciclo actual de ${owner}.`, `The program projects no ovulation for the current cycle of ${owner}.`));
+    /* La próxima ovulación (paquete 2): si la de este ciclo ya pasó y la
+       pregunta no la pide en pasado, se da la del ciclo siguiente,
+       proyectada desde la próxima regla. */
+    if (snap.ovulation < today && snap.nextPeriod && snap.cycleStart && !has(q, "fue", "was", "did", "ovulo", "ovulated", "pasada", "ultima", "last", "anterior", "previous")) {
+      const nextOv = addDays(snap.nextPeriod, daysBetween(snap.cycleStart, snap.ovulation));
+      return ans("L08", s(
+        `La ovulación de este ciclo de ${owner} fue el ${dstr(snap.ovulation)}; la próxima se proyecta para el ${dstr(nextOv)}, según la proyección del programa desde la próxima regla.`,
+        `The ovulation of ${owner}'s current cycle was on ${dstr(snap.ovulation)}; the next one is projected for ${dstr(nextOv)}, by the program's projection from the next period.`));
+    }
     return ans("L08", snap.ovulation < today
       ? s(`La ovulación del ciclo actual de ${owner} fue el ${dstr(snap.ovulation)}.`, `The ovulation of the current cycle of ${owner} was on ${dstr(snap.ovulation)}.`)
       : s(`La ovulación del ciclo actual de ${owner} se proyecta para el ${dstr(snap.ovulation)}, según la proyección del programa.`, `The ovulation of the current cycle of ${owner} is projected for ${dstr(snap.ovulation)}, by the program's projection.`));
@@ -7943,7 +8283,22 @@ function askCycleToday(q: string, raw: string, j: Journal, lang: Lang, today: st
   if (has(q, "dia del ciclo", "day of the cycle", "que dia va", "dia va", "en que dia")) {
     return ans("L08", s(`Hoy el ciclo de ${owner} va en su día ${snap.day}: empezó el ${dstr(snap.cycleStart)} y está en ${phaseName}.`, `Today the cycle of ${owner} is on its day ${snap.day}: it started on ${dstr(snap.cycleStart)} and is in ${phaseName}.`));
   }
-  /* La fase de hoy, la lectura base del territorio. */
+  /* La fase de hoy, la lectura base del territorio. Si la pregunta
+     nombra la lútea o la tranquila, se contesta su sí o su no y el
+     tramo (paquete 2): la fase se llama tranquila, la lútea es su
+     tramo después de la ovulación. */
+  const askedLut = has(q, "lutea", "luteal");
+  const askedQuiet = !askedLut && has(q, "tranquila", "quiet");
+  if (askedLut || askedQuiet) {
+    const yes = askedLut ? lutToday : snap.phase === "quiet";
+    const stretch = snap.phase === "quiet"
+      ? (lutToday ? s(", en su tramo lúteo (después de la ovulación)", ", in its luteal stretch (after ovulation)") : s(", antes de la ventana fértil, no en su tramo lúteo", ", before the fertile window, not in its luteal stretch"))
+      : "";
+    return ans("L08", s(
+      `${yes ? "Sí" : "No"}: hoy el ciclo de ${owner} está en ${phaseName}${stretch}; es el día ${snap.day} del ciclo que empezó el ${dstr(snap.cycleStart)}.`,
+      `${yes ? "Yes" : "No"}: today the cycle of ${owner} is in ${phaseName}${stretch}; it is day ${snap.day} of the cycle that started on ${dstr(snap.cycleStart)}.`,
+    ));
+  }
   return ans("L08", s(
     `Hoy el ciclo de ${owner} está en ${phaseName}: es el día ${snap.day} del ciclo que empezó el ${dstr(snap.cycleStart)}.`,
     `Today the cycle of ${owner} is in ${phaseName}: it is day ${snap.day} of the cycle that started on ${dstr(snap.cycleStart)}.`,
@@ -8127,7 +8482,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
         : s(`El encuentro ${e.title} no trae ninguna sesión dentro.`, `The encounter ${e.title} holds no session inside.`));
     }
     if (has(q, "cuando", "when", "empieza", "termina", "starts", "ends", "fecha", "date")) {
-      return ans("L07", s(`El encuentro ${e.title} fue ${range(e)}, guardado con ${e.partnerName} y con ${inner.length} sesiones dentro.`, `The encounter ${e.title} ran ${range(e)}, stored with ${e.partnerName} and with ${inner.length} sessions inside.`));
+      return ans("L07", s(`El encuentro ${e.title} fue ${range(e)}, guardado con ${e.partnerName} y con ${inner.length} ${inner.length === 1 ? "sesión" : "sesiones"} dentro.`, `The encounter ${e.title} ran ${range(e)}, stored with ${e.partnerName} and with ${inner.length} ${inner.length === 1 ? "session" : "sessions"} inside.`));
     }
     if (countIntent && !has(q, "sesiones", "sessions")) {
       /* La cuenta por el nombre (cacería 183): «¿cuántos
@@ -8140,7 +8495,7 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
       return ans("L07", s(`Con ese nombre hay ${same.length} encuentro${same.length === 1 ? "" : "s"} guardado${same.length === 1 ? "" : "s"}: ${same.map((x) => encTitle(x, lang)).join(", ")}.`, `Under that name there ${same.length === 1 ? "is 1 stored encounter" : `are ${same.length} stored encounters`}: ${same.map((x) => encTitle(x, lang)).join(", ")}.`));
     }
     /* Sin intención nombrada: la tarjeta del encuentro con lo guardado. */
-    return ans("L07", s(`El encuentro ${e.title}: ${range(e)}, guardado con ${e.partnerName}, con ${inner.length} sesiones dentro${e.comment ? " y con comentario guardado" : ""}.`, `The encounter ${e.title}: ${range(e)}, stored with ${e.partnerName}, with ${inner.length} sessions inside${e.comment ? " and with a saved comment" : ""}.`));
+    return ans("L07", s(`El encuentro ${e.title}: ${range(e)}, guardado con ${e.partnerName}, con ${inner.length} ${inner.length === 1 ? "sesión" : "sesiones"} dentro${e.comment ? " y con comentario guardado" : ""}.`, `The encounter ${e.title}: ${range(e)}, stored with ${e.partnerName}, with ${inner.length} ${inner.length === 1 ? "session" : "sessions"} inside${e.comment ? " and with a saved comment" : ""}.`));
   }
 
   /* Un título que el diario no trae, nombrado junto a «encuentro». */
@@ -8216,11 +8571,11 @@ function askEncounter(q: string, raw: string, j: Journal, lang: Lang, today: str
     if (has(q, "hace cuanto", "how long ago", "cuanto hace")) {
       return ans("L07", s(`El último encuentro, ${e.title}, empezó hace ${n} día${n === 1 ? "" : "s"}: ${range(e)}.`, `The last encounter, ${e.title}, started ${n} day${n === 1 ? "" : "s"} ago: ${range(e)}.`));
     }
-    return ans("L07", s(`El último encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} sesiones dentro.`, `The last encounter was ${e.title}: ${range(e)}, with ${inside(e).length} sessions inside.`));
+    return ans("L07", s(`El último encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} ${inside(e).length === 1 ? "sesión" : "sesiones"} dentro.`, `The last encounter was ${e.title}: ${range(e)}, with ${inside(e).length} ${inside(e).length === 1 ? "session" : "sessions"} inside.`));
   }
   if (has(q, "primer encuentro", "first encounter", "primera cita", "primera salida", "first outing", "first date")) {
     const e = encs[0];
-    return ans("L07", s(`El primer encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} sesiones dentro.`, `The first encounter was ${e.title}: ${range(e)}, with ${inside(e).length} sessions inside.`));
+    return ans("L07", s(`El primer encuentro fue ${e.title}: ${range(e)}, con ${inside(e).length} ${inside(e).length === 1 ? "sesión" : "sesiones"} dentro.`, `The first encounter was ${e.title}: ${range(e)}, with ${inside(e).length} ${inside(e).length === 1 ? "session" : "sessions"} inside.`));
   }
   if (has(q, "mas sesiones", "most sessions")) {
     const max = Math.max(...encs.map((e) => inside(e).length));
@@ -8478,7 +8833,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   /* El censo del centro nombra la sesión por su vez, sin la palabra
      sesión: «la última vez» y «the last time» señalan la misma sesión
      que «la última sesión», y «la primera vez» la primera. */
-  const vezPointer = has(q, "ultima vez", "last time", "primera vez", "first time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when"));
+  const vezPointer = has(q, "ultima vez", "last time", "primera vez", "first time") || (has(q, "la ultima", "the last one", "la primera", "the first one") && has(q, "cuando", "when"));
   /* La sesión también se nombra con las palabras de su
      familia: «nuestro último polvo» y "last hook up"
      señalan la misma sesión que «la última sesión»
@@ -8500,7 +8855,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   const ordWords: [string, number][] = [["primera", 1], ["segunda", 2], ["tercera", 3], ["cuarta", 4], ["quinta", 5], ["first", 1], ["second", 2], ["third", 3], ["fourth", 4], ["fifth", 5]];
   const ord = ordWords.find(([w]) => q.includes(`${w} sesion`) || q.includes(`${w} session`));
   const isLast = has(q, "ultima sesion", "last session", "last sesion", "ultima vez", "last time") || (has(q, "la ultima", "the last one") && has(q, "cuando", "when")) || (familyPointer && has(q, "ultimo", "ultima", "last")) || bookPointer;
-  const isFirstVez = has(q, "primera vez", "first time");
+  const isFirstVez = has(q, "primera vez", "first time") || (has(q, "la primera", "the first one") && has(q, "cuando", "when") && !has(q, "primera sesion", "first session"));
   /* La primera escritura es de L16 (cacería 179): apuntar
      o anotar la primera vez pide el primer texto, no la
      primera sesión. */
@@ -8586,6 +8941,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
      es frontera de esta lectura, no la última sesión entera. */
   let vezMonth: number | null = null;
   let vezMethod: string | null = null;
+  let vezPos: string | null = null;
   if (vezPointer && (isLast || isFirstVez)) {
     if (!j.sessions.length) {
       return fro("L02", s(
@@ -8610,7 +8966,28 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
         "The last time is picked over the whole journal: this reading does not split it by the time of day.",
       ));
     }
-    if (has(q, "pastilla", "pill", "condon", "condom") && has(q, "que usamos", "que usaron", "que use", "we used", "using")) {
+    /* El método y la posición nombrados acotan la vez (paquete 2):
+       «la última vez con DIU», «la primera con implante», «la última
+       de perrito» servían la última o la primera sesión a secas. Si
+       la pregunta pide el método o la posición de esa vez, no es
+       filtro, es campo, y sigue abajo. */
+    const askField = has(q, "que metodo", "what method", "which method", "cual metodo", "metodo usamos", "metodo se uso", "method did we", "method was used", "que posicion", "what position", "which position", "cual posicion", "posicion usamos", "position did we");
+    const methNamed = askField ? undefined : Object.entries(METHOD_LABEL).find(([id, labels]) => methodHeard(q, labels) || wordIn(q, id));
+    if (methNamed && !has(q, "pastilla", "pill", "condon", "condom")) {
+      const [key, labels] = methNamed;
+      if (!asc.some((v) => v.contraception.includes(key))) {
+        return fro("L02", s(
+          `El diario no trae sesiones con ${labels[0]}: no hay una ${isLast ? "última" : "primera"} vez con ese método que leer.`,
+          `The journal holds no sessions with ${labels[1]}: there is no ${isLast ? "last" : "first"} time with that method to read.`,
+        ));
+      }
+      vezMethod = key;
+    }
+    if (!askField) {
+      const posNamed = [...new Set(asc.flatMap((v) => v.positions))].filter(Boolean).sort((a, b) => b.length - a.length).find((p) => wordIn(q, fold(p)));
+      if (posNamed) vezPos = posNamed;
+    }
+    if ((has(q, "pastilla", "pill", "condon", "condom") && has(q, "que usamos", "que usaron", "que use", "we used", "using")) || (methNamed && has(q, "pastilla", "pill", "condon", "condom"))) {
       const key = has(q, "pastilla", "pill") ? "pill" : "condom";
       if (!asc.some((v) => v.contraception.includes(key))) {
         return fro("L02", s(
@@ -8655,7 +9032,7 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
     }
     x = asc[n - 1];
   } else {
-    const base = asc.filter((v) => (vezMonth === null || Number(v.date.slice(5, 7)) === vezMonth) && (vezMethod === null || v.contraception.includes(vezMethod)));
+    const base = asc.filter((v) => (vezMonth === null || Number(v.date.slice(5, 7)) === vezMonth) && (vezMethod === null || v.contraception.includes(vezMethod)) && (vezPos === null || v.positions.includes(vezPos)));
     let scope = person ? base.filter((v) => v.partnerName === person || v.partnerName.split(" ")[0] === person?.split(" ")[0]) : base;
     /* El lugar nombrado acota la selección cuando es un lugar del
        diario; un lugar que el diario no trae deja la vez sin señalar.
@@ -8724,6 +9101,37 @@ function askSessionField(q: string, raw: string, j: Journal, lang: Lang, today: 
   }
   if (!x) return null;
   const when = fmtDate(x.date, lang);
+
+  /* La fase de la sesión señalada (paquete 2): «¿en qué fase fue la
+     última sesión?» o «¿estaba fértil la última vez?» piden la fase
+     de ese día en el seguidor (el de la persona de la sesión si lo
+     hay, si no el elegido), no el resumen de la sesión. La fase se
+     nombra «tranquila»; su tramo lúteo se dice cuando cae en él. */
+  if (has(q, "fase", "phase") || (has(q, "fertil", "fertile", "ovulando", "ovulating", "en su periodo", "on her period", "con la regla", "lutea", "luteal", "tranquila") && has(q, "estaba", "was", "fue", "cayo", "fell"))) {
+    const trackers = j.settings.cycles ?? [];
+    const tracker = trackers.find((c) => c.partnerName === x!.partnerName || c.partnerLink === x!.partnerName)
+      ?? trackers.find((c) => c.id === j.settings.cycleSelected) ?? trackers[0];
+    if (!tracker || !tracker.enabled || !tracker.starts.length) {
+      return fro("L02", s(
+        `La sesión del ${when} no tiene fase que leer: no hay un seguidor de ciclo activo con inicios guardados.`,
+        `The session on ${when} has no phase to read: there is no active cycle tracker with stored starts.`,
+      ));
+    }
+    const ph = String(phaseOn(tracker, x.date, today));
+    const lut = inLutealStretch(tracker, x.date, today);
+    const name = PHASE_LABEL[ph] ? s(PHASE_LABEL[ph][0], PHASE_LABEL[ph][1]) : ph;
+    const stretch = ph === "quiet" && has(q, "lutea", "luteal", "folicular", "follicular", "tramo", "stretch")
+      ? (lut ? s(", en su tramo lúteo (después de la ovulación)", ", in its luteal stretch (after ovulation)") : s(", antes de la ventana fértil, no en su tramo lúteo", ", before the fertile window, not in its luteal stretch"))
+      : "";
+    const asked = has(q, "fertil", "fertile") ? "fertile" : has(q, "ovulando", "ovulating", "ovulacion", "ovulation") ? "ovulation" : has(q, "periodo", "period", "regla") ? "period" : has(q, "lutea", "luteal") ? "luteal" : has(q, "tranquila", "quiet") ? "quiet" : null;
+    const yes = asked === null ? null : asked === "luteal" ? lut : ph === asked;
+    const lead = yes === null ? "" : yes ? s("Sí: ", "Yes: ") : s("No: ", "No: ");
+    const owner = tracker.partnerName || s("la persona elegida", "the selected person");
+    return ans("L02", s(
+      `${lead}la sesión del ${when} cayó en ${name} del ciclo de ${owner}${stretch}.`,
+      `${lead}the session on ${when} fell in the ${name} of ${owner}'s cycle${stretch}.`,
+    ).replace(/^l/, (m) => (lead ? m : m.toUpperCase())).replace(/^t/, (m) => (lead ? m : m.toUpperCase())));
+  }
 
   /* Lo que ella dejó dicho en esa sesión: sus palabras guardadas
      son un campo de su segunda voz, y preguntar si dijo algo se
@@ -9078,7 +9486,8 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
         for (const w of ["casa", "cuarto", "cama", "habitacion"]) if (!placeWords.has(w)) placeWords.set(w, p);
       }
     }
-    const namedPlace = [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at a|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w))
+    const hs = homeScope(q);
+    const namedPlace = hs ? undefined : [...q.matchAll(/(?:en un|en una|en el|en la|en|at the|at a|at) ([a-záéíóúñ]+)/g)].map((m) => m[1]).find((w) => placeWords.has(w))
       /* El lugar dicho sin preposición también es alcance
          (cacería 154): «did we stay home?» nombra la casa sin
          «at», y el total se servía en su lugar, mal confiado.
@@ -9092,18 +9501,19 @@ function askSessionTime(q: string, raw: string, j: Journal, lang: Lang, today: s
        confiado. La respuesta es la ausencia honesta; el total
        solo se sirve cuando la pregunta es por las sesiones o
        por el total mismo. */
-    if (!person && !namedPlace && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it|smash|smashed|hemos tenido|hemos hecho|lo hacemos|tenemos relaciones|hacemos el amor|hicimos el amor|have had sex|had sex/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
+    if (!person && !namedPlace && !hs && !scopeLabel && !/vimos|vernos|fuimos|estuvimos|estado|quedamos|encontramos|tuvimos|hicimos|hubo|salimos|dormimos|paso|pasaron|saw|went|stayed|happened|slept|been|were together|got together|met\b|en total|in total|bang|banged|screw|screwed|fuck|fucked|polvo|polvos|cogimos|cogieron|tiramos|echamos|did it|do it|smash|smashed|hemos tenido|hemos hecho|lo hacemos|tenemos relaciones|hacemos el amor|hicimos el amor|have had sex|had sex/.test(q) && !/^\s*(cuantas veces|how many times)\s*(nos)?\s*\??\s*$/.test(q)) {
       return ans("L04", s("Eso no lo guarda el diario: ningún dial cuenta eso, así que no tengo una cuenta honesta que darte. El total de sesiones es otra cosa, y no te lo sirvo como si fuera esa cuenta.", "The journal does not store that: no dial counts it, so I have no honest count to give you. The session total is something else, and I will not serve it as if it were that count."));
     }
     /* El «fuera de casa» niega el alcance (cacería 160): la
        palabra «casa» sin su «fuera» invertía la cifra, y el 8 de
        casa se servía como si fuera el de fuera. */
-    const negHome = /fuera de (la )?casa|away from home|not at home|outside (the )?house/.test(q);
-    const homeVal = negHome ? [...placeWords.values()].find((p) => fold(p) === "home") : undefined;
-    let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (negHome ? v.place !== homeVal : (!namedPlace || v.place === placeWords.get(namedPlace))));
+    /* La casa con la ley corregida (paquete 2): «en casa» y «fuera de
+       casa» son el conjunto de lugares de la casa y su resto. */
+    const negHome = hs === "out";
+    let list = j.sessions.filter((v) => (!from || (v.date >= from && v.date <= (to as string))) && (!person || v.partnerName === person || v.partnerName.split(" ")[0] === person.split(" ")[0]) && (hs ? inHomeScope(hs, v.place) : (!namedPlace || v.place === placeWords.get(namedPlace))));
     return ans("L04", s(
-      `Fueron ${list.length} veces${scopeLabel}${person ? ` con ${person}` : ""}${negHome ? " fuera de casa" : (namedPlace ? ` en ${placeWords.get(namedPlace)}` : "")}.`,
-      `There were ${list.length} times${scopeLabel}${person ? ` with ${person}` : ""}${negHome ? " away from home" : (namedPlace ? ` at ${placeWords.get(namedPlace)}` : "")}.`,
+      `${list.length === 1 ? "Fue 1 vez" : `Fueron ${list.length} veces`}${scopeLabel}${person ? ` con ${person}` : ""}${negHome ? " fuera de casa" : hs ? " en casa" : (namedPlace ? ` en ${placeWords.get(namedPlace)}` : "")}.${hs ? homeLawLine(lang) : ""}`,
+      `${list.length === 1 ? "There was 1 time" : `There were ${list.length} times`}${scopeLabel}${person ? ` with ${person}` : ""}${negHome ? " away from home" : hs ? " at home" : (namedPlace ? ` at ${placeWords.get(namedPlace)}` : "")}.${hs ? homeLawLine(lang) : ""}`,
     ));
   }
   /* ── Regla de tiempo: la ventana relativa manda sobre su conteo ── */
@@ -10311,6 +10721,13 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
         .map((n) => ({ name: n, phrase: `con ${n}`, phraseEn: `with ${n}`, list: j.sessions.filter((x) => x.partnerName === n) }));
     }
     if (kind === "place") {
+      /* Casa contra fuera de casa, con la ley corregida (paquete 2). */
+      if (HOME_OUT_RE.test(q) && HOME_IN_RE.test(q.replace(HOME_OUT_RE, " "))) {
+        return [
+          { name: s("en casa", "at home"), phrase: s("en casa", "at home"), phraseEn: "at home", list: j.sessions.filter((x) => inHomeScope("in", x.place)) },
+          { name: s("fuera de casa", "away from home"), phrase: s("fuera de casa", "away from home"), phraseEn: "away from home", list: j.sessions.filter((x) => inHomeScope("out", x.place)) },
+        ];
+      }
       return [...new Set(j.sessions.map((x) => x.place))]
         .filter((p) => p !== "" && (q.includes(fold(p)) || (p === "home" && (wordIn(q, "casa") || has(q, "at home")))))
         .map((p) => ({ name: p, phrase: `en ${p}`, phraseEn: `at ${p}`, list: j.sessions.filter((x) => x.place === p) }));
@@ -10350,7 +10767,7 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
     }
     if (kind === "method") {
       return Object.entries(METHOD_LABEL)
-        .filter(([, [es, en]]) => q.includes(fold(es)) || q.includes(en))
+        .filter(([, labels]) => methodHeard(q, labels))
         .map(([id, [es, en]]) => ({ name: s(es, en), phrase: `con ${s(es, en)}`, phraseEn: `with ${en}`, list: j.sessions.filter((x) => x.contraception.includes(id)) }));
     }
     if (kind === "problem") {
@@ -10359,19 +10776,23 @@ function askSessionCompare(q: string, raw: string, j: Journal, lang: Lang, today
         .map(([id, [es, en]]) => ({ name: s(es, en), phrase: `con ${s(es, en)}`, phraseEn: `with ${en}`, list: j.sessions.filter((x) => x.problems.includes(id)) }));
     }
     if (kind === "phase") {
+      /* «¿La lútea es la tranquila?» pregunta qué es, no compara
+         sesiones (paquete 2): sin cuenta ni comparación, no hay alcances. */
+      if (has(q, "lutea", "luteal") && has(q, "tranquila", "quiet") && !has(q, "cuantas", "cuantos", "how many", " mas ", " more ", "menos", "fewer", " less", "compar", "sesion", "session", "veces", "times")) return [];
       const tracker = (j.settings.cycles ?? []).find((c) => c.id === j.settings.cycleSelected) ?? j.settings.cycle;
       if (!tracker || !tracker.enabled) return [];
       const defs: [string, string, string, string[]][] = [
-        ["period", "periodo", "period", ["periodo", "menstrual", "period"]],
+        ["period", "periodo", "period", ["periodo", "menstrual", "menstru", "period", "regla"]],
         ["fertile", "fase fértil", "fertile phase", ["fertil", "fertile"]],
-        ["ovulation", "ovulación", "ovulation", ["ovulacion", "ovulation"]],
-        ["quiet", "fase tranquila", "quiet phase", ["tranquila", "quiet", "lutea", "luteal"]],
+        ["ovulation", "ovulación", "ovulation", ["ovulacion", "ovulando", "ovulation"]],
+        ["luteal", "el tramo lúteo de la fase tranquila", "luteal stretch of the quiet phase", ["lutea", "luteal"]],
+        ["quiet", "fase tranquila", "quiet phase", ["tranquila", "quiet"]],
       ];
       return defs
         .filter(([, , , words]) => words.some((w) => q.includes(w)))
         .map(([key, es, en]) => ({
           name: s(es, en), phrase: `en ${s(es, en)}`, phraseEn: `in the ${en}`,
-          list: j.sessions.filter((x) => String(phaseOn(tracker, x.date, today)) === key),
+          list: j.sessions.filter((x) => (key === "luteal" ? inLutealStretch(tracker, x.date, today) : String(phaseOn(tracker, x.date, today)) === key)),
         }));
     }
     return [];
@@ -10688,7 +11109,12 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      conjunto de las sesiones sin lugar, con el texto roto
      («en .»). Los lugares que filtran son los nombrados. */
   const places = [...new Set(j.sessions.map((x) => x.place))].filter((p) => p !== "");
+  /* «En casa» y «fuera de casa» con la ley corregida (paquete 2): el
+     conjunto de lugares de la casa, no el lugar llamado casa. */
+  const hsSet = homeScope(q);
+  if (hsSet) apply((x) => inHomeScope(hsSet, x.place), hsSet === "in" ? "en casa" : "fuera de casa", hsSet === "in" ? "at home" : "away from home");
   for (const p of places) {
+    if (hsSet && (fold(p) === "casa" || fold(p) === "home" || !q.includes(fold(p)))) continue;
     /* El alias de la casa corre en los dos sentidos: un diario
        guardado en español nombra «casa» y la pregunta en inglés
        dice «home», y al revés. */
@@ -10702,11 +11128,16 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
      en L06, que ya las trae como alcances. La fase se lee del
      seguidor de la persona nombrada o del seleccionado. */
   {
+    /* La fase tranquila se llama así (ley de Oscar 2026-12-22); la
+       «lútea» es su tramo después de la ovulación y se acepta cuando
+       se pregunta: cuenta las sesiones tranquilas de ese tramo, no
+       la fase entera (paquete 2). La regla es el periodo. */
     const phaseDefs: [string, string, string, string[]][] = [
-      ["period", "periodo", "period", ["periodo", "menstrual", "period"]],
+      ["period", "periodo", "period", ["periodo", "menstrual", "menstru", "period", "regla"]],
       ["fertile", "fase fértil", "fertile phase", ["fertil", "fertile"]],
-      ["ovulation", "ovulación", "ovulation", ["ovulacion", "ovulation"]],
-      ["quiet", "fase tranquila", "quiet phase", ["tranquila", "quiet", "lutea", "luteal"]],
+      ["ovulation", "ovulación", "ovulation", ["ovulacion", "ovulando", "ovulation", "ovulating"]],
+      ["luteal", "el tramo lúteo de la fase tranquila", "luteal stretch of the quiet phase", ["lutea", "luteal"]],
+      ["quiet", "fase tranquila", "quiet phase", ["tranquila", "quiet"]],
     ];
     const ph = phaseDefs.find(([, , , words]) => words.some((w) => q.includes(w)));
     if (ph) {
@@ -10715,7 +11146,8 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
       if (!tracker || !tracker.enabled) {
         return fro("L03", s("No hay un seguidor activo del que leer las fases: el conjunto por fase no se puede contar.", "There is no active tracker to read phases from: the set by phase cannot be counted."));
       }
-      apply((x) => String(phaseOn(tracker, x.date, today)) === ph[0], `en ${ph[1]}`, `in the ${ph[2]}`);
+      if (ph[0] === "luteal") apply((x) => inLutealStretch(tracker, x.date, today), `en ${ph[1]}`, `in the ${ph[2]}`);
+      else apply((x) => String(phaseOn(tracker, x.date, today)) === ph[0], `en ${ph[1]}`, `in the ${ph[2]}`);
     }
   }
   const tY = Number(today.slice(0, 4));
@@ -10772,13 +11204,18 @@ function askSessionSet(q: string, raw: string, j: Journal, lang: Lang, today: st
     }
   }
   for (const [id, labels] of Object.entries(METHOD_LABEL)) {
-    if (q.includes(fold(labels[0])) || q.includes(id)) {
+    if (methodHeard(q, labels) || q.includes(id)) {
       apply((x) => x.contraception.includes(id), `con el método ${labels[0]}`, `with the method ${labels[1]}`);
     }
   }
   const positions = [...new Set(j.sessions.flatMap((x) => x.positions))];
-  for (const p of positions) {
-    if (q.includes(fold(p))) apply((x) => x.positions.includes(p), `con la posición ${p}`, `with the position ${p}`);
+  /* Una posición cuyo nombre vive dentro de otra nombrada no es una
+     segunda posición (paquete 2): «reverse cowgirl» no trae también
+     «cowgirl», y el filtro doble daba 0. */
+  const posHits = positions.filter((p) => p && q.includes(fold(p)));
+  for (const p of posHits) {
+    if (posHits.some((o) => o !== p && fold(o).includes(fold(p)))) continue;
+    apply((x) => x.positions.includes(p), `con la posición ${p}`, `with the position ${p}`);
   }
   const thr = /(nota|overall|rating)(?: general)?(?: de| of)? (\d)( o mas| o menos| or more| or less)?/.exec(q);
   /* El umbral dicho con «al menos / at least» es el mismo umbral:
