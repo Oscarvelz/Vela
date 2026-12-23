@@ -11,7 +11,7 @@ que la casa tiene que repetir.
 
 Todo cae en `src/lib/vela/logic-chat.ts` (el motor que llama la tarjeta del Asesor,
 `src/components/vela/advisor-card.tsx`, línea 299). Nada más del programa cambia.
-Pruebas nuevas: `tests/ontologia-asesor/` y `tests/wave268-ontologia-asesor.ts`;
+Pruebas nuevas: `tests/ontologia-asesor/` y `tests/wave270-ontologia-asesor.ts`;
 `tests/wave41-curas-motor.ts` mueve su huella del motor.
 
 ## Pronóstico contra lo medido (primera corrida contra canon 2.2.297, intacta)
