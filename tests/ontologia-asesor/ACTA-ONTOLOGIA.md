@@ -193,3 +193,106 @@ cambian. La casa decide si acepta el cambio.
   sobre el motor da los mismos 41 errores en main y en la rama.
 - El banco ciego 3 de la casa: no lo leí ni lo corrí.
 - Ni versión ni docs/ subidos: eso lo publica Oscar.
+
+---
+
+# Tercera entrega — paquete 3: el encuentro sin título como referente (Relevo de Duet)
+
+La línea la lleva desde esta entrega el Relevo de Duet, por orden de Oscar
+pasada por canon el 2026-12-22, sin dejar sus demás responsabilidades. El
+pronóstico de este paquete se registró y se subió solo, antes de curar
+(commit 09111d5 de esta rama).
+
+## La clase
+
+Del resto del banco ciego 3 que el acta anterior dejó medido por canon
+(bien 127, consulta 99, mal 94, cae 0 sobre 320), la zona del encuentro sin
+título traía 21 mal y 4 consulta de 25 filas. La sonda de esta mano sobre
+las 100 filas RESTO del acta anterior, reproducida respuesta por respuesta,
+midió la clase viva entera contra 6feede7: bien 13, consulta 5, mal 82,
+cae 0; la zona sin título, 0 bien de 25. El mecanismo, leído en las
+respuestas: toda pregunta apoyada en el encuentro sin título caía en el
+total del diario («El diario trae 25 encuentros»), en el bloque del nombre
+que no existe («untitled» capturado como nombre candidato) o en la sesión
+suelta, nunca en el encuentro nombrado por su tramo y su persona, como
+manda la ley de la casa.
+
+## La cura (un bloque lector nuevo en askVelaLogicCore, antes del bloque del nombre)
+
+1. **El referente sin título.** Se resuelve a los encuentros sin título.
+   Si no hay ninguno, toda pregunta con el referente recibe la ausencia
+   («No hay ningún encuentro guardado sin título.»), sin totales ni
+   cifras. Si hay varios (la puerta de carga crea un cascarón de un día
+   por cada sesión suelta), el referente es el de más sesiones; a igual
+   sesiones, el tramo más largo; a igual tramo, el más reciente. Si la
+   pregunta trae una fecha dentro de un tramo sin título, ese encuentro
+   manda. Los sub-lectores contestan existencia (con su nombre legal y
+   cuántos más hay), sesiones, fechas, lugar, métodos, problemas, fase
+   (la del seguidor de su persona; sin seguidor no se reclama) y vecinos
+   (el encuentro anterior y el posterior, nombrados por título o tramo).
+2. **La cuenta de encuentros con título**, la otra cara de la misma
+   cuenta, que también caía en el total.
+3. **Sesión → encuentro.** La pregunta que pide qué encuentro guarda una
+   sesión o una fecha nombra el encuentro (título o tramo legal) con la
+   fecha en forma larga. La fecha desnuda sola solo se reclama cuando su
+   sesión vive en un encuentro sin título que guarda más que ese día
+   (más de una sesión o un tramo de más de un día): el cascarón de un día
+   es la sesión misma y su lectura sigue siendo la de la sesión (la
+   cerca N02/E05 del paquete 2 lo fijó al revés y esta cura lo respeta).
+4. **La existencia de encuentros por persona o por lugar.** Con forma de
+   existencia («¿hay algún encuentro con Marta?», «¿algún encuentro fue
+   en el carro?») se nombran los que hay, con título primero y después
+   por su día; si no los hay, se dice la ausencia, sin servir el total.
+
+**Decisión de nombre declarada:** en este lector, el nombre inglés del
+sin título se construye con «from» («the encounter from October 2 to 3
+with Iker Prueba»), la forma del ejemplo de la ley y de los hechos del
+banco; `untitledStretch` usa «of». Queda asentada para que canon
+adjudique; si prefiere «of», es un cambio de una palabra.
+
+## La cerca nueva
+
+Piso X (`piso-paquete3.ts`): un diario en solitario donde **todo**
+encuentro tiene título; la mitad de la clase es la ausencia y los pisos
+W y V no la tienen. Banco (`banco-paquete3.ts`, bandera `--paquete3` del
+corredor): 30 corridas propias sobre W/WS, V y X. Línea base sin curas:
+bien 0, consulta 9, mal 21, cae 0. Tras las curas: **30 de 30**.
+
+## Lo medido tras las curas
+
+- Banco del paquete 3: 30/30. Banco de la ontología: 904/904. Banco del
+  paquete 2: 350/350. Ciegos 1, 2 y ciego-p2: 192/192, 168/168, 246/246.
+- La sonda del acta anterior: la zona sin título pasa de bien 0 a
+  **bien 19, mal 6, consulta 0** de 25; el resto entero, de mal 82 a
+  mal 67, sin que ninguna otra zona se mueva (fase 26, métodos 11 y 1,
+  posiciones 12, fragmentos 8, en casa 4, como estaban).
+- Puerta de olas de la casa (294 archivos `tests/wave*.ts` con bun, 30 s
+  por archivo): el conjunto de fallos del motor curado es idéntico al
+  del motor base 6feede7, salvo `wave41-curas-motor`, cuya huella del
+  motor se movió a la del motor nuevo (d5286eba614e215f) siguiendo la
+  sucesión asentada de esa valla, con su nota de sucesión ampliada;
+  corre 0 roturas y 12 aguantas, y wave270 0 roturas y 24 aguantas. Los
+  33 fallos restantes son los del motor base en este entorno (las 11 de
+  tienda que no terminan en bun y las que importan la app entera fuera
+  del árbol parcial), no roturas nuevas.
+
+## El pronóstico, contra lo medido
+
+- Banco ciego 3 (lo mide la casa): cae 0 (la sonda da 0); la zona sin
+  título de 21 mal y 4 consulta a 6 o menos entre los dos (la sonda da
+  mal 6 y consulta 0: en la raya); mal total a 76 o menos y bien a 145 o
+  más quedan a la medición de canon sobre las 320.
+- Lo propio: banco del paquete 3 al 100% y 0 cae (30/30); ontología,
+  paquete 2 y ciegos sin pérdidas (904, 350, 192, 168, 246); puerta de
+  la casa sin roturas nuevas (cumplido, con la huella de wave41 movida
+  por la sucesión); la sonda, la clase a bien 19 o más (19) sin que las
+  demás zonas pierdan más de 2 (ninguna se movió).
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero: esta mano trabaja desde el acta y la nota
+  entregadas por canon; la medición de las 320 es de canon.
+- El build del proyecto y la tarjeta en un navegador, como en las
+  entregas anteriores.
+- Nada tocó main; las cinco expectativas en espera (wave55, 198, 205,
+  206, 238) y los marcadores de ley pendiente no se movieron.

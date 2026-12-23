@@ -711,6 +711,197 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     }
   }
 
+  /* El encuentro sin título como referente (paquete 3, Relevo de
+     Duet): la pregunta que se apoya en él («¿hay algún encuentro sin
+     título?», «¿cuántas sesiones tiene?», «¿qué encuentro guarda la
+     sesión del 2 de octubre?», «¿hay algún encuentro con Marta?»)
+     caía en el total del diario o en «no hay encuentro con ese
+     nombre». El referente se resuelve por la ley de la casa: el sin
+     título se nombra por su tramo y su persona, nunca con un título
+     inventado. Cuando hay varios sin título (la puerta de carga crea
+     un cascarón de un día por cada sesión suelta), el referente es
+     el de más sesiones; a igual sesiones, el tramo más largo; a
+     igual tramo, el más reciente. Y si la pregunta trae una fecha
+     dentro de un tramo sin título, ese encuentro es el referente. */
+  {
+    const unst = j.encounters.filter((e) => e.title.includes(UNTITLED_MARK));
+    const sessOfEnc = (e: Journal["encounters"][number]) => sessions.filter((x) => x.encounterId === e.id);
+    const stretchDays = (e: Journal["encounters"][number]) => Math.round((Date.parse(e.endDate || e.startDate) - Date.parse(e.startDate)) / 86400000);
+    const nombreDe = (e: Journal["encounters"][number]): string => {
+      if (!e.title.includes(UNTITLED_MARK)) return lang === "es" ? `«${e.title}»` : `"${e.title}"`;
+      if (lang === "es") return `el encuentro ${untitledStretch(e, lang, today)}`;
+      return `the encounter from ${untitledStretch(e, lang, today).replace(/^of /, "")}`;
+    };
+    const cap1 = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+    const fechaLarga = (iso: string) => {
+      const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)), d = Number(iso.slice(8, 10));
+      return lang === "es" ? `${d} de ${MES_ES[m - 1]} de ${y}` : `${MON_EN[m - 1]} ${d}, ${y}`;
+    };
+    const sinTitulo = /\bsin titulo\b|\bno tiene titulo\b|\buntitled\b|\bwithout a title\b|\bhas no title\b|\bno title\b/.test(q);
+    if (sinTitulo) {
+      if (!unst.length) {
+        return ans("L07", s(
+          "No hay ningún encuentro guardado sin título.",
+          "There is no encounter saved without a title.",
+        ));
+      }
+      const fdate = findDateIn(q, Number(today.slice(0, 4)));
+      const byDate = fdate ? unst.find((e) => e.startDate <= fdate && fdate <= (e.endDate || e.startDate)) : undefined;
+      const ref = byDate ?? [...unst].sort((a, b) => sessOfEnc(b).length - sessOfEnc(a).length || stretchDays(b) - stretchDays(a) || b.startDate.localeCompare(a.startDate))[0];
+      const refSess = sessOfEnc(ref);
+      const nombre = nombreDe(ref);
+      if (/\bcuantos encuentros\b|\bhow many\b/.test(q) && !/\bsesiones\b|\bsessions\b/.test(q)) {
+        return ans("L07", s(
+          `Hay ${unst.length} ${unst.length === 1 ? "encuentro" : "encuentros"} sin título.`,
+          `There ${unst.length === 1 ? "is" : "are"} ${unst.length} untitled ${unst.length === 1 ? "encounter" : "encounters"}.`,
+        ));
+      }
+      if (/\bantes\b|\bbefore\b|\bprevious\b|\banterior\b/.test(q) || /\bsigue\b|\bdespues\b|\bafter\b|\bnext\b|\bfollowing\b/.test(q)) {
+        const antes = /\bantes\b|\bbefore\b|\bprevious\b|\banterior\b/.test(q);
+        const orden = [...j.encounters].sort((a, b) => a.startDate.localeCompare(b.startDate) || (a.endDate || a.startDate).localeCompare(b.endDate || b.startDate));
+        const idx = orden.findIndex((e) => e.id === ref.id);
+        const vecino = antes ? orden[idx - 1] : orden[idx + 1];
+        if (vecino) {
+          return ans("L07", s(
+            `El encuentro que va justo ${antes ? "antes" : "después"} de ${nombre} es ${nombreDe(vecino)}.`,
+            `The encounter right ${antes ? "before" : "after"} ${nombre} is ${nombreDe(vecino)}.`,
+          ));
+        }
+        return ans("L07", s(
+          `${cap1(nombre)} no tiene encuentro ${antes ? "antes" : "después"}: es el ${antes ? "primero" : "último"} del diario.`,
+          `${cap1(nombre)} has no encounter ${antes ? "before" : "after"} it: it is the ${antes ? "first" : "last"} in the journal.`,
+        ));
+      }
+      if (/\bsesiones\b|\bsessions\b/.test(q) && /\bcuant|\bhow many\b|\btrae\b|\btiene\b|\bhas\b/.test(q)) {
+        return ans("L07", s(
+          `${cap1(nombre)} tiene ${sessOf(refSess.length)}.`,
+          `${cap1(nombre)} has ${sessOf(refSess.length)}.`,
+        ));
+      }
+      if (/\bmetodos?\b|\bmethods?\b/.test(q)) {
+        const ids = [...new Set(refSess.flatMap((x) => x.contraception ?? []))];
+        const nombreMetodo = (id: string) => (lang === "es"
+          ? ({ condom: "condón", pill: "la píldora", iud: "el DIU", implant: "el implante", pullout: "marcha atrás", none: "sin método" } as Record<string, string>)[id] ?? id
+          : ({ condom: "condom", pill: "the pill", iud: "the IUD", implant: "the implant", pullout: "pullout", none: "no method" } as Record<string, string>)[id] ?? id);
+        return ans("L07", !refSess.length || !ids.length
+          ? s(`En ${nombre} no se registró ningún método.`, `No method was recorded in ${nombre}.`)
+          : s(`En ${nombre} se registró: ${ids.map(nombreMetodo).join(" y ")}.`, `The methods recorded in ${nombre} were: ${ids.map(nombreMetodo).join(" and ")}.`));
+      }
+      if (/\bproblemas?\b|\bproblems?\b/.test(q)) {
+        const probs = [...new Set([...(ref.problems ?? []), ...refSess.flatMap((x) => x.problems ?? [])])];
+        return ans("L07", probs.length
+          ? s(`En ${nombre} se anotó: ${probs.join(", ")}.`, `In ${nombre} the problems noted were: ${probs.join(", ")}.`)
+          : s(`En ${nombre} no se anotó ningún problema.`, `No problem was noted in ${nombre}.`));
+      }
+      if (/\blugar\b|\bdonde\b|\bplace\b|\bwhere\b/.test(q)) {
+        const lugares = [...new Set(refSess.map((x) => x.place).filter(Boolean))];
+        return ans("L07", lugares.length
+          ? s(`Las sesiones de ${nombre} fueron en ${lugares.map((p) => placeLabel(lang, p)).join(" y ")}.`, `The sessions of ${nombre} were at ${lugares.map((p) => placeLabel(lang, p)).join(" and ")}.`)
+          : s(`Las sesiones de ${nombre} no traen lugar anotado.`, `The sessions of ${nombre} hold no place.`));
+      }
+      if (/\bfase\b|\bphase\b/.test(q)) {
+        const tracker = (j.settings.cycles ?? []).find((t) => t.partnerName === ref.partnerName || t.partnerLink === ref.partnerName);
+        if (tracker && ref.partnerName) {
+          const ph = phaseOn(tracker, ref.startDate, today);
+          const faseNombre = lang === "es"
+            ? ({ period: "periodo", fertile: "la ventana fértil", ovulation: "ovulación", quiet: "la fase tranquila" } as Record<string, string>)[ph]
+            : ({ period: "period", fertile: "the fertile window", ovulation: "ovulation", quiet: "the quiet phase" } as Record<string, string>)[ph];
+          return ans("L07", s(
+            `En ${nombre}, ${ref.partnerName} estaba en ${faseNombre}.`,
+            `In ${nombre}, ${ref.partnerName} was in ${faseNombre}.`,
+          ));
+        }
+      }
+      if (/\bcuando\b|\bfechas?\b|\bdates?\b|\bwhen\b|\bcover\b|\bcubre\b/.test(q)) {
+        return ans("L07", (ref.endDate && ref.endDate > ref.startDate)
+          ? s(`Es ${nombre}: del ${fmtDate(ref.startDate, lang)} al ${fmtDate(ref.endDate, lang)}.`, `That is ${nombre}: from ${fmtDate(ref.startDate, lang)} to ${fmtDate(ref.endDate, lang)}.`)
+          : s(`Es ${nombre}: el ${fmtDate(ref.startDate, lang)}.`, `That is ${nombre}: on ${fmtDate(ref.startDate, lang)}.`));
+      }
+      return ans("L07", s(
+        `Sí: ${nombre}, con ${sessOf(refSess.length)}${unst.length > 1 ? `, y ${unst.length - 1} ${unst.length - 1 === 1 ? "encuentro" : "encuentros"} sin título más` : ""}.`,
+        `Yes: ${nombre}, with ${sessOf(refSess.length)}${unst.length > 1 ? `, and ${unst.length - 1} more untitled ${unst.length - 1 === 1 ? "encounter" : "encounters"}` : ""}.`,
+      ));
+    }
+    /* Cuántos encuentros tienen título: la otra cara de la misma
+       cuenta, que también caía en el total. */
+    if (/\bcuantos encuentros (tienen|con) titulo\b|\bhow many encounters (have|with) a title\b/.test(q)) {
+      const titled = j.encounters.filter((e) => !e.title.includes(UNTITLED_MARK));
+      if (titled.length === j.encounters.length) {
+        return ans("L07", s(
+          `Los ${titled.length} encuentros tienen título.`,
+          `All ${titled.length} encounters have a title.`,
+        ));
+      }
+      const nombres = titled.slice(0, 3).map((e) => nombreDe(e)).join(", ");
+      return ans("L07", s(
+        `${titled.length} de los ${j.encounters.length} encuentros tienen título${titled.length ? `: ${nombres}` : ""}.`,
+        `${titled.length} of the ${j.encounters.length} encounters have a title${titled.length ? `: ${nombres}` : ""}.`,
+      ));
+    }
+    /* Qué encuentro guarda una sesión: la sesión se nombra por su
+       día y el encuentro por su nombre (el título, o el tramo si no
+       tiene). La fecha desnuda solo se lee así cuando la sesión vive
+       en un encuentro sin título; con título manda la lectura de la
+       sesión, como hasta hoy. */
+    {
+      const fdate = findDateIn(q, Number(today.slice(0, 4)));
+      const pideEncuentro = /\bque encuentro\b|\bwhich encounter\b|\bwhat encounter\b|\bencuentro (corresponde|guarda|fue)\b|\bencounter was\b/.test(q);
+      const desnuda = /^\s*[¿?]?\s*(el\s+)?\d{1,2}\s+de\s+\w+(\s+de\s+\d{4})?\s*\??\s*$/.test(q)
+        || /^\s*[¿?]?\s*(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(,?\s+\d{4})?\s*\??\s*$/.test(q);
+      if (fdate && (pideEncuentro || desnuda)) {
+        const delDia = sessions.filter((x) => x.date === fdate);
+        const enc = (delDia.find((x) => x.encounterId)?.encounterId
+          ? j.encounters.find((e) => e.id === delDia.find((x) => x.encounterId)!.encounterId)
+          : undefined)
+          ?? j.encounters.find((e) => e.startDate <= fdate && fdate <= (e.endDate || e.startDate));
+        /* La fecha desnuda solo se lee así cuando el encuentro sin
+           título guarda más que ese día solo (más de una sesión o
+           un tramo de más de un día): el cascarón de un día es la
+           sesión misma, y su lectura es la de la sesión. */
+        const guardaMas = !!enc && (sessOfEnc(enc).length > 1 || (enc.endDate || enc.startDate) > enc.startDate);
+        if (enc && (pideEncuentro || (enc.title.includes(UNTITLED_MARK) && guardaMas))) {
+          return ans("L07", s(
+            `La sesión del ${fechaLarga(fdate)} se guardó en ${nombreDe(enc)}.`,
+            `The session of ${fechaLarga(fdate)} was in ${nombreDe(enc)}.`,
+          ));
+        }
+      }
+    }
+    /* La existencia de encuentros por persona o por lugar: «¿hay
+       algún encuentro con Marta?», «¿algún encuentro fue en el
+       carro?». Si los hay, se nombran; si no los hay, se dice su
+       ausencia, sin servir el total del diario como respuesta. */
+    if (/\bencuentros?\b|\bencounters?\b/.test(q) && /\bhay\b|\balgun\b|\bis there\b|\bany\b|\bwas there\b|\btengo\b/.test(q) && !/\bcuant/.test(q)) {
+      const nombres = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const persona = nombres.find((n) => nameIn(q, n));
+      const LUGARES: Record<string, string> = { bedroom: "Bedroom", dormitorio: "Bedroom", cama: "Bedroom", "living room": "Living room", sala: "Living room", salon: "Living room", shower: "Shower", ducha: "Shower", car: "Car", carro: "Car", coche: "Car", auto: "Car", hotel: "Hotel", outdoors: "Outdoors", fuera: "Outdoors", exterior: "Outdoors", office: "Office", oficina: "Office" };
+      const lugar = Object.keys(LUGARES).find((w) => new RegExp(`\\b${w}\\b`).test(q));
+      const capPersona = !persona ? /(?:con|with)\s+([a-z]+(?:\s+[a-z]+){0,2})/.exec(q)?.[1] : undefined;
+      if (persona || lugar || capPersona) {
+        const filtro = persona
+          ? j.encounters.filter((e) => e.partnerName === persona)
+          : lugar
+            ? j.encounters.filter((e) => sessOfEnc(e).some((x) => x.place === LUGARES[lugar]))
+            : [];
+        const quien = persona ?? (capPersona ? capPersona.replace(/\b\w/g, (c) => c.toUpperCase()) : "");
+        if (!filtro.length) {
+          return ans("L07", persona || capPersona
+            ? s(`No hay ningún encuentro con ${quien}.`, `There is no encounter with ${quien}.`)
+            : s(`No hay ningún encuentro en ${placeLabel(lang, LUGARES[lugar!])}.`, `There is no encounter at ${placeLabel(lang, LUGARES[lugar!])}.`));
+        }
+        /* Los que hay se nombran, con título primero y después por
+           su día: la lista es la respuesta, no un resumen. */
+        const orden = [...filtro].sort((a, b) => Number(a.title.includes(UNTITLED_MARK)) - Number(b.title.includes(UNTITLED_MARK)) || a.startDate.localeCompare(b.startDate));
+        const lista = orden.slice(0, 6).map((e) => nombreDe(e)).join(", ");
+        const resto = orden.length - Math.min(orden.length, 6);
+        return ans("L07", s(
+          `Sí: hay ${filtro.length} ${filtro.length === 1 ? "encuentro" : "encuentros"} ${persona ? `con ${persona}` : `en ${placeLabel(lang, LUGARES[lugar!])}`}: ${lista}${resto > 0 ? ` y ${resto} más` : ""}.`,
+          `Yes: there ${filtro.length === 1 ? "is" : "are"} ${filtro.length} ${filtro.length === 1 ? "encounter" : "encounters"} ${persona ? `with ${persona}` : `at ${placeLabel(lang, LUGARES[lugar!])}`}: ${lista}${resto > 0 ? ` and ${resto} more` : ""}.`,
+        ));
+      }
+    }
+  }
+
   /* El encuentro nombrado con un título que el diario no guarda
      (paquete 2): «el encuentro de la luna de miel», «the honeymoon
      encounter». El título vacío no casa con nada, así que sin título
