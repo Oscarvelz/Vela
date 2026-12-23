@@ -1330,6 +1330,89 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     }
   }
 
+  /* La casa (paquete 7, Relevo de Duet): la clase «en casa» ya la
+     suma su lector (Bedroom, Living room, Shower y Hotel, más el
+     lugar guardado llamado casa u home, por la ley de Oscar del
+     2026-12-22); lo que faltaba era el resto de la familia. El lugar
+     guardado con nombre propio, señalado como tal («el lugar
+     propio «home»», «the place called home», «en el lugar home»),
+     se contestaba con la suma de la clase entera o se buscaba como
+     palabra en los textos; las fechas de las sesiones de un lugar
+     no tenían lector que las listara y caían en el total del
+     diario; y el lugar oído por dictado con el artículo fundido
+     («enel salon») no llegaba a ningún lector. Este bloque lee el
+     lugar señalado por su nombre (su cuenta y sus fechas), las
+     fechas de cualquier lugar, y el fragmento con el artículo
+     fundido o con la palabra de la calle del lugar. */
+  {
+    const lugares7 = [...new Set([...PLACES, ...j.sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))];
+    const mismaPl7 = (stored: string, p: string) =>
+      fold(stored) === fold(p) || fold(stored) === fold(placeLabel("es", p)) || fold(stored) === fold(placeLabel("en", p));
+    const resuelve7 = (texto: string) => lugares7
+      .filter((p) => fold(p) !== "other" && (texto.includes(` ${fold(p)} `) || texto.includes(` ${fold(placeLabel("es", p))} `) || texto.includes(` ${fold(placeLabel("en", p))} `)))
+      .sort((a, b) => b.length - a.length)[0];
+    const qPlano7 = ` ${q.replace(/[«»"“”¿?¡!.,;:()]/g, " ").replace(/\s+/g, " ")} `;
+    const fechaLarga7 = (iso: string) => {
+      const [yy, mm, dd] = iso.split("-").map(Number);
+      return lang === "es"
+        ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}`
+        : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+    };
+    const fechasDe7 = (p: string) => [...new Set(sessions.filter((x) => mismaPl7(x.place, p)).map((x) => x.date))].sort();
+    const listaFechas7 = (p: string, nombre: string) => {
+      const fs = fechasDe7(p);
+      if (!fs.length) {
+        return ans("L03", s(
+          `Ninguna sesión fue en ${nombre}.`,
+          `No session was at ${nombre}.`,
+        ));
+      }
+      const lista = fs.map(fechaLarga7).join("; ");
+      return ans("L03", s(
+        `Las sesiones en ${nombre} fueron en estas fechas: ${lista}.`,
+        `The sessions at ${nombre} were on these dates: ${lista}.`,
+      ));
+    };
+    const fechasForma7 = /\bque fechas\b|\ben que fechas\b|\bwhich dates\b|\bon which dates\b|\bwhat dates\b/.test(q);
+    const senalado7 = /\blugar propio\b|\bplace called\b|\bel lugar\b|\bthe place\b/.test(q)
+      || /[«"]/.test(question);
+    const lugarSenalado = senalado7 ? resuelve7(qPlano7) : undefined;
+    if (lugarSenalado && fechasForma7) return listaFechas7(lugarSenalado, lugarSenalado);
+    if (lugarSenalado && /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\bhubo\b|\bwere there\b/.test(q)) {
+      const n = sessions.filter((x) => mismaPl7(x.place, lugarSenalado)).length;
+      return ans("L03", s(
+        `En el lugar ${lugarSenalado} hubo ${n} ${n === 1 ? "sesión" : "sesiones"}.`,
+        `At the place ${lugarSenalado} there ${n === 1 ? "was" : "were"} ${n} ${n === 1 ? "session" : "sessions"}.`,
+      ));
+    }
+    if (fechasForma7 && !senalado7) {
+      const lugarF = resuelve7(qPlano7);
+      if (lugarF && fold(lugarF) !== "home") return listaFechas7(lugarF, placeLabel(lang, lugarF));
+    }
+    /* El fragmento con el artículo fundido o la palabra de la calle:
+       «enel salon, cuantas veces», «enel dormitorio». */
+    if (/\bcuant|\bhow many\b|\bveces\b|\btimes\b/.test(q)) {
+      const suelta = ` ${q.replace(/\benel\b/g, " en el ").replace(/\benla\b/g, " en la ")} `;
+      const ALIAS7: Record<string, string> = { salon: "Living room", sala: "Living room", dormitorio: "Bedroom", cuarto: "Bedroom", ducha: "Shower" };
+      const palabra = Object.keys(ALIAS7).find((a) => suelta.includes(` ${a} `) || suelta.includes(` ${a},`));
+      const fundido = /\benel\b|\benla\b/.test(q);
+      if (palabra && (fundido || q.split(/\s+/).length <= 7)) {
+        const p = ALIAS7[palabra];
+        const n = sessions.filter((x) => mismaPl7(x.place, p)).length;
+        if (n === 0) {
+          return ans("L03", s(
+            `Ninguna sesión fue en ${placeLabel(lang, p)}.`,
+            `No session was at ${placeLabel(lang, p)}.`,
+          ));
+        }
+        return ans("L03", s(
+          `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} en ${placeLabel(lang, p)}.`,
+          `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} at ${placeLabel(lang, p)}.`,
+        ));
+      }
+    }
+  }
+
   /* El encuentro nombrado con un título que el diario no guarda
      (paquete 2): «el encuentro de la luna de miel», «the honeymoon
      encounter». El título vacío no casa con nada, así que sin título

@@ -562,3 +562,85 @@ la clase ya leída). Tras las curas: **17 de 17**.
 - El banco ciego 3 entero y el build del proyecto, como en las
   entregas anteriores. Nada tocó main; las cinco expectativas en
   espera y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Séptima entrega — paquete 7: la casa (Relevo de Duet)
+
+El pronóstico de este paquete se registró y se subió solo, antes de
+curar (commit e4438d3 de esta rama). Canon midió el paquete 5 sobre
+el banco ciego 3: bien 160 y mal 69 con su adjudicación de bc3-218;
+el pronóstico de ese paquete quedó partido (el mal se cumplió, el
+bien no), y así quedó asentado en la sexta entrega.
+
+## La clase
+
+De la sonda del resto contra el motor del paquete 6, la zona de en
+casa quedaba en bien 1, mal 3. La suma de la clase ya la sirve su
+lector (la ley de Oscar del 2026-12-22: Bedroom, Living room,
+Shower y Hotel, más el lugar guardado llamado casa u home); lo que
+faltaba era el resto de la familia: el salón oído por dictado con
+el artículo fundido («enel salon, cuantas veces estubimos») no
+llegaba a ningún lector; las fechas de las sesiones de un lugar no
+tenían lector que las listara y caían en el total del diario; y el
+lugar guardado con nombre propio «home», preguntado como tal, se
+buscaba como palabra en los textos o se contestaba con la suma de
+la clase entera.
+
+## La cura (un bloque lector nuevo tras el del paquete 6)
+
+- **El lugar señalado por su nombre** («el lugar propio «home»»,
+  «the place called home», «en el lugar home»): su cuenta y sus
+  fechas son las suyas, no las de la clase.
+- **Las fechas de un lugar:** cualquier lugar resuelto con forma de
+  fechas («¿en qué fechas…?», «on which dates…?») contesta la lista
+  de sus fechas en forma larga, o su cero dicho.
+- **El dictado fundido y la palabra de la calle:** el artículo
+  fundido («enel», «enla») se suelta dentro del bloque y el lugar se
+  oye por su palabra de uso («salón», «sala», «dormitorio»,
+  «cuarto», «ducha») en el fragmento de cuenta.
+
+## La cerca nueva
+
+Piso nuevo (`piso-paquete7.ts`): U, en pareja, con los lugares de
+la casa contados (dormitorio 3, sala 2, ducha 1, hotel 2), el lugar
+propio «home» (2, el 1 de noviembre y el 6 de diciembre), el aire
+libre y la oficina fuera de la clase; y su gemelo en solitario US
+sin lugar llamado home (en casa: 4). Banco (`banco-paquete7.ts`,
+bandera `--paquete7`): 14 corridas. Línea base sin curas: bien 8,
+consulta 1, mal 5. Tras las curas: **14 de 14**.
+
+## Lo medido tras las curas
+
+- Banco del paquete 7: 14/14. Ontología 904/904, paquete 2 350/350,
+  paquete 3 30/30, paquete 4 27/27, paquete 5 22/22, paquete 6
+  17/17, ciegos 192/192, 168/168 y 246/246. wave270: 0 roturas, 24
+  aguantas.
+- La sonda del acta anterior: la zona de en casa pasa de mal 3 a
+  **bien 4, mal 0**. El resto entero: de mal 39 a mal 35, sin que
+  ninguna otra zona se mueva.
+- La huella de wave41 se movió a 9ba347e1b313a18e por la sucesión
+  asentada de esa valla, con su nota ampliada.
+
+## El pronóstico, contra lo medido
+
+- Lo propio: banco del paquete 7 al 100% y 0 cae (14/14); los bancos
+  hermanos sin pérdidas; la sonda, la zona a bien 4 de 4, sin que
+  las demás zonas pierdan más de 2 (ninguna se movió).
+- Banco ciego 3 (lo mide la casa): la zona de en casa sin mal, mal
+  total a 62 o menos y bien a 176 o más quedan a la medición de
+  canon sobre las 320 (que incluye también el paquete 6).
+- Calibración asentada en esta entrega, por orden de canon tras
+  medir el paquete 6 (bien 166, mal 62: el mal se cumplió y sobró,
+  el bien no llegó, la misma figura que en el paquete 5): mi sonda
+  sobreestima la ganancia de bien del banco entero, porque parte
+  del mal se convierte en consulta en vez de en bien. El pronóstico
+  de este paquete se registró antes de que esa orden llegara y
+  queda como quedó; desde el paquete siguiente, el lado del bien
+  de cada pronóstico se descuenta con esa figura.
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero y el build del proyecto, como en las
+  entregas anteriores. Nada tocó main; las cinco expectativas en
+  espera y los marcadores de ley pendiente no se movieron.
