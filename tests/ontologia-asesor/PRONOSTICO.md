@@ -208,3 +208,55 @@ Contra el SHA de este paquete, en las 320 puntuadas:
   entorno, con la huella de wave41 movida solo si el motor cambia).
 - La sonda del acta anterior: las 13 filas de posiciones pasan a
   bien 10 o más, sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 5 — el método cruzado y el «sin método» guardado (Relevo de Duet)
+
+Escrito el 2026-12-23 por el Relevo de Duet, ANTES de tocar el motor
+para el paquete 5. El paquete 4 cerró en 9667965; su medición en el
+banco ciego 3 entero es de canon.
+
+## Lo que ya medí antes de este pronóstico
+
+- La sonda del acta anterior contra 9667965: resto bien 42, consulta 1,
+  mal 57, cae 0; la zona de métodos suma, de sus 19 filas en el resto,
+  bien 7, consulta 1 y mal 11: las 12 que fallan son la clase de este
+  paquete.
+- La clase, leída fila a fila: el «sin método» cuenta 0 porque el
+  lector cuenta la lista vacía y el diario guarda el método «none»
+  asentado (5 sesiones en V), y lo mismo le pasa cruzado con persona,
+  con mes y con la fase; las fechas de las sesiones sin método caen en
+  el total de encuentros; el fragmento método×mes cae en la frontera
+  genérica; «terminamos afuera» no se oye como marcha atrás; la sesión
+  con dos métodos guardados no tiene lector; y en VS, donde ninguna
+  sesión guarda método alguno, la cuenta de un método se contesta con
+  un 0 medido cuando su verdad es la ausencia (el diario no guarda
+  métodos), que el acta marca NO-RESP.
+- Una fila es de forma, no de mecanismo: la marcha atrás con Marta en
+  inglés cuenta bien (3) y lo que falla es «pull out» contra el
+  «pullout» que el motor imprime. No la persigue este paquete; queda a
+  la adjudicación de canon, como las de su clase.
+
+## Pronóstico sobre el banco ciego 3 (lo mide la casa)
+
+Contra el SHA de este paquete, en las 320 puntuadas (la medición
+incluye también el paquete 4, aún no medido por canon):
+
+1. `cae` = 0.
+2. Métodos: de 11 mal y 1 consulta a 3 o menos entre los dos.
+3. `mal` total: a 72 o menos. `bien`: a 167 o más.
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 5 (banco-paquete5.ts, sobre un piso nuevo
+  con el «none» guardado, una sesión de dos métodos y seguidor, y su
+  gemelo sin métodos): primera corrida sin curas asentada como línea
+  base; tras las curas, 100% bien, 0 cae.
+- Ontología (904), paquete 2 (350), paquete 3 (30), paquete 4 (27) y
+  ciegos 1, 2 y ciego-p2: sin pérdidas contra 9667965.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de la
+  rama.
+- La sonda del acta anterior: las 12 filas de métodos pasan a bien 10
+  o más, sin que las demás zonas pierdan más de 2.
