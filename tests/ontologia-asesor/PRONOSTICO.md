@@ -359,3 +359,54 @@ incluye también el paquete 6, medido solo por mi sonda):
   rama.
 - La sonda del acta anterior: la zona de en casa pasa a bien 4 de 4,
   sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 8 — el resto del encuentro sin título (Relevo de Duet)
+
+Escrito y subido solo, antes de curar, el 2026-12-23. La clase se leyó
+de la sonda del resto contra el motor del paquete 7 (9ba347e1): la
+zona del encuentro sin título queda en bien 19, mal 6, de 25.
+
+## La clase leída
+
+Las seis filas comparten un rasgo: el diario del banco tiene UN solo
+encuentro sin título, y el lector del paquete 3 se construyó sobre un
+piso con diez. (1) La existencia, con un solo encuentro sin título,
+se contesta nombrándolo con sus sesiones pero sin la cuenta («Sí:
+el encuentro…, con 2 sesiones»), y el banco pide el 1. (2) El
+fragmento desnudo «untitled, how many?» contesta la cuenta de
+encuentros (1), y el banco pide las sesiones del único (2) con su
+nombre: sin el sustantivo «encuentros» y con un solo referente, la
+pregunta es por él. (3) La sesión→encuentro con DOS fechas («las
+sesiones del 2 y el 3 de octubre») se lee con una sola fecha y
+contesta por la segunda.
+
+## Pronóstico contra canon (banco ciego 3)
+
+Con la calibración asentada en la séptima entrega (la sonda
+sobreestima el bien porque parte del mal se convierte en consulta),
+el lado del bien de este pronóstico ya viene descontado. Contra el
+SHA de este paquete, en las 320 puntuadas (la medición incluye
+también el paquete 7, medido solo por mi sonda):
+
+1. `cae` = 0.
+2. El resto del encuentro sin título: las 6 filas mal pasan a bien
+   o a consulta; la zona no conserva más de 1 mal.
+3. `mal` total: a 56 o menos. `bien`: a 172 o más (descontado; sin
+   el descuento serían 175).
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 8 (banco-paquete8.ts, sobre un piso nuevo
+  con un solo encuentro sin título y su gemelo con dos): primera
+  corrida sin curas asentada como línea base; tras las curas, 100%
+  bien, 0 cae.
+- Ontología (904), paquete 2 (350), paquete 3 (30), paquete 4 (27),
+  paquete 5 (22), paquete 6 (17), paquete 7 (14) y ciegos 1, 2 y
+  ciego-p2: sin pérdidas contra el motor del paquete 7.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de la
+  rama.
+- La sonda del acta anterior: la zona del encuentro sin título pasa
+  a bien 24 o más, sin que las demás zonas pierdan más de 2.
