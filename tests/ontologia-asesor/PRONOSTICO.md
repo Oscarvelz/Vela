@@ -477,3 +477,52 @@ Y la regresión de la casa: ontología (904), paquetes 2 a 8 (350,
 30, 27, 22, 17, 14 y 10) y ciegos 1, 2 y ciego-p2 sin pérdidas
 contra el motor del paquete 8; puerta de olas sin roturas nuevas;
 la sonda del acta, la fase a bien 21 o más de 26.
+
+## Paquete 10 — la fase, segunda vuelta (Relevo de Duet, 2026-12-23)
+
+Canon corrió la parte sellada nueva de fase contra el motor del
+paquete 9 (22b5a29), una vez, y quedó quemada: bien 205, consulta
+9, mal 120, cae 0, de 334. Contra el examen quemado de partida
+(148, 33, 153): el bien sube 57 y el mal baja 33. El banco de
+construcción (811 de 816) no mide lo mismo: el banco y el motor
+crecieron juntos; la parte ciega marca el territorio como muy
+mejorado y no cerrado. Este paquete se declara desde las clases
+de esa corrida, fila por fila en el archivo de canon.
+
+Las clases, por mecanismo: (A) la ausencia dicha en una forma que
+el banco no oye: la fecha anterior al primer inicio pide «no tengo
+ese ciclo guardado» y la sesión que no existe pide «no hay ninguna
+sesión el <fecha>», sin la palabra «guardada» en medio; (B) el
+reparto entero por fase no tiene lector (solo lo tenía la fase
+mayor, y aun esa perdía las formas «cuál fase» y las cortas); (C)
+la próxima regla pierde las formas «qué día le baja» (mi guarda
+del día del ciclo las excluía) y gana un robo: «qué fase le toca
+hoy» entraba en la próxima regla por «le toca»; (D) las fechas de
+una fase dentro de un mes nombrado no se leen; (E) la fase de un
+encuentro en inglés pide el tramo como «before ovulating», y el
+encuentro que no existe, nombrado entre comillas o desnudo tras
+«fue el», no pide su ausencia; (F) la existencia en cero no dice
+«ninguna» ni «none», y el alcance de mes en inglés salía en
+español; (G) «arrancó» no se oye como inicio del ciclo; (H) las
+deformaciones «fasee», «quite», «sesions», «rega» y «regia» no se
+reparan, y «Cómo» se capturaba como persona; (I) la fase propia
+del dueño sin seguidor propio (diario en pareja) se contesta con
+la fase de la pareja en vez de con «no tengo tu ciclo guardado»,
+y el nombre en minúsculas tras «va» o «anda» no se captura (Rosa
+en el diario solitario).
+
+Pronóstico, registrado antes de curar, con el lado del bien ya
+descontado como manda la calibración asentada:
+
+- Contra la próxima parte sellada de fase de la misma forma (334),
+  cuando la casa la corra: bien a 248 o más (sin el descuento
+  serían 262); mal a 72 o menos; consulta a 15 o menos; cae 0.
+- Lo propio no se mueve hacia atrás: el banco de construcción
+  queda a 805 o más de 816, con las mismas 5 filas de nombre o
+  menos; la sonda del acta anterior conserva la fase en bien 31,
+  mal 0, y el resto entero a mal 5 o menos.
+- Regresión de la casa: ontología 904, paquetes 2 a 9 en 350, 30,
+  27, 22, 17, 14 y 10 (el paquete 9 no trae banco propio: su
+  instrumento es el de construcción), ciegos 192, 168 y 246, sin
+  pérdidas; wave270 y wave41 sin roturas; la puerta de olas sin
+  roturas nuevas contra la línea base de la rama.
