@@ -1003,9 +1003,9 @@ function CycleSection() {
               return (
                 <div
                   key={tracker.id}
-                  className={cn("flex items-center gap-2 rounded-card border px-3 py-2", on ? "border-[var(--ag-accent)] bg-surface-2/60" : "border-border bg-surface-2/30")}
+                  className={cn("rounded-card border px-3 py-2", on ? "border-[var(--ag-accent)] bg-surface-2/60" : "border-border bg-surface-2/30")}
                 >
-                  <button type="button" aria-pressed={on} onClick={() => setEditId(tracker.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                  <button type="button" aria-pressed={on} onClick={() => setEditId(tracker.id)} className="flex w-full min-w-0 items-center gap-2 text-left">
                     <span className={cn("size-2 shrink-0 rounded-full", tracker.enabled ? "cy-bg-period" : "bg-fg/20")} />
                     <span className={cn("min-w-0 flex-1 text-sm font-semibold whitespace-nowrap", nameFitClass(label))}>{label}</span>
                     {snap ? (
@@ -1014,7 +1014,12 @@ function CycleSection() {
                       <span className="shrink-0 text-xs font-medium text-dim">{t("cyPaused")}</span>
                     ) : null}
                   </button>
-                  <TrackerRemoveBtn tracker={tracker} label={label} onRemoved={() => setEditId("")} />
+                  {/* The Borrar door keeps its own line (2.2.303): sharing
+                      the name's row, it squeezed the name under the day
+                      chip and even a short name lost its last letters. */}
+                  <div className="mt-1 flex justify-end">
+                    <TrackerRemoveBtn tracker={tracker} label={label} onRemoved={() => setEditId("")} />
+                  </div>
                 </div>
               );
             })}

@@ -216,16 +216,42 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
   const showToast = useJournal((s) => s.showToast);
   const [tune, setTune] = useState(false);
   const [nameJump, setNameJump] = useState(0);
-  // Opening the adjust takes him to what opened (Oscar, 2026-12-16): the name
-  // field when this cycle has one, the adjust itself otherwise.
+  // Opening the adjust takes him to what opened, and leaves him there
+  // (Oscar, 2026-12-16; the landing itself is his order of 2026-12-23):
+  // the whole adjust block lands with its top at the top of the view,
+  // as in his screenshot. One scroll did not hold the landing — the
+  // bench measured the view pushed back within a second, the block
+  // ending half below the fold — so the landing watches itself:
+  // it re-aims while the block's top sits outside its band and stops
+  // only when the top holds still inside it. (2.2.303.)
   useEffect(() => {
     if (!tune) return;
-    const id = window.setTimeout(() => {
-      const target =
-        findOnStage('[data-testid="cycle-name-field"]') ?? findOnStage('[data-testid="cycle-tune"]');
-      target?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 80);
-    return () => window.clearTimeout(id);
+    let stopped = false;
+    let lastTop: number | null = null;
+    let stable = 0;
+    const started = Date.now();
+    const tick = () => {
+      if (stopped) return;
+      const target = findOnStage('[data-testid="cycle-tune"]');
+      if (target) {
+        const top = target.getBoundingClientRect().top;
+        const inBand = top >= -4 && top <= 110;
+        if (inBand && lastTop !== null && Math.abs(top - lastTop) <= 2) {
+          stable += 1;
+          if (stable >= 2) return;
+        } else {
+          stable = 0;
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        lastTop = top;
+      }
+      if (Date.now() - started < 1600) window.setTimeout(tick, 120);
+    };
+    const id = window.setTimeout(tick, 80);
+    return () => {
+      stopped = true;
+      window.clearTimeout(id);
+    };
   }, [tune, nameJump]);
   const namePress = (tracker: CycleTracker) => {
     if (tracker.id !== cycle.id) selectCycle(tracker.id);
@@ -513,7 +539,7 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
         </p>
       ) : null}
       {tune ? (
-        <div data-testid="cycle-tune">
+        <div data-testid="cycle-tune" className="scroll-mt-3">
           <CycleNameField />
           {/* Managing comes before tuning (Oscar, 2026-12-21): the door
               to remove this cycle sits right under its name, not at the

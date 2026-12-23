@@ -54,6 +54,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.303",
+    date: "2026-12-23",
+    level: "minor",
+    title: {
+      en: "The adjust lands in front of you",
+      es: "Los ajustes quedan frente a ti",
+    },
+    points: {
+      en: ["Tap the cycle's adjust icon and the view now takes you to the whole adjust block and leaves it at the top, ready to use. Before, it moved only a little and you had to scroll the rest yourself.", "In Settings, each cycle's name in the list now shows in full: its Delete door moved to its own line, so it no longer covers the name's last letters."],
+      es: ["Toca el icono de ajustes del ciclo y la vista ya te lleva al bloque entero de ajustes y lo deja arriba, listo para usar. Antes se movía solo un poco y el resto lo bajabas tú a mano.", "En Ajustes, el nombre de cada ciclo en la lista ya se ve entero: su puerta de Borrar pasó a su propia línea, para que no tape las últimas letras del nombre."],
+    },
+  },
+  {
     version: "2.2.302",
     date: "2026-12-23",
     level: "major",
