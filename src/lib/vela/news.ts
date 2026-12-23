@@ -52,6 +52,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.299",
+    date: "2026-12-22",
+    level: "minor",
+    title: {
+      en: "The Advisor answers in every journal",
+      es: "El Asesor responde en todo diario",
+    },
+    points: {
+      en: ["If your journal is yours alone, with no partner stored, the Advisor now answers your questions just as it does in any other journal. Before, a journal like that left it with no answer at all."],
+      es: ["Si tu diario es solo tuyo, sin pareja guardada, el Asesor ya responde a tus preguntas como en cualquier otro diario. Antes, un diario así lo dejaba sin respuesta."],
+    },
+  },
+  {
     version: "2.2.298",
     date: "2026-12-22",
     level: "minor",

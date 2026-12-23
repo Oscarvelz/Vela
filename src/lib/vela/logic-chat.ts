@@ -184,7 +184,21 @@ export function askVelaLogic(question: string, journal: Journal, lang: Lang, tod
      (cacería 4). */
   q = q.replace(/^ [¿¡]?(y|and) /, " ");
   q = repairDictation(q);
-  const j = journal;
+  /* La puerta de carga deja fuera los campos vacíos (store.ts):
+     people, proposals, quietDays y pregnancyTests llegan ausentes
+     en un diario que no los tiene, y cycles puede faltar en un
+     diario armado fuera de la app. La ausencia se lee como lista
+     vacía, aquí en la puerta, para todas las familias: un diario
+     en solitario cargado por la propia app no puede dejar al
+     Asesor sin respuesta (2.2.299). */
+  const j: Journal = {
+    ...journal,
+    people: journal.people ?? [],
+    proposals: journal.proposals ?? [],
+    quietDays: journal.quietDays ?? [],
+    pregnancyTests: journal.pregnancyTests ?? [],
+    settings: { ...journal.settings, cycles: journal.settings.cycles ?? [] },
+  };
   const sessions = sessionsSorted(j.sessions);
   const basis = s(
     `Base: el diario trae ${j.sessions.length} sesiones, ${j.encounters.length} encuentros y ${j.settings.cycles.length} seguidores contados.`,
