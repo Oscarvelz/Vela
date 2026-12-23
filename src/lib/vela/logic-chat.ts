@@ -1042,6 +1042,179 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     }
   }
 
+  /* El método cruzado y el «sin método» guardado (paquete 5, Relevo
+     de Duet): el diario guarda el método «none» asentado, y el lector
+     de «sin método anotado» cuenta la lista vacía, así que «sin
+     método» y sus cruces (persona, mes, fase) contaban 0 o caían en
+     el total; las fechas de esas sesiones caían en el total de
+     encuentros; el fragmento método×mes caía en la frontera genérica;
+     «terminamos afuera» no se oía como marcha atrás; la sesión con
+     dos métodos guardados no tenía lector; y donde ninguna sesión
+     guarda método alguno, la cuenta de un método se contestaba con
+     un 0 medido cuando su verdad es la ausencia. Este bloque lee el
+     «none» guardado como lo que es, compone los cruces, lista las
+     fechas y las sesiones de dos métodos, y dice la ausencia donde
+     el diario no guarda métodos. La cuenta llana de un método
+     guardado, sin cruce, sigue en el lector del conjunto. */
+  {
+    const MET5: Record<string, [string, string]> = {
+      condom: ["condón", "condom"], pill: ["píldora", "pill"],
+      pullout: ["marcha atrás", "pullout"], iud: ["DIU", "IUD"], implant: ["implante", "implant"],
+    };
+    /* «Sin método anotado» es del inventario (L01), que cuenta la
+       lista vacía con su nombre: este bloque no lo toca (wave51 lo
+       fija). */
+    const esAnotado = /\bmetodo anotado\b|\bmetodos anotados\b|\bmethod noted\b|\bmethod recorded\b/.test(q);
+    const preguntaMetodo = !esAnotado && (/\bmetodo\w*\b|\bmethod\w*\b|\bproteccion\b|\bprotection\b/.test(q)
+      || Object.keys(MET5).some((id) => q.includes(id) || q.includes(fold(MET5[id][0])) || q.includes(fold(MET5[id][1])))
+      || /\bsin metodo\b|\bno method\b|\bsin nada\b|\bwith nothing\b|\bsin proteccion\b|\bno protection\b/.test(q));
+    const sinDatosMetodo = sessions.length > 0 && sessions.every((x) => !x.contraception.length);
+    if (sinDatosMetodo && preguntaMetodo) {
+      const idNombrado = Object.keys(MET5).find((id) => q.includes(id) || q.includes(fold(MET5[id][0])) || q.includes(fold(MET5[id][1])));
+      const nomEs = idNombrado ? MET5[idNombrado][0] : "ningún método";
+      const nomEn = idNombrado ? MET5[idNombrado][1] : "any method";
+      return ans("L03", s(
+        `El diario no guarda métodos: no hay método anotado en ninguna sesión, así que no hay sesiones con ${nomEs} que contar.`,
+        `The journal does not record methods: no method is noted on any session, so there are no sessions with ${nomEn} to count.`,
+      ));
+    }
+    const esNone = !esAnotado && /\bsin metodo\b|\bno method\b|\bsin nada\b|\bwith nothing\b|\bdid it with nothing\b|\bsin proteccion\b|\bno protection\b|\bwithout protection\b|\bunprotected\b/.test(q);
+    let metId: string | undefined = esNone ? "none" : undefined;
+    let metAlias = false;
+    if (!metId && !esAnotado) {
+      if (/\btermin\w+ afuera\b|\bacab\w+ afuera\b|\bfinished outside\b|\bfinishing outside\b/.test(q)) { metId = "pullout"; metAlias = true; }
+      else for (const id of Object.keys(MET5)) {
+        if (q.includes(id) || q.includes(fold(MET5[id][0])) || q.includes(fold(MET5[id][1]))) { metId = id; break; }
+      }
+    }
+    const dosMetodos = !esAnotado && /\bdos metodos\b|\btwo methods\b|\b2 metodos\b|\b2 methods\b/.test(q);
+    if (dosMetodos && !sinDatosMetodo) {
+      const dobles = sessions.filter((x) => new Set(x.contraception).size >= 2);
+      if (!dobles.length) {
+        return ans("L03", s(
+          "Ninguna sesión trae dos métodos guardados.",
+          "No session carries two saved methods.",
+        ));
+      }
+      const fechaLarga5 = (iso: string) => {
+        const [yy, mm, dd] = iso.split("-").map(Number);
+        return lang === "es"
+          ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}`
+          : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+      };
+      const partes = dobles.map((x) => {
+        const labs = x.contraception.map((m) => (MET5[m] ? (lang === "es" ? MET5[m][0] : MET5[m][1]) : m)).join(lang === "es" ? " y " : " and ");
+        return s(`la del ${fechaLarga5(x.date)} (${labs})`, `the one on ${fechaLarga5(x.date)} (${labs})`);
+      });
+      return ans("L03", s(
+        `${dobles.length === 1 ? "Solo una sesión trae" : `${dobles.length} sesiones traen`} dos métodos guardados: ${partes.join("; ")}.`,
+        `${dobles.length === 1 ? "Only one session carries" : `${dobles.length} sessions carry`} two saved methods: ${partes.join("; ")}.`,
+      ));
+    }
+    if (metId && !sinDatosMetodo) {
+      const mid: string = metId;
+      const nombresP5 = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const persona5 = nombresP5.find((n) => nameIn(q, n))
+        ?? /(?:con|with)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)+)/.exec(question)?.[1];
+      const MESES_SLIP: Record<string, number> = { nobiembre: 11, otubre: 10, disiembre: 12, setiembre: 9 };
+      let mes5: number | null = null;
+      for (let i = 0; i < 12; i += 1) if (new RegExp(`\\b${MONTHS_ES[i]}\\b|\\b${MONTHS_EN[i]}\\b`).test(q)) { mes5 = i + 1; break; }
+      if (mes5 === null) for (const [w, m] of Object.entries(MESES_SLIP)) if (new RegExp(`\\b${w}\\b`).test(q)) { mes5 = m; break; }
+      let fase5: string | null = null;
+      if (/\blute\w*\b|\bluteal\b/.test(q)) fase5 = "luteal";
+      else if (/\bperiodo\b|\bperiod\b|\bregla\b/.test(q)) fase5 = "period";
+      else if (/\bfertil\w*\b|\bfertile\b/.test(q)) fase5 = "fertile";
+      else if (/\bovulaci\w*\b|\bovulation\b/.test(q)) fase5 = "ovulation";
+      else if (/\btranquila\b|\bquiet\b/.test(q)) fase5 = "quiet";
+      const fechasForma = /\bfechas\b|\bdates\b|\bcuando\b|\bwhen\b|\bque dias\b|\bwhat days\b|\bwhich days\b/.test(q);
+      const cuentaForma5 = /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\balguna\b|\bany\b|\bwas there\b/.test(q);
+      const fragmento5 = q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length <= 6;
+      const enFase = (x: Journal["sessions"][number]): boolean => {
+        if (!fase5) return true;
+        const tr = (j.settings.cycles ?? []).find((c) => c.partnerName === x.partnerName)
+          ?? (x.partnerName === "" ? ((j.settings.cycles ?? []).find((c) => c.id === j.settings.cycleSelected) ?? j.settings.cycle) : undefined);
+        if (!tr || !tr.enabled) return false;
+        const ph = String(phaseOn(tr, x.date, today));
+        if (fase5 === "luteal") {
+          if (ph !== "quiet") return false;
+          const starts = [...(tr.starts ?? [])].filter((d) => d <= x.date).sort();
+          if (!starts.length) return false;
+          const dia = Math.round((Date.parse(x.date) - Date.parse(starts[starts.length - 1])) / 86400000) + 1;
+          return dia > (tr.cycleDays ?? 28) / 2;
+        }
+        return ph === fase5;
+      };
+      /* El «sin método» se lee en sus dos escrituras guardadas: el
+         método «none» asentado y la lista vacía, que es como el piso
+         de la ontología lo guarda; en las dos, la sesión no trae
+         método. */
+      const filtro5 = sessions.filter((x) =>
+        (mid === "none" ? (x.contraception.includes("none") || !x.contraception.length) : x.contraception.includes(mid))
+        && (!persona5 || x.partnerName === persona5)
+        && (mes5 === null || Number(x.date.slice(5, 7)) === mes5)
+        && enFase(x));
+      const cruces5 = [
+        persona5 ? s(`con ${persona5}`, `with ${persona5}`) : "",
+        mes5 !== null ? s(`en ${MONTHS_ES[mes5 - 1]}`, `in ${MONTHS_EN[mes5 - 1][0].toUpperCase() + MONTHS_EN[mes5 - 1].slice(1)}`) : "",
+        fase5 ? s(`en ${fase5 === "luteal" ? "el tramo lúteo" : fase5 === "period" ? "el periodo" : fase5 === "fertile" ? "la fase fértil" : fase5 === "ovulation" ? "la ovulación" : "la fase tranquila"}`,
+          `in ${fase5 === "luteal" ? "the luteal stretch" : fase5 === "period" ? "the period" : fase5 === "fertile" ? "the fertile phase" : fase5 === "ovulation" ? "ovulation" : "the quiet phase"}`) : "",
+      ].filter(Boolean).join(" ");
+      const fraseMet = mid === "none"
+        ? s("sin método", "with no method")
+        : s(`con el método ${MET5[mid][0]}`, `with the method ${MET5[mid][1]}`);
+      /* La última y la primera vez con un método tienen su lector
+         (el del conjunto, que filtra por el método): este bloque no
+         las roba con su lista de fechas. */
+      const vezUnica = /\bultima vez\b|\blast time\b|\bprimera vez\b|\bfirst time\b|\bla (primera|ultima) con\b|\bel (primer|ultimo) con\b|\b(the )?(first|last) (one )?with\b|\b(first|last) [a-z]+ session\b|\b(primera|ultima) sesion\b/.test(q);
+      const reclama = !vezUnica && (mid === "none"
+        ? (cuentaForma5 || fechasForma || !!persona5 || mes5 !== null || !!fase5)
+        : (!!persona5 || mes5 !== null || !!fase5 || (fragmento5 && cuentaForma5) || (metAlias && cuentaForma5)));
+      if (reclama) {
+        const fechaLarga5 = (iso: string) => {
+          const [yy, mm, dd] = iso.split("-").map(Number);
+          return lang === "es"
+            ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}`
+            : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+        };
+        /* La lista de fechas se reclama para el «sin método» (su
+           lector no existía) y para los cruces; la lista llana de un
+           método guardado es del lector del conjunto, que la da en
+           su forma corta. Y la cuenta pura manda sobre la lista: el
+           «hubo» que repairRegister inserta en «qué días hubo
+           sesiones» no es una cuenta. */
+        const cuentaPura = /\bcuant|\bhow many\b|\bveces\b|\btimes\b/.test(q);
+        if (fechasForma && !cuentaPura && (mid === "none" || !!persona5 || mes5 !== null || !!fase5)) {
+          if (!filtro5.length) {
+            return ans("L03", s(
+              `Ninguna sesión ${fraseMet}${cruces5 ? ` ${cruces5}` : ""} se guarda en el diario.`,
+              `No session ${fraseMet}${cruces5 ? ` ${cruces5}` : ""} is stored in the journal.`,
+            ));
+          }
+          const fechas = filtro5.map((x) => x.date).sort();
+          const muestra = fechas.slice(0, 8).map((d) => fechaLarga5(d));
+          const lista = muestra.length > 1
+            ? `${muestra.slice(0, -1).join(", ")}${lang === "es" ? " y " : " and "}${muestra[muestra.length - 1]}`
+            : muestra[0];
+          return ans("L03", s(
+            `Las sesiones ${fraseMet}${cruces5 ? ` ${cruces5}` : ""} fueron el ${lista}${fechas.length > 8 ? ` y ${fechas.length - 8} más` : ""}.`,
+            `The sessions ${fraseMet}${cruces5 ? ` ${cruces5}` : ""} were on ${lista}${fechas.length > 8 ? ` and ${fechas.length - 8} more` : ""}.`,
+          ));
+        }
+        const n = filtro5.length;
+        if (n === 0) {
+          return ans("L03", s(
+            `Ninguna sesión junta ${fraseMet}${cruces5 ? ` ${cruces5}` : ""}.`,
+            `No session combines ${fraseMet}${cruces5 ? ` ${cruces5}` : ""}.`,
+          ));
+        }
+        return ans("L03", s(
+          `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} ${fraseMet}${cruces5 ? ` ${cruces5}` : ""}.`,
+          `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} ${fraseMet}${cruces5 ? ` ${cruces5}` : ""}.`,
+        ));
+      }
+    }
+  }
+
   /* El encuentro nombrado con un título que el diario no guarda
      (paquete 2): «el encuentro de la luna de miel», «the honeymoon
      encounter». El título vacío no casa con nada, así que sin título

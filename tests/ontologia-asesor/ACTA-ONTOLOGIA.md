@@ -389,3 +389,91 @@ mal 16, cae 0. Tras las curas: **27 de 27**.
 - El banco ciego 3 entero y el build del proyecto, como en las
   entregas anteriores. Nada tocó main; las cinco expectativas en
   espera y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Quinta entrega — paquete 5: el método cruzado y el «sin método» guardado (Relevo de Duet)
+
+El pronóstico de este paquete se registró y se subió solo, antes de
+curar (commit a0933f7 de esta rama).
+
+## La clase
+
+De la sonda del resto contra 9667965, la zona de métodos sumaba bien
+7, consulta 1 y mal 11 de 19. Los mecanismos: el «sin método» cuenta 0
+porque el lector cuenta la lista vacía y el diario guarda el método
+«none» asentado (5 sesiones en V), y lo mismo cruzado con persona,
+con mes y con la fase; las fechas de las sesiones sin método caen en
+el total de encuentros; el fragmento método×mes cae en la frontera
+genérica; «terminamos afuera» no se oye como marcha atrás; la sesión
+con dos métodos guardados no tiene lector; y en VS, donde ninguna
+sesión guarda método alguno, la cuenta de un método se contesta con
+un 0 medido cuando su verdad es la ausencia (el acta lo marca
+NO-RESP). Una fila es de forma (la marcha atrás con Marta en inglés:
+la cuenta es exacta y lo que falla es «pull out» contra el «pullout»
+impreso): no la persigue este paquete y queda a canon.
+
+## La cura (un bloque lector nuevo tras el del paquete 4)
+
+- **La ausencia sin datos:** si ninguna sesión del diario guarda
+  método alguno, toda pregunta de método se contesta con la ausencia
+  dicha («El diario no guarda métodos: no hay método anotado en
+  ninguna sesión…»), nombrando el método preguntado, nunca con un 0.
+- **El «sin método» en sus dos escrituras:** el método «none»
+  asentado y la lista vacía cuentan como la misma cosa (el piso de la
+  ontología guarda lo segundo; el banco ciego 3, lo primero), y el
+  bloque lo compone con persona, mes (con sus deslices: «nobiembre»)
+  y fase (la del seguidor de la persona de cada sesión), y lista sus
+  fechas en forma larga.
+- **Los cruces de los demás métodos** (persona, mes, fase) y el alias
+  «terminamos afuera»/«finished outside» para la marcha atrás, que el
+  lector del conjunto no oye: con el alias, también la cuenta llana.
+- **La sesión con dos métodos guardados** se nombra con su fecha en
+  forma larga y sus dos métodos.
+- Lo que no se roba: la cuenta llana de un método guardado, su lista
+  de días en forma corta, y la última y la primera vez con un método,
+  que tienen su lector; la puerta de olas y los bancos hermanos
+  cazaron cada robo de esta lista y el bloque se estrechó hasta
+  dejarlos en su sitio (la lista de fechas de este bloque es solo
+  para el «sin método» y para los cruces).
+
+## La cerca nueva
+
+Piso nuevo (`piso-paquete5.ts`): Z, en pareja con seguidor de Marta,
+11 sesiones con el «none» guardado, una sesión de dos métodos y los
+cruces contados en su cabecera; y su gemelo ZS, sin método alguno en
+ninguna sesión. Banco (`banco-paquete5.ts`, bandera `--paquete5`):
+22 corridas. Línea base sin curas: bien 2, consulta 5, mal 15, cae 0.
+Tras las curas: **22 de 22**.
+
+## Lo medido tras las curas
+
+- Banco del paquete 5: 22/22. Ontología 904/904, paquete 2 350/350,
+  paquete 3 30/30, paquete 4 27/27, ciegos 192/192, 168/168 y
+  246/246. wave270: 0 roturas, 24 aguantas.
+- La sonda del acta anterior: la zona de métodos pasa de bien 7 a
+  **bien 18, mal 1**, y el que queda es la fila de forma declarada
+  (el «pull out»). El resto entero: de mal 57 a mal 47, sin que
+  ninguna otra zona se mueva.
+- La huella de wave41 se movió a 9db783f188bb6a06 por la sucesión
+  asentada de esa valla, con su nota ampliada.
+- La puerta de olas cazó un robo más: «sin método anotado» es del
+  inventario (L01), que wave51 fija con su cuenta de la lista vacía;
+  este bloque se abstiene ante la forma «anotado/noted/recorded» y
+  wave51 vuelve a 0 roturas. La puerta entera cierra sin roturas
+  nuevas contra la línea base de la rama.
+
+## El pronóstico, contra lo medido
+
+- Lo propio: banco del paquete 5 al 100% y 0 cae (22/22); los bancos
+  hermanos sin pérdidas; la sonda, la clase a bien 10 o más (18) sin
+  que las demás zonas pierdan más de 2 (ninguna se movió).
+- Banco ciego 3 (lo mide la casa): métodos a 3 o menos entre mal y
+  consulta, mal total a 72 o menos y bien a 167 o más quedan a la
+  medición de canon sobre las 320 (que incluye también el paquete 4).
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero y el build del proyecto, como en las
+  entregas anteriores. Nada tocó main; las cinco expectativas en
+  espera y los marcadores de ley pendiente no se movieron.
