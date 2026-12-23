@@ -11,9 +11,11 @@
  * after the update — ALL unseen major notes, as a series the user
  * pages through — and a "minor" note gathers in Settings, in the
  * What's new fold; since 2.2.76 a stretch of unseen minor notes
- * also presents itself on open, once, summarized in a single card
- * («from X to Y»), so no news waits unseen behind a fold the user
- * may never open. After the announcement, silence: the
+ * also presents itself on open, so no news waits unseen behind a
+ * fold the user may never open — and since 2.2.302 every unseen
+ * note presents itself on open in its own card, with its own
+ * points (Oscar's rectification of 2026-12-23: the one summary
+ * card that sent the reader to the fold is retired). After the announcement, silence: the
  * note stays in Settings to re-read. The fold shows the ten most
  * recent notes PLUS any note not yet seen: an unseen note never
  * disappears unseen. While something is unseen, the fold's title
@@ -51,6 +53,19 @@ export interface NewsEntry {
 
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
+  {
+    version: "2.2.302",
+    date: "2026-12-23",
+    level: "major",
+    title: {
+      en: "What's new, read right here",
+      es: "Novedades, para leerlas aquí",
+    },
+    points: {
+      en: ["When Vela opens after an update, What's new now shows you each new note right there, in its own card and point by point. Nothing sends you to Settings to read it anymore.", "Settings keeps every note saved, so you can read any of them again whenever you want."],
+      es: ["Al abrir Vela tras una actualización, Novedades ya te muestra cada nota nueva ahí mismo, en su propia tarjeta y punto por punto. Nada te manda a Ajustes a leerla.", "Ajustes guarda cada nota, para que puedas releer la que quieras cuando quieras."],
+    },
+  },
   {
     version: "2.2.301",
     date: "2026-12-23",
@@ -4032,40 +4047,20 @@ export function newsBetween(seen: string, current: string): NewsEntry[] {
 }
 
 /** The announcement series for the first open after an update: EVERY
- * unseen major note, newest first — each one gets its moment, however
- * many versions were skipped — and, last, ONE summary card for the
- * unseen minor stretch (2.2.76; Oscar's rule for every app with news:
- * what he asks for is born major and announces itself, and a stretch
- * without majors presents itself once, summarized in a single point,
- * «from X to Y»). The summary is built here, never stored in NEWS:
- * its version field carries the range it covers, its single point
- * names the fold where each note keeps its full text. Empty when
- * there is nothing to announce. */
+ * unseen note, newest first — each one gets its own card, with its
+ * own title and its own points, however many versions were skipped.
+ * Until 2.2.301 the minor stretch collapsed into ONE synthetic
+ * summary card («from X to Y») whose single point sent the reader to
+ * the Settings fold to read the notes; Oscar rectified that form on
+ * 2026-12-23: the window exists so the user reads the new notes
+ * there, in short form, point by point — a summary that sends you
+ * elsewhere to read is not a presentation. The fold in Settings
+ * keeps every note for re-reading, but nothing about the open
+ * announcement defers the reading to it. A fresh install is marked
+ * seen in silence (his Faro amendment): a new user never faces the
+ * whole history. Empty when there is nothing to announce. */
 export function announcementsFor(seen: string, current: string): NewsEntry[] {
-  const unseen = newsBetween(seen, current);
-  const series = unseen.filter((n) => n.level === "major");
-  const minors = unseen.filter((n) => n.level === "minor");
-  if (minors.length > 0) {
-    const newest = minors[0];
-    const oldest = minors[minors.length - 1];
-    const single = minors.length === 1;
-    series.push({
-      version: single ? newest.version : `${oldest.version}–${newest.version}`,
-      date: newest.date,
-      level: "minor",
-      title: { en: "Small improvements", es: "Mejoras pequeñas" },
-      points: single
-        ? {
-            en: [`Version ${newest.version} brought a small improvement; its note lives in Settings, in the What's new fold.`],
-            es: [`La versión ${newest.version} trajo una mejora pequeña; su nota vive en Ajustes, en el pliegue de Novedades.`],
-          }
-        : {
-            en: [`From ${oldest.version} to ${newest.version}, small improvements arrived one by one; each one keeps its own note in Settings, in the What's new fold.`],
-            es: [`De la ${oldest.version} a la ${newest.version}, las mejoras pequeñas llegaron una a una; cada una guarda su propia nota en Ajustes, en el pliegue de Novedades.`],
-          },
-    });
-  }
-  return series;
+  return newsBetween(seen, current);
 }
 
 /** How many recent notes the fold keeps. */

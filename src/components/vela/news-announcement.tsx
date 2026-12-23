@@ -1,7 +1,10 @@
 /* The What's new announcement (2.2.62; the system born in Faro
  * 1.3.346, traveled to Weekly 1.9.77): on the first open after an
- * update, EVERY unseen major note gets its moment, as a series the
- * reader pages through — however many versions were skipped. The
+ * update, EVERY unseen note gets its moment, as a series the
+ * reader pages through — however many versions were skipped
+ * (since 2.2.302 the minors page too, each with its own note;
+ * the single summary card that deferred the reading to Settings
+ * is retired, by Oscar's rectification of 2026-12-23). The
  * last page's «Got it» marks the watermark seen; closing early
  * leaves the watermark where it was, and the series returns on the
  * next open. A fresh install is marked seen in silence in the same
