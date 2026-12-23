@@ -52,6 +52,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.300",
+    date: "2026-12-23",
+    level: "minor",
+    title: {
+      en: "The view takes you to what opens",
+      es: "La vista te lleva a lo que se abre",
+    },
+    points: {
+      en: ["On Home, tap Details, Batch or Repeat and the view now scrolls down on its own to the card that opens, so what you asked for is right in front of you."],
+      es: ["En Inicio, toca Detalles, Lote o Repetir y la vista baja sola hasta la tarjeta que se abre, para que lo que pediste quede frente a ti."],
+    },
+  },
+  {
     version: "2.2.299",
     date: "2026-12-22",
     level: "minor",

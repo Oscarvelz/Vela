@@ -15,6 +15,7 @@ import { CycleCard } from "./cycle-card";
 import { StoriesRail } from "./stories-rail";
 import { Button, Card } from "./ui";
 import { useBackLayer } from "@/lib/vela/back-stack";
+import { findOnStage } from "@/lib/vela/on-stage";
 
 export function HomeView() {
   const t = useT();
@@ -55,6 +56,15 @@ export function HomeView() {
     setPreset(undefined);
   }, { tier: 2, name: "form" });
   useBackLayer(showBatch, () => setShowBatch(false), { tier: 2, name: "batch" });
+  // Tapping a main tile takes him to what opened (Oscar, 2026-12-23;
+  // the same logic as Faro's Central widgets): a tap that opens the
+  // form or the batch card — or reopens the form as a repeat — scrolls
+  // the view on its own to that card. A tap that closes never scrolls.
+  const goToSpot = (spot: "log-form" | "batch-card") => {
+    window.setTimeout(() => {
+      findOnStage(`[data-spot="${spot}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
   useBackLayer(help && showForm, () => setHelp(false), { name: "help" });
   const total = list.length;
   const today = new Intl.DateTimeFormat(lang === "es" ? "es" : "en", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
@@ -131,11 +141,15 @@ export function HomeView() {
                   setFormKey((key) => key + 1);
                   setShowForm(true);
                   setShowBatch(false);
+                  goToSpot("log-form");
                   return;
                 }
                 const next = !showForm;
                 setShowForm(next);
-                if (next) setShowBatch(false);
+                if (next) {
+                  setShowBatch(false);
+                  goToSpot("log-form");
+                }
               }}
             >
               <span className="ag-hero-tile-ico"><PenLine className="size-[18px]" aria-hidden /></span>
@@ -152,6 +166,7 @@ export function HomeView() {
                 if (next) {
                   setShowForm(false);
                   setPreset(undefined);
+                  goToSpot("batch-card");
                 }
               }}
             >
@@ -188,6 +203,7 @@ export function HomeView() {
                 setFormKey((key) => key + 1);
                 setShowBatch(false);
                 setShowForm(true);
+                goToSpot("log-form");
               }}
             >
               <span className="ag-hero-tile-ico"><Repeat2 className="size-[18px]" aria-hidden /></span>
@@ -197,7 +213,7 @@ export function HomeView() {
         </Card>
         <StoriesRail />
         <CycleCard />
-        <Card className={showForm ? "" : "hidden"} data-spot="log-form">
+        <Card className={cn("scroll-mt-3", showForm ? "" : "hidden")} data-spot="log-form">
           <div className="relative mb-4 flex items-start justify-between gap-3">
             <h2 className="font-display text-2xl">{preset ? t("heroRepeatTitle") : t("logMoment")}</h2>
             <button
@@ -233,7 +249,7 @@ export function HomeView() {
             }}
           />
         </Card>
-        <Card className={cn("vb-card-shell relative isolate overflow-hidden px-5 pb-5 pt-6", showBatch ? "" : "hidden")} aria-label={t("batchTitle")} data-spot="batch-card">
+        <Card className={cn("vb-card-shell relative isolate scroll-mt-3 overflow-hidden px-5 pb-5 pt-6", showBatch ? "" : "hidden")} aria-label={t("batchTitle")} data-spot="batch-card">
           <BatchLog
             live={showBatch}
             onSaved={() => {
