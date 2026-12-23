@@ -722,3 +722,116 @@ Tras las curas: **10 de 10**, y el paquete 3 sigue en 30/30.
 - El banco ciego 3 entero y el build del proyecto, como en las
   entregas anteriores. Nada tocó main; las cinco expectativas en
   espera y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Novena entrega — paquete 9: la fase (Relevo de Duet)
+
+La fase la declaró canon, con sus instrumentos: el banco de
+construcción de la forma de 555 como regresión, el banco ciego 3
+como medida de la casa, y el examen sellado ya quemado (bien 148 de
+334) como foto de partida, que no se recorrió. El pronóstico se
+registró y se subió solo, antes de curar (commit 42723a3 de esta
+rama), con el lado del bien ya descontado. Canon midió el paquete 8
+sobre el banco ciego 3: bien 179, consulta 90, mal 51, y el
+pronóstico de ese paquete quedó cumplido entero por primera vez;
+el descuento quedó asentado como válido.
+
+## La clase leída (construcción contra el motor del paquete 8)
+
+Bien 355, consulta 67, mal 394, de 816. Los mecanismos: la fase se
+nombraba sin su tramo; la cuenta por fase contaba el diario entero
+con el seguidor de una persona; la persona sin seguidor (guardada,
+como Rosa Ficticia, o no guardada, como Paula Inventada) recibía
+la fase del seguidor de otra; los cruces fase×mes, fase×lugar y el
+tramo como alcance no se leían; las fechas de una fase, la próxima
+regla con sus días, el inicio del ciclo en curso y el reparto no
+tenían lector; la fecha dicha en palabras no se oía en las
+preguntas de fase; la deformación de la palabra de fase («phse»,
+«obulación») no se reparaba; y la fase de un encuentro nombrado se
+contestaba con la forma entera del encuentro.
+
+## La cura
+
+Un bloque lector de la familia de fase, dentro del core y antes de
+los territorios, con la disciplina de la ley fallada por Oscar: la
+fase es de un seguidor y de su persona. Resuelve la persona (la
+nombrada manda; sin nombre, el seguidor único), y sin seguidor de
+esa persona contesta su ausencia («no tengo su ciclo guardado»),
+en las dos lenguas y en toda forma, también para la persona que el
+diario ni guarda, cuyo nombre se captura de la pregunta en su forma
+formal y en la de dictado. La fecha anterior al primer inicio
+guardado pide la misma ausencia; la fecha sin año cuya próxima
+vuelta está cerca se lee en la proyección del seguidor. La fase se
+nombra con su tramo: «tranquila lútea» y «tranquila antes de
+ovular». Lee la fase de hoy, de una fecha (también dicha en
+palabras, en las dos lenguas, y en la forma «19 diciembre»), de
+una sesión (la última, la primera, la de una fecha; si la sesión
+es de otra persona, se lee de su seguidor o pide su ausencia), y
+de un encuentro nombrado (si no existe, su ausencia se dice en la
+frontera nombrada, como el lector de la casa). Cuenta por fase y
+por tramo solo las sesiones de la persona del seguidor, con los
+cruces de mes, de lugar (también por su primera palabra y su forma
+inglesa de uso) y de filtro (método, posición, problema; el filtro
+que no se guarda pide su ausencia con su nombre). Lista las
+fechas de una fase con su cuenta. Lee la próxima regla con su
+fecha larga y breve y sus días, el inicio del ciclo en curso con
+sus días, y el reparto por fase. El fragmento desnudo de fase es
+una cuenta. El problema nombrado con palabra de fase («el problema
+periodo») se cuenta como problema, en la frontera nombrada. La
+luna dicha como fase pide su ausencia, y esa guarda vive también
+antes del reclamo del título en el bloque del paquete 6, porque un
+encuentro puede llamarse «Luna llena» sin ser la fase. Las
+deformaciones de la palabra de fase y de los meses se reparan en
+la copia local de la pregunta («phse», «faase», «obulación»,
+«octuvre», «setiembre», «provlema» y las demás cazadas en el
+banco). Lo que ya leen otros lectores de la casa no se toca: las
+definiciones de las fases, el inicio y el fin de una fase
+nombrada, la próxima ovulación, la comprobación sí o no de una
+fase nombrada, la fase de la última vez sin la palabra sesión, los
+días quietos marcados y las duraciones.
+
+## Lo medido tras las curas
+
+- Banco de construcción de fase (816 corridas): de bien 355,
+  consulta 67, mal 394 a **bien 811, consulta 0, mal 5, cae 0**.
+  Por clase: canónica 218/218, informal 208/208, corta 100/100,
+  calle 22/22, dictado 188/192, dedo 73/76. Las 5 filas que quedan
+  son la deformación del nombre de una persona que el diario no
+  guarda («Matra», «Puala», «Lucia» sin su tilde, «Lusía»): el
+  motor contesta la ausencia debida con el nombre tal como la
+  pregunta lo trae, y el hecho del banco pide el nombre verdadero,
+  que el texto de la pregunta no contiene. Residuo declarado, no
+  perseguido: adivinar el nombre verdadero sería inventarlo.
+- La sonda del acta anterior: la fase pasa de bien 5, mal 26 a
+  **bien 31, mal 0**; el resto entero, de mal 29 a mal 3 (solo las
+  tres filas de forma ya declaradas: una de métodos y dos de
+  posiciones).
+- Regresión de la casa entera, sin pérdidas: ontología 904/904,
+  paquetes 2 a 8 en 350, 30, 27, 22, 17, 14 y 10, ciegos 192/192,
+  168/168 y 246/246; wave270, 0 roturas y 24 aguantas; wave41, 0
+  roturas con la huella movida a 5173cb996012a18c.
+- Puerta de olas: la primera corrida cazó un robo del bloque
+  nuevo (wave44: la existencia del seguidor es inventario L01,
+  no fase; la guarda quedó puesta y wave44 volvió a 0 roturas en
+  solitario); la corrida de cierre va sin roturas nuevas contra
+  la línea base de la rama (32 fallas, todas de la base).
+
+## El pronóstico, contra lo medido
+
+- Lo propio: bien de construcción a 620 o más (811); mal a 140 o
+  menos (5); F20 a 20 o menos entre mal y consulta (la abstención
+  entera cierra en 6 mal); ninguna intención empeora (ninguna
+  empeoró); la sonda, la fase a bien 21 o más (31).
+- Banco ciego 3 (lo mide la casa): la zona de fase a 4 mal o menos,
+  mal total a 32 o menos y bien a 193 o más quedan a la medición
+  de canon sobre las 320. Al cierre de este paquete, canon encarga
+  una parte sellada nueva de fase a la mano de Grok para la medida
+  final, como quedó declarado.
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero, el examen sellado (quemado, no se
+  recorre) y el build del proyecto. Nada tocó main; las cinco
+  expectativas en espera y los marcadores de ley pendiente no se
+  movieron.

@@ -1273,6 +1273,16 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
      total de la persona con su marca de total, y el fragmento de
      lugar con su cuenta o con su cero dicho. */
   {
+    /* La luna llena dicha como fase («sesiones en fase de luna
+       llena», «in the full moon») no es el encuentro que se llama
+       así: es una fase que el diario no guarda, y su ausencia se
+       dice aquí antes de que el título la reclame (paquete 9). */
+    if ((/\ben (la )?luna\b|\bin the (full )?moon\b|\bfase de luna\b|\bmoon phase\b|\bfull moon\b/.test(q)) && !/\bencuentro\b|\bencounter\b/.test(q)) {
+      return ans("L08", s(
+        "No hay fase de luna en el diario: el seguidor lee las fases del ciclo (periodo, fértil, ovulación y tranquila), no las de la luna.",
+        "No stored cycle reads a moon phase: the journal does not keep one; the tracker reads the cycle's phases (period, fertile, ovulation and quiet).",
+      ));
+    }
     const conTitulo = j.encounters.filter((e) => (e.title ?? "").trim());
     /* La pregunta llega con su puntuación («…costa»?): el título y el
        lugar se buscan sobre la pregunta sin signos. */
@@ -1455,6 +1465,485 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} en ${placeLabel(lang, p)}.`,
           `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} at ${placeLabel(lang, p)}.`,
         ));
+      }
+    }
+  }
+
+  /* La fase (paquete 9, Relevo de Duet): el territorio de la fase
+     nombraba la fase sin su tramo, contaba el diario entero con el
+     seguidor de una persona, servía la fase de ese seguidor a quien
+     no tiene ninguno, y no leía los cruces ni las fechas de una
+     fase. La ley (fallo de Oscar, 2026-12-22): la fase es de un
+     seguidor, no de una persona suelta; sin seguidor guardado se
+     responde la ausencia («no tengo su ciclo guardado»), nunca la
+     fase de otra persona ni un ciclo deducido de las sesiones; y la
+     fase se lee también en las fechas que el seguidor proyecta,
+     nunca antes de su primer inicio guardado. La fase se llama
+     «tranquila» y su tramo se nombra cuando se pregunta: «lútea»
+     después de ovular, «antes de ovular» en el tramo temprano. Este
+     bloque lee la familia entera con esa disciplina y deja pasar lo
+     demás (definiciones, duraciones, probabilidad, atraso, la
+     llegada) a sus lectores. */
+  {
+    const qF = q
+      .replace(/\bphse\b|\bphaze\b/g, lang === "es" ? "fase" : "phase")
+      .replace(/\bfaase\b/g, "fase")
+      .replace(/\bsiclo\b/g, "ciclo")
+      .replace(/\bobulaci\w*\b/g, "ovulacion")
+      .replace(/\bobulat\w*\b/g, "ovulation")
+      .replace(/\btrankila\b/g, "tranquila")
+      .replace(/\bsekion\b|\bsecion\b|\bsesionez\b/g, "sesion")
+      .replace(/\bsessons\b/g, "sessions")
+      .replace(/\boctuvre\b/g, "octubre")
+      .replace(/\boctobre\b/g, "october")
+      .replace(/\bseptembre\b/g, lang === "es" ? "septiembre" : "september")
+      .replace(/\benro\b/g, "enero")
+      .replace(/\bencuetro\b/g, "encuentro")
+      .replace(/\bestava\b/g, "estaba")
+      .replace(/\baniyo\b/g, "anillo")
+      .replace(/\bcayeronn\b/g, "cayeron")
+      .replace(/\bsetiembre\b/g, "septiembre")
+      .replace(/\bprovlema\b/g, "problema");
+    const esFase = /\bfase\b|\bphase\b|\bciclo\b|\bcycle\b|\bperiodo\b|\bperiod\b|\bfertil|\bovul|\btranquila\b|\btranquilas\b|\bquiet\b|\blute[oa]|\bregla\b|\botros dias\b|\bother days\b|\bluna\b|\bmoon\b/.test(qF)
+      && !(/\bquiet days\b|\bdias tranquilos\b|\bdias quietos\b|\bquietos\b/.test(qF) && !/\bsesiones\b|\bsessions\b/.test(qF))
+      && !((/\btracker\b|\bseguidor\b/.test(qF)) && (/\bany\b|\bhay\b|\bexiste|\bis there\b|\bare there\b|\bactive\b|\bactivo\b|\ben el diario\b|\bin the journal\b/.test(qF)));
+    const esProblemaPeriodo = /\bproblema\b|\bproblem\b|\bprovlema\b/.test(qF);
+    const esDefinicion = /\bque es\b|\bwhat is\b|\bque son\b|\bwhat are\b|\bsignifica\b|\bmean\b|\bprobabilidad\b|\bchance\b|\bpregnan|\bembaraz|\batraso\b|\blate\b|\bseguro\b|\bsafe\b/.test(qF)
+      || (/\bdura\b|\bduran\b|\blasts\b|\bhow long\b/.test(qF) && /\bfase\b|\bphase\b|\btramo\b|\bventana\b|\blute/.test(qF))
+      /* Lo que ya leen otros lectores de la casa y este bloque no
+         toca: las definiciones de las fases, el inicio y el fin de
+         una fase nombrada, la próxima ovulación, la comprobación de
+         una fase nombrada (sí o no) y la fase de la última vez sin
+         la palabra sesión. */
+      || /\bcuales son\b|\bcuales fases\b|\bwhich are\b|\bwhich phases\b|\bfases hay\b|\bes la (tranquila|lutea)\b|\bis the (quiet|luteal)\b/.test(qF)
+      || /\bproxima ovulacion\b|\bnext ovulation\b|\bcuando ovula\b|\bvuelve a ovular\b|\bwhen does \w+ ovulate\b/.test(qF)
+      || ((/\bempezo\b|\bempieza\b|\bcomenzo\b|\bcomienza\b|\btermina\b|\bacaba\b|\bstarted\b|\bstarts\b|\bstart\b|\bbegin\b|\bbegan\b|\bends\b|\bend\b|\bfinish/.test(qF)) && /\bfase\b|\bphase\b/.test(qF) && !/\bciclo en curso\b|\bcurrent cycle\b|\beste ciclo\b|\bthis cycle\b/.test(qF))
+      || ((/\besta en la\b|\besta en su\b|\banda en su\b|\bestoy en la\b|\bis she in\b|\bis he in\b|\bam i in\b/.test(qF)) && /\bfase\b|\bphase\b|\blute/.test(qF) && !/\ben que fase\b|\bwhat phase\b|\bwhich phase\b|\bque fase\b/.test(qF))
+      || ((/\bultima vez\b|\blast time\b/.test(qF)) && !/\bsesion\b|\bsession\b/.test(qF));
+    if (esFase && (!esProblemaPeriodo || (/\bproblema\b|\bproblem\b/.test(qF) && /\bperiodo\b|\bperiod\b/.test(qF))) && !esDefinicion) {
+      const trackers = (j.settings.cycles ?? []).filter((c) => c.enabled !== false && (c.starts ?? []).length);
+      const trackerDe = (nombre: string) => trackers.find((c) => c.partnerName === nombre || c.partnerLink === nombre);
+      const nombresGuardados = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName), ...trackers.map((c) => c.partnerName)].filter((n) => n && n !== "self"))];
+      const personaNombrada = nombresGuardados.find((n) => nameIn(qF, n))
+        ?? nombresGuardados.find((n) => { const primero = fold(n).split(" ")[0]; return primero.length >= 3 && !primero.endsWith("s") && new RegExp(`\\b${primero}s\\b`).test(qF); });
+      /* La persona que la pregunta nombra y el diario no guarda: se
+         captura en mayúsculas del texto crudo, fuera de las palabras
+         que abren pregunta y de los meses. */
+      const MESES_T = new Set(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "setiembre", "octubre", "noviembre", "diciembre", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "octobre", "septembre", "octuvre"]);
+      const APERTURA = new Set(["En", "Qué", "Cuándo", "Cuál", "Cuáles", "Hay", "Hubo", "Fue", "Era", "Hace", "The", "What", "How", "When", "Which", "Where", "Who", "Is", "Are", "Was", "Were", "On", "In", "At", "El", "La", "Los", "Las", "Un", "Una", "De", "Del", "Por", "Para", "Con", "Sin", "Mi", "Tu", "Su", "Hoy", "Today", "Oye", "Hey", "Yo", "Do", "Did", "Does", "Fase", "Phase", "Ciclo", "Cycle", "Sesiones", "Sessions", "Cuántas", "How"]);
+      const CORTE = new Set(["hoy", "today", "en", "in", "de", "del", "con", "sin", "el", "la", "los", "las", "un", "una", "que", "y", "o", "a", "al", "por", "para", "es", "esta", "este", "esta", "the", "of", "on", "at", "is", "was", "were", "she", "he", "it", "ella", "el", "su", "sus", "her", "his", "mi", "mis", "my", "fase", "phase", "ciclo", "cycle", "sesion", "session", "sesiones", "sessions", "encuentro", "encounter", "regla", "periodo", "period", "antes", "before", "despues", "after", "ovular", "ovulacion", "ovulation", "tranquila", "quiet", "fertil", "fertile", "lutea", "luteal", "next", "proxima", "siguiente", "following", "last", "ultima", "primera", "first", "cuando", "when", "donde", "where", "cual", "which", "cuantas", "cuantos", "many", "much", "toca", "baja", "viene", "llega", "espera", "expected", "come", "comes", "andaba", "anda", "esta", "estan", "fue", "fueron", "era", "hay", "hubo", "tiene", "tienen", "lleva", "llevan", "otros", "otras", "dias", "days", "mes", "month", "ano", "year", "setiembre", "hace", "hacen", "uno", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "veinte", "treinta", "mil", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "twenty", "thirty", "thousand"]);
+      let personaAjena: string | undefined;
+      if (!personaNombrada) {
+        /* En mayúsculas (la forma formal) y en minúsculas tras
+           «está/is/de» (el dictado): la captura se corta en la
+           primera palabra que no es nombre, y no vale si es un mes,
+           una palabra de pregunta o parte del título de un
+           encuentro. */
+        const titulosFold = j.encounters.map((e) => fold(e.title ?? "")).filter(Boolean);
+        const lugaresFold = [...new Set([...PLACES, ...j.sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))].map((p) => fold(p));
+        const posicionesFold = [...new Set([...POSITIONS, ...j.sessions.flatMap((x) => x.positions ?? [])].filter(Boolean))].map((p) => fold(p));
+        const valeNombre = (cand: string) => {
+          const f = fold(cand);
+          if (!f || MESES_T.has(f) || CORTE.has(f)) return false;
+          if (f.split(" ").every((w) => CORTE.has(w) || MESES_T.has(w))) return false;
+          if (titulosFold.some((t) => t.includes(f) || f.includes(t))) return false;
+          if (lugaresFold.some((t) => t === f || t.split(" ")[0] === f)) return false;
+          if (posicionesFold.some((t) => t === f)) return false;
+          if (nombresGuardados.some((n) => fold(n) === f)) return false;
+          return true;
+        };
+        const secuencias = question.match(/[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2}/g) ?? [];
+        for (const sec of secuencias) {
+          const palabras = sec.split(/\s+/);
+          while (palabras.length && (APERTURA.has(palabras[0]) || MESES_T.has(fold(palabras[0])))) palabras.shift();
+          if (!palabras.length) continue;
+          const candidata = palabras.join(" ");
+          if (valeNombre(candidata)) { personaAjena = candidata; break; }
+        }
+        if (!personaAjena) {
+          const patrones: RegExp[] = [
+            /\besta\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})/,
+            /\bis\s+([a-z]+(?:\s+[a-z]+){0,2})/,
+            /\bde\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})\s*(?:\?|$)/,
+            /\bde\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})\s*,/,
+            /\bphase of\s+([a-z]+(?:\s+[a-z]+){0,2})/,
+          ];
+          for (const re of patrones) {
+            const m = re.exec(qF);
+            if (!m) continue;
+            const palabras: string[] = [];
+            for (const p of m[1].split(/\s+/)) { if (CORTE.has(fold(p)) || MESES_T.has(fold(p))) break; palabras.push(p); }
+            if (!palabras.length) continue;
+            const candidata = palabras.join(" ");
+            if (nombresGuardados.some((n) => fold(n) === fold(candidata))) break;
+            if (valeNombre(candidata)) {
+              personaAjena = palabras.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+              break;
+            }
+          }
+        }
+      }
+      const ausenciaPersona = (nombre: string) => ans("L08", s(
+        `No hay ciclo guardado de ${nombre}: no tengo su ciclo guardado.`,
+        `No stored cycle for ${nombre}: I don't have their cycle saved.`,
+      ));
+      /* La luna no es una fase del ciclo: su ausencia se dice como
+         tal, no como la fase de nadie. */
+      if (/\bluna\b|\bmoon\b/.test(qF) && !/\bencuentro\b|\bencounter\b/.test(qF)) {
+        return ans("L08", s(
+          "No hay fase de luna en el diario: el seguidor lee las fases del ciclo (periodo, fértil, ovulación y tranquila), no las de la luna.",
+          "No stored cycle reads a moon phase: the journal does not keep one; the tracker reads the cycle's phases (period, fertile, ovulation and quiet).",
+        ));
+      }
+      /* El problema que se nombra con una palabra de fase («el
+         problema periodo») se cuenta como problema, no como fase:
+         ninguna sesión lo guarda y eso se dice. */
+      if (/\bproblema\b|\bproblem\b/.test(qF) && /\bperiodo\b|\bperiod\b/.test(qF)) {
+        const conProblema = sessions.filter((x) => (x.problems ?? []).some((p) => fold(p) === "periodo" || fold(p) === "period"));
+        return fro("L08", conProblema.length
+          ? s(`Hay ${conProblema.length} ${conProblema.length === 1 ? "sesión" : "sesiones"} con el problema periodo.`, `${conProblema.length} ${conProblema.length === 1 ? "session" : "sessions"} had the problem period.`)
+          : s("Ninguna sesión tuvo el problema periodo.", "No session had the problem period."));
+      }
+      if (personaAjena && !/\bencuentro\b|\bencounter\b/.test(qF) && !/^(fase|phase|ciclo|cycle|sesion|session|encuentro|encounter|regla|periodo|period)$/i.test(personaAjena)) {
+        return ausenciaPersona(personaAjena);
+      }
+      if (personaNombrada && !trackerDe(personaNombrada)) {
+        return ausenciaPersona(personaNombrada);
+      }
+      const tracker = personaNombrada ? trackerDe(personaNombrada) : trackers.length === 1 ? trackers[0] : undefined;
+      if (tracker) {
+        const duenia = personaNombrada ?? (tracker.partnerName && tracker.partnerName !== "self" ? tracker.partnerName : "");
+        const esSuya = (x: Journal["sessions"][number]) => !duenia || x.partnerName === duenia || x.partnerName === "";
+        const suyas = sessions.filter(esSuya);
+        const fechaLarga9 = (iso: string) => {
+          const [yy, mm, dd] = iso.split("-").map(Number);
+          return lang === "es" ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}` : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+        };
+        const nombreFase9 = (iso: string) => {
+          const ph = String(phaseOn(tracker, iso, today));
+          if (ph === "quiet") {
+            return inLutealStretch(tracker, iso, today)
+              ? s("tranquila lútea", "quiet luteal")
+              : s("tranquila antes de ovular", "quiet, before ovulation");
+          }
+          return ({ period: s("periodo", "period"), fertile: s("fértil", "fertile"), ovulation: s("ovulación", "ovulation") } as Record<string, string>)[ph] ?? ph;
+        };
+        const cicloDe = duenia ? s(`el ciclo de ${duenia}`, `${duenia}'s cycle`) : s("tu ciclo", "your cycle");
+        /* La fecha dicha en palabras, cuando la de dígitos no vino. */
+        const NUM_ES: Record<string, number> = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30 };
+        const ORD_EN: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, "twenty first": 21, "twenty second": 22, "twenty third": 23, "twenty fourth": 24, "twenty fifth": 25, "twenty sixth": 26, "twenty seventh": 27, "twenty eighth": 28, "twenty ninth": 29, thirtieth: 30, "thirty first": 31 };
+        const fechaDicha = (): string | undefined => {
+          const yr = Number(today.slice(0, 4));
+          const mNum = /\b(\d{1,2})\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.exec(qF)
+            ?? /\b(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b/.exec(qF);
+          if (mNum) {
+            const mi = MONTHS_ES.indexOf(mNum[2]) >= 0 ? MONTHS_ES.indexOf(mNum[2]) : MONTHS_EN.indexOf(mNum[2]);
+            if (mi >= 0) return `${yr}-${String(mi + 1).padStart(2, "0")}-${String(Number(mNum[1])).padStart(2, "0")}`;
+          }
+          const mEs = /\b(\w+(?:\s+y\s+\w+)?)\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+de\s+(dos mil \w+|\d{4}))?/.exec(qF);
+          if (mEs) {
+            const d = NUM_ES[fold(mEs[1]).replace(/\s+/g, " ")] ?? NUM_ES[fold(mEs[1]).split(" ").pop() ?? ""];
+            const mi = MONTHS_ES.indexOf(mEs[2]);
+            if (d && mi >= 0) {
+              let y = yr;
+              if (mEs[3]) { const yw = /^dos mil (\w+)$/.exec(mEs[3]); y = yw && NUM_ES[yw[1]] ? 2000 + NUM_ES[yw[1]] : Number(mEs[3]) || yr; }
+              return `${y}-${String(mi + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            }
+          }
+          const mEn = /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+((?:twenty |thirty )?\w+)(?:\s+(twenty twenty \w+|\d{4}))?/.exec(qF);
+          if (mEn) {
+            const d = ORD_EN[fold(mEn[2]).replace(/\s+/g, " ")];
+            const mi = MONTHS_EN.indexOf(mEn[1]);
+            if (d && mi >= 0) {
+              let y = yr;
+              if (mEn[3]) { const yw = /^twenty twenty (\w+)$/.exec(mEn[3]); y = yw && ORD_EN[yw[1]] ? 2000 + 20 + (ORD_EN[yw[1]] > 20 ? ORD_EN[yw[1]] - 20 : ORD_EN[yw[1]]) : Number(mEn[3]) || yr; }
+              return `${y}-${String(mi + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            }
+          }
+          return undefined;
+        };
+        const fechaPregunta = findDateIn(qF, Number(today.slice(0, 4))) ?? fechaDicha();
+        /* La fase pedida: una fase, un tramo, o ninguna (la de un día). */
+        const tramoLuteo = /\blute[oa]\b|\bluteal\b|\bdespues de ovular\b|\bafter ovulat/.test(qF);
+        const tramoAntes = (/\bantes de ovular\b|\bbefore ovulat|\bbefore-ovulat/.test(qF)) && !tramoLuteo;
+        const fasePedida: string | undefined = tramoLuteo || tramoAntes
+          ? "quiet"
+          : /\botros dias\b|\bother days\b/.test(qF) ? "quiet"
+          : /\bcon la regla\b|\ben la regla\b|\bcon su regla\b|\bmientras (tenia|tiene) la regla\b|\bon her period\b|\bwith her period\b/.test(qF) ? "period"
+          : /\bperiodo\b|\bperiod\b/.test(qF) ? "period"
+            : /\bfertil/.test(qF) ? "fertile"
+              : /\bovul/.test(qF) ? "ovulation"
+                : /\btranquil|\bquiet\b/.test(qF) ? "quiet" : undefined;
+        const enFase = (iso: string) => {
+          if (!fasePedida) return true;
+          if (String(phaseOn(tracker, iso, today)) !== fasePedida) return false;
+          if (tramoLuteo) return inLutealStretch(tracker, iso, today);
+          if (tramoAntes) return fasePedida === "quiet" && !inLutealStretch(tracker, iso, today);
+          return true;
+        };
+        const nombrePedida = fasePedida
+          ? tramoLuteo ? s("tranquila lútea", "quiet luteal")
+            : tramoAntes ? s("tranquila antes de ovular", "quiet, before ovulation")
+              : ({ period: s("periodo", "period"), fertile: s("fértil", "fertile"), ovulation: s("ovulación", "ovulation"), quiet: s("tranquila", "quiet") } as Record<string, string>)[fasePedida]
+          : "";
+        /* El encuentro nombrado: su fase es la de su primer día. Si
+           no existe, su ausencia se dice con su nombre. */
+        const conTitulo9 = j.encounters.filter((e) => (e.title ?? "").trim());
+        const qPlano9 = ` ${qF.replace(/[«»"“”¿?¡!.,;:()]/g, " ").replace(/\s+/g, " ")} `;
+        const encNombrado9 = conTitulo9.filter((e) => qPlano9.includes(` ${fold(e.title)} `)).sort((a, b) => b.title.length - a.title.length)[0];
+        if (/\bencuentro\b|\bencounter\b/.test(qF) && !encNombrado9) {
+          const capT1 = /(?:encuentro|encounter)\s+(?:de\s+|del\s+)?([a-záéíóúñü ]{3,40}?)(\?|$|¿|,)/.exec(qF);
+          const capT2 = /(?:^|\s)(?:the\s+|my\s+|el\s+|la\s+|mi\s+)?([a-záéíóúñü ]{3,40}?)\s+encounter\b/.exec(qF);
+          const capT = capT1 ?? (capT2 && capT2[1].trim().split(/\s+/).length >= 3 ? capT2 : null);
+          /* El título capturado se limpia de las palabras de la
+             pregunta: tras «encuentro» manda el prefijo limpio;
+             antes de «encounter», el sufijo limpio (los títulos
+             guardan sus «de la» y «a la» dentro). */
+          const PREGUNTA_T = new Set(["what", "phase", "was", "is", "were", "when", "how", "many", "sessions", "sesiones", "in", "en", "que", "cual", "cuantas", "cuantos", "tiene", "tienen", "trae", "traen", "has", "have", "had", "fue", "fueron", "es", "sera", "esta", "estan", "andaba", "con", "with", "sin", "the", "my"]);
+          let tituloCap = "";
+          if (capT1) {
+            const palabras: string[] = [];
+            for (const p of capT1[1].trim().split(/\s+/)) { if (PREGUNTA_T.has(fold(p))) break; palabras.push(p); }
+            tituloCap = palabras.join(" ").replace(/^(el|la|mi|the|my)\s+/, "");
+          }
+          if (!tituloCap && capT2) {
+            const todas = capT2[1].trim().split(/\s+/).filter((p) => !/^(the|my|el|la|mi)$/.test(fold(p)) || false);
+            const limpias = todas.filter((p) => fold(p) !== "the" && fold(p) !== "my");
+            for (let n = Math.min(5, limpias.length); n >= 2; n--) {
+              const suf = limpias.slice(limpias.length - n);
+              if (suf.every((p) => !PREGUNTA_T.has(fold(p)))) { tituloCap = suf.join(" "); break; }
+            }
+          }
+          if (tituloCap && !/^(sin|un|una|el|la|los|las|ese|esa|este|esta)\b/.test(tituloCap) && !/\b\w+\s+(con|with)\s+\w+/.test(tituloCap)) {
+            const enCrudo = new RegExp(tituloCap.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").exec(question)?.[0] ?? tituloCap;
+            /* La ausencia del encuentro nombrado se dice en la
+               frontera nombrada, como el lector de la casa (p2). */
+            return fro("L08", s(
+              `No hay ningún encuentro llamado ${enCrudo}.`,
+              `There is no encounter called ${enCrudo}.`,
+            ));
+          }
+        }
+        if (encNombrado9) {
+          const info = dayInfo(tracker, encNombrado9.startDate, today);
+          if (!info) {
+            return ans("L08", s(
+              `No hay ciclo guardado que lea el encuentro ${encNombrado9.title}: su fecha va antes del primer inicio guardado del seguidor.`,
+              `No stored cycle reads the encounter ${encNombrado9.title}: its date falls before the tracker's first saved start.`,
+            ));
+          }
+          return ans("L08", s(
+            `El encuentro ${encNombrado9.title} cayó en fase ${nombreFase9(encNombrado9.startDate)}.`,
+            `The encounter ${encNombrado9.title} fell in the ${nombreFase9(encNombrado9.startDate)} phase.`,
+          ));
+        }
+        /* La próxima regla y el inicio del ciclo en curso. */
+        const snap = cycleSnapshot(tracker, today);
+
+        if (!/\bsesiones\b|\bsessions\b/.test(qF) && !/\bme (bajo|vino|llego)\b/.test(qF) && !/\bdia de su ciclo\b|\bdia del ciclo\b|\bcycle day\b|\bwhat day\b|\bque dia\b/.test(qF)
+          && (/\bproxima regla\b|\bnext period\b|\bsiguiente regla\b|\bperiod come\b|\ble viene\b|\ble baja\b|\ble baje\b|\ble toca\b|\bse espera\b|\bfalta\b|\bfaltan\b|\bdias para\b|\bdays (to|until|for)\b|\bhow long until\b|\bwhen does .* period/.test(qF)
+          || (/\bregla\b|\bperiodo\b|\bperiod\b/.test(qF) && /\bcuando\b|\bwhen\b|\btoca\b|\bespera\b|\bexpected\b/.test(qF) && !fechaPregunta))) {
+          if (snap.nextPeriod) {
+            const faltan = daysBetween(today, snap.nextPeriod);
+            return ans("L08", s(
+              `La próxima regla de ${duenia || "tu ciclo"} se espera el ${fechaLarga9(snap.nextPeriod)} (${fmtDate(snap.nextPeriod, lang)}): faltan ${faltan} ${faltan === 1 ? "día" : "días"}.`.replace("de tu ciclo", "tuya"),
+              `The next period is expected on ${fechaLarga9(snap.nextPeriod)} (${fmtDate(snap.nextPeriod, lang)}): ${faltan} ${faltan === 1 ? "day" : "days"} to go.`,
+            ));
+          }
+        }
+        if (/\bciclo\b|\bcycle\b/.test(qF) && /\bempezo\b|\bstarted\b|\bstart\b|\bcomenzo\b|\bbegan\b|\bbegin\b|\bhace\b|\bago\b/.test(qF) && !/\bempezo (la|el) (fase|phase)\b|\bstarted the (quiet|fertile)\b/.test(qF)) {
+          if (snap.cycleStart) {
+            const hace = daysBetween(snap.cycleStart, today);
+            return ans("L08", s(
+              `El ciclo en curso empezó el ${fechaLarga9(snap.cycleStart)}: hace ${hace} ${hace === 1 ? "día" : "días"}.`,
+              `The current cycle started on ${fechaLarga9(snap.cycleStart)}: ${hace} ${hace === 1 ? "day" : "days"} ago.`,
+            ));
+          }
+        }
+        /* El reparto: la fase con más sesiones de la persona. */
+        if (/\bmost\b|\bmore\b|\bmayor\b|\bmas\b/.test(qF) && /\bsesiones\b|\bsessions\b/.test(qF) && !fasePedida && /\bque fase\b|\bwhich phase\b|\ben que fase\b|\bin which phase\b|\bwhat phase\b/.test(qF)) {
+          const conteo = new Map<string, number>();
+          for (const x of suyas) conteo.set(String(phaseOn(tracker, x.date, today)), (conteo.get(String(phaseOn(tracker, x.date, today))) ?? 0) + 1);
+          const orden = [...conteo.entries()].sort((a, b) => b[1] - a[1]);
+          if (orden.length) {
+            const [ph, n] = orden[0];
+            const nombreMax = ({ period: s("periodo", "period"), fertile: s("fértil", "fertile"), ovulation: s("ovulación", "ovulation"), quiet: s("tranquila", "quiet") } as Record<string, string>)[ph] ?? ph;
+            return ans("L08", s(
+              `La fase con más sesiones es la ${nombreMax}, con ${n}.`,
+              `The phase with the most sessions is the ${nombreMax}, with ${n}.`,
+            ));
+          }
+        }
+        /* El mes nombrado: su alcance manda en los conteos. */
+        const qSinSignos = ` ${qF.replace(/[«»"“”¿?¡!.,;:()]/g, " ").replace(/\s+/g, " ")} `;
+        const mesNombrado = (() => {
+          const enEs = MONTHS_ES.findIndex((m) => qSinSignos.includes(` ${m} `));
+          const mi = enEs >= 0 ? enEs : MONTHS_EN.findIndex((m) => qSinSignos.includes(` ${m} `));
+          if (mi < 0) return undefined;
+          const yHoy = Number(today.slice(0, 4)), mHoy = Number(today.slice(5, 7));
+          const y = mi + 1 > mHoy ? yHoy - 1 : yHoy;
+          return { desde: `${y}-${String(mi + 1).padStart(2, "0")}-01`, hasta: `${y}-${String(mi + 1).padStart(2, "0")}-31`, nombre: lang === "es" ? MONTHS_ES[mi] : MONTHS_EN[mi], antesDelSeguidor: `${y}-${String(mi + 1).padStart(2, "0")}-31` < (sortedStarts(tracker.starts)[0] ?? "9999") };
+        })();
+        /* El lugar nombrado: el otro alcance de los conteos. */
+        const lugarNombrado9 = (() => {
+          const lugares = [...new Set([...PLACES, ...sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))];
+          const plena = lugares
+            .filter((p) => fold(p) !== "other" && fold(p) !== "home" && (qSinSignos.includes(` ${fold(p)} `) || qSinSignos.includes(` ${fold(placeLabel("es", p))} `) || qSinSignos.includes(` ${fold(placeLabel("en", p))} `)))
+            .sort((a, b) => b.length - a.length)[0];
+          if (plena) return plena;
+          /* El lugar por su primera palabra, cuando es suya y larga
+             («la cabaña» por Cabaña Inventada), también en su forma
+             inglesa de uso («the cabin», «the refuge»). */
+          const ALIAS_LUGAR: Record<string, string> = { cabin: "cabana", refuge: "refugio", cottage: "cabana" };
+          return lugares
+            .filter((p) => { const w = fold(p).split(" ")[0]; return w.length >= 4 && !/^(casa|home|hotel|carro|coche|other|otro)$/.test(w) && (qSinSignos.includes(` ${w} `) || Object.entries(ALIAS_LUGAR).some(([en, es]) => es === w && qSinSignos.includes(` ${en} `))); })
+            .sort((a, b) => b.length - a.length)[0];
+        })();
+        /* Los conteos por fase, con sus cruces. El fragmento desnudo
+           («¿sesiones en periodo?») también es una cuenta. */
+        const cuentaForma9 = /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\bhubo\b|\bwas there\b|\bwere there\b|\bhay\b|\bany\b|\balguna\b|\balgun\b/.test(qF)
+          || (!!fasePedida && /\bsesiones\b|\bsessions\b/.test(qF) && !fechaPregunta && !/\bcuando\b|\bwhen\b|\bdias\b|\bdays\b|\bfechas\b|\bdates\b/.test(qF))
+          || (!!fasePedida && qF.trim().split(/\s+/).length <= 6 && (/\bcon\b|\bwith\b/.test(qF) || !!lugarNombrado9 || !!mesNombrado))
+          || (!!fasePedida && /^(en |in )?(la |el |the )?(fase |phase )?(periodo|period|fertil|fertile|ovulacion|ovulation|tranquila|quiet|lutea|luteal)( phase| fase)?$/.test(qF.replace(/[¿?¡!.,;:]/g, "").trim()));
+        if (fasePedida && cuentaForma9) {
+          if (mesNombrado?.antesDelSeguidor) {
+            return ans("L08", s(
+              `En ${mesNombrado.nombre} no hay sesiones en fase ${nombrePedida}: no hay ciclo guardado que lea ese mes.`,
+              `In ${mesNombrado.nombre} there are no sessions in the ${nombrePedida} phase: no saved cycle reads that month.`,
+            ));
+          }
+          let lista = suyas.filter((x) => enFase(x.date));
+          if (mesNombrado) lista = lista.filter((x) => x.date >= mesNombrado.desde && x.date <= mesNombrado.hasta);
+          if (lugarNombrado9) lista = lista.filter((x) => fold(x.place) === fold(lugarNombrado9) || fold(placeLabel("es", x.place)) === fold(placeLabel("es", lugarNombrado9)) || fold(placeLabel("en", x.place)) === fold(placeLabel("en", lugarNombrado9)));
+          /* El filtro que no se guarda: su ausencia, con su nombre. */
+          const conCap = /\bcon (?:el |la |los |las )?([a-záéíóúñü]+)\b|\bwith (?:a |the )?([a-z]+)\b/.exec(qF);
+          const palabraFiltro = conCap && !/^(regla|periodo|period|fase|phase|ciclo|cycle|ella|she|el|la|the)$/.test(conCap[1] ?? conCap[2] ?? "") ? (conCap[1] ?? conCap[2]) : "";
+          const metodosGuardados = [...new Set(sessions.flatMap((x) => x.contraception ?? []))];
+          const lugaresGuardados = [...new Set([...sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))];
+          const posicionesGuardadas = [...new Set(sessions.flatMap((x) => x.positions ?? []))];
+          const problemasGuardados = [...new Set(sessions.flatMap((x) => x.problems ?? []))];
+          let filtroNombre = "";
+          if (palabraFiltro) {
+            const f = fold(palabraFiltro);
+            const esMetodo = metodosGuardados.some((m) => fold(m) === f || fold(({ condom: "condon", pill: "pildora", iud: "diu", implant: "implante", pullout: "marcha atras", none: "sin metodo" } as Record<string, string>)[m] ?? "") === f);
+            const esLugar = lugaresGuardados.some((p) => fold(p) === f || fold(placeLabel("es", p)) === f || fold(placeLabel("en", p)) === f);
+            const esPosicion = posicionesGuardadas.some((p) => fold(p) === f || fold(positionLabel("es", p)) === f || fold(positionLabel("en", p)) === f);
+            const esProblema = problemasGuardados.some((p) => fold(p) === f);
+            const esPersona = nombresGuardados.some((n) => nameIn(qF, n));
+            if (!esMetodo && !esLugar && !esPosicion && !esProblema && !esPersona && !/^(mi|mis|my|ella|ella|su|sus|her|his|the|el|la|los|las)$/.test(f)) {
+              return ans("L08", s(
+                `No hay sesiones en fase ${nombrePedida} con ${palabraFiltro}: eso no se guarda en el diario.`,
+                `There are no sessions in the ${nombrePedida} phase with ${palabraFiltro}: that is not saved in the journal.`,
+              ));
+            }
+            if (esMetodo) { lista = lista.filter((x) => (x.contraception ?? []).some((m) => fold(m) === f || fold(({ condom: "condon", pill: "pildora", iud: "diu", implant: "implante", pullout: "marcha atras", none: "sin metodo" } as Record<string, string>)[m] ?? "") === f)); filtroNombre = palabraFiltro; }
+            else if (esLugar) { lista = lista.filter((x) => fold(x.place) === f || fold(placeLabel("es", x.place)) === f || fold(placeLabel("en", x.place)) === f); filtroNombre = palabraFiltro; }
+            else if (esPosicion) { lista = lista.filter((x) => (x.positions ?? []).some((p) => fold(p) === f || fold(positionLabel("es", p)) === f || fold(positionLabel("en", p)) === f)); filtroNombre = palabraFiltro; }
+            else if (esProblema) { lista = lista.filter((x) => (x.problems ?? []).some((p) => fold(p) === f)); filtroNombre = palabraFiltro; }
+          }
+          const n = lista.length;
+          const alcance = `${mesNombrado ? ` en ${mesNombrado.nombre}` : ""}${lugarNombrado9 ? s(` en ${placeLabel("es", lugarNombrado9)}`, ` at ${placeLabel("en", lugarNombrado9)}`) : ""}${filtroNombre ? s(` con ${filtroNombre}`, ` with ${filtroNombre}`) : ""}`;
+          if (/\bhubo\b|\bwas there\b|\bwere there\b|\bhay\b|\bany\b/.test(qF) && !/\bcuant|\bhow many\b/.test(qF)) {
+            return ans("L08", n
+              ? s(`Sí: hubo ${n} ${n === 1 ? "sesión" : "sesiones"} en fase ${nombrePedida}${alcance}.`, `Yes: there ${n === 1 ? "was" : "were"} ${n} ${n === 1 ? "session" : "sessions"} in the ${nombrePedida} phase${alcance}.`)
+              : s(`No: no hay sesiones en fase ${nombrePedida}${alcance}: 0.`, `No: there are no sessions in the ${nombrePedida} phase${alcance}: 0.`));
+          }
+          return ans("L08", s(
+            `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} en fase ${nombrePedida}${alcance}.`,
+            `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} in the ${nombrePedida} phase${alcance}.`,
+          ));
+        }
+        /* Las fechas de una fase. */
+        if (fasePedida && /\bcuando\b|\bwhen\b|\bfechas\b|\bdates\b|\bque dias\b|\bwhich days\b|\bwhat days\b/.test(qF) && !/\bcuant|\bhow many\b/.test(qF)) {
+          const fechas = [...new Set(suyas.filter((x) => enFase(x.date)).map((x) => x.date))].sort();
+          if (!fechas.length) {
+            return ans("L08", s(
+              `No hay sesiones en fase ${nombrePedida}.`,
+              `There are no sessions in the ${nombrePedida} phase.`,
+            ));
+          }
+          const nSes = suyas.filter((x) => enFase(x.date)).length;
+          return ans("L08", s(
+            `Las sesiones en fase ${nombrePedida} fueron ${nSes}, en estas fechas: ${fechas.map(fechaLarga9).join("; ")}.`,
+            `The sessions in the ${nombrePedida} phase were ${nSes}, on these dates: ${fechas.map(fechaLarga9).join("; ")}.`,
+          ));
+        }
+        /* La fase de una sesión, de una fecha o de hoy. */
+        const pideSesion = /\bsesion\b|\bsession\b/.test(qF);
+        let fechaBase: string | undefined;
+        if (pideSesion && /\bultima\b|\blast\b/.test(qF)) fechaBase = suyas.map((x) => x.date).sort().pop();
+        else if (pideSesion && /\bprimera\b|\bfirst\b/.test(qF)) fechaBase = suyas.map((x) => x.date).sort()[0];
+        else if (fechaPregunta) fechaBase = fechaPregunta;
+        else if (!pideSesion && /\bfase\b|\bphase\b|\bciclo\b|\bcycle\b/.test(qF)) fechaBase = today;
+        /* Una fecha sin año que cae antes del primer inicio se lee
+           en su próxima vuelta cuando esa vuelta está cerca y el
+           seguidor la proyecta («¿qué fase toca el 10 de enero?»
+           preguntado en diciembre). La fecha lejana o mirada atrás
+           («el 1 de septiembre») pide la ausencia. */
+        if (fechaBase && !pideSesion && !/\b\d{4}\b/.test(question) && !/\bwas\b|\bwere\b|\bestaba\b|\bera\b|\bfue\b|\bhad\b/.test(qF)) {
+          const primero = sortedStarts(tracker.starts)[0];
+          if (primero && fechaBase < primero) {
+            const md = fechaBase.slice(5);
+            const yHoy = Number(today.slice(0, 4));
+            const venidera = md >= today.slice(5) ? `${yHoy}-${md}` : `${yHoy + 1}-${md}`;
+            if (venidera >= primero && daysBetween(today, venidera) <= 120) fechaBase = venidera;
+          }
+        }
+        if (fechaBase) {
+          if (pideSesion && !suyas.some((x) => x.date === fechaBase)) {
+            /* La sesión de ese día, si es de otra persona, se lee
+               del seguidor de esa persona; sin seguidor suyo, pide
+               su ausencia: su fase no se lee del seguidor de otra. */
+            const deOtra = sessions.filter((x) => x.date === fechaBase && x.partnerName && x.partnerName !== duenia)[0];
+            const trackerOtra = deOtra ? trackerDe(deOtra.partnerName) : undefined;
+            if (deOtra && !trackerOtra) return ausenciaPersona(deOtra.partnerName);
+            if (deOtra && trackerOtra) {
+              const infoO = dayInfo(trackerOtra, fechaBase, today);
+              if (!infoO) {
+                return ans("L08", s(
+                  `No hay ciclo guardado que lea el ${fechaLarga9(fechaBase)}: va antes del primer inicio guardado del seguidor.`,
+                  `No stored cycle reads ${fechaLarga9(fechaBase)}: it falls before the tracker's first saved start.`,
+                ));
+              }
+              const phO = String(phaseOn(trackerOtra, fechaBase, today));
+              const nombreO = phO === "quiet"
+                ? (inLutealStretch(trackerOtra, fechaBase, today) ? s("tranquila lútea", "quiet luteal") : s("tranquila antes de ovular", "quiet, before ovulation"))
+                : ({ period: s("periodo", "period"), fertile: s("fértil", "fertile"), ovulation: s("ovulación", "ovulation") } as Record<string, string>)[phO] ?? phO;
+              return ans("L08", s(
+                `La sesión del ${fechaLarga9(fechaBase)} cayó en fase ${nombreO} del ciclo de ${deOtra.partnerName}.`,
+                `The session on ${fechaLarga9(fechaBase)} fell in the ${nombreO} phase of ${deOtra.partnerName}'s cycle.`,
+              ));
+            }
+            return ans("L08", s(
+              `No hay ninguna sesión guardada el ${fechaLarga9(fechaBase)}.`,
+              `There is no session saved on ${fechaLarga9(fechaBase)}.`,
+            ));
+          }
+          const info = dayInfo(tracker, fechaBase, today);
+          if (!info) {
+            return ans("L08", s(
+              `No hay ciclo guardado que lea el ${fechaLarga9(fechaBase)}: va antes del primer inicio guardado del seguidor.`,
+              `No stored cycle reads ${fechaLarga9(fechaBase)}: it falls before the tracker's first saved start.`,
+            ));
+          }
+          const nombreD = nombreFase9(fechaBase);
+          if (/\bdia del ciclo\b|\bcycle day\b|\bque dia\b|\bwhat day\b/.test(qF)) {
+            return ans("L08", s(
+              `El ${fechaLarga9(fechaBase)} era el día ${info.cycleDay} del ciclo de ${duenia || "tu ciclo"}.`.replace("de tu ciclo", "de tu ciclo"),
+              `${fechaLarga9(fechaBase)} was day ${info.cycleDay} of ${duenia ? `${duenia}'s` : "your"} cycle.`,
+            ));
+          }
+          if (fechaBase === today) {
+            return ans("L08", s(
+              `Hoy ${cicloDe} está en fase ${nombreD}: es el día ${info.cycleDay} del ciclo.`,
+              `Today ${cicloDe} is in the ${nombreD} phase: it is day ${info.cycleDay} of the cycle.`,
+            ));
+          }
+          return ans("L08", s(
+            `El ${fechaLarga9(fechaBase)} ${cicloDe} estaba en fase ${nombreD}: era el día ${info.cycleDay} del ciclo.`,
+            `On ${fechaLarga9(fechaBase)} ${cicloDe} was in the ${nombreD} phase: it was day ${info.cycleDay} of the cycle.`,
+          ));
+        }
       }
     }
   }
