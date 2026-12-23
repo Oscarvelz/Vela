@@ -999,3 +999,71 @@ a sí mismo («voy yo Alex») y eso se lee como la fase del dueño.
   armado y el build del proyecto. Nada tocó main; las cinco
   expectativas en espera y los marcadores de ley pendiente no
   se movieron.
+
+---
+
+# Duodécima entrega — paquete 12: la fase, cuarta vuelta (Relevo de Duet)
+
+Canon corrió la cuarta parte sellada de fase contra el paquete
+11 (6224296), una vez, quemada: bien 298, consulta 12, mal 24,
+cae 0, de 334, con la regla de medir corregida por canon y
+declarada (la ausencia dicha con su texto es bien la traiga el
+estado que la traiga; sin la corrección la nota era 233 y 89).
+Las metas del paquete 11 quedaron cumplidas enteras y con
+margen. La serie sellada, re-notada con una sola vara: 150 y
+151, 273 y 52, 298 y 26, 298 y 24. Este paquete se declaró
+desde el residuo de 24, con el pronóstico registrado y subido
+solo antes de curar (commit 5b43f01).
+
+## Las clases y sus curas
+
+(1) La primera persona que aún servía el seguidor de otra:
+«mi momento del ciclo» y «my point in the cycle» entran en las
+formas del dueño, y «momento del ciclo» y «point in the cycle»
+cierran la puerta de la próxima regla como la nombra «qué
+fase». (2) El inicio del ciclo por «dio inicio» y «get
+started», con «startd» y «cursoo» reparados en la copia local.
+(3) El nombre tras «did» y el posesivo sin apóstrofo tras «of»
+(«of martas») se capturan; la ausencia en inglés quita la ese
+del posesivo antes de elegir «her». (4) El cero del cruce
+fase×método, que sirve el lector del paquete 5, lleva ahora su
+cifra («…en el periodo: 0.»). (5) La existencia con «alguna» se
+contesta como existencia, con su «Sí». (6) La fase mayor entra
+por «highest», «greatest» y «biggest», y el reparto por «spit»
+se repara a «split». (7) «Quit» se repara a «quiet». Las
+palabras que nunca son nombre crecieron con la regresión:
+«mine», «most», «coming» y las demás de su clase.
+
+## Lo medido tras las curas
+
+- La sonda de las filas reveladas de esta vuelta (21 filas, en
+  ~/workspace/vela-rama-work/sonda-p12.ts): de bien 2 a **bien
+  21, mal 0**. La parte está quemada y no se recorre; la sonda
+  prueba que cada clase leída quedó curada en su forma.
+- Las sondas de las vueltas anteriores, sin movimiento: bien
+  56 y bien 36. Banco de construcción de fase: **bien 811,
+  consulta 0, mal 5, cae 0**, las mismas 5 filas de nombre
+  deformado ya declaradas. La sonda del acta anterior: la fase
+  en bien 31, mal 0; el resto entero en mal 3.
+- Regresión de la casa entera, sin pérdidas: ontología 904/904,
+  paquetes 2 a 8 en 350, 30, 27, 22, 17, 14 y 10, ciegos 192/192,
+  168/168 y 246/246; wave270, 0 roturas y 24 aguantas; wave41, 0
+  roturas con la huella movida a a17c64efcd3d5257.
+- Puerta de olas: sin roturas nuevas contra la línea base de la
+  rama (32 fallas, todas de la base).
+
+## El pronóstico, contra lo medido
+
+- Lo propio se cumplió entero: la sonda de la vuelta a bien
+  entera (21), las sondas anteriores sin pérdidas, construcción
+  a 805 o más (811) y la regresión sin pérdidas.
+- Contra la próxima parte sellada de fase de la misma forma
+  (334) quedan las metas registradas: bien a 312 o más, mal a
+  12 o menos, consulta a 15 o menos, cae 0.
+
+## Lo que no verifiqué (esta entrega)
+
+- Ninguna parte sellada (quemadas; la próxima la encarga y la
+  corre la casa), el banco ciego 3 entero y el build del
+  proyecto. Nada tocó main; las cinco expectativas en espera y
+  los marcadores de ley pendiente no se movieron.
