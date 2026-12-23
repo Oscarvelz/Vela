@@ -103,3 +103,54 @@ pendiente aparte):
   ninguna rotura nueva, salvo las expectativas que la ley corregida de
   «en casa» reemplaza, que se marcan en la prueba con la ley y se listan.
 - Regla de los 50, segunda corrida (600): igual a main 2.2.299 o mejor.
+
+---
+
+# Pronóstico del paquete 3 — el encuentro sin título como referente (Relevo de Duet)
+
+Escrito el 2026-12-22 por el Relevo de Duet de la casa, que toma la
+línea de la rama por orden de Oscar, ANTES de tocar el motor para el
+paquete 3. La mano anterior cerró en el SHA 6feede7 (banco propio
+904/904, reproducido por esta mano tal cual).
+
+## Lo que ya medí antes de este pronóstico
+
+- Reproduje el banco propio de la rama en 6feede7: 904/904.
+- Canon midió 6feede7 en el banco ciego 3: bien 127, consulta 99,
+  mal 94, cae 0 (320 puntuadas, 51 de ley pendiente aparte).
+- Corrí las 100 filas RESTO del acta del SHA anterior
+  (bc3-nota-rama.txt, entregada por canon) contra el motor actual,
+  sobre el piso del banco ciego 3: bien 13, consulta 5, mal 82,
+  cae 0. Por zona: fase 26 mal, encuentro sin título 21 mal y 4
+  consulta, posiciones 12 mal, métodos 11 mal y 1 consulta,
+  fragmentos 8 mal, en casa 4 mal.
+- La clase de este paquete, en esas filas: toda pregunta que se
+  apoya en el encuentro sin título como referente (si hay uno,
+  cuántas sesiones tiene, sus fechas, su lugar, sus métodos, sus
+  problemas, su fase, sus vecinos, qué encuentro guarda una sesión)
+  cae en el total del diario o en «no hay encuentro con ese nombre»;
+  y la existencia de encuentros por persona o lugar, cuando no hay,
+  se contesta con el total en vez de con su ausencia.
+
+## Pronóstico sobre el banco ciego 3 (lo mide la casa)
+
+Contra el SHA de este paquete, en las 320 puntuadas:
+
+1. `cae` = 0.
+2. Encuentro sin título: de 21 mal y 4 consulta a 6 o menos entre
+   los dos.
+3. `mal` total: de 94 a 76 o menos. `bien`: de 127 a 145 o más.
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 3 (banco-paquete3.ts, frases de esta
+  mano sobre los pisos W/WS y V/VS): primera corrida con el motor
+  sin curas asentada como línea base; tras las curas, 100% bien,
+  0 cae.
+- Banco de la ontología (904), paquete 2 (350) y ciegos 1, 2 y
+  ciego-p2: sin pérdidas contra 6feede7.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de
+  la rama.
+- La sonda del acta anterior: las 25 filas de encuentro sin título
+  pasan a bien 19 o más, sin que las demás zonas pierdan más de 2.
