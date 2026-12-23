@@ -1067,3 +1067,85 @@ palabras que nunca son nombre crecieron con la regresión:
   corre la casa), el banco ciego 3 entero y el build del
   proyecto. Nada tocó main; las cinco expectativas en espera y
   los marcadores de ley pendiente no se movieron.
+
+---
+
+# Decimotercera entrega — paquete 13: la fase, solo contra la abstención, y cierre del territorio (Relevo de Duet)
+
+Canon corrió la quinta parte sellada de fase contra el paquete
+12 (a432f04), una vez, quemada: bien 291, consulta 23, mal 20,
+cae 0, de 334. Las metas del paquete 12 quedaron sin cumplir y
+la razón quedó dicha: el mal siguió bajando, de 24 a 20, pero
+la consulta subió de 12 a 23 y se comió el bien; la calle y la
+corta quedaron limpias de mal. La serie con una sola vara:
+bien 150, 273, 298, 298, 291; mal 151, 52, 26, 24, 20;
+consulta 33, 9, 10, 12, 23. Esta vuelta se declaró solo contra
+la abstención, con el pronóstico registrado y subido solo
+antes de curar (commit 2c8b6a1), y con ella esta mano declara
+el territorio de la fase cerrado, con el acuerdo de canon.
+
+## Las clases y sus curas
+
+(1) El comienzo del ciclo por su nombre («comienzo»,
+«principio», «beginning», «start of») tiene lector, y la
+captura de la ausencia del encuentro se niega ante el
+vocabulario del ciclo: «comienzo del ciclo de Marta» ya no se
+traga como un título que no existe. (2) Las deformaciones de
+la palabra misma: «pace» por «phase» y «being» por «begin» se
+reparan en la copia local. (3) La puerta de entrada del bloque
+oye la llegada de la regla («baje», «baja», «bajo», «get her
+period»): la pregunta por lo que falta para que le baje a una
+persona sin seguidor pide su ausencia, no la proyección de
+quien sea.
+
+## Lo medido tras las curas
+
+- La sonda de las filas legibles de esta vuelta (9 filas, en
+  ~/workspace/vela-rama-work/sonda-p13.ts): de bien 2 a **bien
+  9, mal 0**. Las filas de frontera cuya pregunta el acta no
+  muestra quedan sin declarar; las mide la parte que sigue.
+- Las sondas de las vueltas anteriores, sin movimiento: bien
+  56, 36 y 21. Banco de construcción de fase: **bien 811,
+  consulta 0, mal 5, cae 0**, las mismas 5 filas de nombre
+  deformado ya declaradas. La sonda del acta anterior: la fase
+  en bien 31, mal 0; el resto entero en mal 3.
+- Regresión de la casa entera, sin pérdidas: ontología 904/904,
+  paquetes 2 a 8 en 350, 30, 27, 22, 17, 14 y 10, ciegos 192/192,
+  168/168 y 246/246; wave270, 0 roturas y 24 aguantas; wave41, 0
+  roturas con la huella movida a 4bde0a6daea2506f.
+- Puerta de olas: sin roturas nuevas contra la línea base de la
+  rama (32 fallas, todas de la base).
+
+## El pronóstico, contra lo medido
+
+- Lo propio se cumplió entero: la sonda de la vuelta a bien
+  entera (9), las sondas anteriores sin pérdidas, construcción
+  a 805 o más (811) y la regresión sin pérdidas.
+- Contra la próxima parte sellada de fase de la misma forma
+  (334) quedan las metas registradas: consulta a 12 o menos,
+  bien a 300 o más, mal a 22 o menos, cae 0.
+
+## Declaración de cierre del territorio de la fase
+
+Con esta entrega, el territorio de la fase queda cerrado en
+esta línea. La serie sellada lo sostiene: de bien 150 y mal
+151 en el primer examen a bien 298 y mal 24 en el cuarto, con
+la quinta en bien 291, mal 20 y la consulta en 23 como la clase
+que esta última vuelta ataca. El residuo queda declarado en
+sus clases: el mal fino que queda (20 filas repartidas sin
+clase dominante, entre ellas la lectura proyectada de dos
+fechas y el «la mía» sin la palabra sesión), la abstención que
+quede tras esta vuelta, las 5 filas de nombre deformado del
+banco de construcción, y fuera de la fase, en su territorio,
+la fila del cruce de métodos bc3-248 (la persona no guardada
+que recibe un cero medido del lector del cruce). Lo que la
+casa mida de este paquete se asienta contra el pronóstico; el
+territorio no se reabre desde esta línea sin declaración
+nueva de canon.
+
+## Lo que no verifiqué (esta entrega)
+
+- Ninguna parte sellada (quemadas; la próxima la encarga y la
+  corre la casa), el banco ciego 3 entero y el build del
+  proyecto. Nada tocó main; las cinco expectativas en espera y
+  los marcadores de ley pendiente no se movieron.

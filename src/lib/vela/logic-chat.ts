@@ -1513,8 +1513,10 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
       .replace(/\bquit\b/g, "quiet")
       .replace(/\bspit\b/g, "split")
       .replace(/\bstartd\b/g, "started")
-      .replace(/\bcursoo\b/g, "curso");
-    const esFase = /\bfase\b|\bphase\b|\bciclo\b|\bcycle\b|\bperiodo\b|\bperiod\b|\bfertil|\bovul|\btranquila\b|\btranquilas\b|\bquiet\b|\blute[oa]|\bregla\b|\botros dias\b|\bother days\b|\bluna\b|\bmoon\b/.test(qF)
+      .replace(/\bcursoo\b/g, "curso")
+      .replace(/\bpace\b/g, "phase")
+      .replace(/\bbeing\b/g, "begin");
+    const esFase = /\bfase\b|\bphase\b|\bciclo\b|\bcycle\b|\bperiodo\b|\bperiod\b|\bfertil|\bovul|\btranquila\b|\btranquilas\b|\bquiet\b|\blute[oa]|\bregla\b|\botros dias\b|\bother days\b|\bluna\b|\bmoon\b|\bbaj[aeo]\b|\bget her period\b|\bgets her period\b|\bperiod arrives\b/.test(qF)
       && !(/\bquiet days\b|\bdias tranquilos\b|\bdias quietos\b|\bquietos\b/.test(qF) && !/\bsesiones\b|\bsessions\b/.test(qF))
       && !((/\btracker\b|\bseguidor\b/.test(qF)) && (/\bany\b|\bhay\b|\bexiste|\bis there\b|\bare there\b|\bactive\b|\bactivo\b|\ben el diario\b|\bin the journal\b/.test(qF)));
     const esProblemaPeriodo = /\bproblema\b|\bproblem\b|\bprovlema\b/.test(qF);
@@ -1758,7 +1760,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             const comillas = /[«“"]([^»”"]{3,40})[»”"]/.exec(question) ?? /\b(?:fue|was)\s+(?:el|la|the)\s+([a-záéíóúñ ]{3,40}?)(?:\?|$)/.exec(qF);
             if (comillas && !/\bsesion\b|\bsession\b|\bultima\b|\blast\b|\bprimera\b|\bfirst\b/.test(comillas[1])) tituloCap = comillas[1].trim().toLowerCase();
           }
-          if (tituloCap && !/^(sin|un|una|el|la|los|las|ese|esa|este|esta)\b/.test(tituloCap) && !/\b\w+\s+(con|with)\s+\w+/.test(tituloCap)) {
+          if (tituloCap && !/^(sin|un|una|el|la|los|las|ese|esa|este|esta)\b/.test(tituloCap) && !/\b\w+\s+(con|with)\s+\w+/.test(tituloCap) && !/\bciclo\b|\bcycle\b|\bfase\b|\bphase\b|\bcomienzo\b|\bregla\b|\bperiodo\b|\bperiod\b|\binicio\b/.test(tituloCap)) {
             const enCrudo = new RegExp(tituloCap.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").exec(question)?.[0] ?? tituloCap;
             /* La ausencia del encuentro nombrado se dice en la
                frontera nombrada, como el lector de la casa (p2). */
@@ -1795,7 +1797,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             ));
           }
         }
-        if (/\bciclo\b|\bcycle\b/.test(qF) && /\bempezo\b|\bstarted\b|\bstart\b|\bcomenzo\b|\bbegan\b|\bbegin\b|\bhace\b|\bago\b|\barranco\b|\barranca\b|\bdio inicio\b|\bda inicio\b|\bget started\b/.test(qF) && !/\bempezo (la|el) (fase|phase)\b|\bstarted the (quiet|fertile)\b/.test(qF)) {
+        if (/\bciclo\b|\bcycle\b/.test(qF) && /\bempezo\b|\bstarted\b|\bstart\b|\bcomenzo\b|\bbegan\b|\bbegin\b|\bhace\b|\bago\b|\barranco\b|\barranca\b|\bdio inicio\b|\bda inicio\b|\bget started\b|\bcomienzo\b|\bprincipio\b|\bbeginning\b/.test(qF) && !/\bempezo (la|el) (fase|phase)\b|\bstarted the (quiet|fertile)\b/.test(qF)) {
           if (snap.cycleStart) {
             const hace = daysBetween(snap.cycleStart, today);
             return ans("L08", s(
