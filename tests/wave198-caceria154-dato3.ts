@@ -15,11 +15,20 @@ let breaks = 0, total = 0;
 function check(n: string, ok: boolean, d = "") { total++; if (!ok) { breaks++; console.log(`✗ ${n}${d ? `: ${d}` : ""}`); } }
 const J = structuredClone(P); J.profile.displayName = "Yo Inventado";
 const ask = (q: string, lang: "es" | "en") => askVelaLogic(q, { ...J, settings: { ...J.settings, language: lang } }, lang, TODAY);
+/* Ley corregida de «en casa» (Oscar, paquete 2 de la casa, 2026-12-22):
+   en casa = Bedroom, Living room, Shower y Hotel, más un lugar guardado
+   llamado casa u home; fuera de casa = el resto de los lugares guardados.
+   Esta prueba fijaba la ley anterior (casa = el lugar «home», el hotel
+   fuera); la rama asesor/ontologia-v1 mueve la expectativa a la ley
+   nueva, derivada del piso. Lo demás de la prueba no se toca. */
+const HOME_LAW=new Set(["bedroom","living room","shower","hotel","casa","home"]);
+const homeLaw=(ss:{place:string}[])=>ss.filter(x=>HOME_LAW.has((x.place??"").trim().toLowerCase())).length;
+const awayLaw=(ss:{place:string}[])=>ss.filter(x=>(x.place??"").trim()!==""&&!HOME_LAW.has(x.place.trim().toLowerCase())).length;
 
 let a = ask("How many times did we stay home?", "en");
-check("lugar desnudo EN", a.family === "L04" && /8 times at home/.test(a.text), a.text.slice(0, 120));
+check("lugar desnudo EN", a.family === "L04" && new RegExp(`${homeLaw(J.sessions)} times at home`).test(a.text), a.text.slice(0, 120));
 a = ask("¿Cuántas veces nos quedamos en casa?", "es");
-check("lugar ES", a.family === "L04" && /8 veces en home/.test(a.text), a.text.slice(0, 120));
+check("lugar ES", a.family === "L04" && new RegExp(`${homeLaw(J.sessions)} veces en casa`).test(a.text), a.text.slice(0, 120));
 a = ask("How many times did Marta write in October?", "en");
 check("autoría de ella EN", a.family === "L16" && /wrote words in 1/.test(a.text), a.text.slice(0, 140));
 a = ask("How many times did I write in November?", "en");

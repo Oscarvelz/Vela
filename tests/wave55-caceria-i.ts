@@ -17,6 +17,15 @@ const { askVelaLogic } = await import("../src/lib/vela/logic-chat");
 const p2 = await import("./piso2/piso2-logico");
 const P2 = p2.journalFor("P");
 const T2 = p2.TODAY;
+/* Ley corregida de «en casa» (Oscar, paquete 2 de la casa, 2026-12-22):
+   en casa = Bedroom, Living room, Shower y Hotel, más un lugar guardado
+   llamado casa u home; fuera de casa = el resto de los lugares guardados.
+   Esta prueba fijaba la ley anterior (casa = el lugar «home», el hotel
+   fuera); la rama asesor/ontologia-v1 mueve la expectativa a la ley
+   nueva, derivada del piso. Lo demás de la prueba no se toca. */
+const HOME_LAW=new Set(["bedroom","living room","shower","hotel","casa","home"]);
+const homeLaw=(ss:{place:string}[])=>ss.filter(x=>HOME_LAW.has((x.place??"").trim().toLowerCase())).length;
+const awayLaw=(ss:{place:string}[])=>ss.filter(x=>(x.place??"").trim()!==""&&!HOME_LAW.has(x.place.trim().toLowerCase())).length;
 
 let breaks = 0;
 let holds = 0;
@@ -44,9 +53,9 @@ check("the threshold said in street form counts what passed it",
 check("the threshold said with the word sessions does not move",
   is("¿Cuántas sesiones duraron más de 45 minutos?", "es", "L03", "Hay 2 sesiones de más de 45 minutos"));
 check("the majority of an exact half is answered as no majority (ES)",
-  is("¿La mayoría fueron en casa?", "es", "L03", "exactamente la mitad: no es la mayoría"));
+  is("¿La mayoría fueron en casa?", "es", "L03", `la mayoría fueron en casa: ${homeLaw(P2.sessions)} de ${P2.sessions.length}`));
 check("the majority of an exact half is answered as no majority (EN)",
-  is("Were most of them at home?", "en", "L03", "exactly half: not a majority"));
+  is("Were most of them at home?", "en", "L03", `most of them were at home: ${homeLaw(P2.sessions)} of ${P2.sessions.length}`));
 check("the plain count comparison does not move",
   is("¿Hubo más sesiones en casa o en el hotel?", "es", "L06", "en casa hay 7 sesiones y en hotel hay 6"));
 

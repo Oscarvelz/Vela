@@ -69,13 +69,23 @@ const CIEGO_P2: Record<string, Partial<Record<Registro, string>>> = {
   Q07: { "es-informal": "que dias fueron de pie", "en-informal": "what days standing?" },
 };
 
+/* Adjudicación tras la primera corrida (asentada en
+   corridas/ciego-p2-primera-corrida.json): la celda P03 juzga la
+   ausencia por el nombre, y su hecho nombraba «Rosa», el nombre del
+   banco propio; este banco pregunta por «Paula». Las 4 respuestas que
+   nombraban la ausencia de Paula eran correctas y el banco las daba
+   por mal. El hecho sigue el nombre preguntado. */
+const FACTS_CIEGO: Record<string, { es: string[]; en: string[] }> = {
+  P03: { es: ["Paula", "(no |ning|nadie|0)"], en: ["Paula", "(no |none|nobody|not|0)"] },
+};
+
 export function corridasCiegasP2(): CorridaP2[] {
   const out: CorridaP2[] = [];
   for (const c of CELDAS_P2) {
     for (const [reg, q] of Object.entries(CIEGO_P2[c.id] ?? {}) as [Registro, string][]) {
       const lang = reg.startsWith("en") ? "en" : "es";
       for (const d of c.diarios) {
-        out.push({ key: `${c.id}/${reg}/${d}`, celda: c.id, zona: c.zona, registro: reg, lang, diario: d, q, answerable: c.answerable, ausencia: Boolean(c.ausencia), facts: lang === "es" ? c.factsEs : c.factsEn });
+        out.push({ key: `${c.id}/${reg}/${d}`, celda: c.id, zona: c.zona, registro: reg, lang, diario: d, q, answerable: c.answerable, ausencia: Boolean(c.ausencia), facts: FACTS_CIEGO[c.id] ? FACTS_CIEGO[c.id][lang] : lang === "es" ? c.factsEs : c.factsEn });
       }
     }
   }

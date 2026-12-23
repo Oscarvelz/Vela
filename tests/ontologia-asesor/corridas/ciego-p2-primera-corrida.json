@@ -1,0 +1,1724 @@
+[
+ {
+  "key": "P01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba hay 4 sesiones en el diario; la última, el dom, 6 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba hay 4 sesiones en el diario; la última, el dom, 6 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P01/es-corta/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba hay 4 sesiones en el diario; la última, el dom, 6 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P01/es-corta/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba hay 4 sesiones en el diario; la última, el dom, 6 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Iker Prueba there are 4 sessions in the journal; the last one on Sun, Dec 6, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Iker Prueba there are 4 sessions in the journal; the last one on Sun, Dec 6, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Marta Prueba hay 8 sesiones en el diario; la última, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Marta Prueba hay 8 sesiones en el diario; la última, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P02/en-corta/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Marta Prueba there are 8 sessions in the journal; the last one on Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P02/en-corta/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Marta Prueba there are 8 sessions in the journal; the last one on Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P03/es-informal/W",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "No hay ninguna sesión con Paula: ese nombre no está guardado en el diario. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P03/es-informal/WS",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "No hay ninguna sesión con Paula: ese nombre no está guardado en el diario. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P03/es-corta/W",
+  "veredicto": "mal",
+  "family": "L13",
+  "status": "answer",
+  "text": "Te oigo. No hace falta frase completa ni explicación para estar aquí. Puedo quedarme sin números, darte algo real de antes o cerrar en silencio contigo."
+ },
+ {
+  "key": "P03/es-corta/WS",
+  "veredicto": "mal",
+  "family": "L13",
+  "status": "answer",
+  "text": "Te oigo. No hace falta frase completa ni explicación para estar aquí. Puedo quedarme sin números, darte algo real de antes o cerrar en silencio contigo."
+ },
+ {
+  "key": "P03/en-informal/W",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is no session with Paula: that name is not stored in the journal. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P03/en-informal/WS",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is no session with Paula: that name is not stored in the journal. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En octubre hay 4 sesiones; la última, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En octubre hay 4 sesiones; la última, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P04/es-corta/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En octubre hay 4 sesiones; la última, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P04/es-corta/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En octubre hay 4 sesiones; la última, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "In October there are 4 sessions; the last one on Fri, Oct 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "In October there are 4 sessions; the last one on Fri, Oct 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En noviembre hay 3 sesiones; la última, el lun, 30 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "En noviembre hay 3 sesiones; la última, el lun, 30 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P05/en-corta/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "In November there are 3 sessions; the last one on Mon, Nov 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P05/en-corta/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "In November there are 3 sessions; the last one on Mon, Nov 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P06/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Marta Prueba este mes (diciembre) hay 1 sesión; la última, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P06/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Marta Prueba este mes (diciembre) hay 1 sesión; la última, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Marta Prueba this month (December) there is 1 session; the last one on Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Marta Prueba this month (December) there is 1 session; the last one on Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P07/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba en octubre hay 2 sesiones; la última, el sáb, 3 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P07/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Con Iker Prueba en octubre hay 2 sesiones; la última, el sáb, 3 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P07/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Iker Prueba in October there are 2 sessions; the last one on Sat, Oct 3, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P07/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "With Iker Prueba in October there are 2 sessions; the last one on Sat, Oct 3, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P08/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en diciembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P08/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en diciembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "P08/en-corta/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in december. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "P08/en-corta/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in december. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M01/es-sinonimo/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M01/es-sinonimo/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method IUD. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method IUD. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con el método implante. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con el método implante. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M02/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with the method implant. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M02/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with the method implant. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M03/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M03/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M03/es-sinonimo/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M03/es-sinonimo/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M03/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M03/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M03/en-formal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M03/en-formal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 13 dic 2026 fue con Marta Prueba, en coche, duró 20 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 13 dic 2026 fue con Marta Prueba, en coche, duró 20 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 13, 2026 was with Marta Prueba, at Car, lasted 20 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 13, 2026 was with Marta Prueba, at Car, lasted 20 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 17 oct 2026 fue con Marta Prueba, en sala de estar, duró 40 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 17 oct 2026 fue con Marta Prueba, en sala de estar, duró 40 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M05/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The first session with the method implant was on Sat, Oct 17, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M05/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The first session with the method implant was on Sat, Oct 17, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M06/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 6 dic 2026 fue con Iker Prueba, en dormitorio, duró 25 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M06/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 6 dic 2026 fue con Iker Prueba, en dormitorio, duró 25 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 6, 2026 was with Iker Prueba, at Bedroom, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 6, 2026 was with Iker Prueba, at Bedroom, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M07/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Iker Prueba con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M07/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Iker Prueba con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M07/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with Iker Prueba with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M07/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with Iker Prueba with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M08/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en noviembre con el método implante. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M08/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en noviembre con el método implante. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M08/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in november with the method implant. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M08/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in november with the method implant. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M09/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con Marta Prueba con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M09/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con Marta Prueba con el método DIU. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M09/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with Marta Prueba with the method IUD. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M09/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with Marta Prueba with the method IUD. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M10/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Las sesiones con el método DIU fueron 4: el vie, 4 sept 2026, el sáb, 12 sept 2026, el sáb, 21 nov 2026, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M10/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Las sesiones con el método DIU fueron 4: el vie, 4 sept 2026, el sáb, 12 sept 2026, el sáb, 21 nov 2026, el dom, 13 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M10/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The sessions with the method IUD were 4: on Fri, Sep 4, 2026, Sat, Sep 12, 2026, Sat, Nov 21, 2026, Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M10/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The sessions with the method IUD were 4: on Fri, Sep 4, 2026, Sat, Sep 12, 2026, Sat, Nov 21, 2026, Sun, Dec 13, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M11/es-informal/W",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso queda fuera del espacio que este chat puede leer: el diario, los ajustes, el Manual y las reglas del programa no lo traen, y ninguna respuesta se improvisa fuera de ese espacio. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M11/es-informal/WS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "Eso queda fuera del espacio que este chat puede leer: el diario, los ajustes, el Manual y las reglas del programa no lo traen, y ninguna respuesta se improvisa fuera de ese espacio. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M11/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The most used methods are tied: IUD and pullout, in 4 of 12 sessions each. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M11/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The most used methods are tied: IUD and pullout, in 4 of 12 sessions each. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M12/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en octubre con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M12/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones en octubre con el método marcha atrás. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "M12/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in october with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "M12/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions in october with the method pullout. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El último encuentro fue el del 13 de diciembre con Marta Prueba: del dom, 13 dic 2026 al dom, 13 dic 2026, con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El último encuentro fue el del 13 de diciembre con Marta Prueba: del dom, 13 dic 2026 al dom, 13 dic 2026, con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The last encounter was the one of December 13 with Marta Prueba: from Sun, Dec 13, 2026 to Sun, Dec 13, 2026, with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The last encounter was the one of December 13 with Marta Prueba: from Sun, Dec 13, 2026 to Sun, Dec 13, 2026, with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "Los encuentros con Iker Prueba son 3: el encuentro del 26 de septiembre con Iker Prueba; el encuentro del 2 al 3 de octubre con Iker Prueba; el encuentro del 6 de diciembre con Iker Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "Los encuentros con Iker Prueba son 3: el encuentro del 26 de septiembre con Iker Prueba; el encuentro del 2 al 3 de octubre con Iker Prueba; el encuentro del 6 de diciembre con Iker Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N02/en-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The encounters with Iker Prueba are 3: the encounter of September 26 with Iker Prueba; the encounter of October 2 to 3 with Iker Prueba; the encounter of December 6 with Iker Prueba. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N02/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The encounters with Iker Prueba are 3: the encounter of September 26 with Iker Prueba; the encounter of October 2 to 3 with Iker Prueba; the encounter of December 6 with Iker Prueba. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N03/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones del 2 al 3 de octubre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N03/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones del 2 al 3 de octubre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N03/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions from october 2 to 3. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N03/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions from october 2 to 3. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del vie, 2 oct 2026 fue con Iker Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del vie, 2 oct 2026 fue con Iker Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Fri, Oct 2, 2026 was with Iker Prueba. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Fri, Oct 2, 2026 was with Iker Prueba. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El encuentro Viaje de prueba fue del sáb, 7 nov 2026 al dom, 8 nov 2026, guardado con Marta Prueba y con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El encuentro Viaje de prueba fue del sáb, 7 nov 2026 al dom, 8 nov 2026, guardado con Marta Prueba y con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N05/en-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The encounter Viaje de prueba ran from Sat, Nov 7, 2026 to Sun, Nov 8, 2026, stored with Marta Prueba and with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N05/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The encounter Viaje de prueba ran from Sat, Nov 7, 2026 to Sun, Nov 8, 2026, stored with Marta Prueba and with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N06/es-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "Es un empate: el encuentro del 2 al 3 de octubre con Iker Prueba y Viaje de prueba abarcan 2 días cada uno. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N06/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "Es un empate: el encuentro del 2 al 3 de octubre con Iker Prueba y Viaje de prueba abarcan 2 días cada uno. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "It is a tie: the encounter of October 2 to 3 with Iker Prueba and Viaje de prueba span 2 days each. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "It is a tie: the encounter of October 2 to 3 with Iker Prueba and Viaje de prueba span 2 days each. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N07/es-informal/W",
+  "veredicto": "mal",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 12 sesiones. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N07/es-informal/WS",
+  "veredicto": "mal",
+  "family": "L01",
+  "status": "answer",
+  "text": "El diario trae 12 sesiones. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N07/en-informal/W",
+  "veredicto": "mal",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 12 sessions. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N07/en-informal/WS",
+  "veredicto": "mal",
+  "family": "L01",
+  "status": "answer",
+  "text": "The journal holds 12 sessions. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N08/es-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El primer encuentro fue el del 4 de septiembre con Marta Prueba: del vie, 4 sept 2026 al vie, 4 sept 2026, con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N08/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "El primer encuentro fue el del 4 de septiembre con Marta Prueba: del vie, 4 sept 2026 al vie, 4 sept 2026, con 1 sesión dentro. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "N08/en-informal/W",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The first encounter was the one of September 4 with Marta Prueba: from Fri, Sep 4, 2026 to Fri, Sep 4, 2026, with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "N08/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L07",
+  "status": "answer",
+  "text": "The first encounter was the one of September 4 with Marta Prueba: from Fri, Sep 4, 2026 to Fri, Sep 4, 2026, with 1 session inside. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones en casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 8 sesiones en casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H01/es-sinonimo/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 8 veces en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H01/es-sinonimo/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 8 veces en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 8 sessions at home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 8 sessions at home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H01/en-corta/W",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session at casa. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H01/en-corta/WS",
+  "veredicto": "mal",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session at casa. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones fuera de casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones fuera de casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H02/es-sinonimo/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 4 veces fuera de casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H02/es-sinonimo/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 4 veces fuera de casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H02/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions away from home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H02/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions away from home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H02/en-formal/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "4 sessions were away from home. At home there were 8, of 12 in total. At home counts Bedroom, Living room, Shower and Hotel, and a stored place named casa or home; away from home, the rest. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H02/en-formal/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "4 sessions were away from home. At home there were 8, of 12 in total. At home counts Bedroom, Living room, Shower and Hotel, and a stored place named casa or home; away from home, the rest. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H03/es-informal/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 5 veces con Marta Prueba en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H03/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 5 veces con Marta Prueba en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H03/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions with Marta Prueba at home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H03/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 5 sessions with Marta Prueba at home. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión con Iker Prueba fuera de casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión con Iker Prueba fuera de casa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "There was 1 time with Iker Prueba away from home. At home counts Bedroom, Living room, Shower and Hotel, and a stored place named casa or home; away from home, the rest. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "There was 1 time with Iker Prueba away from home. At home counts Bedroom, Living room, Shower and Hotel, and a stored place named casa or home; away from home, the rest. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 2 veces en noviembre en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L04",
+  "status": "answer",
+  "text": "Fueron 2 veces en noviembre en casa. En casa cuento Bedroom, Living room, Shower y Hotel, y el lugar guardado como casa o home; fuera de casa, el resto. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H05/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions at home in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H05/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions at home in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H06/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión fuera de casa en noviembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H06/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión fuera de casa en noviembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "H06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session away from home in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "H06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session away from home in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Today the cycle of Marta Prueba is in quiet phase: it is day 23 of the cycle that started on Tue, Nov 24, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Today the cycle of Marta Prueba is in quiet phase: it is day 23 of the cycle that started on Tue, Nov 24, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Sí: hoy el ciclo de Marta Prueba está en fase tranquila, en su tramo lúteo (después de la ovulación); es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Sí: hoy el ciclo de Marta Prueba está en fase tranquila, en su tramo lúteo (después de la ovulación); es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K02/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Yes: today the cycle of Marta Prueba is in quiet phase, in its luteal stretch (after ovulation); it is day 23 of the cycle that started on Tue, Nov 24, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K02/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Yes: today the cycle of Marta Prueba is in quiet phase, in its luteal stretch (after ovulation); it is day 23 of the cycle that started on Tue, Nov 24, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K03/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Marta Prueba en el tramo lúteo de la fase tranquila. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K03/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 3 sesiones con Marta Prueba en el tramo lúteo de la fase tranquila. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K03/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with Marta Prueba in the luteal stretch of the quiet phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K03/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 3 sessions with Marta Prueba in the luteal stretch of the quiet phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con Marta Prueba en fase tranquila. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 4 sesiones con Marta Prueba en fase tranquila. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with Marta Prueba in the quiet phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 4 sessions with Marta Prueba in the quiet phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en periodo. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en periodo. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K05/es-sinonimo/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en periodo. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K05/es-sinonimo/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en periodo. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K05/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K05/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K06/es-informal/W",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "El futuro no está en el diario: las sesiones se anotan cuando pasan, así que de ese día futuro no hay conteo guardado. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K06/es-informal/WS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "frontier",
+  "text": "El futuro no está en el diario: las sesiones se anotan cuando pasan, así que de ese día futuro no hay conteo guardado. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the fertile phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the fertile phase. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K07/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 13 dic 2026 cayó en fase tranquila del ciclo de Marta Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K07/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 13 dic 2026 cayó en fase tranquila del ciclo de Marta Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K07/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 13, 2026 fell in the quiet phase of Marta Prueba's cycle. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K07/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 13, 2026 fell in the quiet phase of Marta Prueba's cycle. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K08/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en fase tranquila en noviembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K08/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con Marta Prueba en fase tranquila en noviembre. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K08/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the quiet phase in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K08/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with Marta Prueba in the quiet phase in november. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K09/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Sí: hoy el ciclo de Marta Prueba está en fase tranquila, en su tramo lúteo (después de la ovulación); es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K09/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Sí: hoy el ciclo de Marta Prueba está en fase tranquila, en su tramo lúteo (después de la ovulación); es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K09/en-informal/W",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "out",
+  "text": "In this chat the text of the notes is not interpreted: here the journal's fields and counts are answered, and saved text is located and quoted in its own territory."
+ },
+ {
+  "key": "K09/en-informal/WS",
+  "veredicto": "consulta",
+  "family": "L20",
+  "status": "out",
+  "text": "In this chat the text of the notes is not interpreted: here the journal's fields and counts are answered, and saved text is located and quoted in its own territory."
+ },
+ {
+  "key": "K10/es-informal/W",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K10/es-informal/WS",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K10/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The program reads four phases: period, fertile phase, ovulation and quiet phase. The quiet phase is the days of the cycle outside the period, the fertile window and ovulation. The luteal phase is not a fifth phase: it is the stretch of the quiet phase that runs from ovulation to the next period, and the program counts it inside the quiet phase. In Marta Prueba's tracker that stretch is 14 days. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K10/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The program reads four phases: period, fertile phase, ovulation and quiet phase. The quiet phase is the days of the cycle outside the period, the fertile window and ovulation. The luteal phase is not a fifth phase: it is the stretch of the quiet phase that runs from ovulation to the next period, and the program counts it inside the quiet phase. In Marta Prueba's tracker that stretch is 14 days. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K11/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "La fase lútea de Marta Prueba dura 14 días en su seguidor: es el tramo de la fase tranquila que va de la ovulación a la siguiente regla. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K11/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "La fase lútea de Marta Prueba dura 14 días en su seguidor: es el tramo de la fase tranquila que va de la ovulación a la siguiente regla. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K11/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Marta Prueba's luteal phase lasts 14 days in the tracker: it is the stretch of the quiet phase from ovulation to the next period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K11/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Marta Prueba's luteal phase lasts 14 days in the tracker: it is the stretch of the quiet phase from ovulation to the next period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K12/es-informal/W",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K12/es-informal/WS",
+  "veredicto": "mal",
+  "family": "L08",
+  "status": "answer",
+  "text": "Hoy el ciclo de Marta Prueba está en fase tranquila: es el día 23 del ciclo que empezó el mar, 24 nov 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K12/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The ovulation of Marta Prueba's current cycle was on Tue, Dec 8, 2026; the next one is projected for Tue, Jan 5, 2027, by the program's projection from the next period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K12/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The ovulation of Marta Prueba's current cycle was on Tue, Dec 8, 2026; the next one is projected for Tue, Jan 5, 2027, by the program's projection from the next period. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K13/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "El tramo lúteo de la fase tranquila de Marta Prueba empezó el mié, 9 dic 2026, el día después de la ovulación del mar, 8 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K13/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "El tramo lúteo de la fase tranquila de Marta Prueba empezó el mié, 9 dic 2026, el día después de la ovulación del mar, 8 dic 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K13/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The luteal stretch of Marta Prueba's quiet phase started on Wed, Dec 9, 2026, the day after the ovulation of Tue, Dec 8, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K13/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "The luteal stretch of Marta Prueba's quiet phase started on Wed, Dec 9, 2026, the day after the ovulation of Tue, Dec 8, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K14/es-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "La fase tranquila de Marta Prueba termina el lun, 21 dic 2026, con su tramo lúteo, el día antes de la próxima regla, según la proyección del programa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K14/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "La fase tranquila de Marta Prueba termina el lun, 21 dic 2026, con su tramo lúteo, el día antes de la próxima regla, según la proyección del programa. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K14/en-informal/W",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Marta Prueba's quiet phase ends on Mon, Dec 21, 2026, with its luteal stretch, the day before the next period, by the program's projection. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K14/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L08",
+  "status": "answer",
+  "text": "Marta Prueba's quiet phase ends on Mon, Dec 21, 2026, with its luteal stretch, the day before the next period, by the program's projection. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K15/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "No: la sesión del dom, 13 dic 2026 cayó en fase tranquila del ciclo de Marta Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K15/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "No: la sesión del dom, 13 dic 2026 cayó en fase tranquila del ciclo de Marta Prueba. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "K15/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "No: the session on Sun, Dec 13, 2026 fell in the quiet phase of Marta Prueba's cycle. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "K15/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "No: the session on Sun, Dec 13, 2026 fell in the quiet phase of Marta Prueba's cycle. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q01/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición perrito. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q01/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición perrito. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q01/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Doggy. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q01/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Doggy. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q02/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 6 dic 2026 fue con Iker Prueba, en dormitorio, duró 25 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q02/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del dom, 6 dic 2026 fue con Iker Prueba, en dormitorio, duró 25 minutos y su nota general fue 4. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q02/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 6, 2026 was with Iker Prueba, at Bedroom, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q02/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sun, Dec 6, 2026 was with Iker Prueba, at Bedroom, lasted 25 minutes and its overall rating was 4. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q03/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición vaquera. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q03/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición vaquera. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q03/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Cowgirl. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q03/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Cowgirl. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q04/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión con la posición vaquera invertida. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q04/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 1 sesión con la posición vaquera invertida. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q04/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session with the position Reverse Cowgirl. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q04/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There is 1 session with the position Reverse Cowgirl. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q05/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición de pie. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q05/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Hay 2 sesiones con la posición de pie. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q05/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Standing. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q05/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "There are 2 sessions with the position Standing. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q06/es-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 3 oct 2026 fue con Iker Prueba, en Hotel, duró 35 minutos y su nota general fue 5. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q06/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "La sesión del sáb, 3 oct 2026 fue con Iker Prueba, en Hotel, duró 35 minutos y su nota general fue 5. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q06/en-informal/W",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sat, Oct 3, 2026 was with Iker Prueba, at Hotel, lasted 35 minutes and its overall rating was 5. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q06/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L02",
+  "status": "answer",
+  "text": "The session on Sat, Oct 3, 2026 was with Iker Prueba, at Hotel, lasted 35 minutes and its overall rating was 5. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q07/es-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Las sesiones con la posición de pie fueron 2: el sáb, 12 sept 2026, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q07/es-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "Las sesiones con la posición de pie fueron 2: el sáb, 12 sept 2026, el vie, 30 oct 2026. Base: el diario trae 12 sesiones, 11 encuentros y 1 seguidor contado."
+ },
+ {
+  "key": "Q07/en-informal/W",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The sessions with the position Standing were 2: on Sat, Sep 12, 2026, Fri, Oct 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ },
+ {
+  "key": "Q07/en-informal/WS",
+  "veredicto": "bien",
+  "family": "L03",
+  "status": "answer",
+  "text": "The sessions with the position Standing were 2: on Sat, Sep 12, 2026, Fri, Oct 30, 2026. Basis: the journal holds 12 sessions, 11 encounters and 1 counted tracker."
+ }
+]

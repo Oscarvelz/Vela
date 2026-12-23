@@ -60,3 +60,30 @@ viene», «le llega», «le toca».
 7. **El encuentro sin título** se nombra «sin nombre del <fecha>».
 8. **DIU, implante y marcha atrás** existen en el catálogo pero el lector de métodos
    del Asesor solo conoce condón y píldora. Sin celda en el banco; sin cura.
+
+## 6. Leyes falladas por Oscar (2026-12-22) que cierran los huecos 1, 2, 3, 7 y 8
+
+Entraron en el SHA rebasado sobre main 2.2.299 (paquete 2 de la casa):
+
+1. **Fragmento desnudo**: se lee como la cuenta de su alcance. Nombre guardado → su
+   resumen (cuántas sesiones y la última); nombre no guardado → su ausencia dicha;
+   mes → la cuenta de ese mes; nombre y mes → la cuenta de los dos. Solo en la
+   segunda pasada (cuando nada más contestó). El nombre del dueño queda fuera: ley
+   pendiente (PENDIENTE-LEY-DUENO).
+2. **«En casa»** = Bedroom, Living room, Shower y Hotel, más un lugar guardado
+   llamado casa u home. **«Fuera de casa»** = el resto de los lugares guardados. Una
+   sesión sin lugar no está ni dentro ni fuera y se nombra aparte. Reemplaza la ley
+   anterior (casa = el lugar «home»).
+3. **La fase se llama «tranquila»**; «lútea» es su tramo después de la ovulación y se
+   acepta cuando se pregunta: cuenta solo las sesiones de ese tramo, contesta su sí o
+   su no, su duración (la del seguidor) y su principio. Contar por el seguidor de una
+   persona las sesiones con otra es ley pendiente (PENDIENTE-LEY-FASE-FUERA).
+7. **El encuentro sin título** se nombra por su tramo y su persona: «el encuentro del
+   2 al 3 de octubre con Iker», «el encuentro del 13 de diciembre con Marta». El
+   título vacío no casa con ninguna pregunta; un título que no existe se dice
+   ausente.
+8. **DIU, implante y marcha atrás** se leen como el condón y la píldora (cuentas,
+   fechas, por persona, por ventana, días, el más usado con su empate). Sus palabras:
+   «DIU», «dispositivo intrauterino», «T de cobre»; «implante»; «marcha atrás»,
+   «retirada», «coito interrumpido», «pull out», «withdrawal». Sin método anotado es
+   ley pendiente (PENDIENTE-LEY-SIN-METODO).

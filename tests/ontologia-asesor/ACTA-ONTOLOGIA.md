@@ -128,3 +128,68 @@ secuestraba casi toda cuenta («Hay 0 sesiones … del encuentro .»).
   los mismos 39 de canon, menos los dos de `j.people`.
 - No subí versión ni Novedades ni `docs/`: eso es de la casa.
 - No probé la tarjeta en un navegador.
+
+---
+
+# Segunda entrega — el SHA rebasado sobre main 2.2.299 con el paquete 2
+
+Orden (paquete 2 de la casa, relevado 2026-12-23): la casa verificó aa09b3d; rebasar
+`asesor/ontologia-v1` sobre main d0e9e31 (Vela 2.2.299, que ya trae la guarda de
+personas), meter las leyes falladas del paquete, sin leer el banco ciego 3 de Grok
+ni la rama `asesor/banco-ciego3-piso`, pasar toda la batería, revisar main antes de
+empujar. Sin PR.
+
+## Dónde cae
+
+Todo el cambio de motor sigue en `src/lib/vela/logic-chat.ts`. La guarda de
+personas de la rama se retiró: manda la de main 2.2.299. Pruebas nuevas:
+`tests/ontologia-asesor/piso-paquete2.ts` (diarios W/WS), `banco-paquete2.ts`
+(350 corridas), `banco-ciego-p2.ts` (246 corridas), corredor con `--paquete2` y
+`--ciego-p2`. La valla pasó de wave268 a `tests/wave270-ontologia-asesor.ts` porque
+main trae su propia wave268 y wave269. Cinco pruebas de la casa cambian de
+expectativa por la ley nueva de «en casa» (abajo).
+
+## Pronóstico asentado (commit b3b18ba) contra lo que este hilo mide
+
+| Punto | Meta | Medido |
+|---|---|---|
+| Banco del paquete 2 | bien ≥ 95%, mal ≤ 3% | 350/350, mal 0, cae 0 (línea base sin curas: 58/350, mal 194) |
+| Banco de la ontología | 896 o más, mal 0 | 904/904 (las 8 consultas de antes eran fragmentos; hoy contestan) |
+| Bancos ciegos 1 y 2 | sin pérdidas | 192/192 y 168/168 |
+| Banco ciego del paquete 2 | (sin meta propia) | primera corrida 224/246, mal 16, consulta 6; tras curas generales 246/246 |
+| Puerta de la casa | ninguna rotura nueva | ninguna; 5 expectativas movidas por la ley (abajo); wave41 0 roturas con su huella nueva |
+| Regla de los 50 (600) | igual a main o mejor | 590 contra 592 de main: las 2 de diferencia son #31 de t5, «cuántas del encuentro Viaje falso fueron en casa», que con la ley nueva cuenta el hotel como casa |
+| piso2 (330) | igual a main o mejor | 284 contra 284: gana 4 (#10 la sesión del 3 de diciembre, #3 y #11 «¿Sesiones en noviembre?»), y 4 de «con Carmen/Elena en casa» cambian por la ley nueva |
+
+El banco del paquete 2 lo escribí yo y curé contra él: su 350/350 no prueba nada
+por sí solo. El banco ciego del paquete 2 sí estaba asentado antes de correrlo: su
+primera corrida, 224/246 (91%), es la cifra que mide si las curas generalizan. De sus
+16 «mal», 4 eran error de mi banco (la celda de ausencia nombraba a Rosa y el ciego
+pregunta por Paula; adjudicado en el propio banco ciego); las otras 12 y las 6
+consultas se curaron con reglas generales (fragmento sin signo de pregunta que caía
+en la red de trato, «el método que más usamos», «qué significa la fase lútea»,
+«cuáles fases hay», «vuelve a ovular», «en sus días fértiles» leído como futuro,
+«home sessions», el encuentro con un título que no existe).
+
+El pronóstico sobre el banco ciego 3 (mal de 105 a 45 o menos, bien de 113 a 170 o
+más, consulta 95 o menos, cae 0) lo mide la casa.
+
+## Las cinco expectativas de la casa que mueve la ley de «en casa»
+
+La ley corregida reemplaza la que estas pruebas fijaban (casa = el lugar «home», el
+hotel fuera). Cada una lleva el comentario con la ley y deriva su cifra del piso:
+`wave55-caceria-i` (la mayoría en casa), `wave198-caceria154-dato3` (quedarse en
+casa), `wave205-caceria160-dato4` (dormir fuera de casa, quedarse en casa),
+`wave206-caceria161-negado` (no en casa, fuera de casa) y
+`wave238-caceria193-lugar` (cuántas fueron fuera). Los nombres de los checks no
+cambian. La casa decide si acepta el cambio.
+
+## Lo que no verifiqué
+
+- Las 11 pruebas de tienda que no terminan en 240 s con bun (wave0-store, wave10,
+  wave11, wave12, wave13, wave4, wave4-rehunt, wave5-rehunt, wave6-armor,
+  wave7-consent-cycle, wave266-nombre-ciclo): ni en main ni en la rama.
+- El build del proyecto (npm, su tsc 5.7) y la interfaz en un navegador. El tsc 6.0.2
+  sobre el motor da los mismos 41 errores en main y en la rama.
+- El banco ciego 3 de la casa: no lo leí ni lo corrí.
+- Ni versión ni docs/ subidos: eso lo publica Oscar.
