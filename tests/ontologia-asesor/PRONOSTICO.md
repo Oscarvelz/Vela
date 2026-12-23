@@ -578,3 +578,42 @@ endurecido tras dos metas sin cumplir:
   mal 5 o menos; la regresión de la casa (ontología 904,
   paquetes 2 a 8, ciegos 192, 168 y 246, wave270, wave41) sin
   pérdidas y la puerta de olas sin roturas nuevas.
+
+## Paquete 12 — la fase, cuarta vuelta (Relevo de Duet, 2026-12-23)
+
+Canon corrió la cuarta parte sellada de fase contra el paquete
+11 (6224296), una vez, quemada: bien 298, consulta 12, mal 24,
+cae 0, de 334, con la regla de medir corregida por canon y
+declarada (la ausencia dicha con su texto es bien la traiga el
+estado que la traiga; sin la corrección la nota era 233 y 89).
+Mis metas del paquete 11 quedaron cumplidas enteras y con
+margen. La serie sellada, re-notada con la misma vara: 150 y
+151, 273 y 52, 298 y 26, 298 y 24. El residuo es la parte dura
+y la trayectoria se aplana; este pronóstico lo asume.
+
+Las clases de esta vuelta: (1) la primera persona que aún sirve
+el seguidor de otra: «mi momento del ciclo» y «my point in the
+cycle» no entraban en las formas del dueño, y «momento del
+ciclo» no cerraba la puerta de la próxima regla. (2) El inicio
+del ciclo por «dio inicio» y «get started» (y «startd»,
+«cursoo» sin reparar) no tenía lector. (3) El nombre tras «did»
+y el posesivo sin apóstrofo tras «of» («of martas») no se
+capturaban. (4) La cuenta fase×método en cero la servía otro
+lector sin la cifra. (5) La existencia con «alguna» caía en la
+cuenta llana y perdía el «Sí». (6) La fase mayor por «highest»
+no entraba, y el reparto por «spit» no se reparaba. (7) «Quit»
+por «quiet» no se reparaba.
+
+Pronóstico, registrado antes de curar:
+
+- Contra la próxima parte sellada de fase de la misma forma
+  (334), cuando la casa la corra: bien a 312 o más; mal a 12 o
+  menos; consulta a 15 o menos; cae 0.
+- Lo propio: la sonda de las filas reveladas de esta vuelta
+  (21 filas, en ~/workspace/vela-rama-work/sonda-p12.ts) entera
+  a bien; las sondas de las vueltas anteriores sin pérdidas
+  (56 y 36); el banco de construcción a 805 o más de 816; la
+  sonda del acta anterior con la fase en bien 31, mal 0, y el
+  resto a mal 5 o menos; la regresión de la casa (ontología
+  904, paquetes 2 a 8, ciegos 192, 168 y 246, wave270, wave41)
+  sin pérdidas y la puerta de olas sin roturas nuevas.
