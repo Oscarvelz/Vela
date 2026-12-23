@@ -16,6 +16,7 @@
  *
  * Uso (bun corre TypeScript sin compilar):
  *   bun tests/ontologia-asesor/corredor-ontologia.ts x [--ciego | --ciego2 | --paquete2] [--guardar ruta.json] [--antes ruta.json] [--detalle]
+ * --ciego-p2 corre el banco ciego del paquete 2 (mismas celdas, frases nuevas).
  * --paquete2 corre el banco del paquete 2 (banco-paquete2.ts) sobre el
  * piso W/WS (piso-paquete2.ts). Sus celdas de AUSENCIA (nombre no
  * guardado) se juzgan por el texto: bien si nombran la ausencia de ese
@@ -31,6 +32,7 @@ import { corridasCiegas } from "./banco-ciego";
 import { corridasCiegas2 } from "./banco-ciego2";
 import { journalFor, TODAY } from "./piso-ontologia";
 import { corridasP2 } from "./banco-paquete2";
+import { corridasCiegasP2 } from "./banco-ciego-p2";
 import { journalForW } from "./piso-paquete2";
 
 /* La frontera genérica: lo que el motor dice cuando ninguna lectura
@@ -64,8 +66,8 @@ export function juzgar(c: CorridaX): Resultado {
   }
 }
 
-type Banco = false | 1 | 2 | "p2";
-const desplegar = (ciego: Banco): CorridaX[] => ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : ciego === "p2" ? corridasP2() : corridas();
+type Banco = false | 1 | 2 | "p2" | "p2c";
+const desplegar = (ciego: Banco): CorridaX[] => ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : ciego === "p2" ? corridasP2() : ciego === "p2c" ? corridasCiegasP2() : corridas();
 export function correr(ciego: Banco = false): Resultado[] {
   return desplegar(ciego).map(juzgar);
 }
@@ -90,11 +92,11 @@ function huella(path: string): string {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const ciego: Banco = args.includes("--paquete2") ? "p2" : args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
+  const ciego: Banco = args.includes("--ciego-p2") ? "p2c" : args.includes("--paquete2") ? "p2" : args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
   const cs = desplegar(ciego);
   const idx = new Map(cs.map((c) => [c.key, c]));
   const rs = correr(ciego);
-  console.log(`motor ${huella("src/lib/vela/logic-chat.ts")} · banco ${huella(ciego === "p2" ? "tests/ontologia-asesor/banco-paquete2.ts" : "tests/ontologia-asesor/banco-ontologia.ts")} · piso ${huella(ciego === "p2" ? "tests/ontologia-asesor/piso-paquete2.ts" : "tests/ontologia-asesor/piso-ontologia.ts")} · hoy ${TODAY}`);
+  console.log(`motor ${huella("src/lib/vela/logic-chat.ts")} · banco ${huella(ciego === "p2c" ? "tests/ontologia-asesor/banco-ciego-p2.ts" : ciego === "p2" ? "tests/ontologia-asesor/banco-paquete2.ts" : "tests/ontologia-asesor/banco-ontologia.ts")} · piso ${huella(ciego === "p2" || ciego === "p2c" ? "tests/ontologia-asesor/piso-paquete2.ts" : "tests/ontologia-asesor/piso-ontologia.ts")} · hoy ${TODAY}`);
   console.log(`corridas ${rs.length} (${cs.filter((c) => c.answerable).length} respondibles, ${cs.filter((c) => !c.answerable).length} no respondibles)`);
   console.log(`TODO           ${fmt(contar(rs, () => true, idx))}`);
   console.log(`respondibles   ${fmt(contar(rs, (c) => c.answerable, idx))}`);
@@ -103,7 +105,7 @@ if (import.meta.main) {
   const regs = [...new Set(cs.map((c) => c.registro))];
   for (const r of regs) console.log(`registro ${r.padEnd(12)} ${fmt(contar(rs, (c) => c.registro === r && c.answerable, idx))}`);
   const zonas = [...new Set(cs.map((c) => c.celda.slice(0, 1)))];
-  if (ciego === "p2") for (const z of [...new Set(cs.map((c) => c.zona))]) console.log(`clase ${z.padEnd(10)} ${fmt(contar(rs, (c) => c.zona === z, idx))}`);
+  if (ciego === "p2" || ciego === "p2c") for (const z of [...new Set(cs.map((c) => c.zona))]) console.log(`clase ${z.padEnd(10)} ${fmt(contar(rs, (c) => c.zona === z, idx))}`);
   for (const z of zonas) console.log(`zona ${z}  ${fmt(contar(rs, (c) => c.celda.startsWith(z), idx))}`);
   const antes = opt("--antes");
   if (antes) {
