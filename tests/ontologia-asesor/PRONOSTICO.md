@@ -260,3 +260,55 @@ incluye también el paquete 4, aún no medido por canon):
   rama.
 - La sonda del acta anterior: las 12 filas de métodos pasan a bien 10
   o más, sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 6 — el fragmento y el encuentro nombrado (Relevo de Duet)
+
+Escrito el 2026-12-23 por el Relevo de Duet, ANTES de tocar el motor
+para el paquete 6. El paquete 5 cerró en 184d78e; su medición en el
+banco ciego 3 entero es de canon. Canon midió el paquete 4: nota
+estricta bien 158, consulta 83, mal 79; con su adjudicación de las
+tres filas de forma (bc3-318, 319 y 346, que son bien), bien 161 y
+mal 76, y el pronóstico de ese paquete quedó cumplido en sus tres
+números.
+
+## Lo que ya medí antes de este pronóstico
+
+- La sonda del acta anterior contra 184d78e: resto bien 53, consulta 0,
+  mal 47, cae 0; la zona de fragmentos sigue entera: mal 8 de 8.
+- La clase, leída fila a fila: el total de una persona nombrada con
+  ruido («oye y… cuantas veces estubo conmigo en total») se contesta
+  con un cruce persona×lugar que nadie pidió (2, en una cabaña); el
+  fragmento desnudo de lugar («outdoors, like outside, how many»)
+  cae en el total del diario; el encuentro con título preguntado por
+  su título entre comillas («el encuentro titulado…», «el encuentro
+  «…»») se busca como palabra en los textos y da 0; y la fecha de un
+  encuentro nombrado por su título se contesta con la forma entera
+  del encuentro (con sus dos fechas cortas y su cuenta) cuando lo
+  preguntado es solo su fecha, que el banco pide en su forma larga y
+  breve («del 24 al 26 de octubre», «19 de diciembre», «November
+  12»).
+
+## Pronóstico sobre el banco ciego 3 (lo mide la casa)
+
+Contra el SHA de este paquete, en las 320 puntuadas (la medición
+incluye también el paquete 5, aún no medido por canon):
+
+1. `cae` = 0.
+2. Fragmentos: de 8 mal a 1 o menos.
+3. `mal` total: a 66 o menos. `bien`: a 173 o más.
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 6 (banco-paquete6.ts, sobre un piso nuevo
+  con encuentros con título de tramo conocido, un lugar al aire libre
+  contado y su gemelo en solitario): primera corrida sin curas
+  asentada como línea base; tras las curas, 100% bien, 0 cae.
+- Ontología (904), paquete 2 (350), paquete 3 (30), paquete 4 (27),
+  paquete 5 (22) y ciegos 1, 2 y ciego-p2: sin pérdidas contra 184d78e.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de la
+  rama.
+- La sonda del acta anterior: las 8 filas de fragmentos pasan a bien
+  7 o más, sin que las demás zonas pierdan más de 2.
