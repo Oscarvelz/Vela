@@ -54,6 +54,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.305",
+    date: "2026-12-23",
+    level: "minor",
+    title: {
+      en: "The pill, covering nothing",
+      es: "La pastilla, sin tapar nada",
+    },
+    points: {
+      en: ["The pill at the top now shows only the day, so a long name no longer covers the wordmark.", "Tap the pill and a strip opens under the header with the whole name, the day and the phase, the choice of whose cycle the pill reports, and the door to that cycle."],
+      es: ["La pastilla de arriba muestra ahora solo el día, para que un nombre largo ya no tape la marca.", "Toca la pastilla y se abre una franja bajo la cabecera con el nombre entero, el día y la fase, la elección de de quién es el ciclo que reporta la pastilla, y la puerta a ese ciclo."],
+    },
+  },
+  {
     version: "2.2.304",
     date: "2026-12-23",
     level: "minor",

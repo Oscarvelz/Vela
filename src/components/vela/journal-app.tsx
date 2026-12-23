@@ -24,7 +24,7 @@ import { ManualView } from "./manual-view";
 import { SpotFocus } from "./spot-focus";
 import { Button, ConfirmDialog, IconButton } from "./ui";
 import { useScrollBars } from "./use-scroll-bars";
-import { CyclePill } from "./cycle-card";
+import { CyclePill, CyclePillStrip } from "./cycle-card";
 import { CycleLayers } from "./cycle-sheets";
 import { TabBar } from "./tab-bar";
 import { useBackLayer } from "@/lib/vela/back-stack";
@@ -258,6 +258,9 @@ function Shell() {
 
   const brand = discreet ? t("discreetName") : "VELA";
   const tag = discreet ? t("discreetTagline") : t("tagline");
+  // The pill's strip (Oscar, 2026-12-23): tapping the header pill
+  // opens it in the page under the header, never over anything.
+  const [pillStrip, setPillStrip] = useState(false);
 
   return (
     <div ref={root} className="ag-pager-host min-h-dvh max-w-full overflow-x-clip bg-bg text-fg">
@@ -270,7 +273,7 @@ function Shell() {
             <p className="ag-tagline mt-1 whitespace-nowrap text-[9px] font-medium uppercase tracking-[0.13em] text-dim/80">{tag}</p>
           </div>
           <div className="ml-auto flex items-center gap-0.5">
-            <CyclePill />
+            <CyclePill onPress={() => setPillStrip((open) => !open)} />
             <IconButton className="ag-hdr-btn" label={t("askAdvisor")} data-anchor="top-ask" onClick={goAsk}>
               <Compass className="size-5" />
             </IconButton>
@@ -288,6 +291,11 @@ function Shell() {
             </IconButton>
           </div>
         </div>
+        {pillStrip ? (
+          <div className="mx-auto max-w-5xl">
+            <CyclePillStrip onClose={() => setPillStrip(false)} />
+          </div>
+        ) : null}
       </header>
       <main className="ag-screen mx-auto w-full min-w-0 max-w-5xl overflow-x-clip px-4 pt-4">
         <LegacyBanner />

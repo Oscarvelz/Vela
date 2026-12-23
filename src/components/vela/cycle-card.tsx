@@ -1,6 +1,6 @@
 import { findOnStage } from "@/lib/vela/on-stage";
 import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type TransitionEvent } from "react";
-import { CalendarDays, Check, ChevronDown, Droplet, NotebookPen, RotateCcw, Settings2, UserPlus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Droplet, NotebookPen, RotateCcw, Settings2, UserPlus, X } from "lucide-react";
 import { AddTracker } from "./cycle-add";
 import { MAX_TRACKERS, type CycleTracker } from "@/lib/vela/cycle-trackers";
 import {
@@ -2230,7 +2230,7 @@ const PILL_KEY: Record<CycleStage, CopyKey> = {
   late: "cyShortLate",
 };
 
-export function CyclePill() {
+export function CyclePill({ onPress }: { onPress?: () => void }) {
   const t = useT();
   const cycle = useJournal(selectActiveCycle);
   const discreet = useJournal((s) => s.journal.settings.discreet);
@@ -2246,21 +2246,83 @@ export function CyclePill() {
   const snap = cycleSnapshot(shown, todayStr());
   if (!snap.day) return null;
   const whose = multi ? trackerSwitchLabel(shown, visibleTrackers(cycles), t) : "";
+  // The pill itself carries only the day (Oscar, 2026-12-23): with the
+  // whole name aboard it grew over the wordmark on his phone. The name
+  // lives one tap away, in the strip under the header, where it covers
+  // nothing. The accessible name still says whose it is.
   return (
-    <button type="button" className="cy-pill" aria-label={whose ? `${t("cyOpenCycle")} · ${whose}` : t("cyOpenCycle")} onClick={() => { if (shown.id !== cycle.id) selectCycle(shown.id); setCycleSheet(true); }} data-testid="cycle-pill">
+    <button type="button" className="cy-pill" aria-label={whose ? `${t("cyOpenCycle")} · ${whose}` : t("cyOpenCycle")} onClick={onPress ?? (() => { if (shown.id !== cycle.id) selectCycle(shown.id); setCycleSheet(true); })} data-testid="cycle-pill">
       <span className={cn("size-1.5 rounded-full", stageDot(snap.stage))} />
-      {whose ? (
-        <>
-          <span className={cn("whitespace-nowrap", nameFitClass(whose))} data-testid="cycle-pill-whose">{whose}</span>
-          <span className="text-dim">·</span>
-        </>
-      ) : null}
       <span className="tabular-nums">
         {t("cyDayShort")}
         {snap.day}
       </span>
       <span className="sr-only">{discreet ? t(stageKey(snap.stage, true)) : snap.late > 0 ? `${t("cyShortLate")} +${snap.late}` : t(PILL_KEY[snap.stage])}</span>
     </button>
+  );
+}
+
+/* The pill's strip (Oscar, 2026-12-23, approved from the mock the
+   same morning): it opens in the page under the header, never over
+   anything, and reads as a clean list. The whole name is the title;
+   under it, the choice of whose cycle the pill reports, one row per
+   cycle with a single mark on the chosen one; and the door to the
+   quick cycle view the pill's tap used to open on its own. */
+export function CyclePillStrip({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const cycle = useJournal(selectActiveCycle);
+  const discreet = useJournal((s) => s.journal.settings.discreet);
+  const setCycleSheet = useJournal((s) => s.setCycleSheet);
+  const selectCycle = useJournal((s) => s.selectCycle);
+  const setCyclePill = useJournal((s) => s.setCyclePill);
+  const cycles = useJournal((s) => s.journal.settings.cycles);
+  const pillChoice = useJournal((s) => s.journal.settings.cyclePill);
+  const visible = visibleTrackers(cycles);
+  const shown = visible.find((tracker) => tracker.id === pillChoice) ?? cycle;
+  if (!shown.enabled || shown.starts.length === 0) return null;
+  const snap = cycleSnapshot(shown, todayStr());
+  if (!snap.day) return null;
+  const whose = trackerSwitchLabel(shown, visible, t);
+  const stageWord = discreet ? t(stageKey(snap.stage, true)) : snap.late > 0 ? `${t("cyShortLate")} +${snap.late}` : t(PILL_KEY[snap.stage]);
+  return (
+    <div className="border-t border-border bg-surface-2/40 px-5 pt-4 pb-2" data-testid="cycle-pill-strip">
+      <p className="text-[17px] leading-snug font-semibold" data-testid="cycle-pill-strip-name">{whose}</p>
+      <p className="mt-0.5 text-sm text-dim">
+        {t("cycleDay")} {snap.day} · {stageWord}
+      </p>
+      <div className="mt-3 border-t border-border">
+        {visible.map((tracker) => (
+          <button
+            key={tracker.id}
+            type="button"
+            className="flex w-full items-center justify-between gap-3 border-b border-border py-3 text-left text-[15px]"
+            onClick={() => { setCyclePill(tracker.id); onClose(); }}
+            data-testid={`cycle-pill-opt-${tracker.id}`}
+          >
+            <span className={cn(pillChoice === tracker.id && "font-semibold")}>{trackerSwitchLabel(tracker, visible, t)}</span>
+            {pillChoice === tracker.id ? <Check className="size-4 shrink-0 text-accent" aria-hidden /> : null}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="flex w-full items-center justify-between gap-3 border-b border-border py-3 text-left text-[15px]"
+          onClick={() => { setCyclePill(""); onClose(); }}
+          data-testid="cycle-pill-opt-follow"
+        >
+          <span className={cn(pillChoice === "" && "font-semibold")}>{t("cyPillFollow")}</span>
+          {pillChoice === "" ? <Check className="size-4 shrink-0 text-accent" aria-hidden /> : null}
+        </button>
+      </div>
+      <button
+        type="button"
+        className="flex w-full items-center justify-between py-3.5 text-left text-[15px] font-semibold text-accent"
+        onClick={() => { if (shown.id !== cycle.id) selectCycle(shown.id); setCycleSheet(true); onClose(); }}
+        data-testid="cycle-pill-see"
+      >
+        <span>{t("cyPillSee")}</span>
+        <ChevronRight className="size-4 shrink-0" aria-hidden />
+      </button>
+    </div>
   );
 }
 
