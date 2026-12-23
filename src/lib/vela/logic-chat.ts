@@ -1508,12 +1508,13 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
       .replace(/\bquite\b/g, "quiet")
       .replace(/\bsesions\b/g, "sesiones")
       .replace(/\brega\b/g, "regla")
-      .replace(/\bregia\b/g, "regla");
+      .replace(/\bregia\b/g, "regla")
+      .replace(/\bbeginn\b/g, "begin");
     const esFase = /\bfase\b|\bphase\b|\bciclo\b|\bcycle\b|\bperiodo\b|\bperiod\b|\bfertil|\bovul|\btranquila\b|\btranquilas\b|\bquiet\b|\blute[oa]|\bregla\b|\botros dias\b|\bother days\b|\bluna\b|\bmoon\b/.test(qF)
       && !(/\bquiet days\b|\bdias tranquilos\b|\bdias quietos\b|\bquietos\b/.test(qF) && !/\bsesiones\b|\bsessions\b/.test(qF))
       && !((/\btracker\b|\bseguidor\b/.test(qF)) && (/\bany\b|\bhay\b|\bexiste|\bis there\b|\bare there\b|\bactive\b|\bactivo\b|\ben el diario\b|\bin the journal\b/.test(qF)));
     const esProblemaPeriodo = /\bproblema\b|\bproblem\b|\bprovlema\b/.test(qF);
-    const esDefinicion = /\bque es\b|\bwhat is\b|\bque son\b|\bwhat are\b|\bsignifica\b|\bmean\b|\bprobabilidad\b|\bchance\b|\bpregnan|\bembaraz|\batraso\b|\blate\b|\bseguro\b|\bsafe\b/.test(qF)
+    const esDefinicion = (/\b(?:que|what) (?:es|is|son|are) (?:el |la |los |las |the |a |an |un |una )?(?:fase|phase|ciclo|cycle|periodo|period|tramo|ventana|lute|ovulacion|ovulation|regla|seguidor|tracker)\b/.test(qF) || /\bque es eso\b|\bque es esto\b|\bwhat is that\b|\bwhat is this\b/.test(qF) || /\bsignifica\b|\bmean\b|\bprobabilidad\b|\bchance\b|\bpregnan|\bembaraz|\batraso\b|\blate\b|\bseguro\b|\bsafe\b/.test(qF))
       || (/\bdura\b|\bduran\b|\blasts\b|\bhow long\b/.test(qF) && /\bfase\b|\bphase\b|\btramo\b|\bventana\b|\blute/.test(qF))
       /* Lo que ya leen otros lectores de la casa y este bloque no
          toca: las definiciones de las fases, el inicio y el fin de
@@ -1536,7 +1537,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
          que abren pregunta y de los meses. */
       const MESES_T = new Set(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "setiembre", "octubre", "noviembre", "diciembre", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "octobre", "septembre", "octuvre"]);
       const APERTURA = new Set(["En", "Qué", "Cuándo", "Cuál", "Cuáles", "Cómo", "Como", "Hay", "Hubo", "Fue", "Era", "Hace", "The", "What", "How", "When", "Which", "Where", "Who", "Is", "Are", "Was", "Were", "On", "In", "At", "El", "La", "Los", "Las", "Un", "Una", "De", "Del", "Por", "Para", "Con", "Sin", "Mi", "Tu", "Su", "Hoy", "Today", "Oye", "Hey", "Yo", "Do", "Did", "Does", "Fase", "Phase", "Ciclo", "Cycle", "Sesiones", "Sessions", "Cuántas", "How"]);
-      const CORTE = new Set(["hoy", "today", "en", "in", "de", "del", "con", "sin", "el", "la", "los", "las", "un", "una", "que", "y", "o", "a", "al", "por", "para", "es", "esta", "este", "esta", "the", "of", "on", "at", "is", "was", "were", "she", "he", "it", "ella", "el", "su", "sus", "her", "his", "mi", "mis", "my", "fase", "phase", "ciclo", "cycle", "sesion", "session", "sesiones", "sessions", "encuentro", "encounter", "regla", "periodo", "period", "antes", "before", "despues", "after", "ovular", "ovulacion", "ovulation", "tranquila", "quiet", "fertil", "fertile", "lutea", "luteal", "next", "proxima", "siguiente", "following", "last", "ultima", "primera", "first", "cuando", "when", "donde", "where", "cual", "which", "cuantas", "cuantos", "many", "much", "toca", "baja", "viene", "llega", "espera", "expected", "come", "comes", "andaba", "anda", "esta", "estan", "fue", "fueron", "era", "hay", "hubo", "tiene", "tienen", "lleva", "llevan", "otros", "otras", "dias", "days", "mes", "month", "ano", "year", "setiembre", "hace", "hacen", "uno", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "veinte", "treinta", "mil", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "twenty", "thirty", "thousand"]);
+      const CORTE = new Set(["hoy", "today", "en", "in", "de", "del", "con", "sin", "el", "la", "los", "las", "un", "una", "que", "y", "o", "a", "al", "por", "para", "es", "esta", "este", "esta", "the", "of", "on", "at", "is", "was", "were", "she", "he", "it", "ella", "el", "su", "sus", "her", "his", "mi", "mis", "my", "fase", "phase", "ciclo", "cycle", "sesion", "session", "sesiones", "sessions", "encuentro", "encounter", "regla", "periodo", "period", "antes", "before", "despues", "after", "ovular", "ovulacion", "ovulation", "tranquila", "quiet", "fertil", "fertile", "lutea", "luteal", "next", "proxima", "siguiente", "following", "last", "ultima", "primera", "first", "cuando", "when", "donde", "where", "cual", "which", "cuantas", "cuantos", "many", "much", "toca", "baja", "viene", "llega", "espera", "expected", "come", "comes", "get", "gets", "andaba", "anda", "yo", "i", "esta", "estan", "fue", "fueron", "era", "hay", "hubo", "tiene", "tienen", "lleva", "llevan", "otros", "otras", "dias", "days", "mes", "month", "ano", "year", "setiembre", "hace", "hacen", "uno", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "veinte", "treinta", "mil", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "twenty", "thirty", "thousand"]);
       let personaAjena: string | undefined;
       if (!personaNombrada) {
         /* En mayúsculas (la forma formal) y en minúsculas tras
@@ -1547,9 +1548,10 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         const titulosFold = j.encounters.map((e) => fold(e.title ?? "")).filter(Boolean);
         const lugaresFold = [...new Set([...PLACES, ...j.sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))].map((p) => fold(p));
         const posicionesFold = [...new Set([...POSITIONS, ...j.sessions.flatMap((x) => x.positions ?? [])].filter(Boolean))].map((p) => fold(p));
+        const NO_NOMBRE = new Set(["that", "there", "any", "this", "these", "those", "it", "she", "he", "they", "we", "you", "my", "your", "her", "his", "our", "their", "what", "when", "where", "which", "who", "how", "many", "much", "anyone", "someone", "nobody", "everybody", "algo", "alguien", "nadie", "eso", "esto", "esa", "ese"]);
         const valeNombre = (cand: string) => {
           const f = fold(cand);
-          if (!f || MESES_T.has(f) || CORTE.has(f)) return false;
+          if (!f || NO_NOMBRE.has(f.split(" ")[0]) || MESES_T.has(f) || CORTE.has(f)) return false;
           if (f.split(" ").every((w) => CORTE.has(w) || MESES_T.has(w))) return false;
           if (titulosFold.some((t) => t.includes(f) || f.includes(t))) return false;
           if (lugaresFold.some((t) => t === f || t.split(" ")[0] === f)) return false;
@@ -1567,8 +1569,9 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         }
         if (!personaAjena) {
           const patrones: RegExp[] = [
-            /\besta\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})/,
-            /\bis\s+([a-z]+(?:\s+[a-z]+){0,2})/,
+            /\besta(?:ba)?\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})/,
+            /\b(?:is|was)\s+([a-z]+(?:\s+[a-z]+){0,2})/,
+            /\bdoes\s+([a-z]+(?:\s+[a-z]+){0,2})/,
             /\bde\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})\s*(?:\?|$)/,
             /\bde\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})\s*,/,
             /\b(?:va|anda)\s+([a-záéíóúñ]+(?:\s+[a-záéíóúñ]+){0,2})\s*(?:\?|$)/,
@@ -1589,15 +1592,25 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           }
         }
       }
-      const ausenciaPersona = (nombre: string) => ans("L08", s(
-        `No hay ciclo guardado de ${nombre}: no tengo su ciclo guardado.`,
-        `No stored cycle for ${nombre}: I don't have their cycle saved.`,
-      ));
+      const ausenciaPersona = (nombre: string) => {
+        const guardada = (j.people ?? []).find((p) => fold(p.name) === fold(nombre));
+        const pron = guardada?.speakAs === "man" ? "his" : guardada?.speakAs === "woman" ? "her" : /a$/.test(fold(nombre).split(" ")[0]) ? "her" : "their";
+        return ans("L08", s(
+          `No hay ciclo guardado de ${nombre}: no tengo su ciclo guardado.`,
+          `No stored cycle for ${nombre}: I don't have ${pron} cycle saved.`,
+        ));
+      };
       const ausenciaDueno = () => ans("L08", s(
         "No tengo tu ciclo guardado.",
         "I don't have your cycle saved.",
       ));
-      const haySeguidorPropio = trackers.some((t) => fold(String(t.partnerName ?? "")) === "self");
+      /* El seguidor propio de quien pregunta: el que no es de
+         ninguna persona guardada con nombre. La marca «self» es
+         una de sus formas; hay armados del diario donde el
+         seguidor del yo no la trae en el nombre. */
+      const personasConNombre = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter((n) => n && n !== "self").map((n) => fold(n)))];
+      const esSeguidorPropio = (t: { partnerName?: string; perspective?: string }) => fold(String(t.partnerName ?? "")) === "self" || t.perspective === "self" || !personasConNombre.includes(fold(String(t.partnerName ?? "")));
+      const haySeguidorPropio = trackers.some(esSeguidorPropio);
       /* La luna no es una fase del ciclo: su ausencia se dice como
          tal, no como la fase de nadie. */
       if (/\bluna\b|\bmoon\b/.test(qF) && !/\bencuentro\b|\bencounter\b/.test(qF)) {
@@ -1623,7 +1636,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
       }
       const tracker = personaNombrada ? trackerDe(personaNombrada) : trackers.length === 1 ? trackers[0] : undefined;
       if (tracker) {
-        const duenia = personaNombrada ?? (tracker.partnerName && tracker.partnerName !== "self" ? tracker.partnerName : "");
+        const duenia = personaNombrada ?? (tracker.partnerName && !esSeguidorPropio(tracker) ? tracker.partnerName : "");
         const esSuya = (x: Journal["sessions"][number]) => !duenia || x.partnerName === duenia || x.partnerName === "";
         const suyas = sessions.filter(esSuya);
         const fechaLarga9 = (iso: string) => {
@@ -1752,7 +1765,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         if (encNombrado9) {
           const info = dayInfo(tracker, encNombrado9.startDate, today);
           if (!info) {
-            return ans("L08", s(
+            return fro("L08", s(
               `No hay ciclo guardado que lea el encuentro ${encNombrado9.title}: no tengo ese ciclo guardado, porque su fecha va antes del primer inicio guardado del seguidor.`,
               `No stored cycle reads the encounter ${encNombrado9.title}: I don't have that cycle saved, because its date falls before the tracker's first saved start.`,
             ));
@@ -1765,8 +1778,8 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         /* La próxima regla y el inicio del ciclo en curso. */
         const snap = cycleSnapshot(tracker, today);
 
-        if (!/\bsesiones\b|\bsessions\b/.test(qF) && !/\bme (bajo|vino|llego)\b/.test(qF) && !/\bdia de su ciclo\b|\bdia del ciclo\b|\bdia de mi ciclo\b|\bcycle day\b|\bday of (her|his|my|the) cycle\b|\bwhat day of\b/.test(qF) && !((/\bhoy\b|\btoday\b/.test(qF)) && /\bfase\b|\bphase\b/.test(qF))
-          && (/\bproxima regla\b|\bnext period\b|\bsiguiente regla\b|\bperiod come\b|\ble viene\b|\ble baja\b|\ble baje\b|\bme baja\b|\bme baje\b|\ble toca\b|\bse espera\b|\bfalta\b|\bfaltan\b|\bdias para\b|\bdays (to|until|for)\b|\bhow long until\b|\bwhen does .* period/.test(qF)
+        if (!/\bsesiones\b|\bsessions\b/.test(qF) && !/\bme (bajo|vino|llego)\b/.test(qF) && !/\bdia de su ciclo\b|\bdia del ciclo\b|\bdia de mi ciclo\b|\bcycle day\b|\bday of (her|his|my|the) cycle\b|\bwhat day of\b/.test(qF) && !((/\bhoy\b|\btoday\b/.test(qF)) && /\bfase\b|\bphase\b/.test(qF)) && !/\bque fase\b|\bwhat phase\b|\bwhich phase\b|\ben que fase\b/.test(qF)
+          && (/\bproxima regla\b|\bnext period\b|\bsiguiente regla\b|\bperiod come\b|\ble viene\b|\ble baja\b|\ble baje\b|\bme baja\b|\bme baje\b|\ble toca\b|\bse espera\b|\bfalta\b|\bfaltan\b|\bdias para\b|\bdays (to|until|for)\b|\bhow long until\b|\bwhen does .* period|\bhow many days\b[^?]{0,24}\b(left|until|before)\b|\bdays left\b|\bdays to go\b/.test(qF)
           || (/\bregla\b|\bperiodo\b|\bperiod\b/.test(qF) && /\bcuando\b|\bwhen\b|\btoca\b|\bespera\b|\bexpected\b|\bque dia\b|\bwhat day\b/.test(qF) && !fechaPregunta))) {
           if (snap.nextPeriod) {
             const faltan = daysBetween(today, snap.nextPeriod);
@@ -1839,7 +1852,8 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
         const cuentaForma9 = /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\bhubo\b|\bwas there\b|\bwere there\b|\bhay\b|\bany\b|\balguna\b|\balgun\b/.test(qF)
           || (!!fasePedida && /\bsesiones\b|\bsessions\b/.test(qF) && !fechaPregunta && !/\bcuando\b|\bwhen\b|\bdias\b|\bdays\b|\bfechas\b|\bdates\b/.test(qF))
           || (!!fasePedida && qF.trim().split(/\s+/).length <= 6 && (/\bcon\b|\bwith\b/.test(qF) || !!lugarNombrado9 || !!mesNombrado))
-          || (!!fasePedida && /^(en |in )?(la |el |the )?(fase |phase )?(periodo|period|fertil|fertile|ovulacion|ovulation|tranquila|quiet|lutea|luteal)( phase| fase)?$/.test(qF.replace(/[¿?¡!.,;:]/g, "").trim()));
+          || (!!fasePedida && /^(en |in )?(la |el |the )?(fase |phase )?(periodo|period|fertil|fertile|ovulacion|ovulation|tranquila|quiet|lutea|luteal)( phase| fase)?$/.test(qF.replace(/[¿?¡!.,;:]/g, "").trim()))
+          || (!!fasePedida && /\bmias\b|\bmios\b|\bmine\b/.test(qF) && qF.trim().split(/\s+/).length <= 8 && !/\bcuando\b|\bwhen\b|\bfechas\b|\bdates\b/.test(qF));
         if (fasePedida && cuentaForma9) {
           if (mesNombrado?.antesDelSeguidor) {
             return ans("L08", s(
@@ -1850,6 +1864,11 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           let lista = suyas.filter((x) => enFase(x.date));
           if (mesNombrado) lista = lista.filter((x) => x.date >= mesNombrado.desde && x.date <= mesNombrado.hasta);
           if (lugarNombrado9) lista = lista.filter((x) => fold(x.place) === fold(lugarNombrado9) || fold(placeLabel("es", x.place)) === fold(placeLabel("es", lugarNombrado9)) || fold(placeLabel("en", x.place)) === fold(placeLabel("en", lugarNombrado9)));
+          /* «En casa» como alcance: la clase de la casa de la ley
+             (Bedroom, Living room, Shower, Hotel y el lugar
+             guardado llamado casa u home). */
+          const enCasa9 = /\ben casa\b|\bat home\b/.test(qF);
+          if (enCasa9 && !lugarNombrado9) lista = lista.filter((x) => ["bedroom", "living room", "shower", "hotel", "home", "casa"].includes(fold(x.place)));
           /* El filtro que no se guarda: su ausencia, con su nombre. */
           const conCap = /\bcon (?:el |la |los |las )?([a-záéíóúñü]+)\b|\bwith (?:a |the )?([a-z]+)\b/.exec(qF);
           const palabraFiltro = conCap && !/^(regla|periodo|period|fase|phase|ciclo|cycle|ella|she|el|la|the)$/.test(conCap[1] ?? conCap[2] ?? "") ? (conCap[1] ?? conCap[2]) : "";
@@ -1877,7 +1896,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             else if (esProblema) { lista = lista.filter((x) => (x.problems ?? []).some((p) => fold(p) === f)); filtroNombre = palabraFiltro; }
           }
           const n = lista.length;
-          const alcance = `${mesNombrado ? s(` en ${mesNombrado.nombreEs}`, ` in ${mesNombrado.nombreEn}`) : ""}${lugarNombrado9 ? s(` en ${placeLabel("es", lugarNombrado9)}`, ` at ${placeLabel("en", lugarNombrado9)}`) : ""}${filtroNombre ? s(` con ${filtroNombre}`, ` with ${filtroNombre}`) : ""}`;
+          const alcance = `${mesNombrado ? s(` en ${mesNombrado.nombreEs}`, ` in ${mesNombrado.nombreEn}`) : ""}${lugarNombrado9 ? s(` en ${placeLabel("es", lugarNombrado9)}`, ` at ${placeLabel("en", lugarNombrado9)}`) : ""}${enCasa9 && !lugarNombrado9 ? s(" en casa", " at home") : ""}${filtroNombre ? s(` con ${filtroNombre}`, ` with ${filtroNombre}`) : ""}`;
           if (/\bhubo\b|\bwas there\b|\bwere there\b|\bhay\b|\bany\b/.test(qF) && !/\bcuant|\bhow many\b/.test(qF)) {
             return ans("L08", n
               ? s(`Sí: hubo ${n} ${n === 1 ? "sesión" : "sesiones"} en fase ${nombrePedida}${alcance}.`, `Yes: there ${n === 1 ? "was" : "were"} ${n} ${n === 1 ? "session" : "sessions"} in the ${nombrePedida} phase${alcance}.`)
@@ -1909,7 +1928,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
            guarda seguidor suyo (en pareja, el seguidor es de la
            pareja): pide la ausencia del dueño, no la fase de otra
            persona. */
-        if (!personaNombrada && !haySeguidorPropio && /\bmi fase\b|\bmy phase\b|\btraigo\b|\bam i\b|\bi am\b|\bvoy de fase\b/.test(qF)) {
+        if (!personaNombrada && !haySeguidorPropio && (/\bmi fase\b|\bmy phase\b|\btraigo\b|\bam i\b|\bi am\b|\bvoy de fase\b|\bvoy yo\b/.test(qF) || (j.profile.displayName && new RegExp(`\\b${fold(j.profile.displayName).split(" ")[0]}\\b`).test(qF)))) {
           return ausenciaDueno();
         }
         const pideSesion = /\bsesion\b|\bsession\b/.test(qF);
@@ -1943,7 +1962,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
             if (deOtra && trackerOtra) {
               const infoO = dayInfo(trackerOtra, fechaBase, today);
               if (!infoO) {
-                return ans("L08", s(
+                return fro("L08", s(
                   `No hay ciclo guardado que lea el ${fechaLarga9(fechaBase)}: no tengo ese ciclo guardado, porque va antes del primer inicio guardado del seguidor.`,
                   `No stored cycle reads ${fechaLarga9(fechaBase)}: I don't have that cycle saved, because it falls before the tracker's first saved start.`,
                 ));
@@ -1957,14 +1976,14 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
                 `The session on ${fechaLarga9(fechaBase)} fell in the ${nombreO} phase of ${deOtra.partnerName}'s cycle.`,
               ));
             }
-            return ans("L08", s(
+            return fro("L08", s(
               `No hay ninguna sesión el ${fechaLarga9(fechaBase)}.`,
               `There is no session on ${fechaLarga9(fechaBase)}.`,
             ));
           }
           const info = dayInfo(tracker, fechaBase, today);
           if (!info) {
-            return ans("L08", s(
+            return fro("L08", s(
               `No hay ciclo guardado que lea el ${fechaLarga9(fechaBase)}: no tengo ese ciclo guardado, porque va antes del primer inicio guardado del seguidor.`,
               `No stored cycle reads ${fechaLarga9(fechaBase)}: I don't have that cycle saved, because it falls before the tracker's first saved start.`,
             ));
@@ -1972,7 +1991,7 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
           const nombreD = nombreFase9(fechaBase);
           if (/\bdia del ciclo\b|\bcycle day\b|\bque dia\b|\bwhat day\b/.test(qF)) {
             return ans("L08", s(
-              `El ${fechaLarga9(fechaBase)} era el día ${info.cycleDay} de ${cicloDe}.`,
+              `El ${fechaLarga9(fechaBase)} era el día ${info.cycleDay} ${duenia ? `del ciclo de ${duenia}` : "de tu ciclo"}.`,
               `${fechaLarga9(fechaBase)} was day ${info.cycleDay} of ${duenia ? `${duenia}'s` : "your"} cycle.`,
             ));
           }

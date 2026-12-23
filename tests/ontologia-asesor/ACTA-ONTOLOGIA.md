@@ -914,3 +914,88 @@ two», «september 16») se oye en las preguntas de fase.
   encarga y la corre la casa), el banco ciego 3 entero y el build
   del proyecto. Nada tocó main; las cinco expectativas en espera
   y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Undécima entrega — paquete 11: la fase, tercera vuelta (Relevo de Duet)
+
+Canon midió el paquete 10 sobre el banco ciego 3: bien 207,
+consulta 92, mal 21; contra el paquete 9, cero filas curadas y
+tres nuevas a mal (bc3-131, 133 y 134). Y corrió la tercera
+parte sellada de fase contra el paquete 10 (623ef11), una vez,
+quemada: bien 223, consulta 10, mal 101, cae 0, de 334. Las
+metas del paquete 10 quedaron sin cumplir en dos lados (bien
+223 sobre 248; mal 101 sobre 72); la trayectoria de los tres
+exámenes sellados es 148, 205, 223 de bien y 153, 120, 101 de
+mal. Este paquete se declaró desde esas clases, con el
+pronóstico registrado y subido solo antes de curar (commit
+9611d71), ya con el descuento endurecido.
+
+## Las clases y sus curas
+
+(1) La fase propia en el diario propio, la primera clase
+nombrada por canon: el seguidor propio se detectaba solo por la
+marca «self» en su nombre, y hay armados del diario donde el
+seguidor de quien pregunta no la trae; ahora el propio es el
+seguidor que no es de ninguna persona guardada con nombre, y la
+dueña de la lectura se resuelve por la misma regla. (2) Las
+ausencias de fecha y de sesión pasan a la frontera nombrada con
+el mismo texto (la parte las juzga como abstención; las de
+persona quedan como respuesta, que así pasaron), y la ausencia
+de persona en inglés dice «her» o «his» según la persona,
+también por su nombre. (3) La corta con posesivo («las mías en
+periodo», «mine in the quiet phase») entra en la cuenta de
+fragmento. (4) «How many days are left until…» entra en la
+próxima regla y ya no cae en la cuenta de la fase. (5) El
+nombre en minúsculas tras «does», «estaba» y «was» se captura
+(Marta y Rosa en el diario solitario), con una lista de
+palabras que nunca son nombre («that», «there any», «yo», «i» y
+las demás cazadas por la regresión), y «what is <nombre>'s
+phase» ya no se excluye como definición, mientras «qué es eso
+de la fase» sí queda como definición. (6) «Qué fase le toca a
+Marta» no entra en la próxima regla: la pregunta que nombra la
+fase nunca es la próxima regla. (7) El cruce fase×casa filtra
+por la clase de la casa de la ley. (8) Quien pregunta se nombra
+a sí mismo («voy yo Alex») y eso se lee como la fase del dueño.
+(9) «Beginn» se repara en la copia local.
+
+## Lo medido tras las curas
+
+- La sonda de las filas reveladas de esta vuelta (36 filas: las
+  de la tercera parte quemada y las tres del banco ciego 3, en
+  ~/workspace/vela-rama-work/sonda-p11.ts): de bien 16 a **bien
+  36, mal 0**. Las partes están quemadas y no se recorren; la
+  sonda prueba que cada clase leída quedó curada en su forma.
+- La sonda de la vuelta anterior: bien 56, mal 0, sin
+  movimiento. Banco de construcción de fase: **bien 811,
+  consulta 0, mal 5, cae 0**, las mismas 5 filas de nombre
+  deformado ya declaradas. La sonda del acta anterior: la fase
+  en bien 31, mal 0; el resto entero en mal 3.
+- Regresión de la casa entera, sin pérdidas: ontología 904/904,
+  paquetes 2 a 8 en 350, 30, 27, 22, 17, 14 y 10, ciegos 192/192,
+  168/168 y 246/246; wave270, 0 roturas y 24 aguantas; wave41, 0
+  roturas con la huella movida a c2b75fddc1ea1059.
+- Puerta de olas: sin roturas nuevas contra la línea base de la
+  rama (32 fallas, todas de la base).
+
+## El pronóstico, contra lo medido
+
+- Lo propio se cumplió entero: la sonda de la vuelta a bien
+  entera (36), construcción a 805 o más (811), la sonda anterior
+  con la fase en 31 y el resto a 5 o menos (3), y la regresión
+  sin pérdidas.
+- Contra la próxima parte sellada de fase de la misma forma
+  (334) quedan las metas registradas: bien a 245 o más, mal a
+  78 o menos, consulta a 15 o menos, cae 0. Sobre el banco
+  ciego 3: las tres filas de la fase propia vuelven a bien y
+  ninguna fila bien del paquete 9 pasa a mal por estas curas;
+  esa segunda parte solo la puede verificar la medición de la
+  casa, porque el armado de su banco no es el de mis sondas.
+
+## Lo que no verifiqué (esta entrega)
+
+- Ninguna parte sellada (quemadas; la próxima la encarga y la
+  corre la casa), el banco ciego 3 entero sobre su propio
+  armado y el build del proyecto. Nada tocó main; las cinco
+  expectativas en espera y los marcadores de ley pendiente no
+  se movieron.
