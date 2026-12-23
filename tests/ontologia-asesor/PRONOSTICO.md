@@ -410,3 +410,70 @@ también el paquete 7, medido solo por mi sonda):
   rama.
 - La sonda del acta anterior: la zona del encuentro sin título pasa
   a bien 24 o más, sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 9 — la fase (Relevo de Duet)
+
+Escrito y subido solo, antes de curar, el 2026-12-23, con la fase ya
+declarada por canon. Instrumentos: el banco de construcción de la
+forma de 555 (816 corridas sobre el piso del banco ciego 3) como
+regresión, el banco ciego 3 como medida de la casa, y el examen
+sellado ya quemado (bien 148 de 334) como foto de partida, que no se
+recorre. Canon midió el paquete 8: bien 179, consulta 90, mal 51, y
+el pronóstico de ese paquete quedó cumplido entero con el descuento
+de calibración aplicado.
+
+## La clase leída (construcción contra el motor del paquete 8)
+
+Bien 355, consulta 67, mal 394, de 816. Por intención, lo mal y lo
+consulta se juntan así: F20 121, F2 58, F11 38, F3 34, F1 26, F17
+24, F19 24, F4 21, F9 20, F14 18, F8 14, F18 12, F10 11, F12 10,
+F13 8, F16 6, F7 5, F6 4, F15 4, F5 3. Los mecanismos:
+
+1. La fase se nombra sin su tramo: «fase tranquila» a secas cuando
+   el banco pide «tranquila lútea» o «tranquila antes de ovular».
+2. La cuenta por fase cuenta el diario entero con el seguidor de
+   una persona, incluidas las sesiones de otra persona sin
+   seguidor: la fase es del seguidor y de su persona.
+3. La persona sin seguidor (guardada, como Rosa Ficticia, o no
+   guardada, como Paula Inventada) recibe la fase del seguidor de
+   otra: la ley fallada pide su ausencia («no tengo su ciclo
+   guardado»), y lo mismo vale para la fecha anterior al primer
+   inicio guardado.
+4. Los cruces de la fase no se leen: fase×mes, fase×lugar y el tramo
+   como alcance («el diario no trae un alcance llamado «tramo»»).
+5. Las fechas de una fase, la próxima regla con sus días, el inicio
+   del ciclo en curso con sus días, y el reparto por fase no tienen
+   lector: caen en el total del diario, en la fase de hoy o en la
+   frontera.
+6. La fecha dicha en palabras («el tres de septiembre», «september
+   third», «el diecisiete de septiembre») no se oye en las preguntas
+   de fase, y la sesión de una fecha sin sesión se contesta como si
+   la hubiera.
+7. La deformación de dedo de la palabra de fase («phse»,
+   «obulación») no se repara: la pregunta cae fuera o en un alcance
+   desconocido.
+8. La fase de un encuentro nombrado se contesta con la forma entera
+   del encuentro, no con su fase.
+
+## Pronóstico
+
+Sobre lo propio (el banco de construcción, 816 corridas):
+
+1. `cae` = 0.
+2. `bien` a 620 o más (descontado; sin el descuento serían 660).
+   `mal` a 140 o menos.
+3. F20 (la ausencia) a 20 o menos entre mal y consulta, de 121.
+4. Ninguna intención empeora contra esta línea base.
+
+Contra canon (banco ciego 3, 320 puntuadas):
+
+5. `cae` = 0. La zona de fase: de 26 mal a 4 o menos.
+6. `mal` total a 32 o menos. `bien` a 193 o más (descontado).
+7. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+Y la regresión de la casa: ontología (904), paquetes 2 a 8 (350,
+30, 27, 22, 17, 14 y 10) y ciegos 1, 2 y ciego-p2 sin pérdidas
+contra el motor del paquete 8; puerta de olas sin roturas nuevas;
+la sonda del acta, la fase a bien 21 o más de 26.
