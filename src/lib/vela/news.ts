@@ -54,6 +54,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.304",
+    date: "2026-12-23",
+    level: "minor",
+    title: {
+      en: "A polished header",
+      es: "Una cabecera pulida",
+    },
+    points: {
+      en: ["The cycle card's head is now a band of the card itself: it runs the full width, with its own ground and a closing line, and it sits lower than before.", "The three doors at the top (add a person, adjust, fold) now ride on the title's row, and the help button moved down beside the regularity badge."],
+      es: ["La cabecera de la tarjeta del ciclo es ahora una franja de la propia tarjeta: va a todo el ancho, con su fondo y su línea de cierre, y queda más baja que antes.", "Las tres puertas de arriba (añadir una persona, ajustes, plegar) van ahora en la fila del título, y el botón de ayuda bajó junto a la pastilla de regularidad."],
+    },
+  },
+  {
     version: "2.2.303",
     date: "2026-12-23",
     level: "minor",

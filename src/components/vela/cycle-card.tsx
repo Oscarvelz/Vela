@@ -454,62 +454,67 @@ export function CycleCard({ inSheet = false, onClose }: { inSheet?: boolean; onC
       data-folded={fold.enabled ? String(folded) : undefined}
     >
       <TrackerSwitch className="mb-3" onNamePress={namePress} />
-      {/* The title keeps its own line, whole (Oscar, 2026-12-16): sharing
-          the row with the badge and the buttons cut it with dots on his
-          phone. The controls ride the line below, icons where they were. */}
-      <div className="flex items-center gap-2">
-        {fold.enabled ? (
-          // The whole title row folds too; the chevron is the labelled control for assistive tech.
-          <button type="button" className={`cy-fold-title min-w-0 flex-1 whitespace-nowrap text-left text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`} tabIndex={-1} aria-hidden onClick={fold.toggle} data-testid="cycle-title">
-            {cardTitle}
-          </button>
-        ) : (
-          <p className={`min-w-0 flex-1 whitespace-nowrap text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`}>{cardTitle}</p>
-        )}
-        <Hint topic="el-ciclo" compact />
-      </div>
-      <div className="mt-1.5 flex items-center gap-2" data-testid="cycle-controls">
-        <RegularityBadge regularity={stats.regularity} open={regInfo} onToggle={() => setRegInfo((open) => !open)} />
-        <span className="flex-1" />
-        {!inSheet && trackerCount < MAX_TRACKERS ? (
+      {/* The head is a band of the card itself (Oscar, 2026-12-23,
+          approved from the mock the same morning): it runs the card's
+          full width with its own ground and its closing line, it is
+          not a box inside the card, and it stays low. The three doors
+          ride the title's row; the help moved down beside the badge.
+          The title still reads whole: it flexes and tightens its
+          tracking before anything would cut it. */}
+      <div className={cn("border-b border-border bg-surface-2/40", inSheet ? "pb-2.5" : "-mx-4 -mt-4 rounded-t-card px-4 pt-3 pb-2.5")} data-testid="cycle-head">
+        <div className="flex items-center gap-2">
+          {fold.enabled ? (
+            // The whole title row folds too; the chevron is the labelled control for assistive tech.
+            <button type="button" className={`cy-fold-title min-w-0 flex-1 whitespace-nowrap text-left text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`} tabIndex={-1} aria-hidden onClick={fold.toggle} data-testid="cycle-title">
+              {cardTitle}
+            </button>
+          ) : (
+            <p className={`min-w-0 flex-1 whitespace-nowrap text-xs font-semibold text-dim uppercase ${cardTitle.length > 18 ? "tracking-[0.08em]" : "tracking-[0.16em]"}`}>{cardTitle}</p>
+          )}
+          {!inSheet && trackerCount < MAX_TRACKERS ? (
+            <button
+              type="button"
+              className={cn("grid size-8 shrink-0 place-items-center rounded-full text-dim", adding && "text-accent")}
+              aria-label={t("cyAddPerson")}
+              aria-expanded={adding}
+              onClick={() => setAdding((open) => !open)}
+              data-testid="cycle-add-person"
+            >
+              <UserPlus className="size-4" />
+            </button>
+          ) : null}
           <button
             type="button"
-            className={cn("grid size-8 shrink-0 place-items-center rounded-full text-dim", adding && "text-accent")}
-            aria-label={t("cyAddPerson")}
-            aria-expanded={adding}
-            onClick={() => setAdding((open) => !open)}
-            data-testid="cycle-add-person"
+            className={cn("grid size-8 shrink-0 place-items-center rounded-full text-dim", tune && "text-accent")}
+            aria-label={t("cyAdjustCycle")}
+            aria-expanded={tune}
+            onClick={() => setTune((open) => !open)}
           >
-            <UserPlus className="size-4" />
+            <Settings2 className="size-4" />
           </button>
-        ) : null}
-        <button
-          type="button"
-          className={cn("grid size-8 shrink-0 place-items-center rounded-full text-dim", tune && "text-accent")}
-          aria-label={t("cyAdjustCycle")}
-          aria-expanded={tune}
-          onClick={() => setTune((open) => !open)}
-        >
-          <Settings2 className="size-4" />
-        </button>
-        {fold.enabled ? (
-          <button
-            type="button"
-            className="cy-fold-btn grid size-8 shrink-0 place-items-center rounded-full text-dim"
-            aria-label={folded ? t("cyExpand") : t("cyFold")}
-            aria-expanded={!folded}
-            aria-controls={foldId}
-            onClick={fold.toggle}
-            data-testid="cycle-fold"
-          >
-            <ChevronDown className="cy-fold-chev size-[18px]" aria-hidden />
-          </button>
-        ) : null}
-        {onClose ? (
-          <button type="button" className="grid size-8 shrink-0 place-items-center rounded-full text-dim" aria-label={t("closeEdit")} onClick={onClose}>
-            <X className="size-5" />
-          </button>
-        ) : null}
+          {fold.enabled ? (
+            <button
+              type="button"
+              className="cy-fold-btn grid size-8 shrink-0 place-items-center rounded-full text-dim"
+              aria-label={folded ? t("cyExpand") : t("cyFold")}
+              aria-expanded={!folded}
+              aria-controls={foldId}
+              onClick={fold.toggle}
+              data-testid="cycle-fold"
+            >
+              <ChevronDown className="cy-fold-chev size-[18px]" aria-hidden />
+            </button>
+          ) : null}
+          {onClose ? (
+            <button type="button" className="grid size-8 shrink-0 place-items-center rounded-full text-dim" aria-label={t("closeEdit")} onClick={onClose}>
+              <X className="size-5" />
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-1.5 flex items-center gap-2" data-testid="cycle-controls">
+          <RegularityBadge regularity={stats.regularity} open={regInfo} onToggle={() => setRegInfo((open) => !open)} />
+          <Hint topic="el-ciclo" compact />
+        </div>
       </div>
       {adding ? (
         <div className="cy-rise mt-3">
