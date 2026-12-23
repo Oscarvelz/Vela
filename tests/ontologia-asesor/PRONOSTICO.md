@@ -312,3 +312,50 @@ incluye también el paquete 5, aún no medido por canon):
   rama.
 - La sonda del acta anterior: las 8 filas de fragmentos pasan a bien
   7 o más, sin que las demás zonas pierdan más de 2.
+
+---
+
+# Pronóstico del paquete 7 — en casa (Relevo de Duet)
+
+Escrito y subido solo, antes de curar, el 2026-12-23. La clase se leyó
+de la sonda del resto contra el motor del paquete 6 (5e948879): la
+zona de en casa queda en bien 1, mal 3, de 4.
+
+## La clase leída
+
+La ley (fallada por Oscar el 2026-12-22): «en casa» son los lugares
+de la casa: Bedroom, Living room, Shower y Hotel, más un lugar
+guardado llamado casa u home. Las tres filas que quedan mal son de
+esa familia, cada una por su mecanismo: el salón oído por dictado
+con el artículo fundido («enel salon, cuantas veces estubimos») no
+llega a ningún lector; las fechas de las sesiones de un lugar («On
+which dates were sessions recorded at the hotel?») no tienen lector
+que las liste y caen en el total del diario; y el lugar guardado con
+nombre propio «home», preguntado como tal («el lugar propio
+«home»»), se busca como palabra en los textos y da 0. La cuarta fila
+(living room en solitario) ya la sirve el fragmento del paquete 6.
+
+## Pronóstico contra canon (banco ciego 3)
+
+Contra el SHA de este paquete, en las 320 puntuadas (la medición
+incluye también el paquete 6, medido solo por mi sonda):
+
+1. `cae` = 0.
+2. En casa: las 3 filas mal de la zona pasan a bien; la zona queda
+   sin mal.
+3. `mal` total: a 62 o menos. `bien`: a 176 o más.
+4. Ninguna otra zona se mueve más de 2 en ningún sentido.
+
+## Meta sobre lo que este hilo sí corre
+
+- Banco propio del paquete 7 (banco-paquete7.ts, sobre un piso nuevo
+  con los lugares de la casa contados, un lugar guardado llamado
+  home y su gemelo en solitario): primera corrida sin curas asentada
+  como línea base; tras las curas, 100% bien, 0 cae.
+- Ontología (904), paquete 2 (350), paquete 3 (30), paquete 4 (27),
+  paquete 5 (22), paquete 6 (17) y ciegos 1, 2 y ciego-p2: sin
+  pérdidas contra el motor del paquete 6.
+- Puerta de la casa: ninguna rotura nueva contra la línea base de la
+  rama.
+- La sonda del acta anterior: la zona de en casa pasa a bien 4 de 4,
+  sin que las demás zonas pierdan más de 2.
