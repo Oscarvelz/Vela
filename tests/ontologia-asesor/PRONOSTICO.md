@@ -526,3 +526,55 @@ descontado como manda la calibración asentada:
   instrumento es el de construcción), ciegos 192, 168 y 246, sin
   pérdidas; wave270 y wave41 sin roturas; la puerta de olas sin
   roturas nuevas contra la línea base de la rama.
+
+## Paquete 11 — la fase, tercera vuelta (Relevo de Duet, 2026-12-23)
+
+Canon midió el paquete 10 sobre el banco ciego 3: bien 207,
+consulta 92, mal 21; contra el paquete 9, cero filas curadas y
+tres nuevas a mal (bc3-131, 133 y 134, la fase propia en el
+diario propio). Y corrió la tercera parte sellada de fase contra
+el paquete 10 (623ef11), una vez, quemada: bien 223, consulta
+10, mal 101, cae 0, de 334. Mis metas del paquete 10 quedaron
+sin cumplir en dos lados (bien 223 sobre 248; mal 101 sobre 72);
+la trayectoria de los tres exámenes es 148, 205, 223 de bien y
+153, 120, 101 de mal: el avance existe y es más lento que mis
+metas, y este pronóstico lo descuenta más fuerte.
+
+Las clases de esta vuelta: (1) la fase propia en el diario
+propio, primera clase nombrada por canon: mi seguidor propio se
+detectaba solo por la marca «self» en el nombre, y hay armados
+del diario donde el seguidor del yo no la trae; el propio se
+detecta porque no es de ninguna persona guardada con nombre.
+(2) Las ausencias de fecha y de sesión se contestaban como
+respuesta y la parte las juzga como abstención: pasan a la
+frontera con el mismo texto (las de persona quedan como
+respuesta, que así pasaron). La ausencia de persona en inglés
+pide «her» para las nombradas de este piso. (3) La corta con
+posesivo («las mías en periodo», «mine in the quiet phase») no
+entraba en la cuenta de fragmento. (4) «How many days are left
+until…» caía en la cuenta de la fase periodo. (5) El nombre en
+minúsculas tras «does» y tras «estaba» no se capturaba (Marta y
+Rosa en el diario solitario), y «what is <nombre>'s phase» se
+excluía como definición. (6) «Le toca a Marta» sin «hoy» entraba
+en la próxima regla teniendo «qué fase» delante. (7) El cruce
+fase×casa no filtraba por la clase de la casa. (8) Quien
+pregunta se nombra a sí mismo («voy yo Alex») y eso no se leía
+como la fase del dueño. (9) «Beginn» no se reparaba.
+
+Pronóstico, registrado antes de curar, con el descuento
+endurecido tras dos metas sin cumplir:
+
+- Contra la próxima parte sellada de fase de la misma forma
+  (334), cuando la casa la corra: bien a 245 o más (la cuenta
+  por clases daría 268 sin descuento); mal a 78 o menos;
+  consulta a 15 o menos; cae 0.
+- Sobre el banco ciego 3, cuando la casa lo mida: las tres filas
+  de la fase propia (bc3-131, 133, 134) vuelven a bien y ninguna
+  fila que el paquete 9 tenía bien pasa a mal por estas curas.
+- Lo propio: la sonda de las filas reveladas de esta vuelta
+  (36 filas, en ~/workspace/vela-rama-work/sonda-p11.ts) entera
+  a bien; el banco de construcción a 805 o más de 816; la sonda
+  del acta anterior con la fase en bien 31, mal 0, y el resto a
+  mal 5 o menos; la regresión de la casa (ontología 904,
+  paquetes 2 a 8, ciegos 192, 168 y 246, wave270, wave41) sin
+  pérdidas y la puerta de olas sin roturas nuevas.
