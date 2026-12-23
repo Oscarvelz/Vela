@@ -40,6 +40,8 @@ import { journalForX } from "./piso-paquete3";
 import { journalForY } from "./piso-paquete4";
 import { corridasP5 } from "./banco-paquete5";
 import { journalForZ } from "./piso-paquete5";
+import { corridasP6 } from "./banco-paquete6";
+import { journalForT } from "./piso-paquete6";
 
 /* La frontera genérica: lo que el motor dice cuando ninguna lectura
    reconoce la pregunta. Una celda de AUSENCIA que cae aquí es consulta. */
@@ -54,7 +56,7 @@ type CorridaX = Omit<Corrida, "diario"> & { diario: string; ausencia?: boolean }
 
 export function juzgar(c: CorridaX): Resultado {
   try {
-    const j = c.diario.startsWith("W") ? journalForW(c.diario, c.lang) : c.diario.startsWith("X") ? journalForX(c.diario, c.lang) : c.diario.startsWith("Y") ? journalForY(c.diario, c.lang) : c.diario.startsWith("Z") ? journalForZ(c.diario, c.lang) : journalFor(c.diario, c.lang);
+    const j = c.diario.startsWith("W") ? journalForW(c.diario, c.lang) : c.diario.startsWith("X") ? journalForX(c.diario, c.lang) : c.diario.startsWith("Y") ? journalForY(c.diario, c.lang) : c.diario.startsWith("Z") ? journalForZ(c.diario, c.lang) : c.diario.startsWith("T") ? journalForT(c.diario, c.lang) : journalFor(c.diario, c.lang);
     const a = askVelaLogic(c.q, j, c.lang, TODAY);
     const body = sinBase(a.text);
     let v: Veredicto;
@@ -72,8 +74,8 @@ export function juzgar(c: CorridaX): Resultado {
   }
 }
 
-type Banco = false | 1 | 2 | "p2" | "p2c" | "p3" | "p4" | "p5";
-const desplegar = (ciego: Banco): CorridaX[] => ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : ciego === "p2" ? corridasP2() : ciego === "p2c" ? corridasCiegasP2() : ciego === "p3" ? corridasP3() : ciego === "p4" ? corridasP4() : ciego === "p5" ? corridasP5() : corridas();
+type Banco = false | 1 | 2 | "p2" | "p2c" | "p3" | "p4" | "p5" | "p6";
+const desplegar = (ciego: Banco): CorridaX[] => ciego === 1 ? corridasCiegas() : ciego === 2 ? corridasCiegas2() : ciego === "p2" ? corridasP2() : ciego === "p2c" ? corridasCiegasP2() : ciego === "p3" ? corridasP3() : ciego === "p4" ? corridasP4() : ciego === "p5" ? corridasP5() : ciego === "p6" ? corridasP6() : corridas();
 export function correr(ciego: Banco = false): Resultado[] {
   return desplegar(ciego).map(juzgar);
 }
@@ -98,7 +100,7 @@ function huella(path: string): string {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const ciego: Banco = args.includes("--paquete5") ? "p5" : args.includes("--paquete4") ? "p4" : args.includes("--paquete3") ? "p3" : args.includes("--ciego-p2") ? "p2c" : args.includes("--paquete2") ? "p2" : args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
+  const ciego: Banco = args.includes("--paquete6") ? "p6" : args.includes("--paquete5") ? "p5" : args.includes("--paquete4") ? "p4" : args.includes("--paquete3") ? "p3" : args.includes("--ciego-p2") ? "p2c" : args.includes("--paquete2") ? "p2" : args.includes("--ciego2") ? 2 : args.includes("--ciego") ? 1 : false;
   const cs = desplegar(ciego);
   const idx = new Map(cs.map((c) => [c.key, c]));
   const rs = correr(ciego);

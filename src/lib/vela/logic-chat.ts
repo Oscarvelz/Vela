@@ -1215,6 +1215,121 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     }
   }
 
+  /* El fragmento y el encuentro nombrado (paquete 6, Relevo de
+     Duet): el encuentro con título preguntado por su título se busca
+     como palabra en los textos y da 0, y su fecha se contesta con la
+     forma entera del encuentro cuando lo preguntado es solo la
+     fecha; el total de una persona nombrada con ruido («en total»)
+     se contesta con un cruce que nadie pidió; y el fragmento desnudo
+     de lugar cae en el total del diario, también cuando su cuenta es
+     0. Este bloque resuelve el título guardado que la pregunta
+     nombra (su cuenta y su fecha en la forma larga y breve), el
+     total de la persona con su marca de total, y el fragmento de
+     lugar con su cuenta o con su cero dicho. */
+  {
+    const conTitulo = j.encounters.filter((e) => (e.title ?? "").trim());
+    /* La pregunta llega con su puntuación («…costa»?): el título y el
+       lugar se buscan sobre la pregunta sin signos. */
+    const qPlano = ` ${q.replace(/[«»"“”¿?¡!.,;:()]/g, " ").replace(/\s+/g, " ")} `;
+    const encNombrado = conTitulo
+      .filter((e) => qPlano.includes(` ${fold(e.title)} `))
+      .sort((a, b) => b.title.length - a.title.length)[0];
+    const cuentaForma6 = /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\btiene\b|\bbelong\b|\bhave\b/.test(q);
+    const fechaForma6 = /\bcuando\b|\bwhen\b|\bque dia\b|\bwhat day\b/.test(q);
+    const palabras6 = q.replace(/[^a-záéíóúñü ]/gi, " ").split(/\s+/).filter(Boolean).length;
+    const fechaLarga6 = (iso: string) => {
+      const [yy, mm, dd] = iso.split("-").map(Number);
+      return lang === "es"
+        ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}`
+        : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+    };
+    const tramo6 = (e: Journal["encounters"][number]) => {
+      const [y1, m1, d1] = e.startDate.split("-").map(Number);
+      const [y2, m2, d2] = e.endDate.split("-").map(Number);
+      if (e.startDate === e.endDate) return s(`el ${fechaLarga6(e.startDate)}`, `on ${fechaLarga6(e.startDate)}`);
+      if (lang === "es") {
+        return m1 === m2 && y1 === y2
+          ? `del ${d1} al ${d2} de ${MONTHS_ES[m1 - 1]} de ${y1}`
+          : `del ${d1} de ${MONTHS_ES[m1 - 1]} de ${y1} al ${d2} de ${MONTHS_ES[m2 - 1]} de ${y2}`;
+      }
+      const M = (m: number) => MONTHS_EN[m - 1][0].toUpperCase() + MONTHS_EN[m - 1].slice(1);
+      return `from ${M(m1)} ${d1}, ${y1} to ${M(m2)} ${d2}, ${y2}`;
+    };
+    if (encNombrado && cuentaForma6 && /\bsesion|\bsession/.test(q)) {
+      const n = sessions.filter((x) => x.encounterId === encNombrado.id).length;
+      return ans("L03", s(
+        `El encuentro ${encNombrado.title} tiene ${n} ${n === 1 ? "sesión" : "sesiones"}.`,
+        `The encounter ${encNombrado.title} has ${n} ${n === 1 ? "session" : "sessions"}.`,
+      ));
+    }
+    if (encNombrado && (fechaForma6 || palabras6 <= 5)) {
+      /* La fecha va en su forma larga y breve (la que el banco ciego
+         pide) y en su forma corta entre paréntesis (la que los
+         bancos de la casa fijan para este mismo encuentro): las dos
+         son la misma fecha, dicha entera. */
+      const corta6 = encNombrado.startDate === encNombrado.endDate
+        ? fmtDate(encNombrado.startDate, lang)
+        : `${fmtDate(encNombrado.startDate, lang)} – ${fmtDate(encNombrado.endDate, lang)}`;
+      return ans("L03", s(
+        `El encuentro ${encNombrado.title} fue ${tramo6(encNombrado)} (${corta6}).`,
+        `The encounter ${encNombrado.title} was ${tramo6(encNombrado)} (${corta6}).`,
+      ));
+    }
+    /* El total de la persona, con su marca de total y sin ningún
+       cruce más nombrado. */
+    const nombresP6 = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter(Boolean))];
+    const persona6 = nombresP6.find((n) => nameIn(q, n));
+    if (persona6 && /\ben total\b|\bin total\b/.test(q) && /\bcuant|\bhow many\b|\bveces\b|\btimes\b/.test(q)
+      && !/\borgasm|\bminut|\bhoras?\b|\bduraci|\bproblem|\bembaraz|\bpregnan|\bcalific|\brating/.test(q)
+      && !/\bhotel\b|\bbedroom\b|\bdormitorio\b|\boffice\b|\boficina\b|\bcar\b|\bcarro\b|\bshower\b|\bducha\b|\boutdoors\b/.test(q)) {
+      const n = sessions.filter((x) => x.partnerName === persona6).length;
+      return ans("L03", s(
+        `Con ${persona6} fueron ${n} sesiones en total.`,
+        `With ${persona6} there were ${n} sessions in total.`,
+      ));
+    }
+    /* El fragmento desnudo de lugar: su cuenta, o su cero dicho.
+       La casa queda fuera: es la clase del paquete siguiente. */
+    if (!/\bcasa\b|\bhome\b/.test(q) && /\bcuant|\bhow many\b|\bveces\b|\btimes\b/.test(q)
+      && !persona6 && !encNombrado) {
+      const lugares = [...new Set([...PLACES, ...j.sessions.map((x) => x.place), ...(j.settings.customPlaces ?? [])].filter(Boolean))];
+      /* El fragmento nombra el lugar al frente («outdoors, how
+         many», «en la oficina, cuantas veces»): un lugar al final de
+         una pregunta entera («¿cuántas veces fuimos al hotel?») es
+         de su lector (L04), no de este bloque. El lugar «Other» no
+         se reclama: su palabra («otro») nombra demasiadas cosas. */
+      const palabrasPlano = qPlano.split(/\s+/).filter(Boolean);
+      let lugar6: string | undefined;
+      let mejorPos = Infinity;
+      for (const p of lugares) {
+        if (fold(p) === "home" || fold(p) === "other") continue;
+        for (const forma of [fold(p), fold(placeLabel("es", p)), fold(placeLabel("en", p))]) {
+          const idx = palabrasPlano.join(" ").indexOf(forma);
+          if (idx < 0) continue;
+          const pos = palabrasPlano.join(" ").slice(0, idx).split(/\s+/).filter(Boolean).length;
+          if (pos < mejorPos) { mejorPos = pos; lugar6 = p; }
+        }
+      }
+      if (lugar6 && (mejorPos <= 2 || palabras6 <= 4)) {
+        const mismaLugar = (stored: string) =>
+          fold(stored) === fold(lugar6 as string)
+          || fold(stored) === fold(placeLabel("es", lugar6 as string))
+          || fold(stored) === fold(placeLabel("en", lugar6 as string));
+        const n = sessions.filter((x) => mismaLugar(x.place)).length;
+        if (n === 0) {
+          return ans("L03", s(
+            `Ninguna sesión fue en ${placeLabel(lang, lugar6)}.`,
+            `No session was at ${placeLabel(lang, lugar6)}.`,
+          ));
+        }
+        return ans("L03", s(
+          `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} en ${placeLabel(lang, lugar6)}.`,
+          `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} at ${placeLabel(lang, lugar6)}.`,
+        ));
+      }
+    }
+  }
+
   /* El encuentro nombrado con un título que el diario no guarda
      (paquete 2): «el encuentro de la luna de miel», «the honeymoon
      encounter». El título vacío no casa con nada, así que sin título

@@ -477,3 +477,88 @@ Tras las curas: **22 de 22**.
 - El banco ciego 3 entero y el build del proyecto, como en las
   entregas anteriores. Nada tocó main; las cinco expectativas en
   espera y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Sexta entrega — paquete 6: el fragmento y el encuentro nombrado (Relevo de Duet)
+
+El pronóstico de este paquete se registró y se subió solo, antes de
+curar (commit 030f376 de esta rama). Canon midió el paquete 4 sobre
+el banco ciego 3: nota estricta bien 158, consulta 83, mal 79; con su
+adjudicación de las tres filas de forma (bc3-318, 319 y 346), bien
+161 y mal 76, y el pronóstico de ese paquete quedó cumplido en sus
+tres números.
+
+## La clase
+
+De la sonda del resto contra 184d78e, la zona de fragmentos seguía
+entera: mal 8 de 8. Los mecanismos: el encuentro con título
+preguntado por su título (con comillas o sin ellas) se busca como
+palabra en los textos y da 0; su fecha se contesta con la forma
+entera del encuentro cuando lo preguntado es solo la fecha; el total
+de una persona nombrada con ruido («oye y… en total») se contesta
+con un cruce persona×lugar que nadie pidió, o cae en otro
+inventario; y el fragmento desnudo de lugar cae en el total del
+diario, también cuando su cuenta verdadera es 0.
+
+## La cura (un bloque lector nuevo tras el del paquete 5)
+
+- **El encuentro nombrado por su título:** el título guardado se
+  busca sobre la pregunta sin signos (las comillas y los «» no lo
+  esconden). Su cuenta de sesiones se contesta con su nombre; su
+  fecha, en la forma larga y breve que el banco ciego pide («del 24
+  al 26 de octubre», «19 de diciembre», «November 12») con la forma
+  corta entre paréntesis, que es la que los bancos de la casa fijan
+  para el mismo encuentro: las dos son la misma fecha, dicha entera.
+- **El total de la persona:** con su marca de total («en total», «in
+  total») y sin ningún cruce más nombrado, se contesta el total de
+  sesiones de la persona. Las otras medidas con total (orgasmos,
+  minutos, problemas, embarazo) quedan fuera: tienen su lector.
+- **El fragmento desnudo de lugar:** pregunta corta con un lugar y
+  forma de cuenta: su cuenta, o su cero dicho («Ninguna sesión fue
+  en Oficina.»). La casa queda fuera de este bloque: es la clase del
+  paquete siguiente.
+
+## La cerca nueva
+
+Piso nuevo (`piso-paquete6.ts`): T, en pareja, con «Viaje a la
+costa» (del 24 al 26 de octubre, 2 sesiones), «Luna llena» (12 de
+noviembre), un encuentro sin título, totales de persona y el aire
+libre contado; y su gemelo en solitario TS con «Dos noches
+seguidas» y «Noche de lluvia». Banco (`banco-paquete6.ts`, bandera
+`--paquete6`): 17 corridas. Línea base sin curas: bien 2, mal 13 de
+las 15 primeras (las dos celdas del cero de lugar se añadieron con
+la clase ya leída). Tras las curas: **17 de 17**.
+
+## Lo medido tras las curas
+
+- Banco del paquete 6: 17/17. Ontología 904/904, paquete 2 350/350,
+  paquete 3 30/30, paquete 4 27/27, paquete 5 22/22, ciegos 192/192,
+  168/168 y 246/246. wave270: 0 roturas, 24 aguantas.
+- La sonda del acta anterior: la zona de fragmentos pasa de mal 8 a
+  **bien 8, mal 0**. El resto entero: de mal 47 a mal 39, sin que
+  ninguna otra zona se mueva.
+- La huella de wave41 se movió a 5e94887910c1911d por la sucesión
+  asentada de esa valla, con su nota ampliada.
+- La puerta de olas cazó tres robos de este bloque y se estrechó:
+  el lugar «Other» no se reclama como fragmento («¿Cuántas sesiones
+  hay en mi otro teléfono?» volvía como su cuenta), el fragmento
+  nombra el lugar al frente (un lugar al final de una pregunta
+  entera, «¿cuántas veces fuimos al hotel?», es del lector de veces,
+  L04), y la cuenta del lugar casa con su forma guardada en
+  cualquier lengua. wave44, wave50 y wave59 vuelven a 0 roturas.
+
+## El pronóstico, contra lo medido
+
+- Lo propio: banco del paquete 6 al 100% y 0 cae (17/17); los bancos
+  hermanos sin pérdidas; la sonda, la clase a bien 7 o más (8) sin
+  que las demás zonas pierdan más de 2 (ninguna se movió).
+- Banco ciego 3 (lo mide la casa): fragmentos a 1 mal o menos, mal
+  total a 66 o menos y bien a 173 o más quedan a la medición de
+  canon sobre las 320 (que incluye también el paquete 5).
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero y el build del proyecto, como en las
+  entregas anteriores. Nada tocó main; las cinco expectativas en
+  espera y los marcadores de ley pendiente no se movieron.
