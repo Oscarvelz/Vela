@@ -902,6 +902,146 @@ function askVelaLogicCore(question: string, journal: Journal, lang: Lang, today:
     }
   }
 
+  /* La posición cruzada (paquete 4, Relevo de Duet): la pregunta que
+     nombra una posición y la cruza con una persona, un lugar o el
+     solitario caía en el total de la posición, en el total del
+     diario o en la red de trato, y la posición que el lector del
+     conjunto no oye («otra posición» por la guardada Other, «sixty
+     nine» y «sesenta y nueve» por el 69, la del catálogo que el
+     diario no guarda) caía en el total o en la frontera de «ningún
+     dial cuenta eso». Aquí la posición se resuelve entera (con sus
+     alias) y el cruce se compone; el cruce en 0 y la posición no
+     guardada se contestan con su ausencia nombrada, y la última vez
+     con una posición la nombra y da su fecha en forma larga. La
+     cuenta llana de una posición guardada, sin cruce, sigue siendo
+     del lector del conjunto. */
+  {
+    let posId: string | undefined;
+    let posGenerica = false;
+    let posAlias = false;
+    if (/\b(otra|otro) posicion\b|\banother position\b/.test(q)) { posId = "Other"; posGenerica = true; posAlias = true; }
+    else if (/\bsixty nine\b|\bsesenta y nueve\b/.test(q)) { posId = "69"; posAlias = true; }
+    else {
+      const cands: [string, RegExp][] = [
+        ["Reverse Cowgirl", /\breverse cowgirl\b|\bvaquera invertida\b/],
+        ["Spooning", /\bspoon\w*\b|\bcucharita\b|\bcuchara\b/],
+        ["Missionary", /\bmissionary\b|\bmisionero\b/],
+        ["Cowgirl", /\bcowgirl\b|\bvaquera\b/],
+        ["Doggy", /\bdoggy\b|\bperrito\b/],
+        ["Standing", /\bstanding\b|\bde pie\b/],
+        ["Lotus", /\blotus\b|\bloto\b/],
+        ["Oral", /\boral\b/],
+        ["Other", /\bother position\b/],
+        ["69", /\b69\b/],
+      ];
+      for (const [id, re] of cands) if (re.test(q)) { posId = id; break; }
+    }
+    if (posId && !/\bencuentros?\b|\bencounters?\b/.test(q)) {
+      const pid: string = posId;
+      const nombresP = [...new Set([...j.partners, ...(j.people ?? []).filter((p) => p.role !== "owner").map((p) => p.name), ...j.sessions.map((x) => x.partnerName)].filter(Boolean))];
+      const personaGuardada = nombresP.find((n) => nameIn(q, n));
+      const capRaw = !personaGuardada ? /(?:con|with)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)+)/.exec(question)?.[1] : undefined;
+      /* En un diario sin personas guardadas, el nombre dicho en
+         minúsculas («con marta inventada») también nombra a la
+         persona ausente: sin esto, su cruce se contesta con el total
+         de la posición. Las dos palabras no pueden ser de otra clase
+         (posición, lugar, método, mes ni artículo). */
+      let capBaja: string | undefined;
+      if (!personaGuardada && !capRaw && !j.partners.length && !(j.people ?? []).length) {
+        const m = /(?:con|with)\s+([a-záéíóúñ]+)\s+([a-záéíóúñ]+)/.exec(q);
+        if (m) {
+          const noNombre = new Set([
+            ...POSITIONS.map((p) => fold(p)), ...POSITIONS.map((p) => fold(positionLabel("es", p))),
+            ...PLACES.map((p) => fold(p)), ...PLACES.map((p) => fold(placeLabel("es", p))),
+            ...MONTHS_ES, ...MONTHS_EN, "posicion", "position", "metodo", "method", "condon", "pildora",
+            "la", "el", "the", "una", "un", "otro", "otra", "otro", "cucharita", "perrito", "misionero",
+          ]);
+          if (!noNombre.has(m[1]) && !noNombre.has(m[2])) {
+            capBaja = `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2][0].toUpperCase()}${m[2].slice(1)}`;
+          }
+        }
+      }
+      const persona = personaGuardada ?? capRaw ?? capBaja;
+      const LUGARES4: Record<string, string> = { bedroom: "Bedroom", dormitorio: "Bedroom", cama: "Bedroom", "living room": "Living room", sala: "Living room", salon: "Living room", shower: "Shower", ducha: "Shower", car: "Car", carro: "Car", coche: "Car", auto: "Car", hotel: "Hotel", outdoors: "Outdoors", fuera: "Outdoors", exterior: "Outdoors", office: "Office", oficina: "Office" };
+      const lugarW = Object.keys(LUGARES4).find((w) => new RegExp(`\\b${w}\\b`).test(q));
+      const lugar = lugarW ? LUGARES4[lugarW] : undefined;
+      const solo = /\ben solitario\b|\bsolo ones\b|\ba solas\b|\bon my own\b|\bby myself\b|\balone\b/.test(q);
+      const ultimaVez = /\bultima vez\b|\blast time\b|\bultima sesion\b|\blast session\b/.test(q);
+      const cuentaForma = /\bcuant|\bhow many\b|\bveces\b|\btimes\b|\bhubo\b|\balguna\b|\bany\b|\bwas there\b/.test(q);
+      /* La posición guardada puede vivir en su etiqueta de cualquiera
+         de las dos lenguas (los pisos de la Regla de los 50 la guardan
+         en español, y «cuchara» es ahí el valor guardado, no
+         «cucharita»): el id casa con su forma guardada, con sus dos
+         etiquetas y con las formas que POSITION_HEAR oye, no solo con
+         el id. */
+      const OIDAS_ES: Record<string, string[]> = {
+        "Reverse Cowgirl": ["vaquera invertida", "vaquera al reves"],
+        Lotus: ["flor de loto", "loto"],
+        Spooning: ["cucharita", "cuchara"],
+        Missionary: ["misionero"],
+        Cowgirl: ["vaquera"],
+        Doggy: ["perrito"],
+        Standing: ["de pie"],
+        Oral: ["sexo oral"],
+        Other: ["otra"],
+      };
+      const formasPos = new Set([fold(pid), fold(positionLabel("es", pid)), fold(positionLabel("en", pid)), ...(OIDAS_ES[pid] ?? []).map(fold)]);
+      const mismaPos = (stored: string) => formasPos.has(fold(stored));
+      const guardada = sessions.some((x) => x.positions.some(mismaPos));
+      const fechaLarga4 = (iso: string) => {
+        const [yy, mm, dd] = iso.split("-").map(Number);
+        return lang === "es"
+          ? `${dd} de ${MONTHS_ES[mm - 1]} de ${yy}`
+          : `${MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1)} ${dd}, ${yy}`;
+      };
+      const posEs = pid === "69" ? "69" : positionLabel("es", pid).toLowerCase();
+      const posEn = pid === "69" ? "69" : positionLabel("en", pid);
+      const frasePos = posGenerica
+        ? s("otra posición", "another position")
+        : s(`la posición ${posEs}`, `the ${posEn} position`);
+      const conPos = posGenerica
+        ? s("con otra posición", "with another position")
+        : s(`con la posición ${posEs}`, `with the ${posEn} position`);
+      if (ultimaVez) {
+        const con = sessions.filter((x) => x.positions.some(mismaPos)).sort((a, b) => a.date.localeCompare(b.date));
+        const last = con[con.length - 1];
+        if (!last) {
+          return ans("L03", s(
+            `El diario no guarda ninguna sesión ${conPos}.`,
+            `The journal holds no session ${conPos}.`,
+          ));
+        }
+        return ans("L03", s(
+          `La última sesión ${conPos} fue el ${fechaLarga4(last.date)}: la sesión del ${fmtDate(last.date, lang)}${last.partnerName ? `, con ${last.partnerName}` : ""}${last.place ? `, en ${placeLabel(lang, last.place)}` : ""}.`,
+          `The last session ${conPos} was on ${fechaLarga4(last.date)}: the session of ${fmtDate(last.date, lang)}${last.partnerName ? `, with ${last.partnerName}` : ""}${last.place ? `, at ${placeLabel(lang, last.place)}` : ""}.`,
+        ));
+      }
+      if (persona || lugar || solo || ((posAlias || !guardada) && cuentaForma)) {
+        const filtro = sessions.filter((x) =>
+          x.positions.some(mismaPos)
+          && (!persona || x.partnerName === persona)
+          && (!lugar || x.place === lugar)
+          && (!solo || !x.partnerName));
+        const cruces = [
+          persona ? s(`con ${persona}`, `with ${persona}`) : "",
+          lugar ? s(`en ${placeLabel(lang, lugar)}`, `at ${placeLabel(lang, lugar)}`) : "",
+          solo ? s("en solitario", "solo") : "",
+        ].filter(Boolean).join(" ");
+        const n = filtro.length;
+        if (n === 0) {
+          return ans("L03", s(
+            `Ninguna sesión junta ${frasePos}${cruces ? ` ${cruces}` : ""}.`,
+            `No session combines ${frasePos}${cruces ? ` ${cruces}` : ""}.`,
+          ));
+        }
+        return ans("L03", s(
+          `Hay ${n} ${n === 1 ? "sesión" : "sesiones"} ${conPos}${cruces ? ` ${cruces}` : ""}.`,
+          `There ${n === 1 ? "is" : "are"} ${n} ${n === 1 ? "session" : "sessions"} ${conPos}${cruces ? ` ${cruces}` : ""}.`,
+        ));
+      }
+    }
+  }
+
   /* El encuentro nombrado con un título que el diario no guarda
      (paquete 2): «el encuentro de la luna de miel», «the honeymoon
      encounter». El título vacío no casa con nada, así que sin título

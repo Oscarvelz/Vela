@@ -296,3 +296,96 @@ bien 0, consulta 9, mal 21, cae 0. Tras las curas: **30 de 30**.
   entregas anteriores.
 - Nada tocó main; las cinco expectativas en espera (wave55, 198, 205,
   206, 238) y los marcadores de ley pendiente no se movieron.
+
+---
+
+# Cuarta entrega — paquete 4: la posición cruzada (Relevo de Duet)
+
+El pronóstico de este paquete se registró y se subió solo, antes de
+curar (commit c0cd386 de esta rama). Canon midió el paquete 3 sobre el
+banco ciego 3 entero: bien 151, consulta 81, mal 88, cae 0; su
+pronóstico quedó partido (el bien se cumplió, el mal no) y así consta.
+La decisión de nombre del paquete 3 quedó fallada por canon: manda
+«from», la forma del ejemplo de la ley.
+
+## La clase
+
+De la sonda del resto contra b96efba, la zona de posiciones seguía
+entera: bien 1, mal 12 de 13. Los mecanismos, leídos fila a fila: la
+posición «otra» guardada (Other) no se oye en «otra posición» ni en
+«another position»; el 69 no se oye en «sixty nine» ni en «sesenta y
+nueve»; la posición cruzada con un filtro más no se compone (con lugar
+en fragmento cae en la red de trato; con la persona nombrada sirve el
+total de la posición sin el filtro, también cuando el cruce es 0; en
+solitario contesta el lector de solitario sin la posición); el cruce
+en 0 y la posición del catálogo que el diario no guarda se contestan
+con el total; y la última vez con una posición contesta la sesión sin
+nombrar la posición ni dar la fecha en forma larga. Dos filas son de
+forma, no de mecanismo (la cuenta de perrito es exacta y lo que falla
+es «posición perrito» contra el «de perrito» de los hechos, en la boca
+formal y en la de calle): no las persigue este paquete y quedan a la
+adjudicación de canon.
+
+## La cura (un bloque lector nuevo tras el del paquete 3)
+
+La posición se resuelve entera: los ids del catálogo en su forma
+guardada y en su etiqueta, «otra posición»/«another position» para
+Other y «sixty nine»/«sesenta y nueve» para el 69. Con la posición
+resuelta, el bloque compone el cruce con una persona (guardada, o
+nombrada con mayúsculas, o nombrada en minúsculas en un diario sin
+personas, donde su nombre no puede ser de otra clase), con un lugar o
+con el solitario, y contesta la cuenta con todos sus filtros
+nombrados. El cruce en 0 y la posición del catálogo no guardada se
+contestan con la ausencia dicha con sus nombres («Ninguna sesión
+junta la posición cucharita con Iker Prueba.»), nunca con el total ni
+con la frontera de «ningún dial cuenta eso». La última vez con una
+posición la nombra y da su fecha en forma larga, con la sesión en su
+forma corta detrás, para no romper la cerca del paquete 2 que fija la
+forma corta (Q02). La cuenta llana de una posición guardada, sin
+cruce, sigue siendo del lector del conjunto: el bloque no la roba.
+
+## La cerca nueva
+
+Los pisos de la casa no guardan ni «otra» ni el 69, así que el
+paquete trae su piso (`piso-paquete4.ts`): Y, en pareja, 12 sesiones
+con los cruces contados a mano en su cabecera, y su gemelo en
+solitario YS. Banco (`banco-paquete4.ts`, bandera `--paquete4`): 27
+corridas sobre Y, YS y V. Línea base sin curas: bien 10, consulta 1,
+mal 16, cae 0. Tras las curas: **27 de 27**.
+
+## Lo medido tras las curas
+
+- Banco del paquete 4: 27/27. Ontología 904/904, paquete 2 350/350,
+  paquete 3 30/30, ciegos 192/192, 168/168 y 246/246. wave270: 0
+  roturas, 24 aguantas.
+- La sonda del acta anterior: la zona de posiciones pasa de bien 1 a
+  **bien 11, mal 2**, y los 2 que quedan son las dos filas de forma
+  declaradas (el «de perrito»). El resto entero: de mal 67 a mal 57,
+  sin que ninguna otra zona se mueva.
+- La huella de wave41 se movió a 96c3ce44191e0e85 por la sucesión
+  asentada de esa valla, con su nota ampliada.
+- La puerta de olas cazó dos interferencias de este bloque contra la
+  Regla de los 50, curadas estrechando: el «other» desnudo ya no
+  resuelve la posición («How many sessions are on my other phone?»
+  volvía como cuenta de Other; solo «other position» y los alias
+  genéricos la nombran), y la posición guardada se casa también con
+  su forma oída («cuchara» es el valor guardado en el piso de la
+  Regla, no «cucharita»). wave44 y wave49 vuelven a 0 roturas, y la
+  puerta entera cierra sin roturas nuevas contra la línea base de la
+  rama (los fallos restantes son los del entorno, como en el paquete
+  3, con wave41 en verde por su huella nueva).
+
+## El pronóstico, contra lo medido
+
+- Lo propio: banco del paquete 4 al 100% y 0 cae (27/27); los bancos
+  hermanos sin pérdidas; la sonda, la clase a bien 10 o más (11) sin
+  que las demás zonas pierdan más de 2 (ninguna se movió).
+- Banco ciego 3 (lo mide la casa): posiciones de 12 mal a 4 o menos,
+  mal total a 80 o menos y bien a 159 o más quedan a la medición de
+  canon sobre las 320.
+
+## Lo que no verifiqué (esta entrega)
+
+- El banco ciego 3 entero y el build del proyecto, como en las
+  entregas anteriores. Nada tocó main; las cinco expectativas en
+  espera y los marcadores de ley pendiente no se movieron.
