@@ -29,7 +29,7 @@ const pkg = readFileSync("package.json", "utf8");
 const pill = card.slice(card.indexOf("export function CyclePill("), card.indexOf("export function CyclePillStrip"));
 const strip = card.slice(card.indexOf("export function CyclePillStrip"), card.indexOf("/* ── Calendar legend"));
 
-c("version-305", pkg.includes('"version": "2.2.305"'));
+c("version-305", Number(pkg.match(/"version": "2\.2\.(\d+)"/)?.[1]) >= 305);
 c("news-305", /version: "2\.2\.305"[\s\S]{0,400}La pastilla, sin tapar nada/.test(news));
 c("pastilla-sin-nombre", !pill.includes('data-testid="cycle-pill-whose"') && pill.includes('data-testid="cycle-pill"'));
 c("pastilla-solo-dia", pill.includes('t("cyDayShort")') && pill.includes("onPress"));

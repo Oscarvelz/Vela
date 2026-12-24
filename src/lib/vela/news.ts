@@ -54,6 +54,19 @@ export interface NewsEntry {
 /** Newest first — this list's order IS the order they read in Settings. */
 export const NEWS: NewsEntry[] = [
   {
+    version: "2.2.306",
+    date: "2026-12-24",
+    level: "minor",
+    title: {
+      en: "Quieter nights",
+      es: "Noches más tranquilas",
+    },
+    points: {
+      en: ["At night, Vela asks much less of your phone while you are not touching it. The flame and the constellation still glow and move as before.", "The ornaments of a page you are not looking at now rest, and go on when you come back. Your journal is exactly as it was."],
+      es: ["De noche, Vela le pide mucho menos a tu teléfono mientras no lo tocas. La llama y la constelación siguen brillando y moviéndose como antes.", "Los adornos de una ficha que no estás viendo ahora descansan, y siguen cuando vuelves. Tu diario queda exactamente como estaba."],
+    },
+  },
+  {
     version: "2.2.305",
     date: "2026-12-23",
     level: "minor",
