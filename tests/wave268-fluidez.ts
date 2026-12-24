@@ -28,5 +28,12 @@ check("la que espera solo se usa si el diario no cambió", stage.includes("still
 check("el formulario estrena la hora en que se ve", form.includes("bornAt.current === now"));
 check("los focos del Manual no señalan una ficha que no se ve", !spot.includes("document.querySelector("));
 
+// 24 dic 2026: un filtro que envuelve piezas en movimiento rehace la página en cada cuadro, aunque nadie toque nada.
+const around = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) =>
+  sel.split(",").some((one) => /(^|\s)\.(vela-constellation|vela-mark-alive)(\.[\w-]+)?\s*$/.test(one)) && /(^|[;\s])filter:(?!\s*none)/.test(body));
+check("ningún resplandor envuelve la llama viva ni la constelación", around.length === 0, around.map(([, sel]) => sel.trim()).join(" | "));
+check("la llama viva apaga el filtro de su envoltorio", /\.vela-mark-alive \{[^}]*filter: none/.test(css) && !/\.vela-splash \.vela-mark \{[^}]*filter:/.test(css));
+check("los adornos de la ficha que espera están quietos", /\[data-stage="warm"\] :is\(\.vela-const-star, \.cy-today-halo\) \{ animation-play-state: paused !important; \}/.test(css));
+
 console.log(`WAVE268-FLUIDEZ: ${breaks} break(s), ${holds} hold(s)`);
 if (breaks > 0) process.exitCode = 1;

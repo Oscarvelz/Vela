@@ -848,6 +848,9 @@ input[type="range"].ag-range::-moz-range-thumb {
   }
 }
 [data-stage="leaving"] { position: absolute; left: 0; right: 0; height: 0; overflow: clip; }
+/* The endless ornaments of a view that waits hold still too: running unseen, they woke the page on every frame. */
+[data-stage="warm"] :is(.ag-hero-sky, .ag-save)::after,
+[data-stage="warm"] :is(.vela-const-star, .cy-today-halo) { animation-play-state: paused !important; }
 
 /* While a tab is dragged or sliding in, or the page scrolls under a finger (calm.ts), the ambient loops (the
    fireflies, the constellation's twinkle, the cycle's today halo, the header flame) hold still, so every frame goes
@@ -1045,6 +1048,12 @@ input[type="range"].ag-range::-moz-range-thumb {
 .vela-mark { --mark-halo: #ffc04d; --mark-halo-o: 0.55; --mark-tip: #ffd877; --mark-body: #f2b04a; --mark-base: #e08a2c; filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.35)); }
 [data-mode="day"] .vela-mark { --mark-halo: #f0a640; --mark-halo-o: 0.32; --mark-tip: #f4b552; --mark-body: #e39a34; --mark-base: #c8741f; filter: none; }
 [data-mode="day"] .vela-mark-flame { filter: drop-shadow(0 1px 1.5px rgba(150, 80, 10, 0.3)); }
+/* A filter around parts that move makes the page rebuild every frame for as long as they move. On the living flame
+   the night's glow sits on the still drawings inside each part: painted once, it travels with them. Its size is in
+   the drawing's own 0-100 grid: 6px on the header's 48px flame, and on the 96px one of the sign-in and the splash. */
+.vela-mark-alive { --mark-glow: 12.5px; filter: none; }
+:is(.vela-flame-stage, .vela-splash) .vela-mark-alive { --mark-glow: 6.25px; filter: none; }
+:is([data-mode="night"], .vela-splash) .vela-mark-alive :is(.vela-mark-halo > circle, .vela-mark-flame) { filter: drop-shadow(0 0 var(--mark-glow) rgba(255, 190, 80, 0.35)); }
 
 /* Living flame: slow, organic, never in sync (prime-ish periods), so it never reads as a loop. */
 /* Every moving part is a layer the size of the mark (see mark.tsx), so its origin is given in the mark's own
@@ -1121,8 +1130,13 @@ input[type="range"].ag-range::-moz-range-thumb {
 
 
 
-.vela-constellation { --c-star: #ffd27a; filter: drop-shadow(0 0 4px rgba(255, 200, 100, 0.35)); }
-[data-mode="day"] .vela-constellation { --c-star: #d0892a; filter: none; }
+/* The glow sits on each still drawing, never around the stars that twinkle (see .vela-mark-alive): 4px on the hero's
+   108px drawing and on the 40px one of Settings. */
+.vela-constellation { --c-star: #ffd27a; --c-glow: 10px; }
+.vela-constellation.ag-hero-mark { --c-glow: 3.7px; }
+:is(.vela-const-star path, .vela-const-line) { filter: drop-shadow(0 0 var(--c-glow) rgba(255, 200, 100, 0.35)); }
+[data-mode="day"] .vela-constellation { --c-star: #d0892a; }
+[data-mode="day"] :is(.vela-const-star path, .vela-const-line) { filter: none; }
 .vela-const-line { stroke: var(--c-star); stroke-width: 1.2; stroke-opacity: 0.5; stroke-dasharray: 2 3; }
 .vela-const-star path { fill: var(--c-star); }
 .vela-const-glow { fill: var(--c-star); opacity: 0.12; }
@@ -2002,8 +2016,7 @@ input[type="range"].ag-range::-moz-range-thumb {
   position: absolute; left: 0; right: 0; top: calc(50% - 3rem); text-align: center;
   transition: transform 480ms cubic-bezier(.45, 0, .15, 1); will-change: transform;
 }
-.vela-splash .vela-mark { --mark-halo: #ffc04d; --mark-halo-o: 0.55; --mark-tip: #ffd877; --mark-body: #f2b04a; --mark-base: #e08a2c; filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.35)); }
-.vela-splash .vela-mark-flame { filter: none; }
+.vela-splash .vela-mark { --mark-halo: #ffc04d; --mark-halo-o: 0.55; --mark-tip: #ffd877; --mark-body: #f2b04a; --mark-base: #e08a2c; }
 .vela-splash .vela-halo { mix-blend-mode: screen; opacity: 1; transform-origin: 0 0; }
 .vela-splash .vela-wordmark { background: linear-gradient(180deg, #f8dfae 0%, #f5e8cf 34%, var(--color-fg) 72%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .vela-splash[data-phase="glide"] .vs-sky { opacity: 0; }
